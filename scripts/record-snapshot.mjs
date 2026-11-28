@@ -154,7 +154,10 @@ export function write(snap) {
   const days = readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(-NEW_WINDOW).reverse();
   const sets = days.map(f => new Set(JSON.parse(readFileSync(join(dir, f), "utf8")).coins.slice(0, 200).map(c => c[0]))); /* the top 200, also in snapshots that keep 300 */
   const ready = sets.length >= NEW_WINDOW, fresh = {};
-  if (ready) for (const sym of sets[0]) { let n = 0; while (n < sets.length && sets[n].has(sym)) n++; if (n < NEW_WINDOW) fresh[sym] = n; }
+  if (ready) for (const sym of sets[0]) { /* how far back the coin has been in the top 200; a gap of up to 2 days (a source that missed it) does not make it new */
+    let n = 0, miss = 0; for (let i = 0; i < sets.length; i++) { if (sets[i].has(sym)) { n = i + 1; miss = 0; } else if (++miss > 2) break; }
+    if (n < NEW_WINDOW) fresh[sym] = n;
+  }
   writeFileSync(join(DATA, "new.json"), JSON.stringify({ updated: snap.date, snapshots: readdirSync(dir).length, window: NEW_WINDOW, ready, coins: fresh }, null, 1) + "\n");
   return { days: Object.keys(dom).length, fresh };
 }

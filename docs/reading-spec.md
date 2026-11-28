@@ -596,3 +596,4 @@ Verteilung der Tage: 1.466 nichts zu tun, 1.189 Kauf in Fear, 209 ETH halten, 6 
 - Portfolio Manager, manuelle Wallet im Edit-Modus: Klick auf einen Coin in der Liste fügt ihn hinzu, ohne die Seite nach oben zu springen (Mengenfeld bekommt den Fokus ohne Scrollen).
 - Portfolio Manager, Edit-Modus einer manuellen Wallet: ein Suchergebnis (Suchleiste) wird direkt in die Wallet gelegt statt zum Coin zu scrollen; Suche wird geleert, Mengenfeld ist bereit.
 - Charts-Magnet wie bei TradingView: Fadenkreuz und Zeichenpunkt sitzen immer auf Open, High, Low oder Close der Kerze unter der Maus (das nächste der vier), ohne Abstandsgrenze; sie verlassen die Kerzen nie.
+- New in Top 200: eine Lücke von bis zu 2 Tagen in den Snapshots (Quelle hat einen Coin verpasst, z. B. LEO am 23. und 26.11.) macht einen Coin nicht mehr „neu“. new.json neu berechnet. Roadmap: Stablecoin Tab, Bitcoin Mining Tab.
