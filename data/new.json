@@ -1,16 +1,18 @@
 {
- "updated": "2026-11-27",
- "snapshots": 16,
+ "updated": "2026-11-28",
+ "snapshots": 17,
  "window": 14,
  "ready": true,
  "coins": {
-  "EOS": 2,
-  "RLB": 1,
-  "BEAT": 4,
-  "FORM": 5,
-  "ARIA": 5,
-  "GALA": 1,
-  "QRL": 8,
-  "HOT": 1
+  "BEAT": 5,
+  "ARIA": 6,
+  "FORM": 6,
+  "QRL": 9,
+  "GUSD": 8,
+  "TAG": 1,
+  "ZANO": 1,
+  "GALA": 2,
+  "SAFE": 1,
+  "WIN": 1
  }
 }
