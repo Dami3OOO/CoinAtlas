@@ -1,4 +1,4 @@
-{"updated":"2026-11-28","source":"CoinGecko categories","coins":300,"failed":[],"tags":{
+{"updated":"2026-11-29","source":"CoinGecko categories","coins":300,"failed":[],"tags":{
 "1INCH":["exchange","defi"],
 "2Z":["infra"],
 "A":["layer1"],
@@ -64,7 +64,6 @@
 "DEXE":["defi"],
 "DGAI":["infra"],
 "DGB":["layer1"],
-"DODO":["exchange","defi"],
 "DOG":["meme"],
 "DOGE":["meme"],
 "DRV":["defi","layer2"],
@@ -124,7 +123,6 @@
 "KITE":["ai","layer1"],
 "KMNO":["defi"],
 "LDO":["defi","infra"],
-"LEO":["exchange"],
 "LINK":["rwa","defi","infra"],
 "LIT":["defi"],
 "LPT":["ai","infra"],
