@@ -1,17 +1,20 @@
 {
- "updated": "2026-11-30",
- "snapshots": 19,
+ "updated": "2026-12-01",
+ "snapshots": 20,
  "window": 14,
  "ready": true,
  "coins": {
-  "EOS": 5,
-  "BEAT": 7,
-  "QRL": 11,
-  "FORM": 8,
-  "CHIP": 1,
-  "TAG": 3,
-  "GUSD": 10,
-  "DEXE": 1,
-  "SAFE": 3
+  "BEAT": 8,
+  "QRL": 12,
+  "FORM": 9,
+  "TAG": 4,
+  "CASHCAT": 3,
+  "GEOD": 13,
+  "CHIP": 2,
+  "GUSD": 11,
+  "CHEEMS": 1,
+  "SAFE": 4,
+  "DEXE": 2,
+  "HOT": 5
  }
 }
