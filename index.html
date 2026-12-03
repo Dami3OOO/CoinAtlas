@@ -7650,7 +7650,8 @@
     S.forEach(function (p, k) { if (p[1] > S[hiI][1]) hiI = k; if (p[1] < S[loI][1]) loI = k; });
     RT.cur[rtKey(v, "season")] = { v: v, S: S, tip: function (p) {
       var col = rtSCol(p[1]), st = Math.abs(p[1]) < RT_TH ? "Neutral" : (p[1] > 0 ? "Bitcoin Season" : "Ethereum Season");
-      var h = '<span class="date">' + rtDate(p[0]) + '</span><span class="val" style="color:' + col + '">' + st + '</span><span><u style="color:' + BTC_C + '">BTC ' + rtPct(p[2]) + '</u> · <u style="color:' + ETH_C + '">ETH ' + rtPct(p[3]) + '</u> over 90 days</span>';
+      var h = '<span class="date">' + rtDate(p[0]) + '</span><span class="val" style="color:' + col + '">' + st + '</span><span><u style="color:' + BTC_C + '">BTC ' + rtPct(p[2]) + '</u> · <u style="color:' + ETH_C + '">ETH ' + rtPct(p[3]) + '</u> over 90 days</span>' +
+        '<span>Difference <b style="color:' + col + '">' + Math.abs(p[1]).toFixed(1) + '%</b> ' + (p[1] > 0 ? 'for BTC' : p[1] < 0 ? 'for ETH' : '') + ' · a Season from ' + RT_TH + '%</span>'; /* how far one ran ahead of the other */
       if (S2) { var q = rtNear(S2, p[0]); h += '<span style="color:' + CMP_C + '">' + RT.cmpYear + ': ' + rtPct(q[1]) + ' gap</span>'; }
       return h; } };
     var hiDot = '<div class="rt-dot rt-hl" title="BTC Season peak" style="left:' + (X(S[hiI][0]) / W * 100).toFixed(2) + '%;top:' + (Y(S[hiI][1]) / H * 100).toFixed(2) + '%;background:' + BTC_C + '"></div>';
