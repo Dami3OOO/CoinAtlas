@@ -637,6 +637,34 @@
   .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
   .cs-card { display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: var(--fg); background: var(--pop); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: transform .12s ease, border-color .12s ease; } .cs-card:hover { transform: translateY(-1px); border-color: #555; }
   .cs-card b { font-size: 13px; } .cs-name { font-size: 12px; font-weight: 600; } .cs-desc { font-size: 11px; line-height: 1.45; color: var(--muted); } .cs-tfl { font-size: 10px; color: #6b7280; margin-top: 2px; }
+  /* Charts · New: the old atlas look. Sepia paper and ink, a brass accent, serif titles and fine double rules, quiet and easy on the eyes */
+  .cs-mode { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .cs-mode button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; } .cs-mode button.on { color: #111; background: var(--fg); }
+  .cs-wl { display: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; height: 30px; padding: 0 10px; cursor: pointer; }
+  #chart-screen.atlas { --ink: #e9dfc8; --ink2: #a8987a; --brass: #c9a45c; --paper: #1b1813; --paper2: #231f18; --rule: #3b3326; background: var(--paper); }
+  #chart-screen.atlas .cs-bar { background: linear-gradient(#211d16, #1b1813); border-bottom: 3px double var(--rule); }
+  #chart-screen.atlas .cs-title { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 17px; font-weight: 600; letter-spacing: .04em; color: var(--brass); }
+  #chart-screen.atlas .cs-mode { border-color: var(--rule); } #chart-screen.atlas .cs-mode button.on { color: var(--paper); background: var(--brass); }
+  #chart-screen.atlas .cs-asset { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 14px; letter-spacing: .02em; color: var(--ink); background: var(--paper2); border-color: var(--rule); }
+  #chart-screen.atlas .cs-tfs button { color: var(--ink2); } #chart-screen.atlas .cs-tfs button.active { color: var(--paper); background: var(--brass); } #chart-screen.atlas .cs-info { color: var(--ink2); font-style: italic; }
+  #chart-screen.atlas .cs-wl { display: inline-block; } #chart-screen.atlas .cs-wl, #chart-screen.atlas .cs-land, #chart-screen.atlas .cs-gear, #chart-screen.atlas .cs-close { color: var(--ink2); border-color: var(--rule); } #chart-screen.atlas .cs-wl.on { color: var(--brass); border-color: var(--brass); }
+  #chart-screen.atlas .cs-tools { border-right-color: var(--rule); background: var(--paper); } #chart-screen.atlas .cs-tools button { color: var(--ink2); } #chart-screen.atlas .cs-tools button.on { color: var(--paper); background: var(--brass); }
+  #chart-screen.side .cs-chart { right: 236px; }
+  .cs-side { position: absolute; top: 0; right: 0; bottom: 0; width: 236px; overflow-y: auto; background: var(--paper2, #1e1e1e); border-left: 3px double var(--rule, #333); padding: 10px 8px; box-sizing: border-box; } .cs-side[hidden] { display: none; }
+  .csn-sh { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); padding: 2px 6px 8px; border-bottom: 1px solid var(--rule); margin-bottom: 6px; } .csn-sh span { float: right; color: var(--ink2); letter-spacing: 0; }
+  .csn-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; cursor: pointer; color: var(--ink); } .csn-row:hover { background: #2b261d; } .csn-row.live { background: #302a1f; box-shadow: inset 2px 0 0 var(--brass); }
+  .csn-row b { display: block; font-size: 12px; } .csn-row small { display: block; font-size: 10px; color: var(--ink2); } .csn-px { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; } .csn-px .up { color: #7fb069; } .csn-px .dn { color: #d9725e; }
+  .csn-row button { position: absolute; right: 2px; top: 2px; display: none; font: inherit; font-size: 10px; color: var(--ink2); background: var(--paper2); border: 0; cursor: pointer; } .csn-row:hover button { display: block; }
+  .csn-add { width: 100%; margin-top: 8px; font: inherit; font-size: 12px; color: var(--ink2); background: transparent; border: 1px dashed var(--rule); border-radius: 6px; padding: 7px; cursor: pointer; } .csn-add:hover { color: var(--brass); border-color: var(--brass); }
+  #chart-screen.atlas .cs-pick { background: rgba(22, 19, 14, .9); }
+  .csn-in { max-width: 1180px; margin: 0 auto; padding: 22px 18px 40px; color: var(--ink); }
+  .csn-h { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; } .csn-h b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: .08em; color: var(--brass); white-space: nowrap; } .csn-rule { flex: 1; height: 4px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .csn-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 12px; } .csn-nav button { font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; } .csn-nav button:hover { color: var(--ink); border-color: var(--rule); } .csn-nav button.on { color: var(--paper); background: var(--brass); } .csn-nav i { font-style: normal; opacity: .7; font-size: 11px; }
+  .csn-search { display: block; width: 100%; max-width: 420px; margin: 0 auto 14px; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--ink); background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; outline: none; } .csn-search:focus { border-color: var(--brass); }
+  .csn-note { text-align: center; font-size: 12px; font-style: italic; color: var(--ink2); margin: 0 auto 14px; max-width: 640px; line-height: 1.5; }
+  .csn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+  .csn-tile { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 9px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; transition: border-color .12s, transform .12s; } .csn-tile:hover { border-color: var(--brass); transform: translateY(-1px); } .csn-tile.live { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .csn-tile b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; letter-spacing: .02em; } .csn-nm { font-size: 11px; color: var(--ink); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .csn-ex, .csn-rk { font-size: 10px; color: var(--ink2); letter-spacing: .04em; } .csn-rk { text-transform: uppercase; }
+  .csn-star { position: absolute; top: 5px; right: 6px; font-size: 15px; line-height: 1; color: var(--ink2); background: transparent; border: 0; cursor: pointer; padding: 2px; } .csn-star:hover, .csn-star.on { color: var(--brass); }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
   tr.ago-none td { color: #4b5563 !important; } tr.ago-none img { filter: grayscale(1); opacity: .35; } tr.ago-none td:nth-child(3) { font-size: 11px; white-space: normal; }
   .rt-pyc.ph-btc { background-image: linear-gradient(rgba(59,130,246,.07), rgba(59,130,246,.07)); } .rt-pyc.ph-eth { background-image: linear-gradient(rgba(247,147,26,.07), rgba(247,147,26,.07)); }
@@ -3161,8 +3189,8 @@
   var CH_KEY = "coinatlas-chart-tf", chTf = "15m", chAsset = null, chChart = null, chPoll = null, chSeq = 0;
   try { chTf = localStorage.getItem(CH_KEY) || "15m"; } catch (e) {}
   var chScreen = document.createElement("div"); chScreen.id = "chart-screen"; chScreen.hidden = true;
-  chScreen.innerHTML = '<div class="cs-bar"><b class="cs-title">Charts</b><button type="button" class="cs-asset" id="cs-asset">Choose Asset</button><div class="cs-tfs" id="cs-tfs"></div><span class="cs-info" id="cs-info"></span><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div>' +
-    '<div class="cs-body"><div class="cs-tools" id="cs-tools"></div><div class="cs-chart" id="cs-chart"></div><div class="cs-dbar" id="cs-dbar" hidden></div><div class="cs-pick" id="cs-pick"></div></div>';
+  chScreen.innerHTML = '<div class="cs-bar"><b class="cs-title">Charts</b><div class="cs-mode" id="cs-mode" role="tablist"><button type="button" data-mode="legacy">Legacy</button><button type="button" data-mode="new">New</button></div><button type="button" class="cs-asset" id="cs-asset">Choose Asset</button><div class="cs-tfs" id="cs-tfs"></div><span class="cs-info" id="cs-info"></span><button type="button" class="cs-wl" id="cs-wl" title="Show or hide the watchlist">Watchlist</button><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div>' +
+    '<div class="cs-body"><div class="cs-tools" id="cs-tools"></div><div class="cs-chart" id="cs-chart"></div><div class="cs-dbar" id="cs-dbar" hidden></div><div class="cs-pick" id="cs-pick"></div><div class="cs-side" id="cs-side" hidden></div></div>';
   document.body.appendChild(chScreen);
   var chEl = { chart: document.getElementById("cs-chart"), pick: document.getElementById("cs-pick"), tfs: document.getElementById("cs-tfs"), info: document.getElementById("cs-info"), asset: document.getElementById("cs-asset") };
   (function () { /* the list to choose from, grouped, every asset with a short description */
@@ -3192,6 +3220,8 @@
     if (a.src === "perp") return chBitget("https://api.bitget.com/api/v2/mix/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&productType=USDT-FUTURES&granularity=GRAN&limit=" + lim + e, CH_PERP[tf]);
     if (a.src === "inv") return chBitget("https://api.bitget.com/api/v2/spot/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&granularity=GRAN&limit=" + lim + e, CH_SPOT[tf]).then(function (l) { return l.map(function (x) { return { timestamp: x.timestamp, open: 1 / x.open, high: 1 / x.low, low: 1 / x.high, close: 1 / x.close, volume: x.volume }; }); });
     if (a.src === "binance") return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + a.sym + "&interval=" + CH_BIN[tf] + "&limit=" + lim + e, 12000).then(chRows);
+    if (a.src === "bperp") return chBinPerp(a, tf, lim, e);
+    if (a.src === "atlas") return end ? Promise.resolve([]) : chAtlas(a, tf);
     if (a.src === "fiat") return chFiat(a, tf, end);
     if (end) return Promise.resolve([]);
     if (a.src === "snap") return repoJson("data/dominance.json").then(function (j) { return chAgg(chSteps(Object.keys(j || {}).sort().map(function (k) { var v = j[k][a.k]; return v == null ? null : { timestamp: Date.parse(k + "T00:00:00Z"), open: v * a.scale, high: v * a.scale, low: v * a.scale, close: v * a.scale, volume: 0 }; }).filter(Boolean)), tf, a); });
@@ -3784,7 +3814,7 @@
   var chMiniBox = document.createElement("div"); chMiniBox.id = "mini-container"; chMiniBox.hidden = true;
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
-  function chFindAsset(id) { return CH_ASSETS.filter(function (x) { return x.id === id; })[0]; }
+  function chFindAsset(id) { return chAssetById(id); }
   function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
@@ -3832,9 +3862,9 @@
   }
   function chShow() { /* (re)draws the chosen asset in the chosen timeframe */
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
-    var anchor = chChart && chShown === a.id ? chAnchor() : null; chShown = a.id;
+    var anchor = chChart && chShown ? chAnchor() : null; chShown = a.id; /* the date on screen stays when the timeframe or the asset changes */
     if (a.tf.indexOf(tf) < 0) tf = chTf = a.tf[0];
-    chTfs(); chEl.asset.textContent = a.id; clearInterval(chPoll);
+    chTfs(); chEl.asset.textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); }
@@ -3867,7 +3897,7 @@
         if (n >= 25 || list[0].timestamp <= anchor) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
-      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" ? "Bitget" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
+      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" ? "Bitget" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
       if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
@@ -3875,16 +3905,157 @@
     }, function (e) { if (seq === chSeq) chEl.info.textContent = "Could not load the chart: " + (e && e.message ? e.message : "no answer"); });
   }
   function chPick(show) { chEl.pick.hidden = !show; chScreen.classList.toggle("picking", !!show); }
-  function chOpen() { chScreen.hidden = false; document.body.classList.add("cs-open"); chPick(true); chTfs(); if (chChart) chChart.resize(); }
+  function chOpen() { chScreen.hidden = false; document.body.classList.add("cs-open"); chnMode(chnModeNow); chPick(true); chTfs(); if (chChart) chChart.resize(); }
   function chClose() { chScreen.hidden = true; document.body.classList.remove("cs-open"); clearInterval(chPoll); chMiniRender(); }
   document.getElementById("charts-btn").addEventListener("click", chOpen);
   document.getElementById("cs-close").addEventListener("click", chClose);
   document.getElementById("cs-gear").addEventListener("click", function () { chSettings(chSet.hidden); });
   chEl.asset.addEventListener("click", function () { chPick(chEl.pick.hidden); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chScreen.hidden) { if (!chMenu.hidden) chMenu.hidden = true; else if (!chSet.hidden) chSettings(false); else if (!chEl.pick.hidden && chAsset) chPick(false); else chClose(); } });
-  chEl.pick.addEventListener("click", function (e) { var b = e.target.closest("[data-ch]"); if (!b) return; chAsset = CH_ASSETS.filter(function (a) { return a.id === b.dataset.ch; })[0]; chPick(false); chShow(); });
+  chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
   chEl.tfs.addEventListener("click", function (e) { var b = e.target.closest("[data-tf]"); if (!b || b.disabled) return; chTf = b.dataset.tf; try { localStorage.setItem(CH_KEY, chTf); } catch (x) {} chShow(); });
   window.addEventListener("resize", function () { if (chChart && !chScreen.hidden) chChart.resize(); });
+
+  /* ---------- CHARTS · NEW: the second Charts screen, next to Legacy, to compare both. More assets, sorted by where they come from:
+     Binance Futures and Bitget Futures (perpetuals, .P), Binance Spot (USDT pairs), CoinAtlas Charts (built from our own 5-minute recordings) and the CoinAtlas indexes.
+     A watchlist (star a tile) sits on the right. Same chart, same drawings and settings as Legacy. ---------- */
+  var CHN_MKEY = "coinatlas-chart-mode", CHN_WKEY = "coinatlas-watchlist", CHN_SKEY = "coinatlas-chart-section", CHN_SIDE = "coinatlas-watchlist-open";
+  var chnModeNow = "new", chnWatch = ["BINANCE:BTCUSDT.P", "BINANCE:ETHUSDT.P", "BINANCE:SOLUSDT.P", "BTCUSDT.P", "ATLAS:BTC"], chnSec = "bperp", chnQ = "", chnSideOn = true, chnCache = {};
+  try { chnModeNow = localStorage.getItem(CHN_MKEY) || "new"; var w0 = JSON.parse(localStorage.getItem(CHN_WKEY) || "null"); if (Array.isArray(w0)) chnWatch = w0; chnSec = localStorage.getItem(CHN_SKEY) || "bperp"; chnSideOn = localStorage.getItem(CHN_SIDE) !== "0"; } catch (e) {}
+  var CHN_SECS = [["watch", "★ Watchlist"], ["bperp", "Binance Futures"], ["perp", "Bitget Futures"], ["binance", "Binance Spot"], ["atlas", "CoinAtlas Charts"], ["index", "CoinAtlas Indexes"]];
+  var CHN_ATLAS_TF = ["5m", "15m", "1h", "4h", "1D", "1W", "1M"];
+  var chnListed = { bperp: null, perp: null, binance: null }; /* the symbols each exchange really lists, once it answered */
+  function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
+  function chnCoins() { /* the top 200 of the main list without stablecoins; the newest snapshot until the list has loaded */
+    var src = coins && coins.length ? coins.map(function (c, i) { return { s: String(c.symbol).toUpperCase(), n: c.name, r: c.market_cap_rank || i + 1, im: c.image }; }) : (chnSnapCoins || []);
+    var seen = {}; return src.filter(function (c) { if (!c.s || seen[c.s] || STABLECOINS.indexOf(c.s) > -1) return false; seen[c.s] = 1; return true; }).slice(0, 200);
+  }
+  var chnSnapCoins = null; (function () { var d = new Date(Date.now() - 864e5).toISOString().slice(0, 10); repoJson("data/snapshots/" + d + ".json").then(function (j) { if (j && j.coins) chnSnapCoins = j.coins.map(function (c, i) { return { s: String(c[0]).toUpperCase(), n: c[1], r: i + 1 }; }); }).catch(function () {}); })();
+  function chnSym(src, s) { /* the exchange symbol of a coin: Binance and Bitget list very cheap coins as 1000PEPE and the like */
+    var L = chnListed[src], base = s + "USDT"; if (!L) return base; if (L[base]) return base;
+    var k = ["1000", "1000000", "1M"].map(function (p) { return p + base; }).filter(function (x) { return L[x]; })[0]; return k || null;
+  }
+  function chnMake(src, c, force) { /* force: the exchange symbol, for a saved asset the exchange list does not show right now */
+    var key = src + ":" + c.s; if (chnCache[key] && (!force || chnCache[key].sym === force)) return chnCache[key];
+    var sym = src === "atlas" ? null : force || chnSym(src, c.s); if (src !== "atlas" && !sym) return null;
+    var x = src === "bperp" ? { id: "BINANCE:" + sym + ".P", label: sym + ".P", ex: "Binance", name: c.n + " Perpetual", d: c.n + " against USDT, the perpetual futures contract on Binance.", src: "bperp", sym: sym, tf: CH_ALL }
+      : src === "perp" ? { id: sym + ".P", label: sym + ".P", ex: "Bitget", name: c.n + " Perpetual", d: c.n + " against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: sym, tf: CH_ALL }
+      : src === "binance" ? { id: "BINANCE:" + sym, label: sym, ex: "Binance", name: c.n + " / Tether", d: c.n + " against USDT on Binance spot.", src: "binance", sym: sym, tf: CH_ALL }
+      : { id: "ATLAS:" + c.s, label: c.s + "USD", ex: "CoinAtlas", name: c.n + " · CoinAtlas", d: "House-made: " + c.n + " from the CoinAtlas 5-minute recordings of the top 200 (since 12 Nov 2026). Built from closes, so the wicks are smaller than on an exchange.", src: "atlas", coin: c.s, tf: CHN_ATLAS_TF };
+    x.coin = c.s; x.rank = c.r; x.im = c.im; return (chnCache[key] = x);
+  }
+  function chAssetById(id) { /* every asset of Legacy and New by its id, also the ones of a coin that is not in the list right now */
+    var l = CH_ASSETS.filter(function (x) { return x.id === id; })[0]; if (l) return l;
+    var m = /^BINANCE:(.+)USDT(\.P)?$/.exec(id), b = /^(.+)USDT\.P$/.exec(id), t = /^ATLAS:(.+)$/.exec(id), find = function (s) { var raw = s.replace(/^(1000000|1000|1M)/, ""); return chnCoins().filter(function (c) { return c.s === raw; })[0] || { s: raw, n: raw, r: 0 }; };
+    if (m) return chnMake(m[2] ? "bperp" : "binance", find(m[1]), m[1] + "USDT");
+    if (t) return chnMake("atlas", find(t[1]));
+    if (b) return chnMake("perp", find(b[1]), b[1] + "USDT");
+    return null;
+  }
+  /* Binance perpetuals straight from Binance Futures; if it does not answer in this browser, the same pair from Binance spot */
+  var chBinSpotUsed = {};
+  function chBinPerp(a, tf, lim, e) {
+    var q = "?symbol=" + a.sym + "&interval=" + CH_BIN[tf] + "&limit=" + Math.min(lim, 1500) + e;
+    if (chBinSpotUsed[a.sym]) return getJson("https://data-api.binance.vision/api/v3/klines" + q, 12000).then(chRows);
+    return getJson("https://fapi.binance.com/fapi/v1/klines" + q, 12000).then(chRows).catch(function () { chBinSpotUsed[a.sym] = 1; return getJson("https://data-api.binance.vision/api/v3/klines" + q, 12000).then(chRows); });
+  }
+  /* CoinAtlas Charts: the 5-minute closes recorded every day for the top 200 (data/intraday), into candles: each opens at the close before it.
+     Bigger timeframes are merged from them; days without a recording use the close of that day's snapshot */
+  var chAtlasDays = null, CH_ATLAS_FROM = "2026-11-12";
+  function chAtlasLoad() {
+    if (chAtlasDays) return chAtlasDays;
+    var ks = [], t = Date.parse(CH_ATLAS_FROM + "T00:00:00Z"); for (; t <= Date.now(); t += 864e5) ks.push(new Date(t).toISOString().slice(0, 10));
+    return (chAtlasDays = Promise.all(ks.map(function (k) { return Promise.all([snapIntra(k), (snapLists && snapLists[k] && snapLists[k].coins ? Promise.resolve(snapLists[k]) : repoJson("data/snapshots/" + k + ".json").catch(function () { return null; }))]).then(function (r) { return { k: k, i: r[0], s: r[1] }; }); })));
+  }
+  function chAtlas(a, tf) {
+    return chAtlasLoad().then(function (D) {
+      var pts = [];
+      D.forEach(function (d) {
+        var arr = d.i && d.i.coins && d.i.coins[a.coin];
+        if (arr && arr.length) arr.forEach(function (v, i) { if (v != null && isFinite(v)) pts.push([d.i.start + i * (d.i.step || 3e5), +v]); });
+        else if (d.s && d.s.coins) { var c = d.s.coins.filter(function (x) { return String(x[0]).toUpperCase() === a.coin; })[0]; if (c && c[2]) pts.push([Date.parse(d.s.taken || d.k + "T23:55:00Z"), +c[2]]); }
+      });
+      pts.sort(function (x, y) { return x[0] - y[0]; });
+      var l = pts.map(function (p, i) { var o = i ? pts[i - 1][1] : p[1]; return { timestamp: p[0] - p[0] % 3e5, open: o, high: Math.max(o, p[1]), low: Math.min(o, p[1]), close: p[1], volume: 0 }; });
+      if (!l.length) return l;
+      return tf === "5m" ? l : chMerge(l, tf, false);
+    });
+  }
+  /* which perpetuals and pairs the exchanges list, so a tile only shows where the chart exists */
+  getJson("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES", 12000).then(function (j) { if (j && j.data) { chnListed.perp = {}; j.data.forEach(function (x) { chnListed.perp[x.symbol] = +x.lastPr; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://fapi.binance.com/fapi/v1/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.bperp = {}; j.forEach(function (x) { chnListed.bperp[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://data-api.binance.vision/api/v3/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.binance = {}; j.forEach(function (x) { chnListed.binance[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
+
+  var chLegacyPick = chEl.pick.innerHTML;
+  function chnTile(x) {
+    var on = chnWatch.indexOf(x.id) > -1, live = chAsset && chAsset.id === x.id;
+    return '<div class="csn-tile' + (live ? ' live' : '') + '" data-ch="' + esc(x.id) + '" role="button" tabindex="0">' +
+      '<span class="csn-rk">' + (x.rank ? "No. " + x.rank : esc(x.g || x.ex || "")) + '</span>' +
+      '<button type="button" class="csn-star' + (on ? ' on' : '') + '" data-star="' + esc(x.id) + '" aria-label="' + (on ? "Remove from" : "Add to") + ' the watchlist" title="' + (on ? "Remove from" : "Add to") + ' the watchlist">' + (on ? "★" : "☆") + '</button>' +
+      '<b>' + esc(x.label || x.id) + '</b><span class="csn-nm">' + esc(x.name) + '</span><span class="csn-ex">' + esc(x.ex || x.g || "") + ' · ' + x.tf[0] + '–' + x.tf[x.tf.length - 1] + '</span></div>';
+  }
+  function chnItems(sec) {
+    if (sec === "watch") return chnWatch.map(chAssetById).filter(Boolean);
+    if (sec === "index") return CH_ASSETS.filter(function (a) { return a.src !== "perp"; }).map(function (a) { a.label = a.label || a.id; a.ex = a.ex || a.g; return a; });
+    return chnCoins().map(function (c) { return chnMake(sec, c); }).filter(Boolean);
+  }
+  function chnRender() {
+    if (chnModeNow !== "new" || !chEl.pick) return;
+    var q = chnQ.trim().toUpperCase(), items = chnItems(chnSec).filter(function (x) { return !q || (x.label + " " + x.name + " " + (x.coin || "")).toUpperCase().indexOf(q) > -1; });
+    var head = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>The Atlas of Charts</b><span class="csn-rule"></span></div>' +
+      '<div class="csn-nav">' + CHN_SECS.map(function (S) { return '<button type="button" data-nsec="' + S[0] + '"' + (S[0] === chnSec ? ' class="on"' : '') + '>' + S[1] + (S[0] === "watch" ? ' <i>' + chnWatch.length + '</i>' : '') + '</button>'; }).join("") + '</div>' +
+      '<input class="csn-search" type="search" placeholder="Search a coin, e.g. SOL or Solana" value="' + esc(chnQ) + '" aria-label="Search">';
+    var note = chnSec === "atlas" ? '<div class="csn-note">Our own charts: every coin of the top 200 is recorded every 5 minutes. From these, CoinAtlas builds candles from 5m up to 1M, since 12 Nov 2026.</div>'
+      : chnSec === "watch" && !items.length ? '<div class="csn-note">Your watchlist is empty. Click the ☆ on any tile to add it.</div>'
+      : (chnSec === "bperp" || chnSec === "perp" || chnSec === "binance") && !chnListed[chnSec] ? '<div class="csn-note">Checking which pairs the exchange lists… until it answers, every coin of the top 200 is shown.</div>' : '';
+    var keepFocus = document.activeElement && document.activeElement.classList.contains("csn-search"), pos = keepFocus ? document.activeElement.selectionStart : 0;
+    chEl.pick.innerHTML = head + note + '<div class="csn-grid">' + (items.length ? items.map(chnTile).join("") : (q ? '<div class="csn-note">Nothing found for "' + esc(chnQ) + '".</div>' : '')) + '</div></div>';
+    if (keepFocus) { var i = chEl.pick.querySelector(".csn-search"); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
+    chnSide();
+  }
+  chEl.pick.addEventListener("click", function (e) {
+    var st = e.target.closest("[data-star]"), sc = e.target.closest("[data-nsec]");
+    if (st) { e.stopPropagation(); chnStar(st.dataset.star); return; }
+    if (sc) { chnSec = sc.dataset.nsec; chnSave(); chnRender(); chEl.pick.scrollTop = 0; }
+  });
+  chEl.pick.addEventListener("input", function (e) { if (e.target.classList.contains("csn-search")) { chnQ = e.target.value; chnRender(); } });
+  chEl.pick.addEventListener("keydown", function (e) { var t = e.target.closest(".csn-tile"); if (t && (e.key === "Enter" || e.key === " ") && e.target === t) { e.preventDefault(); t.click(); } });
+  function chnStar(id) { var i = chnWatch.indexOf(id); if (i > -1) chnWatch.splice(i, 1); else chnWatch.push(id); chnSave(); chnRender(); chnSide(); }
+  /* the watchlist on the right: last price and change of the day, a click swaps the asset and keeps the date on screen */
+  var chnSideEl = document.getElementById("cs-side"), chnPx = {}, chnPxAt = 0;
+  function chnSide() {
+    var on = chnModeNow === "new" && chnSideOn; chnSideEl.hidden = !on; chScreen.classList.toggle("side", on); document.getElementById("cs-wl").classList.toggle("on", on);
+    if (!on) return;
+    var L = chnWatch.map(chAssetById).filter(Boolean);
+    chnSideEl.innerHTML = '<div class="csn-sh">Watchlist <span>' + L.length + '</span></div>' + (L.length ? L.map(function (x) {
+      var p = chnPx[x.id], ch = p && p.o ? (p.c / p.o - 1) * 100 : null;
+      return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '"><div><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c)) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div><button type="button" data-unstar="' + esc(x.id) + '" aria-label="Remove" title="Remove from the watchlist">✕</button></div>';
+    }).join("") : '<div class="csn-note">Star tiles with ☆ to add them here.</div>') + '<button type="button" class="csn-add" data-addwl="1">+ Add assets</button>';
+    if (!chScreen.hidden && Date.now() - chnPxAt > 20000) chnPrices(L);
+  }
+  function chnPrices(L) {
+    chnPxAt = Date.now();
+    L.slice(0, 40).forEach(function (x) { chLoad(x, x.tf.indexOf("1D") > -1 ? "1D" : x.tf[0]).then(function (l) { var z = l[l.length - 1]; if (!z) return; chnPx[x.id] = { c: z.close, o: z.open }; if (!chnSideEl.hidden) chnSidePaint(); }, function () {}); });
+  }
+  var chnPaintT = null; function chnSidePaint() { clearTimeout(chnPaintT); chnPaintT = setTimeout(function () { chnPxAt = Date.now(); chnSide(); }, 150); }
+  setInterval(function () { if (!chScreen.hidden && !chnSideEl.hidden && !document.hidden) chnPrices(chnWatch.map(chAssetById).filter(Boolean)); }, 15000);
+  chnSideEl.addEventListener("click", function (e) {
+    var u = e.target.closest("[data-unstar]"), r = e.target.closest("[data-wl]");
+    if (u) { chnStar(u.dataset.unstar); return; }
+    if (e.target.closest("[data-addwl]")) { if (chnSec === "watch") chnSec = "bperp"; chnRender(); chPick(true); return; }
+    if (r) { var x = chAssetById(r.dataset.wl); if (!x) return; chAsset = x; chPick(false); chShow(); }
+  });
+  document.getElementById("cs-wl").addEventListener("click", function () { chnSideOn = !chnSideOn; chnSave(); chnSide(); setTimeout(function () { if (chChart) chChart.resize(); }, 0); });
+  function chnAfterShow() { if (chnModeNow === "new") chnSide(); }
+  function chnMode(m) {
+    chnModeNow = m === "legacy" ? "legacy" : "new"; chnSave();
+    chScreen.classList.toggle("atlas", chnModeNow === "new");
+    Array.prototype.forEach.call(document.querySelectorAll("#cs-mode button"), function (b) { b.classList.toggle("on", b.dataset.mode === chnModeNow); });
+    if (chnModeNow === "legacy") { chEl.pick.innerHTML = chLegacyPick; chnSide(); } else chnRender();
+    setTimeout(function () { if (chChart) chChart.resize(); }, 0);
+  }
+  document.getElementById("cs-mode").addEventListener("click", function (e) { var b = e.target.closest("[data-mode]"); if (!b) return; chnMode(b.dataset.mode); if (!chAsset) chPick(true); });
+  chnMode(chnModeNow);
 
   function snapListHtml(k) {
     var L = snapLists[k];
@@ -5345,7 +5516,8 @@
     { title: "Where can i stake?", st: "wip", notes: ["Works: 47 assets with trusted staking: Liquid Staking (Lido, Rocket Pool, Coinbase, Jito, Marinade, Benqi), Lending (Aave) and Native Staking of 37 chains, each with a link straight to its staking page or guide. Real rates from DefiLlama and free official chain data where they exist, else Rate on site.", "Works: lavender Staking tag in the list (\"STAKING APY 7.2%\", the best rate of the top 3) and a Staking filter. Stablecoins on Aave show as Lending.", "Only trusted providers from a hand-picked list (years on the market, audited, never lost user funds), e.g. Lido, Rocket Pool, Coinbase, Jito, Marinade, Benqi, Aave and the chains' own staking pages. Rates from DefiLlama, every night with the snapshot.", "Works: Staking button in the Header. A list of every asset with trusted staking (#, Asset, best rate, Locked or Unlocked) with a search, a calculator per asset (Tokens or $, 1, 3, 6 or 12 months, rewards and holdings at the end for the top 3 providers), a lavender Rate History chart (from 30 recorded days on) and \"Use Portfolio Manager Holdings\": the Staking Potential of your Portfolio. A click on a Staking tag in the list opens the calculator.", "Next: rates for Native Staking (Cosmos chains and Cardano can be read for free), more chains (NEAR, TRX, SUI, APT, TON). With partners: referral links, and the \"not sponsored\" line goes away."], desc: "\"Staking\" Tag like the Highest Loss / Highest Gain Tags and Staking Filter, which displays every assets thats stakeable.\nAdd that into the Description of Tokens. The best Staking rewards and the APY shown on the site. It would in the future also show the Sites or wallets to stake on, and then you could collab with said Staking providers. So, the Goal is to let Users know how much they can get in Staking Rewards from the Top 3 Providers.\nThen theres an easy 3-Click Function where users can just Click on the Link to said Staking Provider, then connect their Wallet, and click Start Stake. Its as easy as that, if implemented Correctly." },
     { title: "More Ways to Customize The Asset List", notes: ["Planned. Settings now have a Customization tab with Sub Tabs: Asset List (empty for now), Sentiment Squares (a skin for coins up 50% or more) and Portfolio Tint. Skins: Gold, Silver, Diamond, Emerald, Ruby, Sapphire."], desc: "Let Users make the Asset List their own: Effects like Gold or Diamond for strong movers, Colours, which Columns to show, Highlights for chosen Coins and more." },
     { title: "Portfolio Manager Network Additions", notes: ["Planned. Now: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche and Solana. Next without the Backend: more EVM chains via public RPCs, plus Bitcoin and Tron addresses. Sites like CoinGecko or CoinMarketCap cover 25+ networks through paid indexer APIs (e.g. Zerion, Moralis, Covalent); that needs the Backend for the API key.", "Once the Backend exists: Swaps on Solana, and on BNB Chain and Avalanche (these need an API key that must not sit in the public Site)."], desc: "More Networks for the Portfolio Manager, so Wallets on every common Chain are read, together with their Swaps." },
-    { title: "Charts Additions", notes: ["Planned: more Assets on the Charts screen.", "Planned: Fiat pairs: EUR/CHF, USD/EUR and USD/CHF.", "Planned: Drawings saved to the Account. Every time a Drawing is added or changed, its type and position are saved. All Drawings together are encrypted into one string of letters and numbers, tied to the Account ID, and turned back into the Drawings when the site opens. Needs the Backend and Accounts.", "Planned: Backtesting. Go back to any day in a chart and play it forward candle by candle, to test a strategy without seeing the future."], desc: "More Assets for the Charts screen, a Backtesting Feature, and Drawings that are saved to your Account, so they are still there on the next visit and on every Device." },
+    { title: "Charts Additions", st: "wip", notes: ["In progress: the New Charts screen (switch Legacy | New at the top). Top 200 coins as Binance and Bitget perpetuals (.P) and Binance spot USDT pairs, CoinAtlas Charts built from our own 5-minute recordings (5m to 1M), a watchlist, and the date on screen stays when the asset changes. Once New is better, Legacy goes.", "Planned: Fiat pairs: EUR/CHF, USD/EUR and USD/CHF.", "Planned: Drawings saved to the Account. Every time a Drawing is added or changed, its type and position are saved. All Drawings together are encrypted into one string of letters and numbers, tied to the Account ID, and turned back into the Drawings when the site opens. Needs the Backend and Accounts.", "Planned: Backtesting. Go back to any day in a chart and play it forward candle by candle, to test a strategy without seeing the future."], desc: "More Assets for the Charts screen, a Backtesting Feature, and Drawings that are saved to your Account, so they are still there on the next visit and on every Device." },
+    { title: "Statistics in the Profile Tab", notes: ["Planned, after Accounts. A small extra: your own numbers, like Time Spent in Charts, Drawings Placed, Charts Opened, the Asset you watched most and your longest streak of days."], desc: "Your own stats in the Profile tab: how long you spent in the Charts, how many drawings you placed and more." },
     { title: "Customizable Image Export", notes: ["Planned. Arrange an image before downloading it: move, resize or leave out its parts."], desc: "Every image export arranged the way you want it." },
     { title: "Tab Dragging & Quick Actions", notes: ["Planned. Long press the top of any window, like the top of a browser tab, and drag it: move windows above or below each other in the Landing Area, or drop one onto a header button for a quick action. Example: drop the Portfolio Manager onto Staking, and Staking opens with what share of your Portfolio you could stake.", "Drop any window onto Data Export, and its image export opens right away."], desc: "Workflow shortcuts: windows you can pick up, reorder and combine." },
     { title: "FOMC + News Calendar", st: "wip", notes: ["Works: FOMC button (off by default, Settings) with a live countdown to the next rate decision and the meeting calendar of this and next year.", "Planned: the market's odds for a cut, a hold or a hike at each meeting, and a News Calendar with the dates that move markets (CPI, jobs report, PCE, GDP, Fed speeches)."], desc: "When the big macro events happen, at a glance." },
