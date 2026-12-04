@@ -1,22 +1,21 @@
 {
- "updated": "2026-12-02",
- "snapshots": 21,
+ "updated": "2026-12-03",
+ "snapshots": 22,
  "window": 14,
  "ready": true,
  "coins": {
-  "QRL": 13,
-  "BEAT": 9,
-  "TAG": 5,
-  "CHEEMS": 2,
-  "GUSD": 12,
-  "EVAA": 1,
-  "GALA": 6,
-  "FORM": 10,
-  "SAFE": 5,
-  "DEXE": 3,
-  "NMR": 1,
-  "HOT": 6,
-  "LPT": 1,
-  "2Z": 1
+  "BEAT": 10,
+  "TAG": 6,
+  "CHEEMS": 3,
+  "GUSD": 13,
+  "GALA": 7,
+  "SAFE": 6,
+  "DEXE": 4,
+  "FORM": 11,
+  "NMR": 2,
+  "HOT": 7,
+  "LPT": 2,
+  "ELG": 1,
+  "2Z": 2
  }
 }
