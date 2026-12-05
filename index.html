@@ -8871,6 +8871,7 @@
     } else { g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "center"; g.fillText(o.empty || "Loading the chart…", W / 2, cy + chH / 2 + 10); }
   }
   var tokShots = {};
+  var tokLast = {}; /* the last chart per width: shown while the next timeframe renders, so nothing jumps */
   function tokShot(o, w) { /* the tab's chart block (o.html) drawn once by html2canvas at width w: the export shows the same UI as the tab */
     var key = o.shotKey + "|" + w, s0 = tokShots[key]; if (s0) return s0.cv || null; tokShots[key] = {};
     var x = document.createElement("div"); x.className = "pinned-card chart-container tok-shot " + (o.shotCls || ""); x.style.cssText = "position:fixed;left:-10000px;top:0;width:" + w + "px;margin:0;box-sizing:border-box"; x.innerHTML = o.html; document.body.appendChild(x);
@@ -8879,11 +8880,11 @@
     [].forEach.call(x.querySelectorAll("svg[viewBox]"), function (sv) { /* html2canvas ignores non-scaling strokes: give the lines the width they have on screen */
       var vb = sv.viewBox.baseVal, rc = sv.getBoundingClientRect(); if (!vb || !vb.width || !rc.width) return; var sc = (rc.width / vb.width + rc.height / vb.height) / 2;
       [].forEach.call(sv.querySelectorAll("*"), function (n) { if (n.getAttribute("vector-effect") !== "non-scaling-stroke" && getComputedStyle(n).vectorEffect !== "non-scaling-stroke") return; var w = parseFloat(getComputedStyle(n).strokeWidth) || 1; n.setAttribute("stroke-width", w / sc); n.style.strokeWidth = (w / sc) + "px"; n.removeAttribute("vector-effect"); n.style.vectorEffect = "none"; }); });
-    loadH2C().then(function (h2c) { return h2c(x, { backgroundColor: null, scale: 3, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); tokShots[key].cv = cv; }, function () { x.remove(); delete tokShots[key]; });
+    loadH2C().then(function (h2c) { return h2c(x, { backgroundColor: null, scale: 3, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); tokShots[key].cv = cv; tokLast[w] = { cv: cv, t: o.title }; }, function () { x.remove(); delete tokShots[key]; });
     return null;
   }
   function tokFrame(o, th, K) { /* o: { title, tex, big, sub, chg: [text, colour], pts: [{t, v}], col, fmt, dfmt, hiLo, empty, foot }; expWide: the Desktop Format, coin left and chart right */
-    var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, sw0 = wd ? W - P - (P + 320) : W - 2 * P, sh = o.html ? tokShot(o, sw0) : null, shH = sh ? sh.height / sh.width * sw0 : 0;
+    var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, sw0 = wd ? W - P - (P + 320) : W - 2 * P, sh = o.html ? tokShot(o, sw0) || (tokLast[sw0] && tokLast[sw0].t === o.title ? tokLast[sw0].cv : null) : null, shH = sh ? sh.height / sh.width * sw0 : 0;
     var H = wd ? Math.max(400, 70 + shH + 50) : 66 + CS + (o.big ? 84 : 20) + (o.html ? (sh ? shH : 160) + 10 : 160) + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
