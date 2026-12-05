@@ -8340,7 +8340,7 @@
       '<span class="pf-sh-mode">' + (cen ? "Censored" : "Uncensored") + '</span>' +
       '<button class="chart-close-btn" type="button" data-tx="shclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="pf-sh-note">' + (cen ? (plan ? "Censored: the end date and the amount of each buy are hidden. How often and since when stay." : "Censored: the amount and the value are hidden. Date, time and price stay.") : "Uncensored: shows your amounts and values.") + ' Addresses, hash, wallet and note are never shown.</div>' +
-      '<div class="pf-sh-img tx-shimg"><div class="tx-cards">' + txShareMs.map(function (m, i) { return txCardHtml(m, i, many); }).join("") + '</div></div><div class="pf-sh-foot tx-shft">' + add + '<span class="tx-shr"><button class="gear" type="button" data-tx="shcp">Copy Image</button><button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button></span></div></div>';
+      '<div class="pf-sh-img tx-shimg"><div class="tx-cards">' + txShareMs.map(function (m, i) { return txCardHtml(m, i, many); }).join("") + '</div></div><div class="pf-sh-foot tx-shft">' + add + '<span class="tx-shr"><button class="gear" type="button" data-tx="gif">Export as GIF</button><button class="gear" type="button" data-tx="shcp">Copy Image</button><button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button></span></div></div>';
     ov.hidden = false; if (txDot) txDot.stop();
     var ds = [].map.call(ov.querySelectorAll(".tx-dots"), function (cv, i) { return txDotCoin(cv, txShareMs[i].c); });
     txDot = { stop: function () { ds.forEach(function (d) { d.stop(); }); } };
@@ -8355,8 +8355,8 @@
       if (cs.length === 1) return cs[0]; var G = 40, w = cs.reduce(function (s, c) { return s + c.width; }, 0) + G * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; }));
       var o = document.createElement("canvas"); o.width = w; o.height = h; var g = o.getContext("2d"), x = 0; cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + G; }); return o; });
   }
-  function txCardCanvas(m, dots) {
-    var K = 2, W = 400, P = 22, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
+  function txCardCanvas(m, dots, K) {
+    K = K || 2; var W = 400, P = 22, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
     var cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K; var g = cv.getContext("2d"); g.scale(K, K);
     var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif", SER = "'Iowan Old Style', Palatino, Georgia, serif";
     return txLogoImg("#e8e2da").then(function (lg) {
@@ -8377,6 +8377,7 @@
     if (!t.closest("#tx-share-m") && !t.closest("[data-txa=share],[data-txp=share]")) txShareMenuClose();
     var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(t)) return;
     if (t.closest('[data-tx="shadd"]')) { txShareRender(true); return; }
+    var gb = t.closest('[data-tx="gif"]'); if (gb) { txShareGif(gb); return; }
     var rm = t.closest("[data-txrm]"); if (rm) { txShareMs.splice(+rm.dataset.txrm, 1); txShareRender(); return; }
     var name = "coinatlas-" + String(txShareM.c.symbol).toLowerCase() + (txShareM.cenBig === 0 ? "-plan" : "") + (txShareCen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".png";
     if (t.closest('[data-tx="png"]')) txShareCanvas().then(function (cv) { if (!cv) return; var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = name; document.body.appendChild(a); a.click(); a.remove(); });
@@ -8387,6 +8388,59 @@
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; txShareMenuClose(); var sh = document.getElementById("tx-sh"); if (sh && !sh.hidden) { sh.hidden = true; if (txDot) txDot.stop(); } });
   window.addEventListener("scroll", txShareMenuClose, true);
 
+
+
+  /* ---- Export as GIF: the card with its coin swaying, one seamless loop ---- */
+  function txGifEncode(frames, w, h, delay) { /* frames: RGBA arrays. One palette for all: the 255 most used colours (4 bits a channel), index 0 is see-through */
+    var cnt = new Uint32Array(4096), f, i, p;
+    for (f = 0; f < frames.length; f += 3) { p = frames[f]; for (i = 0; i < p.length; i += 16) if (p[i + 3] > 127) cnt[(p[i] >> 4) << 8 | (p[i + 1] >> 4) << 4 | p[i + 2] >> 4]++; }
+    var bins = []; for (i = 0; i < 4096; i++) if (cnt[i]) bins.push(i); bins.sort(function (a, b) { return cnt[b] - cnt[a]; }); bins = bins.slice(0, 255);
+    var pal = [[0, 0, 0]].concat(bins.map(function (b) { return [(b >> 8) * 17, (b >> 4 & 15) * 17, (b & 15) * 17]; })), map = new Int16Array(4096).fill(-1);
+    var near = function (k) { if (map[k] >= 0) return map[k]; var r = (k >> 8) * 17, g = (k >> 4 & 15) * 17, b = (k & 15) * 17, best = 1, bd = 1e9;
+      for (var j = 1; j < pal.length; j++) { var dr = pal[j][0] - r, dg = pal[j][1] - g, db = pal[j][2] - b, dd = dr * dr * 3 + dg * dg * 4 + db * db * 2; if (dd < bd) { bd = dd; best = j; } } return (map[k] = best); };
+    var out = [], put = function () { for (var a = 0; a < arguments.length; a++) out.push(arguments[a]); }, u16 = function (v) { put(v & 255, v >> 8 & 255); };
+    "GIF89a".split("").forEach(function (ch) { put(ch.charCodeAt(0)); }); u16(w); u16(h); put(0xF7, 0, 0);
+    for (i = 0; i < 256; i++) { var c = pal[i] || [0, 0, 0]; put(c[0], c[1], c[2]); }
+    put(0x21, 0xFF, 11); "NETSCAPE2.0".split("").forEach(function (ch) { put(ch.charCodeAt(0)); }); put(3, 1, 0, 0, 0); /* loop forever */
+    frames.forEach(function (p) {
+      put(0x21, 0xF9, 4, 0x09); u16(delay); put(0, 0); /* clear to see-through after each frame, index 0 is see-through */
+      put(0x2C); u16(0); u16(0); u16(w); u16(h); put(0);
+      var idx = new Uint8Array(w * h); for (var q = 0, o = 0; q < idx.length; q++, o += 4) idx[q] = p[o + 3] > 127 ? near((p[o] >> 4) << 8 | (p[o + 1] >> 4) << 4 | p[o + 2] >> 4) : 0;
+      /* LZW, 8 bit */
+      put(8); var buf = [], acc = 0, nb = 0, size = 9, clear = 256, eoi = 257, next = 258, dict = new Map();
+      var emit = function (code) { acc |= code << nb; nb += size; while (nb >= 8) { buf.push(acc & 255); acc >>= 8; nb -= 8; } };
+      emit(clear); var cur = idx[0];
+      for (var z = 1; z < idx.length; z++) { var k = idx[z], key = cur * 256 + k, hit = dict.get(key);
+        if (hit !== undefined) { cur = hit; continue; }
+        emit(cur); if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; } else { emit(clear); dict.clear(); next = 258; size = 9; }
+        cur = k; }
+      emit(cur); emit(eoi); if (nb > 0) buf.push(acc & 255);
+      for (var s0 = 0; s0 < buf.length; s0 += 255) { var n = Math.min(255, buf.length - s0); put(n); for (var y = 0; y < n; y++) out.push(buf[s0 + y]); }
+      put(0);
+    });
+    put(0x3B);
+    return new Blob([new Uint8Array(out)], { type: "image/gif" });
+  }
+  function txShareGif(btn) {
+    if (btn.disabled) return; btn.disabled = true; var label = btn.textContent; btn.textContent = "Making GIF…";
+    var ms = txShareMs.slice(), N = 40, K = 1.25, frames = [], W = 0, H = 0;
+    Promise.all(ms.map(function (m) { return txCoinLoad(m.c); })).then(function (texs) {
+      return new Promise(function (done) {
+        (function step(i) {
+          if (i >= N) return done();
+          var th = i / N * Math.PI * 2, ay = TX_POSE[0] + Math.sin(th) * 0.08, ax = TX_POSE[1] + Math.sin(th + 1) * 0.05; /* one full sway: the last frame meets the first */
+          Promise.all(ms.map(function (m, k) { var d = document.createElement("canvas"); d.width = d.height = Math.round(356 * K); txDrawCoin(d.getContext("2d"), d.width, 56, texs[k], ay, ax); return txCardCanvas(m, d, K); })).then(function (cs) {
+            var G = Math.round(24 * K), w = cs.reduce(function (s, c) { return s + c.width; }, 0) + G * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; }));
+            var o = document.createElement("canvas"); o.width = W = w; o.height = H = h; var g = o.getContext("2d"), x = 0; cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + G; });
+            frames.push(g.getImageData(0, 0, w, h).data); btn.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0);
+          });
+        })(0);
+      });
+    }).then(function () {
+      var blob = txGifEncode(frames, W, H, 8), a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "coinatlas-" + ms.map(function (m) { return String(m.c.symbol).toLowerCase(); }).join("-") + (txShareCen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".gif"; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = label; });
+  }
 
   /* ---- Share Individual Coins: the coins you pick, each as a small dot coin with its name, amount and value written in dots ---- */
   var pfCoinsSel = null, pfCoinsUrl = "", pfCoinsId = 0;
