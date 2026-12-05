@@ -4416,10 +4416,10 @@
   }
   function chnTile(x) {
     var on = chnWatch.indexOf(x.id) > -1, live = chAsset && chAsset.id === x.id;
-    return '<div class="csn-tile' + (live ? ' live' : '') + '" data-ch="' + esc(x.id) + '" role="button" tabindex="0">' +
+    return '<div class="csn-tile' + (live ? ' live' : '') + '" data-ch="' + esc(x.id) + '" role="button" tabindex="0" title="' + esc(x.name) + '">' +
       '<span class="csn-rk">' + (x.rank ? "No. " + x.rank : esc(x.sub || x.ex || x.g || "")) + '</span>' +
       '<button type="button" class="csn-star' + (on ? ' on' : '') + '" data-star="' + esc(x.id) + '" aria-label="' + (on ? "Remove from the watchlist" : "Add to a watchlist section") + '" title="' + (on ? "Remove from the watchlist" : "Add to a watchlist section") + '">' + (on ? "−" : "+") + '</button>' +
-      '<div class="csn-tt">' + chnIcon(x) + '<b>' + esc(x.label || x.id) + '</b></div><span class="csn-nm">' + esc(x.name) + '</span><span class="csn-ex">' + esc(x.ex || x.g || "") + ' · ' + x.tf[0] + (x.tf.length > 1 ? '–' + x.tf[x.tf.length - 1] : '') + '</span></div>';
+      '<div class="csn-tt">' + chnIcon(x) + '<b>' + esc(x.label || x.id) + '</b></div><span class="csn-ex">' + esc(x.ex || x.g || "") + '</span></div>'; /* clean: symbol and source; the full name is in the tooltip and found by the search */
   }
   function chnItems(sec) {
     if (sec === "fut") sec = chnFutEx;
