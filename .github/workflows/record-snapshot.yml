@@ -74,6 +74,11 @@ jobs:
         if: steps.due.outputs.run == 'true'
         continue-on-error: true
         run: node scripts/record-fred.mjs
+      # Daily candles of CME futures and commodities for the Charts screen; a failure here never stops the snapshot.
+      - name: Record markets
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        run: node scripts/record-markets.mjs
       - name: Commit
         if: steps.due.outputs.run == 'true'
         run: |

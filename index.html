@@ -637,6 +637,69 @@
   .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
   .cs-card { display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: var(--fg); background: var(--pop); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: transform .12s ease, border-color .12s ease; } .cs-card:hover { transform: translateY(-1px); border-color: #555; }
   .cs-card b { font-size: 13px; } .cs-name { font-size: 12px; font-weight: 600; } .cs-desc { font-size: 11px; line-height: 1.45; color: var(--muted); } .cs-tfl { font-size: 10px; color: #6b7280; margin-top: 2px; }
+  /* Charts · New: the old atlas look. Sepia paper and ink, a brass accent, serif titles and fine double rules, quiet and easy on the eyes */
+  .cs-mode { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .cs-mode button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; } .cs-mode button.on { color: #111; background: var(--fg); }
+  .cs-wl { display: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; height: 30px; padding: 0 10px; cursor: pointer; }
+  #chart-screen.atlas { --ink: #e9dfc8; --ink2: #a8987a; --brass: #c9a45c; --paper: #1b1813; --paper2: #231f18; --rule: #3b3326; background: var(--paper); }
+  #chart-screen.atlas .cs-bar { background: linear-gradient(#211d16, #1b1813); border-bottom: 3px double var(--rule); }
+  #chart-screen.atlas .cs-title { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 17px; font-weight: 600; letter-spacing: .04em; color: var(--brass); }
+  #chart-screen.atlas .cs-mode { border-color: var(--rule); } #chart-screen.atlas .cs-mode button.on { color: var(--paper); background: var(--brass); }
+  #chart-screen.atlas .cs-asset { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 14px; letter-spacing: .02em; color: var(--ink); background: var(--paper2); border-color: var(--rule); }
+  #chart-screen.atlas .cs-tfs button { color: var(--ink2); } #chart-screen.atlas .cs-tfs button.active { color: var(--paper); background: var(--brass); } #chart-screen.atlas .cs-info { color: var(--ink2); font-style: italic; }
+  #chart-screen.atlas .cs-wl { display: inline-block; } #chart-screen.atlas .cs-wl, #chart-screen.atlas .cs-land, #chart-screen.atlas .cs-gear, #chart-screen.atlas .cs-close { color: var(--ink2); border-color: var(--rule); } #chart-screen.atlas .cs-wl.on { color: var(--brass); border-color: var(--brass); }
+  #chart-screen.atlas .cs-tools { border-right-color: var(--rule); background: var(--paper); } #chart-screen.atlas .cs-tools button { color: var(--ink2); } #chart-screen.atlas .cs-tools button.on { color: var(--paper); background: var(--brass); }
+  #chart-screen.side .cs-chart { right: var(--sidew, 236px); }
+  .cs-side { position: absolute; top: 0; right: 0; bottom: 0; width: var(--sidew, 236px); overflow-y: auto; background: var(--paper2, #1e1e1e); border-left: 3px double var(--rule, #333); padding: 10px 8px; box-sizing: border-box; } .cs-side[hidden] { display: none; }
+  .csn-sh { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); padding: 2px 6px 8px; border-bottom: 1px solid var(--rule); margin-bottom: 6px; } .csn-sh span { float: right; color: var(--ink2); letter-spacing: 0; }
+  .csn-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; cursor: pointer; color: var(--ink); } .csn-row:hover { background: #2b261d; } .csn-row.live { background: #302a1f; box-shadow: inset 2px 0 0 var(--brass); }
+  .csn-row b { display: block; font-size: 12px; } .csn-row small { display: block; font-size: 10px; color: var(--ink2); } .csn-px { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; } .csn-px .up { color: #7fb069; } .csn-px .dn { color: #d9725e; }
+  .csn-row button { position: absolute; right: 2px; top: 2px; display: none; font: inherit; font-size: 10px; color: var(--ink2); background: var(--paper2); border: 0; cursor: pointer; } .csn-row:hover button { display: block; }
+  .csn-add { width: 100%; margin-top: 8px; font: inherit; font-size: 12px; color: var(--ink2); background: transparent; border: 1px dashed var(--rule); border-radius: 6px; padding: 7px; cursor: pointer; } .csn-add:hover { color: var(--brass); border-color: var(--brass); }
+  #chart-screen.atlas .cs-pick { background: rgba(22, 19, 14, .9); }
+  .csn-in { max-width: 1180px; margin: 0 auto; padding: 22px 18px 40px; color: var(--ink); }
+  .csn-h { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; } .csn-h b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: .08em; color: var(--brass); white-space: nowrap; } .csn-rule { flex: 1; height: 4px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .csn-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 12px; } .csn-nav button { font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; } .csn-nav button:hover { color: var(--ink); border-color: var(--rule); } .csn-nav button.on { color: var(--paper); background: var(--brass); } .csn-nav i { font-style: normal; opacity: .7; font-size: 11px; }
+  .csn-search { display: block; width: 100%; max-width: 420px; margin: 0 auto 14px; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--ink); background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; outline: none; } .csn-search:focus { border-color: var(--brass); }
+  .csn-note { text-align: center; font-size: 12px; font-style: italic; color: var(--ink2); margin: 0 auto 14px; max-width: 640px; line-height: 1.5; }
+  .csn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+  .csn-tile { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 9px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; transition: border-color .12s, transform .12s; } .csn-tile:hover { border-color: var(--brass); transform: translateY(-1px); } .csn-tile.live { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .csn-tile b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; letter-spacing: .02em; } .csn-nm { font-size: 11px; color: var(--ink); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .csn-ex, .csn-rk { font-size: 10px; color: var(--ink2); letter-spacing: .04em; } .csn-rk { text-transform: uppercase; }
+  .csn-star { position: absolute; top: 5px; right: 6px; font-size: 15px; line-height: 1; color: var(--ink2); background: transparent; border: 0; cursor: pointer; padding: 2px; } .csn-star:hover, .csn-star.on { color: var(--brass); }
+  .csn-nav button.wl { margin: 0 10px; border-color: var(--rule); } .csn-nav button.wl.on { border-color: var(--brass); }
+  .csn-gh { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--rule); } .csn-gh span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; letter-spacing: .06em; color: var(--brass); } .csn-gh i { font-style: normal; font-size: 11px; color: var(--ink2); }
+  .csn-gt { margin-left: auto; display: flex; gap: 6px; } .csn-gt button { font: inherit; font-size: 11px; color: var(--ink2); background: transparent; border: 0; cursor: pointer; padding: 0; } .csn-gt button:hover { color: var(--brass); }
+  .csn-empty { font-size: 12px; font-style: italic; color: var(--ink2); padding: 6px 2px; } .csn-gnew { margin-top: 16px; }
+  .csn-star { font-size: 16px; font-weight: 600; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; padding: 0; } .csn-star:hover { background: #2f291e; }
+  .csn-menu { position: fixed; z-index: 230; width: 220px; padding: 6px 0; background: #231f18; border: 1px solid #3b3326; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.5); color: #e9dfc8; } .csn-menu[hidden] { display: none; }
+  .csn-mh { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #a8987a; padding: 4px 12px 6px; } .csn-menu hr { border: 0; border-top: 1px solid #3b3326; margin: 5px 0; }
+  .csn-menu button { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: inherit; background: transparent; border: 0; padding: 7px 12px; cursor: pointer; text-align: left; } .csn-menu button:hover { background: #302a1f; } .csn-menu button span { width: 14px; color: #c9a45c; }
+  .csn-sg { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); padding: 10px 8px 3px; }
+  .csn-drag { position: absolute; left: -3px; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 2; } .csn-drag:hover, body.csn-resizing .csn-drag { background: linear-gradient(90deg, transparent 2px, var(--brass) 2px, var(--brass) 4px, transparent 4px); } body.csn-resizing { cursor: col-resize; user-select: none; } body.csn-resizing #cs-chart { pointer-events: none; }
+  .csn-lg { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; } .csn-lg .logo { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; margin: 0; } .csn-lg .csn-ic, .csn-lg .logo.ph { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 8px; font-weight: 700; letter-spacing: 0; color: var(--paper, #111); background: var(--brass, #c9a45c); font-family: inherit; }
+  .csn-tt { display: flex; align-items: center; gap: 8px; margin: 2px 0 1px; } .csn-row { justify-content: flex-start; } .csn-rn { flex: 1; min-width: 0; } .csn-rn b, .csn-rn small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .csn-star.on { color: var(--ink2); } .csn-star.on:hover { color: #d9725e; }
+  .csn-sub { display: flex; justify-content: center; gap: 4px; margin: -4px 0 12px; } .csn-sub button { font: inherit; font-size: 12px; color: var(--ink2); background: var(--paper2); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 12px; cursor: pointer; } .csn-sub button.on { color: var(--brass); border-color: var(--brass); }
+  .csn-bar { position: relative; display: flex; gap: 8px; max-width: 560px; margin: 0 auto 18px; } .csn-bar .csn-sw { flex: 1; width: auto; } .csn-bar .csn-search { width: 100%; max-width: none; margin: 0; padding-right: 40px; } .csn-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+  #chart-screen.atlas .csn-sw .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); } #chart-screen.atlas .csn-sw .q-clear { color: var(--ink2); } #chart-screen.atlas .csn-sw .q-clear:hover { color: var(--brass); background: transparent; }
+  .csn-fbtn { position: relative; flex: none; width: 40px; display: grid; place-items: center; color: var(--ink2); background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; } .csn-fbtn:hover, .csn-fbtn.on { color: var(--brass); border-color: var(--brass); }
+  .csn-fbtn i { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--brass); color: var(--paper); font-style: normal; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; } .csn-fbtn i:empty { display: none; }
+  .csn-fpop { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 240px; padding: 8px 0; background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.5); } .csn-fpop[hidden] { display: none; }
+  .csn-fs { padding: 2px 0 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; } .csn-ft { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); padding: 4px 14px; }
+  .csn-fpop button[data-flt] { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 0; padding: 6px 14px; cursor: pointer; text-align: left; } .csn-fpop button[data-flt]:hover { background: #2b261d; } .csn-fpop button[data-flt].on { color: var(--ink); } .csn-fpop button span { width: 14px; color: var(--brass); }
+  .csn-ff { display: flex; justify-content: flex-end; padding: 6px 12px 2px; } .csn-fclear { font: inherit; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; } .csn-fclear:hover { color: var(--ink); border-color: var(--brass); } /* the Clear Filters button of the home screen */
+  .csn-cat { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 3px double var(--rule); } .csn-cat span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 19px; letter-spacing: .05em; color: var(--ink); } .csn-cat i { font-style: normal; font-size: 12px; color: var(--ink2); }
+  .csn-res > .csn-cat:first-child { margin-top: 4px; } .csn-cat + .csn-grid { margin-top: 10px; }
+  .cs-scope { display: flex; gap: 4px; padding: 3px; margin: 4px 0 6px; border: 1px solid #4a3d33; border-radius: 8px; } .cs-scope button { flex: 1; font: inherit; font-size: 12px; color: #b9aea2; background: transparent; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-scope button.on { color: #1f1915; background: #e8e2da; } .cs-scope button:disabled { opacity: .4; cursor: default; }
+  #chart-screen .cs-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; } .cs-bl, .cs-br { display: flex; align-items: center; gap: 10px; min-width: 0; } .cs-br { justify-content: flex-end; } .cs-br .cs-info { margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #chart-screen .cs-asset.search { position: relative; display: flex; align-items: center; gap: 8px; width: 340px; max-width: 34vw; height: 34px; padding: 0 40px 0 12px; font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); cursor: text; } /* looks like the search field of the home screen */
+  #chart-screen .cs-asset svg { flex: none; color: var(--muted); } .cs-al { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #chart-screen.picking .cs-asset { visibility: hidden; }
+  #chart-screen.atlas .cs-asset.search { font-family: inherit; font-size: 14px; color: var(--ink); background: var(--paper2); border-color: var(--rule); } #chart-screen.atlas .cs-asset.search:hover { border-color: var(--brass); } #chart-screen.atlas .cs-asset .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); }
+  @media (max-width: 900px) { #chart-screen .cs-bar { grid-template-columns: 1fr; } .cs-br { justify-content: flex-start; flex-wrap: wrap; } #chart-screen .cs-asset.search { width: 100%; max-width: none; } }
+  .cs-mode[hidden] { display: none !important; }
+  body.no-chart-logos .csn-lg { display: none; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
+  .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
+  body.no-chart-logos .cs-side.slim .csn-rn { display: block; } body.no-chart-logos .cs-side.slim .csn-rn small { display: none; }
+  .csn-lg .csn-ic { font-size: 7px !important; letter-spacing: -.02em !important; overflow: hidden; }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
   tr.ago-none td { color: #4b5563 !important; } tr.ago-none img { filter: grayscale(1); opacity: .35; } tr.ago-none td:nth-child(3) { font-size: 11px; white-space: normal; }
   .rt-pyc.ph-btc { background-image: linear-gradient(rgba(59,130,246,.07), rgba(59,130,246,.07)); } .rt-pyc.ph-eth { background-image: linear-gradient(rgba(247,147,26,.07), rgba(247,147,26,.07)); }
@@ -1269,11 +1332,13 @@
               <div class="section-title">Customization</div>
               <div class="cust-tiles" id="cust-tiles">
                 <button type="button" class="cust-tile" data-sub="list"><i class="cust-sw" style="background: linear-gradient(135deg, #2a2a28, #3a3a36)"></i><b>Asset List</b><span data-sum="list"></span></button>
+                <button type="button" class="cust-tile" data-sub="charts"><i class="cust-sw" style="background: linear-gradient(135deg, #1b1813, #c9a45c)"></i><b>Charts</b><span data-sum="charts"></span></button>
                 <button type="button" class="cust-tile" data-sub="sq"><i class="cust-sw" style="background: linear-gradient(135deg, #22c55e, #ef4444)"></i><b>Sentiment Squares</b><span data-sum="sq"></span></button>
                 <button type="button" class="cust-tile" data-sub="pf"><i class="cust-sw" style="background: linear-gradient(135deg, #34d399, #f5c451)"></i><b>Portfolio Tint</b><span data-sum="pf"></span></button>
                 <button type="button" class="cust-tile" data-sub="tt"><i class="cust-sw" style="background: linear-gradient(135deg, #a47148, #facc15)"></i><b>Time Travel</b><span data-sum="tt"></span></button>
               </div>
-              <div class="sub-pane" data-pane="list" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Asset List</div><div class="set-note">Nothing to customize here yet. More ways to customize the Asset List are on the Roadmap.</div></div>
+              <div class="sub-pane" data-pane="list" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Asset List</div><div class="grp"><span class="lbl">Show Asset Logo</span><button class="toggle" type="button" id="logo-list-toggle" role="switch" aria-checked="true" aria-label="Show the logos in the Asset List"><span></span></button></div><div class="set-note">Off: only the names, without logos. More ways to customize the Asset List are on the Roadmap.</div></div>
+              <div class="sub-pane" data-pane="charts" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Charts</div><div class="grp"><span class="lbl">Show Asset Logo</span><button class="toggle" type="button" id="logo-charts-toggle" role="switch" aria-checked="true" aria-label="Show the logos in the Charts"><span></span></button></div><div class="set-note">Off: the tiles and the watchlist of the Charts show only text.</div></div>
               <div class="sub-pane" data-pane="sq" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Sentiment Squares</div>
                 <div class="grp"><span class="lbl">Squares from +50%</span><select id="sq-fx" aria-label="Skin for coins up 50% or more in the Sentiment Squares"><option value="off">Off</option><option value="gold">Gold</option><option value="silver">Silver</option><option value="diamond">Diamond</option><option value="emerald">Emerald</option><option value="ruby">Ruby</option><option value="sapphire">Sapphire</option></select></div>
                 <div class="set-note">Coins up 50% or more in the Sentiment Squares get this skin: a flowing shine with a slight pulse.</div>
@@ -1426,7 +1491,7 @@
     "base": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230052FF'/%3E%3Ccircle cx='12' cy='12' r='7' fill='%23fff'/%3E%3Crect x='4' y='10.8' width='9' height='2.4' fill='%230052FF'/%3E%3C/svg%3E",
     "avalanche": "https://assets.coingecko.com/coins/images/12559/large/Avalanche_Circle_RedWhite_Trans.png",
     "tron": "https://assets.coingecko.com/coins/images/1094/large/tron-logo.png",
-    "bitcoin": "https://assets.coingecko.com/coins/images/1/large/bitcoin.png"
+    "bitcoin": "https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/BTC.png"
   };
   
   var NATIVE_MAP = {
@@ -1497,6 +1562,7 @@
 
   function iconChain(c) { /* live logo first, then the PNG the daily snapshot job stored in the repository, then public icon sets */
     var s = encodeURIComponent(c.symbol.toLowerCase()), S = String(c.symbol).toUpperCase(), ch = [];
+    if (S === "BTC") ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/BTC.png"); /* Bitcoin always with its original logo, saved in the repository */
     if (c.image) ch.push(c.image);
     if (/^[A-Z0-9]{1,15}$/.test(S)) ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png");
     if (c.paprika_id) ch.push("https://static.coinpaprika.com/coin/" + encodeURIComponent(c.paprika_id) + "/logo.png");
@@ -2443,6 +2509,8 @@
     }
     c.socials = j.links || {};
     c.whitepaper = (j.links && j.links.whitepaper) || null;
+    if (String(c.symbol).toUpperCase() === "BTC") { /* Bitcoin: the English site and the original whitepaper, not a copy and not a translated page */
+      c.socials = Object.assign({}, c.socials, { homepage: ["https://bitcoin.org/en/"] }); c.whitepaper = "https://bitcoin.org/bitcoin.pdf"; }
     var ct = {}, pl = j.platforms || {};
     Object.keys(pl).forEach(function (k) { if (k && pl[k]) ct[k] = pl[k]; });
     if (!Object.keys(ct).length && j.detail_platforms) Object.keys(j.detail_platforms).forEach(function (k) { var a = j.detail_platforms[k].contract_address; if (k && a) ct[k] = a; });
@@ -3145,24 +3213,59 @@
   var CH_ASSETS = [
     { g: "Bitget", id: "BTCUSDT.P", name: "Bitcoin Perpetual", d: "Bitcoin against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "BTCUSDT", tf: CH_ALL },
     { g: "Bitget", id: "ETHUSDT.P", name: "Ethereum Perpetual", d: "Ethereum against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "ETHUSDT", tf: CH_ALL },
-    { g: "Bitget", id: "BTCETH", name: "Bitcoin vs Ethereum", d: "How many ETH one Bitcoin buys, from Bitget's ETH/BTC market turned around. The same Ratio as the BTC|ETH Ratio tab.", src: "inv", sym: "ETHBTC", tf: CH_ALL },
+    { g: "Bitget", id: "BTCETH", sub: "Ratios", name: "Bitcoin vs Ethereum", d: "How many ETH one Bitcoin buys, from Bitget's ETH/BTC market turned around. The same Ratio as the BTC|ETH Ratio tab.", src: "inv", sym: "ETHBTC", tf: CH_ALL },
     { g: "Alts", id: "TRXUSDT.P", name: "Tron Perpetual", d: "Tron against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "TRXUSDT", tf: CH_ALL },
     { g: "Alts", id: "POLUSDT.P", name: "Polygon Perpetual", d: "Polygon (POL) against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "POLUSDT", tf: CH_ALL },
     { g: "Alts", id: "RENDERUSDT.P", name: "Render Perpetual", d: "Render against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "RENDERUSDT", tf: CH_ALL },
     { g: "Alts", id: "SANDUSDT.P", name: "The Sandbox Perpetual", d: "The Sandbox (SAND) against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "SANDUSDT", tf: CH_ALL },
-    { g: "CoinAtlas Currency Pairs", id: "BTCUSD", name: "Bitcoin / U.S. Dollar", d: "Bitcoin in US dollars from Bitstamp, since 2018 (Binance BTC/USDT if Bitstamp does not answer). The base of the two pairs next to it.", src: "fiat", cur: "USD", tf: CH_ALL },
-    { g: "CoinAtlas Currency Pairs", id: "BTCEUR", name: "Bitcoin / Euro", d: "Calculated by CoinAtlas: BTCUSD times the euro rate of the European Central Bank of the same day.", src: "fiat", cur: "EUR", tf: CH_ALL },
-    { g: "CoinAtlas Currency Pairs", id: "BTCCHF", name: "Bitcoin / Swiss Franc", d: "Calculated by CoinAtlas: BTCUSD times the Swiss franc rate of the European Central Bank of the same day.", src: "fiat", cur: "CHF", tf: CH_ALL },
-    { g: "CoinAtlas", id: "TOTAL200", name: "Top 200 Market Cap", d: "House-made: the market cap of the top 200 coins added up, in US dollars, recorded by CoinAtlas once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", k: 2, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "BTC.D", name: "Bitcoin Dominance", d: "House-made: Bitcoin's share of the top 200 market cap, in %, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", k: 0, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "CoinAtlas", id: "USDT.D", name: "Tether Dominance", d: "House-made: Tether's share of the top 200 market cap, in %, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", k: 5, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "Economy", id: "WALCL", name: "Fed Balance Sheet", d: "Total assets of the US Federal Reserve, in US dollars. The Fed publishes it once a week (FRED, series WALCL).", src: "fred", scale: 1e6, unit: "$", tf: CH_WEEK }
+    { g: "CoinAtlas Currency Pairs", id: "BTCUSD", sub: "Bitcoin in Currencies", name: "Bitcoin / U.S. Dollar", d: "Bitcoin in US dollars from Bitstamp, since 2018 (Binance BTC/USDT if Bitstamp does not answer). The base of the two pairs next to it.", src: "fiat", cur: "USD", tf: CH_ALL },
+    { g: "CoinAtlas Currency Pairs", id: "BTCEUR", sub: "Bitcoin in Currencies", name: "Bitcoin / Euro", d: "Calculated by CoinAtlas: BTCUSD times the euro rate of the European Central Bank of the same day.", src: "fiat", cur: "EUR", tf: CH_ALL },
+    { g: "CoinAtlas Currency Pairs", id: "BTCCHF", sub: "Bitcoin in Currencies", name: "Bitcoin / Swiss Franc", d: "Calculated by CoinAtlas: BTCUSD times the Swiss franc rate of the European Central Bank of the same day.", src: "fiat", cur: "CHF", tf: CH_ALL },
+    { g: "CoinAtlas", id: "TOTAL200", col: "#0f8a55", sub: "Market Cap & Dominance", name: "Top 200 Market Cap", d: "House-made: the market cap of the top 200 coins added up, in US dollars, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[2]; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "BTC.D", col: "#f7931a", sub: "Market Cap & Dominance", name: "Bitcoin Dominance", d: "House-made: Bitcoin's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[0]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "USDT", col: "#2dd4bf", sub: "Stablecoins", name: "Tether Market Cap", d: "House-made: the market cap of Tether (USDT), in US dollars: its share of the top 200 times TOTAL200. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5] == null ? null : r[2] * r[5] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "USDT.D", col: "#2dd4bf", sub: "Stablecoins", name: "Tether Dominance", d: "House-made: Tether's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "STABLECOINS", col: "#60a5fa", sub: "Stablecoins", name: "Stablecoins Market Cap", d: "House-made: the market caps of every stablecoin in the top 200 added up, in US dollars. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6] == null ? null : r[2] * r[6] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "STABLECOINS.D", col: "#60a5fa", sub: "Stablecoins", name: "Stablecoin Dominance", d: "House-made: the share of all stablecoins in the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "WALCL", sub: "Fed & Liquidity", name: "Fed Balance Sheet", d: "Total assets of the US Federal Reserve, in US dollars. The Fed publishes it once a week (FRED, series WALCL).", src: "fred", series: "WALCL", weekly: true, scale: 1e6, unit: "$", tf: CH_WEEK },
+    { g: "Economy", id: "DOLLAR", sub: "Currencies", name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "NASDAQ100", sub: "Stock Markets", name: "Nasdaq 100", d: "The Nasdaq 100 index, daily closes (FRED, NASDAQ100). The index itself, not the NQ1! futures contract.", src: "fred", series: "NASDAQ100", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "SP500", sub: "Stock Markets", name: "S&P 500", d: "The S&P 500 index, daily closes of the last ten years (FRED, SP500).", src: "fred", series: "SP500", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "US10Y", sub: "Interest Rates", name: "US 10 Year Yield", d: "The yield of 10 year US government bonds, in %, daily (FRED, DGS10).", src: "fred", series: "DGS10", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "FEDFUNDS", sub: "Interest Rates", name: "Fed Funds Rate", d: "The interest rate banks lend to each other overnight, steered by the Fed, in %, daily (FRED, DFF).", src: "fred", series: "DFF", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "CPI", sub: "Inflation", name: "US Inflation (CPI)", d: "US consumer prices against the same month a year before, in %, monthly (FRED, CPIAUCSL, turned into the yearly change by CoinAtlas).", src: "fred", series: "CPIYOY", scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "UNRATE", sub: "Jobs", name: "US Unemployment", d: "The US unemployment rate, in %, monthly (FRED, UNRATE).", src: "fred", series: "UNRATE", scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "M2", sub: "Fed & Liquidity", name: "US Money Supply (M2)", d: "The amount of US dollars in cash, accounts and savings, monthly (FRED, M2SL, billions turned into dollars).", src: "fred", series: "M2SL", scale: 1000000000.0, unit: "$", tf: ["1M"] },
+    { g: "Economy", id: "NETLIQ", sub: "Fed & Liquidity", name: "Net Liquidity", d: "Calculated by CoinAtlas: the Fed balance sheet minus the Treasury General Account minus the Reverse Repo, the money the Fed really leaves in the markets. Weekly.", src: "fred", series: "NETLIQ", weekly: true, scale: 1000000.0, unit: "$", tf: CH_WEEK },
+    { g: "Economy", id: "TGA", sub: "Fed & Liquidity", name: "Treasury General Account", d: "The US government's account at the Fed. When it fills up, it takes money out of the markets. Weekly (FRED, WTREGEN).", src: "fred", series: "WTREGEN", weekly: true, scale: 1000000.0, unit: "$", tf: CH_WEEK },
+    { g: "Economy", id: "RRP", sub: "Fed & Liquidity", name: "Reverse Repo", d: "Money that funds park at the Fed overnight instead of in the markets, daily (FRED, RRPONTSYD).", src: "fred", series: "RRPONTSYD", scale: 1000000000.0, unit: "$", tf: CH_DAY },
+    { g: "Economy", id: "US2Y", sub: "Interest Rates", name: "US 2 Year Yield", d: "The yield of 2 year US government bonds, in %, daily (FRED, DGS2). Follows where the market expects the Fed rate.", src: "fred", series: "DGS2", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "US3M", sub: "Interest Rates", name: "US 3 Month Yield", d: "The yield of 3 month US Treasury bills, in %, daily (FRED, DGS3MO).", src: "fred", series: "DGS3MO", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "CURVE", sub: "Interest Rates", name: "Yield Curve 10Y–2Y", d: "The 10 year yield minus the 2 year yield, in % points, daily (FRED, T10Y2Y). Below zero, the curve is inverted.", src: "fred", series: "T10Y2Y", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "MORTGAGE", sub: "Interest Rates", name: "30 Year Mortgage Rate", d: "The average 30 year fixed mortgage rate in the US, in %, weekly (FRED, MORTGAGE30US).", src: "fred", series: "MORTGAGE30US", weekly: true, scale: 1, unit: "%", tf: CH_WEEK },
+    { g: "Economy", id: "HYSPREAD", sub: "Interest Rates", name: "High Yield Spread", d: "How much more risky company bonds pay than government bonds, in % points, daily (FRED, BAMLH0A0HYM2). Rises when markets get afraid.", src: "fred", series: "BAMLH0A0HYM2", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "BREAKEVEN", sub: "Inflation", name: "10 Year Inflation Expectation", d: "The inflation the bond market expects over the next 10 years, in %, daily (FRED, T10YIE).", src: "fred", series: "T10YIE", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "COREPCE", sub: "Inflation", name: "Core PCE Inflation", d: "The Fed's favourite inflation measure, without food and energy, against the same month a year before, in %, monthly (FRED, PCEPILFE, turned into the yearly change by CoinAtlas).", src: "fred", series: "COREPCEYOY", scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "PAYROLLS", sub: "Jobs", name: "Nonfarm Payrolls", d: "How many jobs the US economy added or lost in the month, in thousands (FRED, PAYEMS, turned into the monthly change by CoinAtlas).", src: "fred", series: "PAYROLLSCHG", scale: 1, unit: null, tf: ["1M"] },
+    { g: "Economy", id: "CLAIMS", sub: "Jobs", name: "Initial Jobless Claims", d: "New claims for unemployment benefits in the US, weekly (FRED, ICSA).", src: "fred", series: "ICSA", weekly: true, scale: 1, unit: null, tf: CH_WEEK },
+    { g: "Economy", id: "SENTIMENT", sub: "Economy", name: "Consumer Sentiment", d: "How the US consumers feel about the economy, University of Michigan, monthly (FRED, UMCSENT).", src: "fred", series: "UMCSENT", scale: 1, unit: null, tf: ["1M"] },
+    { g: "Economy", id: "DJIA", sub: "Stock Markets", name: "Dow Jones", d: "The Dow Jones Industrial Average, daily closes of the last ten years (FRED, DJIA).", src: "fred", series: "DJIA", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "NASDAQ", sub: "Stock Markets", name: "Nasdaq Composite", d: "The Nasdaq Composite index, daily closes (FRED, NASDAQCOM).", src: "fred", series: "NASDAQCOM", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "VIX", sub: "Stock Markets", name: "VIX", d: "The fear index of the stock market: how much the S&P 500 is expected to swing over the next 30 days, daily (FRED, VIXCLS).", src: "fred", series: "VIXCLS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "EURUSD", sub: "Currencies", name: "EUR / USD", d: "The euro in US dollars, daily (FRED, DEXUSEU).", src: "fred", series: "DEXUSEU", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "USDJPY", sub: "Currencies", name: "USD / JPY", d: "The US dollar in Japanese yen, daily (FRED, DEXJPUS).", src: "fred", series: "DEXJPUS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "USDCNY", sub: "Currencies", name: "USD / CNY", d: "The US dollar in Chinese yuan, daily (FRED, DEXCHUS).", src: "fred", series: "DEXCHUS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "OIL", sub: "Commodities", name: "Crude Oil (WTI)", d: "The price of a barrel of West Texas crude oil, in US dollars, daily (FRED, DCOILWTICO).", src: "fred", series: "DCOILWTICO", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "BRENT", sub: "Commodities", name: "Crude Oil (Brent)", d: "The price of a barrel of Brent crude oil, in US dollars, daily (FRED, DCOILBRENTEU).", src: "fred", series: "DCOILBRENTEU", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "NATGAS", sub: "Commodities", name: "Natural Gas", d: "The Henry Hub natural gas price, US dollars per million BTU, daily (FRED, DHHNGSP).", src: "fred", series: "DHHNGSP", scale: 1, unit: null, tf: CH_DAY }
   ];
   var CH_KEY = "coinatlas-chart-tf", chTf = "15m", chAsset = null, chChart = null, chPoll = null, chSeq = 0;
   try { chTf = localStorage.getItem(CH_KEY) || "15m"; } catch (e) {}
   var chScreen = document.createElement("div"); chScreen.id = "chart-screen"; chScreen.hidden = true;
-  chScreen.innerHTML = '<div class="cs-bar"><b class="cs-title">Charts</b><button type="button" class="cs-asset" id="cs-asset">Choose Asset</button><div class="cs-tfs" id="cs-tfs"></div><span class="cs-info" id="cs-info"></span><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div>' +
-    '<div class="cs-body"><div class="cs-tools" id="cs-tools"></div><div class="cs-chart" id="cs-chart"></div><div class="cs-dbar" id="cs-dbar" hidden></div><div class="cs-pick" id="cs-pick"></div></div>';
+  chScreen.innerHTML = '<div class="cs-bar"><div class="cs-bl"><b class="cs-title">Charts</b><div class="cs-mode" id="cs-mode" hidden><button type="button" data-mode="new">New</button></div><div class="cs-tfs" id="cs-tfs"></div></div>' +
+    '<div class="cs-bm"><button type="button" class="cs-asset search" id="cs-asset" title="Search another asset (T)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="cs-al">Choose Asset</span><span class="kbd-hint" aria-hidden="true">T</span></button></div>' +
+    '<div class="cs-br"><span class="cs-info" id="cs-info"></span><button type="button" class="cs-wl" id="cs-wl" title="Show or hide the watchlist">Watchlist</button><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div></div>' +
+    '<div class="cs-body"><div class="cs-tools" id="cs-tools"></div><div class="cs-chart" id="cs-chart"></div><div class="cs-dbar" id="cs-dbar" hidden></div><div class="cs-pick" id="cs-pick"></div><div class="cs-side" id="cs-side" hidden></div></div>';
   document.body.appendChild(chScreen);
   var chEl = { chart: document.getElementById("cs-chart"), pick: document.getElementById("cs-pick"), tfs: document.getElementById("cs-tfs"), info: document.getElementById("cs-info"), asset: document.getElementById("cs-asset") };
   (function () { /* the list to choose from, grouped, every asset with a short description */
@@ -3181,7 +3284,7 @@
   var CH_SPOT = { "1m": ["1min"], "3m": ["3min"], "5m": ["5min"], "15m": ["15min"], "1h": ["1h"], "4h": ["4h"], "1D": ["1Dutc", "1day"], "1W": ["1Wutc", "1week"], "1M": ["1Mutc", "1M"] };
   var CH_BIN = { "1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "1h": "1h", "4h": "4h", "1D": "1d", "1W": "1w", "1M": "1M" };
   function chAgg(list, tf, a) { /* daily or weekly values into weeks (from Monday, UTC) or months */
-    if (tf === "1D" || (tf === "1W" && a.src === "fred")) return list;
+    if (tf === "1D" || (tf === "1W" && a.weekly) || (tf === "1M" && a.tf.length === 1 && a.tf[0] === "1M")) return list;
     var out = [], key = function (t) { var d = new Date(t); return tf === "1M" ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) : t - ((d.getUTCDay() + 6) % 7) * 864e5; };
     list.forEach(function (x) { var k = key(x.timestamp), o = out[out.length - 1]; if (o && o.timestamp === k) { o.high = Math.max(o.high, x.high); o.low = Math.min(o.low, x.low); o.close = x.close; } else out.push({ timestamp: k, open: x.open, high: x.high, low: x.low, close: x.close, volume: 0 }); });
     return out;
@@ -3192,10 +3295,14 @@
     if (a.src === "perp") return chBitget("https://api.bitget.com/api/v2/mix/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&productType=USDT-FUTURES&granularity=GRAN&limit=" + lim + e, CH_PERP[tf]);
     if (a.src === "inv") return chBitget("https://api.bitget.com/api/v2/spot/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&granularity=GRAN&limit=" + lim + e, CH_SPOT[tf]).then(function (l) { return l.map(function (x) { return { timestamp: x.timestamp, open: 1 / x.open, high: 1 / x.low, low: 1 / x.high, close: 1 / x.close, volume: x.volume }; }); });
     if (a.src === "binance") return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + a.sym + "&interval=" + CH_BIN[tf] + "&limit=" + lim + e, 12000).then(chRows);
+    if (a.src === "bperp") return chBinPerp(a, tf, lim, e);
+    if (a.src === "usd") return chUsdSpot(a, tf, end);
+    if (a.src === "mkt") return end ? Promise.resolve([]) : chMkt(a).then(function (l) { return tf === "1D" ? l : chMerge(l, tf, false); });
+    if (a.src === "atlas") return end ? Promise.resolve([]) : chAtlas(a, tf);
     if (a.src === "fiat") return chFiat(a, tf, end);
     if (end) return Promise.resolve([]);
-    if (a.src === "snap") return repoJson("data/dominance.json").then(function (j) { return chAgg(chSteps(Object.keys(j || {}).sort().map(function (k) { var v = j[k][a.k]; return v == null ? null : { timestamp: Date.parse(k + "T00:00:00Z"), open: v * a.scale, high: v * a.scale, low: v * a.scale, close: v * a.scale, volume: 0 }; }).filter(Boolean)), tf, a); });
-    return repoJson("data/fred-walcl.json").catch(function () { return null; }).then(function (j) { /* missing until the first weekly import */ return chAgg(chSteps(((j && j.days) || []).map(function (r) { var v = r[1] * a.scale; return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: v, high: v, low: v, close: v, volume: 0 }; })), tf, a); });
+    if (a.src === "snap") return repoJson("data/dominance.json").then(function (j) { return chAgg(chSteps(Object.keys(j || {}).sort().map(function (k) { var v = a.f ? a.f(j[k]) : j[k][a.k]; return v == null ? null : { timestamp: Date.parse(k + "T00:00:00Z"), open: v * a.scale, high: v * a.scale, low: v * a.scale, close: v * a.scale, volume: 0 }; }).filter(Boolean)), tf, a); });
+    return repoJson(a.series === "WALCL" ? "data/fred-walcl.json" : "data/fred/" + a.series + ".json").catch(function () { return null; }).then(function (j) { /* missing until the first weekly import */ return chAgg(chSteps(((j && j.days) || []).map(function (r) { var v = r[1] * a.scale; return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: v, high: v, low: v, close: v, volume: 0 }; })), tf, a); });
   }
   function chSteps(l) { /* one value per day or week into candles: each one opens at the value before it and closes at its own */
     return l.map(function (x, i) { var o = i ? l[i - 1].close : x.close; return { timestamp: x.timestamp, open: o, high: Math.max(o, x.close), low: Math.min(o, x.close), close: x.close, volume: 0 }; });
@@ -3274,18 +3381,21 @@
   function chPrec(v) { return v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 7; }
   var CH_SKEY = "coinatlas-chart-style", CH_DEF = { bg: "#FFE0B2", gridV: false, gridH: false, gridVc: "#d9c3a0", gridHc: "#d9c3a0", cross: "#000000", crossStyle: "dashed",
     body: true, up: "#43b147", dn: "#F23645", border: true, bUp: "#000000", bDn: "#000000", wick: true, wUp: "#000000", wDn: "#000000",
-    auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, tdef: null };
+    auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, tdef: null, lineAll: null, per: null };
   var chS = {}; (function () { var x = {}; try { x = JSON.parse(localStorage.getItem(CH_SKEY) || "{}") || {}; } catch (e) {} Object.keys(CH_DEF).forEach(function (k) { chS[k] = k in x ? x[k] : CH_DEF[k]; }); })();
   function chSave() { try { localStorage.setItem(CH_SKEY, JSON.stringify(chS)); } catch (e) {} }
-  function chStyles(line) { /* built from the chart settings: clean by default, no grid lines, black dashed crosshair, green and red bodies with black borders and wicks */
-    var S = chS, tx = "#787B86", ln = "rgba(0,0,0,0.25)", tr = "rgba(0,0,0,0)", FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
+  /* the settings of one asset: the ones for all assets, with what was changed for "Only This Asset" on top */
+  function chEff(a) { var o = {}, p = a && chS.per && chS.per[a.id]; Object.keys(chS).forEach(function (k) { o[k] = chS[k]; }); if (p) Object.keys(p).forEach(function (k) { o[k] = p[k]; }); return o; }
+  function chLineCol(a) { var p = a && chS.per && chS.per[a.id]; return (p && p.line) || chS.lineAll || (a && a.col) || chS.caLine || "#000000"; } /* a graph: its own colour, else the one for all graphs, else its colour on the site */
+  function chStyles(line, a) { /* line: a value recorded once a day or week (CoinAtlas, Economy), always drawn as a graph in its own colour, like on the rest of the site */ /* built from the chart settings: clean by default, no grid lines, black dashed crosshair, green and red bodies with black borders and wicks */
+    var S = chEff(a), col = chLineCol(a), tx = "#787B86", ln = "rgba(0,0,0,0.25)", tr = "rgba(0,0,0,0)", FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
     var cr = function () { return { line: { color: S.cross, style: S.crossStyle, dashedValue: [4, 4], size: 1 }, text: { color: "#ffffff", backgroundColor: "#000000", borderColor: "#000000", family: FF, size: 12, weight: "normal", borderRadius: 2, paddingLeft: 8, paddingRight: 8, paddingTop: 4, paddingBottom: 4 } }; };
     return { grid: { show: S.gridV || S.gridH, horizontal: { show: S.gridH, color: S.gridHc, style: "solid" }, vertical: { show: S.gridV, color: S.gridVc, style: "solid" } },
-      candle: { type: line && S.caView === "line" ? "area" : "candle_solid",
+      candle: { type: line ? "area" : "candle_solid",
         bar: { upColor: S.body ? S.up : tr, downColor: S.body ? S.dn : tr, noChangeColor: S.body ? "#888" : tr,
           upBorderColor: S.border ? S.bUp : (S.body ? S.up : tr), downBorderColor: S.border ? S.bDn : (S.body ? S.dn : tr), noChangeBorderColor: S.border ? S.bUp : "#888",
           upWickColor: S.wick ? S.wUp : tr, downWickColor: S.wick ? S.wDn : tr, noChangeWickColor: S.wick ? S.wUp : tr },
-        area: { lineSize: 2, lineColor: S.caLine, value: "close", backgroundColor: [{ offset: 0, color: tr }, { offset: 1, color: tr }], point: { show: false } },
+        area: { lineSize: 2, lineColor: col || S.caLine, value: "close", backgroundColor: [{ offset: 0, color: chRgba(col || S.caLine, 0) }, { offset: 1, color: chRgba(col || S.caLine, 0.22) }], point: { show: false } },
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
         tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
@@ -3293,7 +3403,7 @@
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
-  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred")); chFree(true); }
+  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chEff(chAsset).bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred", chAsset)); chFree(true); }
   function chFree(on) { /* no auto-fit of the price axis unless "Auto" is on: the chart can be dragged freely up and down */
     try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setAutoCalcTickFlag(chS.auto || !on); } catch (e) {}
   }
@@ -3333,21 +3443,21 @@
   var chSet = document.createElement("div"); chSet.className = "cs-set"; chSet.hidden = true; chScreen.appendChild(chSet);
   function chSettings(show) {
     if (!show) { chSet.hidden = true; return; }
-    var S = chS, col = function (k) { return '<input type="color" data-cs="' + k + '" value="' + S[k] + '">'; }, box = function (k) { return '<input type="checkbox" data-cs="' + k + '"' + (S[k] ? ' checked' : '') + '>'; };
+    var one = chScope === "one" && chAsset, S = one ? chEff(chAsset) : chS, col = function (k) { return '<input type="color" data-cs="' + k + '" value="' + (k === "line" ? (one ? chLineCol(chAsset) : chS.lineAll || (chAsset && chAsset.col) || chS.caLine) : S[k]) + '">'; }, box = function (k) { return '<input type="checkbox" data-cs="' + k + '"' + (S[k] ? ' checked' : '') + '>'; };
     chSet.innerHTML = '<div class="cs-set-in"><div class="cs-set-h"><b>Chart settings</b><button type="button" data-cs-close="1" aria-label="Close">✕</button></div>' +
+      '<div class="cs-scope" role="tablist"><button type="button" data-scope="one"' + (one ? ' class="on"' : '') + (chAsset ? '' : ' disabled') + '>Only This Asset' + (chAsset ? ' · ' + esc(chAsset.label || chAsset.id) : '') + '</button><button type="button" data-scope="all"' + (one ? '' : ' class="on"') + '>All Assets</button></div>' +
       '<div class="cs-set-t">Candles</div>' +
       '<label>' + box("body") + '<span>Body</span>' + col("up") + col("dn") + '</label>' +
       '<label>' + box("border") + '<span>Borders</span>' + col("bUp") + col("bDn") + '</label>' +
       '<label>' + box("wick") + '<span>Wick</span>' + col("wUp") + col("wDn") + '</label>' +
-      '<div class="cs-set-t">CoinAtlas charts (TOTAL200, BTC.D, USDT.D, WALCL)</div>' +
-      '<label><i></i><span>View</span><select data-cs="caView"><option value="candles"' + (S.caView === "candles" ? " selected" : "") + '>Candles</option><option value="line"' + (S.caView === "line" ? " selected" : "") + '>Line</option></select></label>' +
-      '<label><i></i><span>Line colour</span>' + col("caLine") + '</label>' +
+      '<div class="cs-set-t">Graphs (CoinAtlas and Economy)</div>' +
+      '<label><i></i><span>Line colour</span>' + col("line") + '</label>' +
       '<div class="cs-set-t">Chart basic styles</div>' +
       '<label><i></i><span>Background</span>' + col("bg") + '</label>' +
       '<label>' + box("gridV") + '<span>Vertical grid lines</span>' + col("gridVc") + '</label>' +
       '<label>' + box("gridH") + '<span>Horizontal grid lines</span>' + col("gridHc") + '</label>' +
       '<label><i></i><span>Crosshair</span>' + col("cross") + '<select data-cs="crossStyle"><option value="dashed"' + (S.crossStyle === "dashed" ? " selected" : "") + '>- - - -</option><option value="solid"' + (S.crossStyle === "solid" ? " selected" : "") + '>———</option></select></label>' +
-      '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to defaults</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
+      '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to Default</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
     chSet.hidden = false;
   }
   /* candles drawn on whole screen pixels: with a display scale like 125%, the library put wicks and borders between two pixels, which made them grey and soft */
@@ -3419,7 +3529,7 @@
       left = dd ? dd + "d " + p2(Math.floor(s % 86400 / 3600)) + "h" : (s >= 3600 ? p2(Math.floor(s / 3600)) + ":" : "") + p2(Math.floor(s % 3600 / 60)) + ":" + p2(s % 60);
     }
     chBadge.innerHTML = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : '');
-    chBadge.style.background = line && chS.caView === "line" ? chS.caLine : x.close >= x.open ? chS.up : chS.dn;
+    var E = chEff(chAsset); chBadge.style.background = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn;
     /* the badge sits inside the price axis, between its scale and the crosshair layer, so the crosshair's price label stays on top where they overlap */
     var pane = chEl.chart.querySelector(":scope > div > div"), yc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0];
     if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); chBadge.style.left = "0px"; chBadge.style.width = "100%"; }
@@ -3427,11 +3537,20 @@
     chBadge.style.top = y + "px"; chBadge.hidden = false;
   }
   (function loop() { chBadgeTick(); setTimeout(function () { requestAnimationFrame(loop); }, 80); })();
-  chSet.addEventListener("input", function (e) { var k = e.target.dataset.cs; if (!k) return; chS[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; chSave(); chApply(); });
+  var chScope = "all"; /* "one": changes only the open asset, "all": every asset */
+  chSet.addEventListener("input", function (e) {
+    var k = e.target.dataset.cs; if (!k) return; var v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    if (chScope === "one" && chAsset) { chS.per = chS.per || {}; var p = chS.per[chAsset.id] = chS.per[chAsset.id] || {}; p[k] = v; }
+    else if (k === "line") chS.lineAll = v; else chS[k] = v;
+    chSave(); chApply();
+  });
   chSet.addEventListener("click", function (e) {
     if (e.target.closest("[data-cs-close]") || e.target === chSet) chSettings(false);
     else if (e.target.closest("[data-cs-copy]")) { var txt = "CoinAtlas chart settings: " + JSON.stringify(chS), bt = e.target.closest("[data-cs-copy]"); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { bt.textContent = "Copied"; }, function () { window.prompt("Copy these settings:", txt); }); }
-    else if (e.target.closest("[data-cs-reset]")) { Object.keys(CH_DEF).forEach(function (k) { chS[k] = CH_DEF[k]; }); chSave(); chApply(); chSettings(true); }
+    else if (e.target.closest("[data-scope]")) { chScope = e.target.closest("[data-scope]").dataset.scope; chSettings(true); }
+    else if (e.target.closest("[data-cs-reset]")) { /* Only This Asset: back to the settings of all assets; All Assets: everything back to the default of the site */
+      if (chScope === "one" && chAsset) { if (chS.per) delete chS.per[chAsset.id]; } else Object.keys(CH_DEF).forEach(function (k) { chS[k] = CH_DEF[k]; });
+      chSave(); chApply(); chSettings(true); }
   });
 
 
@@ -3784,8 +3903,8 @@
   var chMiniBox = document.createElement("div"); chMiniBox.id = "mini-container"; chMiniBox.hidden = true;
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
-  function chFindAsset(id) { return CH_ASSETS.filter(function (x) { return x.id === id; })[0]; }
-  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
+  function chFindAsset(id) { return chAssetById(id); }
+  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line, a); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
     chMinis = chMinis.filter(function (m) { return chFindAsset(m.id); });
@@ -3795,7 +3914,7 @@
     if (!window.klinecharts) return;
     chMinis.forEach(function (m, i) {
       var a = chFindAsset(m.id), el = chMiniBox.querySelector('.mini-chart[data-mopen="' + i + '"]'), info = chMiniBox.querySelector('[data-mi="' + i + '"]'), line = a.src === "snap" || a.src === "fred";
-      el.style.background = chS.bg;
+      el.style.background = chEff(a).bg;
       var c = klinecharts.init(el, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tvm" + (a.unit || "") } } }, { type: "xAxis" }] }), live = { el: el, c: c, a: a };
       chMiniLive.push(live); c.setStyles(chMiniStyles(a)); c.setScrollEnabled(false); c.setZoomEnabled(false); chPatchTime(c, function () { return m.tf; });
       var show = function (l) { var x = l[l.length - 1]; info.textContent = chVal(x.close, a.unit || null) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrec(Math.abs(x.close)), maximumFractionDigits: chPrec(Math.abs(x.close)) }); };
@@ -3812,7 +3931,7 @@
       }, function () { info.textContent = "Could not load"; });
     });
   }
-  function chMiniRestyle() { chMiniLive.forEach(function (m) { m.el.style.background = chS.bg; m.c.setStyles(chMiniStyles(m.a)); }); }
+  function chMiniRestyle() { chMiniLive.forEach(function (m) { m.el.style.background = chEff(m.a).bg; m.c.setStyles(chMiniStyles(m.a)); }); }
   chMiniBox.addEventListener("click", function (e) {
     var d = e.target.closest("[data-mdel]"), o = e.target.closest("[data-mopen]");
     if (d) { chMinis.splice(+d.dataset.mdel, 1); chMiniSave(); chMiniRender(); return; }
@@ -3832,14 +3951,14 @@
   }
   function chShow() { /* (re)draws the chosen asset in the chosen timeframe */
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
-    var anchor = chChart && chShown === a.id ? chAnchor() : null; chShown = a.id;
+    var anchor = chChart && chShown ? chAnchor() : null; chShown = a.id; /* the date on screen stays when the timeframe or the asset changes */
     if (a.tf.indexOf(tf) < 0) tf = chTf = a.tf[0];
-    chTfs(); chEl.asset.textContent = a.id; clearInterval(chPoll);
+    chTfs(); chEl.asset.querySelector(".cs-al").textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
-    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(line));
+    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a));
     chChart.setLoadDataCallback(function (p) {
       if (p.type !== "forward" || line || !p.data) return p.callback([], false);
       var first = p.data;
@@ -3848,10 +3967,10 @@
         if (seq !== chSeq) return; p.callback(l, l.length > 0);
       }, function () { p.callback([], false); });
     });
-    chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); }).then(function (F) {
+    chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); }).then(function (F) {
       var l = F.l;
       if (seq !== chSeq) return;
-      if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
+      if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" || a.src === "mkt" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
       var last = l[l.length - 1]; chPrecNow = chPrec(Math.abs(last.close)); chChart.setPriceVolumePrecision(chPrecNow, 2);
       var go = function (list) {
         chFree(false);
@@ -3867,24 +3986,595 @@
         if (n >= 25 || list[0].timestamp <= anchor) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
-      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" ? "Bitget" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
+      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" ? "Bitget" : a.src === "usd" ? (a.used || "Spot") + " · US$" : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
       if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
       }, 5000);
     }, function (e) { if (seq === chSeq) chEl.info.textContent = "Could not load the chart: " + (e && e.message ? e.message : "no answer"); });
   }
-  function chPick(show) { chEl.pick.hidden = !show; chScreen.classList.toggle("picking", !!show); }
-  function chOpen() { chScreen.hidden = false; document.body.classList.add("cs-open"); chPick(true); chTfs(); if (chChart) chChart.resize(); }
+  function chPick(show) { /* opening the search: the search field flies from the top bar to its place in the menu, so it is clear that it is the same field */
+    var from = show && chEl.pick.hidden && !chScreen.hidden ? chEl.asset.getBoundingClientRect() : null;
+    chEl.pick.hidden = !show; chScreen.classList.toggle("picking", !!show);
+    var to = from && chEl.pick.querySelector(".csn-sw"); if (!to || !from.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var r = to.getBoundingClientRect(); if (!r.width) return;
+    to.style.transition = "none"; to.style.transformOrigin = "0 0"; to.style.transform = "translate(" + (from.left - r.left) + "px," + (from.top - r.top) + "px) scale(" + (from.width / r.width) + "," + (from.height / r.height) + ")";
+    to.getBoundingClientRect(); to.style.transition = "transform .32s cubic-bezier(.2,.8,.2,1)"; to.style.transform = "";
+    setTimeout(function () { to.style.transition = ""; to.style.transformOrigin = ""; }, 360);
+  }
+  function chOpen() { chScreen.hidden = false; document.body.classList.add("cs-open"); chnMode("new"); chPick(true); chTfs(); if (chChart) chChart.resize(); }
   function chClose() { chScreen.hidden = true; document.body.classList.remove("cs-open"); clearInterval(chPoll); chMiniRender(); }
   document.getElementById("charts-btn").addEventListener("click", chOpen);
   document.getElementById("cs-close").addEventListener("click", chClose);
-  document.getElementById("cs-gear").addEventListener("click", function () { chSettings(chSet.hidden); });
-  chEl.asset.addEventListener("click", function () { chPick(chEl.pick.hidden); });
+  document.getElementById("cs-gear").addEventListener("click", function () { if (!chEl.pick.hidden && chnModeNow === "new") { chListSettings(chSet.hidden); return; } chSettings(chSet.hidden); }); /* in the list of charts: the settings of the list, not of a chart */
+  chEl.asset.addEventListener("click", function () { if (!chEl.pick.hidden) { if (chAsset) chPick(false); return; } chnRender(); chPick(true); var i = chEl.pick.querySelector(".csn-search"); if (i) { i.focus(); i.select(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chScreen.hidden) { if (!chMenu.hidden) chMenu.hidden = true; else if (!chSet.hidden) chSettings(false); else if (!chEl.pick.hidden && chAsset) chPick(false); else chClose(); } });
-  chEl.pick.addEventListener("click", function (e) { var b = e.target.closest("[data-ch]"); if (!b) return; chAsset = CH_ASSETS.filter(function (a) { return a.id === b.dataset.ch; })[0]; chPick(false); chShow(); });
+  chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search,.csn-bar")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
   chEl.tfs.addEventListener("click", function (e) { var b = e.target.closest("[data-tf]"); if (!b || b.disabled) return; chTf = b.dataset.tf; try { localStorage.setItem(CH_KEY, chTf); } catch (x) {} chShow(); });
   window.addEventListener("resize", function () { if (chChart && !chScreen.hidden) chChart.resize(); });
+
+  /* ---------- CHARTS · NEW: the second Charts screen, next to Legacy, to compare both. More assets, sorted by where they come from:
+     Binance Futures and Bitget Futures (perpetuals, .P), Binance Spot (USDT pairs), CoinAtlas Charts (built from our own 5-minute recordings) and the CoinAtlas indexes.
+     A watchlist (star a tile) sits on the right. Same chart, same drawings and settings as Legacy. ---------- */
+  var CHN_MKEY = "coinatlas-chart-mode", CHN_WKEY = "coinatlas-watchlist", CHN_SKEY = "coinatlas-chart-section", CHN_SIDE = "coinatlas-watchlist-open";
+  var chnModeNow = "new", chnWatch = ["BINANCE:BTCUSDT.P", "BINANCE:ETHUSDT.P", "BINANCE:SOLUSDT.P", "BTCUSDT.P", "TOTAL200", "STABLECOINS.D"], chnSec = "fut", chnFutEx = "bperp", chnQ = "", chnSideOn = true, chnCache = {}, chnSideW = 236;
+  try { chnModeNow = localStorage.getItem(CHN_MKEY) || "new"; var w0 = JSON.parse(localStorage.getItem(CHN_WKEY) || "null"); if (Array.isArray(w0)) chnWatch = w0; chnSec = localStorage.getItem(CHN_SKEY) || "fut"; chnFutEx = localStorage.getItem(CHN_SKEY + "-ex") || "bperp"; chnSideW = +localStorage.getItem(CHN_SIDE + "-w") || 236;
+    if (chnSec === "bperp" || chnSec === "perp") { chnFutEx = chnSec; chnSec = "fut"; } else if (chnSec === "binance" || chnSec === "atlas") chnSec = "spot"; chnSideOn = localStorage.getItem(CHN_SIDE) !== "0"; } catch (e) {}
+  var CHN_SECS = [["fut", "Futures"], ["spot", "Spot"], ["stocks", "Stocks"], ["cme", "CME Futures"], ["watch", "Watchlist"], ["comm", "Commodities"], ["index", "CoinAtlas"], ["eco", "Economy"]], CHN_FUT = [["bperp", "Binance"], ["perp", "Bitget"]]; /* the watchlist in the middle, between the asset classes */
+  var CHN_ATLAS_TF = ["5m", "15m", "1h", "4h", "1D", "1W", "1M"];
+  var chnListed = { bperp: null, perp: null, binance: null, bs: null, cb: null }; /* the symbols each exchange really lists, once it answered */
+  function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SKEY + "-ex", chnFutEx); localStorage.setItem(CHN_SIDE + "-w", String(chnSideW)); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
+  function chnCoins() { /* the top 200 of the main list without stablecoins; the newest snapshot until the list has loaded */
+    var src = coins && coins.length ? coins.map(function (c, i) { return { s: String(c.symbol).toUpperCase(), n: c.name, r: c.market_cap_rank || i + 1, im: c.image }; }) : (chnSnapCoins || []);
+    var seen = {}; return src.filter(function (c) { if (!c.s || seen[c.s] || STABLECOINS.indexOf(c.s) > -1) return false; seen[c.s] = 1; return true; }).slice(0, 200);
+  }
+  var chnSnapCoins = null; (function () { var d = new Date(Date.now() - 864e5).toISOString().slice(0, 10); repoJson("data/snapshots/" + d + ".json").then(function (j) { if (j && j.coins) chnSnapCoins = j.coins.map(function (c, i) { return { s: String(c[0]).toUpperCase(), n: c[1], r: i + 1 }; }); }).catch(function () {}); })();
+  function chnSym(src, s) { /* the exchange symbol of a coin: Binance and Bitget list very cheap coins as 1000PEPE and the like */
+    var L = chnListed[src], base = s + "USDT"; if (!L) return base; if (L[base]) return base;
+    var k = ["1000", "1000000", "1M"].map(function (p) { return p + base; }).filter(function (x) { return L[x]; })[0]; return k || null;
+  }
+  function chnMake(src, c, force) { /* force: the exchange symbol, for a saved asset the exchange list does not show right now */
+    var key = src + ":" + c.s; if (chnCache[key] && (!force || force === true || chnCache[key].sym === force)) return chnCache[key];
+    if (src === "spot") { var via = force ? "auto" : chnSpotVia(c.s); if (!via) return null;
+      var sp = { id: "SPOT:" + c.s + "USD", label: c.s + "USD", ex: via === "auto" ? "Spot · USD" : via, via: via, name: c.n + " / U.S. Dollar", d: c.n + " in US dollars, from Bitstamp or Coinbase.", src: "usd", base: c.s, tf: CH_ALL };
+      sp.coin = c.s; sp.rank = c.r; sp.im = c.im; return (chnCache[key] = sp); }
+    var sym = src === "atlas" ? null : force || chnSym(src, c.s); if (src !== "atlas" && !sym) return null;
+    var x = src === "bperp" ? { id: "BINANCE:" + sym + ".P", label: sym + ".P", ex: "Binance", name: c.n + " Perpetual", d: c.n + " against USDT, the perpetual futures contract on Binance.", src: "bperp", sym: sym, tf: CH_ALL }
+      : src === "perp" ? { id: sym + ".P", label: sym + ".P", ex: "Bitget", name: c.n + " Perpetual", d: c.n + " against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: sym, tf: CH_ALL }
+      : src === "binance" ? { id: "BINANCE:" + sym, label: sym, ex: "Binance", name: c.n + " / Tether", d: c.n + " against USDT on Binance spot.", src: "binance", sym: sym, tf: CH_ALL }
+      : { id: "ATLAS:" + c.s, label: c.s + "USD", ex: "CoinAtlas", name: c.n + " · CoinAtlas", d: "House-made: " + c.n + " from the CoinAtlas 5-minute recordings of the top 200 (since 12 Nov 2026). Built from closes, so the wicks are smaller than on an exchange.", src: "atlas", coin: c.s, tf: CHN_ATLAS_TF };
+    x.coin = c.s; x.rank = c.r; x.im = c.im; return (chnCache[key] = x);
+  }
+  function chAssetById(id) { /* every asset of Legacy and New by its id, also the ones of a coin that is not in the list right now */
+    var l = CH_ASSETS.filter(function (x) { return x.id === id; })[0] || CHN_MKT.filter(function (x) { return x.id === id; })[0]; if (l) return l;
+    var sp = /^SPOT:(.+)USD$/.exec(id); if (sp) { var cs = chnCoins().filter(function (c) { return c.s === sp[1]; })[0] || { s: sp[1], n: sp[1], r: 0 }; return chnMake("spot", cs, true); }
+    var m = /^BINANCE:(.+)USDT(\.P)?$/.exec(id), b = /^(.+)USDT\.P$/.exec(id), t = /^ATLAS:(.+)$/.exec(id), find = function (s) { var raw = s.replace(/^(1000000|1000|1M)/, ""); return chnCoins().filter(function (c) { return c.s === raw; })[0] || { s: raw, n: raw, r: 0 }; };
+    if (m) return chnMake(m[2] ? "bperp" : "binance", find(m[1]), m[1] + "USDT");
+    if (t) return chnMake("atlas", find(t[1]));
+    if (b) return chnMake("perp", find(b[1]), b[1] + "USDT");
+    return null;
+  }
+  /* Binance perpetuals straight from Binance Futures; if it does not answer in this browser, the same pair from Binance spot */
+  var chBinSpotUsed = {};
+  function chBinPerp(a, tf, lim, e) {
+    var q = "?symbol=" + a.sym + "&interval=" + CH_BIN[tf] + "&limit=" + Math.min(lim, 1500) + e;
+    var qs = q.replace("symbol=" + a.sym, "symbol=" + (a.spotSym || a.sym));
+    if (chBinSpotUsed[a.sym]) return getJson("https://data-api.binance.vision/api/v3/klines" + qs, 12000).then(chRows);
+    return getJson("https://fapi.binance.com/fapi/v1/klines" + q, 12000).then(chRows).catch(function () { chBinSpotUsed[a.sym] = 1; return getJson("https://data-api.binance.vision/api/v3/klines" + qs, 12000).then(chRows); });
+  }
+  var CHN_MKT = [
+    { tab: "comm", sub: "Live Metals", id: "XAUUSD", label: "XAUUSD", ic: "Au", ex: "Binance", name: "Gold / U.S. Dollar", d: "Gold in US dollars, live from Binance's gold perpetual (XAUUSDT). If Binance Futures does not answer, from PAXG, a token backed by gold.", src: "bperp", sym: "XAUUSDT", spotSym: "PAXGUSDT", tf: CH_ALL },
+    { tab: "comm", sub: "Live Metals", id: "XAGUSD", label: "XAGUSD", ic: "Ag", ex: "Binance", name: "Silver / U.S. Dollar", d: "Silver in US dollars, live from Binance's silver perpetual (XAGUSDT).", src: "bperp", sym: "XAGUSDT", tf: CH_ALL },
+    { tab: "cme", sub: "Equity Index", id: "NQ1!", label: "NQ1!", ic: "NQ1", ex: "CME · daily", name: "Nasdaq 100 E-mini", d: "Nasdaq 100 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "NQ1", tf: CH_DAY },
+    { tab: "cme", sub: "Equity Index", id: "ES1!", label: "ES1!", ic: "ES1", ex: "CME · daily", name: "S&P 500 E-mini", d: "S&P 500 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ES1", tf: CH_DAY },
+    { tab: "cme", sub: "Equity Index", id: "YM1!", label: "YM1!", ic: "YM1", ex: "CME · daily", name: "Dow Jones E-mini", d: "Dow Jones E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "YM1", tf: CH_DAY },
+    { tab: "cme", sub: "Equity Index", id: "RTY1!", label: "RTY1!", ic: "RTY", ex: "CME · daily", name: "Russell 2000 E-mini", d: "Russell 2000 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "RTY1", tf: CH_DAY },
+    { tab: "cme", sub: "Crypto", id: "BTC1!", label: "BTC1!", ic: "BTC", ex: "CME · daily", name: "Bitcoin Futures", d: "Bitcoin Futures, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "BTC1", tf: CH_DAY },
+    { tab: "cme", sub: "Crypto", id: "ETH1!", label: "ETH1!", ic: "ETH", ex: "CME · daily", name: "Ether Futures", d: "Ether Futures, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ETH1", tf: CH_DAY },
+    { tab: "cme", sub: "Rates", id: "ZT1!", label: "ZT1!", ic: "ZT1", ex: "CME · daily", name: "2 Year T-Note", d: "2 Year T-Note, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZT1", tf: CH_DAY },
+    { tab: "cme", sub: "Rates", id: "ZF1!", label: "ZF1!", ic: "ZF1", ex: "CME · daily", name: "5 Year T-Note", d: "5 Year T-Note, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZF1", tf: CH_DAY },
+    { tab: "cme", sub: "Rates", id: "ZN1!", label: "ZN1!", ic: "ZN1", ex: "CME · daily", name: "10 Year T-Note", d: "10 Year T-Note, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZN1", tf: CH_DAY },
+    { tab: "cme", sub: "Rates", id: "ZB1!", label: "ZB1!", ic: "ZB1", ex: "CME · daily", name: "30 Year T-Bond", d: "30 Year T-Bond, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZB1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "DX1!", label: "DX1!", ic: "DXY", ex: "ICE · daily", name: "US Dollar Index (DXY)", d: "US Dollar Index (DXY), the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "DX1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "6E1!", label: "6E1!", ic: "6E1", ex: "CME · daily", name: "Euro FX", d: "Euro FX, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "6E1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "6J1!", label: "6J1!", ic: "6J1", ex: "CME · daily", name: "Japanese Yen", d: "Japanese Yen, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "6J1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "6B1!", label: "6B1!", ic: "6B1", ex: "CME · daily", name: "British Pound", d: "British Pound, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "6B1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "6S1!", label: "6S1!", ic: "6S1", ex: "CME · daily", name: "Swiss Franc", d: "Swiss Franc, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "6S1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "6A1!", label: "6A1!", ic: "6A1", ex: "CME · daily", name: "Australian Dollar", d: "Australian Dollar, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "6A1", tf: CH_DAY },
+    { tab: "cme", sub: "Currencies", id: "6C1!", label: "6C1!", ic: "6C1", ex: "CME · daily", name: "Canadian Dollar", d: "Canadian Dollar, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "6C1", tf: CH_DAY },
+    { tab: "comm", sub: "Metals", id: "GC1!", label: "GC1!", ic: "GC1", ex: "CME · daily", name: "Gold", d: "Gold, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "GC1", tf: CH_DAY },
+    { tab: "comm", sub: "Metals", id: "SI1!", label: "SI1!", ic: "SI1", ex: "CME · daily", name: "Silver", d: "Silver, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "SI1", tf: CH_DAY },
+    { tab: "comm", sub: "Metals", id: "HG1!", label: "HG1!", ic: "HG1", ex: "CME · daily", name: "Copper", d: "Copper, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "HG1", tf: CH_DAY },
+    { tab: "comm", sub: "Metals", id: "PL1!", label: "PL1!", ic: "PL1", ex: "CME · daily", name: "Platinum", d: "Platinum, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "PL1", tf: CH_DAY },
+    { tab: "comm", sub: "Metals", id: "PA1!", label: "PA1!", ic: "PA1", ex: "CME · daily", name: "Palladium", d: "Palladium, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "PA1", tf: CH_DAY },
+    { tab: "comm", sub: "Energy", id: "CL1!", label: "CL1!", ic: "CL1", ex: "CME · daily", name: "Crude Oil WTI", d: "Crude Oil WTI, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "CL1", tf: CH_DAY },
+    { tab: "comm", sub: "Energy", id: "BZ1!", label: "BZ1!", ic: "BZ1", ex: "CME · daily", name: "Brent Crude", d: "Brent Crude, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "BZ1", tf: CH_DAY },
+    { tab: "comm", sub: "Energy", id: "NG1!", label: "NG1!", ic: "NG1", ex: "CME · daily", name: "Natural Gas", d: "Natural Gas, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "NG1", tf: CH_DAY },
+    { tab: "comm", sub: "Energy", id: "RB1!", label: "RB1!", ic: "RB1", ex: "CME · daily", name: "Gasoline RBOB", d: "Gasoline RBOB, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "RB1", tf: CH_DAY },
+    { tab: "comm", sub: "Energy", id: "HO1!", label: "HO1!", ic: "HO1", ex: "CME · daily", name: "Heating Oil", d: "Heating Oil, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "HO1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZC1!", label: "ZC1!", ic: "ZC1", ex: "CME · daily", name: "Corn", d: "Corn, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZC1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZW1!", label: "ZW1!", ic: "ZW1", ex: "CME · daily", name: "Wheat", d: "Wheat, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZW1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "KE1!", label: "KE1!", ic: "KE1", ex: "CME · daily", name: "KC Wheat", d: "KC Wheat, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "KE1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZS1!", label: "ZS1!", ic: "ZS1", ex: "CME · daily", name: "Soybeans", d: "Soybeans, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZS1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZM1!", label: "ZM1!", ic: "ZM1", ex: "CME · daily", name: "Soybean Meal", d: "Soybean Meal, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZM1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZL1!", label: "ZL1!", ic: "ZL1", ex: "CME · daily", name: "Soybean Oil", d: "Soybean Oil, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZL1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZO1!", label: "ZO1!", ic: "ZO1", ex: "CME · daily", name: "Oats", d: "Oats, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZO1", tf: CH_DAY },
+    { tab: "comm", sub: "Grains", id: "ZR1!", label: "ZR1!", ic: "ZR1", ex: "CME · daily", name: "Rough Rice", d: "Rough Rice, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ZR1", tf: CH_DAY },
+    { tab: "comm", sub: "Softs", id: "KC1!", label: "KC1!", ic: "KC1", ex: "CME · daily", name: "Coffee", d: "Coffee, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "KC1", tf: CH_DAY },
+    { tab: "comm", sub: "Softs", id: "CC1!", label: "CC1!", ic: "CC1", ex: "CME · daily", name: "Cocoa", d: "Cocoa, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "CC1", tf: CH_DAY },
+    { tab: "comm", sub: "Softs", id: "SB1!", label: "SB1!", ic: "SB1", ex: "CME · daily", name: "Sugar", d: "Sugar, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "SB1", tf: CH_DAY },
+    { tab: "comm", sub: "Softs", id: "CT1!", label: "CT1!", ic: "CT1", ex: "CME · daily", name: "Cotton", d: "Cotton, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "CT1", tf: CH_DAY },
+    { tab: "comm", sub: "Softs", id: "OJ1!", label: "OJ1!", ic: "OJ1", ex: "CME · daily", name: "Orange Juice", d: "Orange Juice, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "OJ1", tf: CH_DAY },
+    { tab: "comm", sub: "Softs", id: "LBR1!", label: "LBR1!", ic: "LBR", ex: "CME · daily", name: "Lumber", d: "Lumber, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "LBR1", tf: CH_DAY },
+    { tab: "comm", sub: "Livestock", id: "LE1!", label: "LE1!", ic: "LE1", ex: "CME · daily", name: "Live Cattle", d: "Live Cattle, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "LE1", tf: CH_DAY },
+    { tab: "comm", sub: "Livestock", id: "GF1!", label: "GF1!", ic: "GF1", ex: "CME · daily", name: "Feeder Cattle", d: "Feeder Cattle, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "GF1", tf: CH_DAY },
+    { tab: "comm", sub: "Livestock", id: "HE1!", label: "HE1!", ic: "HE1", ex: "CME · daily", name: "Lean Hogs", d: "Lean Hogs, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "HE1", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:NVDA", label: "NVDA", ic: "NVDA", ex: "Stock · daily", name: "NVIDIA", d: "NVIDIA, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NVDA", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:AAPL", label: "AAPL", ic: "AAPL", ex: "Stock · daily", name: "Apple", d: "Apple, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AAPL", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:MSFT", label: "MSFT", ic: "MSFT", ex: "Stock · daily", name: "Microsoft", d: "Microsoft, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MSFT", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:AVGO", label: "AVGO", ic: "AVGO", ex: "Stock · daily", name: "Broadcom", d: "Broadcom, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AVGO", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ORCL", label: "ORCL", ic: "ORCL", ex: "Stock · daily", name: "Oracle", d: "Oracle, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ORCL", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:TSM", label: "TSM", ic: "TSM", ex: "Stock · daily", name: "TSMC", d: "TSMC, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TSM", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:PLTR", label: "PLTR", ic: "PLTR", ex: "Stock · daily", name: "Palantir", d: "Palantir, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PLTR", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:AMD", label: "AMD", ic: "AMD", ex: "Stock · daily", name: "AMD", d: "AMD, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AMD", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ASML", label: "ASML", ic: "ASML", ex: "Stock · daily", name: "ASML", d: "ASML, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ASML", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:CRM", label: "CRM", ic: "CRM", ex: "Stock · daily", name: "Salesforce", d: "Salesforce, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CRM", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:CSCO", label: "CSCO", ic: "CSCO", ex: "Stock · daily", name: "Cisco", d: "Cisco, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CSCO", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:IBM", label: "IBM", ic: "IBM", ex: "Stock · daily", name: "IBM", d: "IBM, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_IBM", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:NOW", label: "NOW", ic: "NOW", ex: "Stock · daily", name: "ServiceNow", d: "ServiceNow, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NOW", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:INTU", label: "INTU", ic: "INTU", ex: "Stock · daily", name: "Intuit", d: "Intuit, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_INTU", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ADBE", label: "ADBE", ic: "ADBE", ex: "Stock · daily", name: "Adobe", d: "Adobe, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ADBE", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:QCOM", label: "QCOM", ic: "QCOM", ex: "Stock · daily", name: "Qualcomm", d: "Qualcomm, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_QCOM", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:TXN", label: "TXN", ic: "TXN", ex: "Stock · daily", name: "Texas Instruments", d: "Texas Instruments, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TXN", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:AMAT", label: "AMAT", ic: "AMAT", ex: "Stock · daily", name: "Applied Materials", d: "Applied Materials, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AMAT", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:MU", label: "MU", ic: "MU", ex: "Stock · daily", name: "Micron", d: "Micron, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MU", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:LRCX", label: "LRCX", ic: "LRCX", ex: "Stock · daily", name: "Lam Research", d: "Lam Research, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_LRCX", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:KLAC", label: "KLAC", ic: "KLAC", ex: "Stock · daily", name: "KLA", d: "KLA, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_KLAC", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ANET", label: "ANET", ic: "ANET", ex: "Stock · daily", name: "Arista Networks", d: "Arista Networks, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ANET", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ADI", label: "ADI", ic: "ADI", ex: "Stock · daily", name: "Analog Devices", d: "Analog Devices, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ADI", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:PANW", label: "PANW", ic: "PANW", ex: "Stock · daily", name: "Palo Alto Networks", d: "Palo Alto Networks, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PANW", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:CRWD", label: "CRWD", ic: "CRWD", ex: "Stock · daily", name: "CrowdStrike", d: "CrowdStrike, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CRWD", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:INTC", label: "INTC", ic: "INTC", ex: "Stock · daily", name: "Intel", d: "Intel, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_INTC", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:SNPS", label: "SNPS", ic: "SNPS", ex: "Stock · daily", name: "Synopsys", d: "Synopsys, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SNPS", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:CDNS", label: "CDNS", ic: "CDNS", ex: "Stock · daily", name: "Cadence", d: "Cadence, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CDNS", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:APP", label: "APP", ic: "APP", ex: "Stock · daily", name: "AppLovin", d: "AppLovin, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_APP", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:SHOP", label: "SHOP", ic: "SHOP", ex: "Stock · daily", name: "Shopify", d: "Shopify, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SHOP", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:SAP", label: "SAP", ic: "SAP", ex: "Stock · daily", name: "SAP", d: "SAP, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SAP", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:SONY", label: "SONY", ic: "SONY", ex: "Stock · daily", name: "Sony", d: "Sony, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SONY", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:DELL", label: "DELL", ic: "DELL", ex: "Stock · daily", name: "Dell", d: "Dell, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DELL", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:MRVL", label: "MRVL", ic: "MRVL", ex: "Stock · daily", name: "Marvell", d: "Marvell, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MRVL", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:FTNT", label: "FTNT", ic: "FTNT", ex: "Stock · daily", name: "Fortinet", d: "Fortinet, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_FTNT", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ADSK", label: "ADSK", ic: "ADSK", ex: "Stock · daily", name: "Autodesk", d: "Autodesk, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ADSK", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:WDAY", label: "WDAY", ic: "WDAY", ex: "Stock · daily", name: "Workday", d: "Workday, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WDAY", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:SNOW", label: "SNOW", ic: "SNOW", ex: "Stock · daily", name: "Snowflake", d: "Snowflake, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SNOW", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:NET", label: "NET", ic: "NET", ex: "Stock · daily", name: "Cloudflare", d: "Cloudflare, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NET", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:DDOG", label: "DDOG", ic: "DDOG", ex: "Stock · daily", name: "Datadog", d: "Datadog, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DDOG", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ARM", label: "ARM", ic: "ARM", ex: "Stock · daily", name: "Arm", d: "Arm, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ARM", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:SMCI", label: "SMCI", ic: "SMCI", ex: "Stock · daily", name: "Super Micro", d: "Super Micro, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SMCI", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:HPQ", label: "HPQ", ic: "HPQ", ex: "Stock · daily", name: "HP", d: "HP, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HPQ", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:HPE", label: "HPE", ic: "HPE", ex: "Stock · daily", name: "HPE", d: "HPE, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HPE", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:STX", label: "STX", ic: "STX", ex: "Stock · daily", name: "Seagate", d: "Seagate, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_STX", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:WDC", label: "WDC", ic: "WDC", ex: "Stock · daily", name: "Western Digital", d: "Western Digital, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WDC", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:TEAM", label: "TEAM", ic: "TEAM", ex: "Stock · daily", name: "Atlassian", d: "Atlassian, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TEAM", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ZS", label: "ZS", ic: "ZS", ex: "Stock · daily", name: "Zscaler", d: "Zscaler, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ZS", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:MDB", label: "MDB", ic: "MDB", ex: "Stock · daily", name: "MongoDB", d: "MongoDB, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MDB", tf: CH_DAY },
+    { tab: "stocks", sub: "Technology", id: "STOCK:ACN", label: "ACN", ic: "ACN", ex: "Stock · daily", name: "Accenture", d: "Accenture, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ACN", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:GOOGL", label: "GOOGL", ic: "GOOG", ex: "Stock · daily", name: "Alphabet", d: "Alphabet, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GOOGL", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:META", label: "META", ic: "META", ex: "Stock · daily", name: "Meta", d: "Meta, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_META", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:NFLX", label: "NFLX", ic: "NFLX", ex: "Stock · daily", name: "Netflix", d: "Netflix, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NFLX", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:TMUS", label: "TMUS", ic: "TMUS", ex: "Stock · daily", name: "T-Mobile US", d: "T-Mobile US, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TMUS", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:DIS", label: "DIS", ic: "DIS", ex: "Stock · daily", name: "Disney", d: "Disney, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DIS", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:T", label: "T", ic: "T", ex: "Stock · daily", name: "AT&T", d: "AT&T, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_T", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:VZ", label: "VZ", ic: "VZ", ex: "Stock · daily", name: "Verizon", d: "Verizon, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_VZ", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:CMCSA", label: "CMCSA", ic: "CMCS", ex: "Stock · daily", name: "Comcast", d: "Comcast, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CMCSA", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:SPOT", label: "SPOT", ic: "SPOT", ex: "Stock · daily", name: "Spotify", d: "Spotify, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SPOT", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:UBER", label: "UBER", ic: "UBER", ex: "Stock · daily", name: "Uber", d: "Uber, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_UBER", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:ABNB", label: "ABNB", ic: "ABNB", ex: "Stock · daily", name: "Airbnb", d: "Airbnb, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ABNB", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:BKNG", label: "BKNG", ic: "BKNG", ex: "Stock · daily", name: "Booking", d: "Booking, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BKNG", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:DASH", label: "DASH", ic: "DASH", ex: "Stock · daily", name: "DoorDash", d: "DoorDash, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DASH", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:PDD", label: "PDD", ic: "PDD", ex: "Stock · daily", name: "PDD", d: "PDD, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PDD", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:BABA", label: "BABA", ic: "BABA", ex: "Stock · daily", name: "Alibaba", d: "Alibaba, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BABA", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:MELI", label: "MELI", ic: "MELI", ex: "Stock · daily", name: "MercadoLibre", d: "MercadoLibre, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MELI", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:SE", label: "SE", ic: "SE", ex: "Stock · daily", name: "Sea", d: "Sea, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SE", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:RBLX", label: "RBLX", ic: "RBLX", ex: "Stock · daily", name: "Roblox", d: "Roblox, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RBLX", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:EA", label: "EA", ic: "EA", ex: "Stock · daily", name: "Electronic Arts", d: "Electronic Arts, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_EA", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:TTWO", label: "TTWO", ic: "TTWO", ex: "Stock · daily", name: "Take-Two", d: "Take-Two, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TTWO", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:RDDT", label: "RDDT", ic: "RDDT", ex: "Stock · daily", name: "Reddit", d: "Reddit, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RDDT", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:PINS", label: "PINS", ic: "PINS", ex: "Stock · daily", name: "Pinterest", d: "Pinterest, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PINS", tf: CH_DAY },
+    { tab: "stocks", sub: "Communication & Internet", id: "STOCK:SNAP", label: "SNAP", ic: "SNAP", ex: "Stock · daily", name: "Snap", d: "Snap, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SNAP", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:AMZN", label: "AMZN", ic: "AMZN", ex: "Stock · daily", name: "Amazon", d: "Amazon, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AMZN", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:TSLA", label: "TSLA", ic: "TSLA", ex: "Stock · daily", name: "Tesla", d: "Tesla, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TSLA", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:WMT", label: "WMT", ic: "WMT", ex: "Stock · daily", name: "Walmart", d: "Walmart, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WMT", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:COST", label: "COST", ic: "COST", ex: "Stock · daily", name: "Costco", d: "Costco, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_COST", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:HD", label: "HD", ic: "HD", ex: "Stock · daily", name: "Home Depot", d: "Home Depot, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HD", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:PG", label: "PG", ic: "PG", ex: "Stock · daily", name: "Procter & Gamble", d: "Procter & Gamble, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PG", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:KO", label: "KO", ic: "KO", ex: "Stock · daily", name: "Coca-Cola", d: "Coca-Cola, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_KO", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:PEP", label: "PEP", ic: "PEP", ex: "Stock · daily", name: "PepsiCo", d: "PepsiCo, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PEP", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:MCD", label: "MCD", ic: "MCD", ex: "Stock · daily", name: "McDonald's", d: "McDonald's, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MCD", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:PM", label: "PM", ic: "PM", ex: "Stock · daily", name: "Philip Morris", d: "Philip Morris, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PM", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:LOW", label: "LOW", ic: "LOW", ex: "Stock · daily", name: "Lowe's", d: "Lowe's, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_LOW", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:NKE", label: "NKE", ic: "NKE", ex: "Stock · daily", name: "Nike", d: "Nike, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NKE", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:SBUX", label: "SBUX", ic: "SBUX", ex: "Stock · daily", name: "Starbucks", d: "Starbucks, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SBUX", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:TJX", label: "TJX", ic: "TJX", ex: "Stock · daily", name: "TJX", d: "TJX, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TJX", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:CMG", label: "CMG", ic: "CMG", ex: "Stock · daily", name: "Chipotle", d: "Chipotle, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CMG", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:MO", label: "MO", ic: "MO", ex: "Stock · daily", name: "Altria", d: "Altria, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MO", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:CL", label: "CL", ic: "CL", ex: "Stock · daily", name: "Colgate-Palmolive", d: "Colgate-Palmolive, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CL", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:TGT", label: "TGT", ic: "TGT", ex: "Stock · daily", name: "Target", d: "Target, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TGT", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:LULU", label: "LULU", ic: "LULU", ex: "Stock · daily", name: "Lululemon", d: "Lululemon, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_LULU", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:GM", label: "GM", ic: "GM", ex: "Stock · daily", name: "General Motors", d: "General Motors, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GM", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:F", label: "F", ic: "F", ex: "Stock · daily", name: "Ford", d: "Ford, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_F", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:RIVN", label: "RIVN", ic: "RIVN", ex: "Stock · daily", name: "Rivian", d: "Rivian, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RIVN", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:TM", label: "TM", ic: "TM", ex: "Stock · daily", name: "Toyota", d: "Toyota, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TM", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:ORLY", label: "ORLY", ic: "ORLY", ex: "Stock · daily", name: "O'Reilly", d: "O'Reilly, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ORLY", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:MAR", label: "MAR", ic: "MAR", ex: "Stock · daily", name: "Marriott", d: "Marriott, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MAR", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:HLT", label: "HLT", ic: "HLT", ex: "Stock · daily", name: "Hilton", d: "Hilton, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HLT", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:KHC", label: "KHC", ic: "KHC", ex: "Stock · daily", name: "Kraft Heinz", d: "Kraft Heinz, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_KHC", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:MDLZ", label: "MDLZ", ic: "MDLZ", ex: "Stock · daily", name: "Mondelez", d: "Mondelez, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MDLZ", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:EL", label: "EL", ic: "EL", ex: "Stock · daily", name: "Estee Lauder", d: "Estee Lauder, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_EL", tf: CH_DAY },
+    { tab: "stocks", sub: "Consumer", id: "STOCK:RACE", label: "RACE", ic: "RACE", ex: "Stock · daily", name: "Ferrari", d: "Ferrari, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RACE", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:BRK-B", label: "BRK.B", ic: "BRKB", ex: "Stock · daily", name: "Berkshire Hathaway", d: "Berkshire Hathaway, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BRK-B", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:JPM", label: "JPM", ic: "JPM", ex: "Stock · daily", name: "JPMorgan Chase", d: "JPMorgan Chase, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_JPM", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:V", label: "V", ic: "V", ex: "Stock · daily", name: "Visa", d: "Visa, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_V", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:MA", label: "MA", ic: "MA", ex: "Stock · daily", name: "Mastercard", d: "Mastercard, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MA", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:BAC", label: "BAC", ic: "BAC", ex: "Stock · daily", name: "Bank of America", d: "Bank of America, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BAC", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:WFC", label: "WFC", ic: "WFC", ex: "Stock · daily", name: "Wells Fargo", d: "Wells Fargo, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WFC", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:GS", label: "GS", ic: "GS", ex: "Stock · daily", name: "Goldman Sachs", d: "Goldman Sachs, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GS", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:MS", label: "MS", ic: "MS", ex: "Stock · daily", name: "Morgan Stanley", d: "Morgan Stanley, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MS", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:AXP", label: "AXP", ic: "AXP", ex: "Stock · daily", name: "American Express", d: "American Express, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AXP", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:C", label: "C", ic: "C", ex: "Stock · daily", name: "Citigroup", d: "Citigroup, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_C", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:BLK", label: "BLK", ic: "BLK", ex: "Stock · daily", name: "BlackRock", d: "BlackRock, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BLK", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:SCHW", label: "SCHW", ic: "SCHW", ex: "Stock · daily", name: "Charles Schwab", d: "Charles Schwab, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SCHW", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:SPGI", label: "SPGI", ic: "SPGI", ex: "Stock · daily", name: "S&P Global", d: "S&P Global, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SPGI", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:PGR", label: "PGR", ic: "PGR", ex: "Stock · daily", name: "Progressive", d: "Progressive, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PGR", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:CB", label: "CB", ic: "CB", ex: "Stock · daily", name: "Chubb", d: "Chubb, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CB", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:MMC", label: "MMC", ic: "MMC", ex: "Stock · daily", name: "Marsh McLennan", d: "Marsh McLennan, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MMC", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:KKR", label: "KKR", ic: "KKR", ex: "Stock · daily", name: "KKR", d: "KKR, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_KKR", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:BX", label: "BX", ic: "BX", ex: "Stock · daily", name: "Blackstone", d: "Blackstone, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BX", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:APO", label: "APO", ic: "APO", ex: "Stock · daily", name: "Apollo", d: "Apollo, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_APO", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:ICE", label: "ICE", ic: "ICE", ex: "Stock · daily", name: "Intercontinental Exchange", d: "Intercontinental Exchange, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ICE", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:CME", label: "CME", ic: "CME", ex: "Stock · daily", name: "CME Group", d: "CME Group, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CME", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:MCO", label: "MCO", ic: "MCO", ex: "Stock · daily", name: "Moody's", d: "Moody's, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MCO", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:PYPL", label: "PYPL", ic: "PYPL", ex: "Stock · daily", name: "PayPal", d: "PayPal, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PYPL", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:XYZ", label: "XYZ", ic: "XYZ", ex: "Stock · daily", name: "Block", d: "Block, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_XYZ", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:COF", label: "COF", ic: "COF", ex: "Stock · daily", name: "Capital One", d: "Capital One, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_COF", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:USB", label: "USB", ic: "USB", ex: "Stock · daily", name: "US Bancorp", d: "US Bancorp, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_USB", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:PNC", label: "PNC", ic: "PNC", ex: "Stock · daily", name: "PNC", d: "PNC, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PNC", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:HOOD", label: "HOOD", ic: "HOOD", ex: "Stock · daily", name: "Robinhood", d: "Robinhood, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HOOD", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:IBKR", label: "IBKR", ic: "IBKR", ex: "Stock · daily", name: "Interactive Brokers", d: "Interactive Brokers, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_IBKR", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:ALL", label: "ALL", ic: "ALL", ex: "Stock · daily", name: "Allstate", d: "Allstate, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ALL", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:MET", label: "MET", ic: "MET", ex: "Stock · daily", name: "MetLife", d: "MetLife, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MET", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:AIG", label: "AIG", ic: "AIG", ex: "Stock · daily", name: "AIG", d: "AIG, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AIG", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:HSBC", label: "HSBC", ic: "HSBC", ex: "Stock · daily", name: "HSBC", d: "HSBC, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HSBC", tf: CH_DAY },
+    { tab: "stocks", sub: "Finance", id: "STOCK:RY", label: "RY", ic: "RY", ex: "Stock · daily", name: "Royal Bank of Canada", d: "Royal Bank of Canada, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RY", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:MSTR", label: "MSTR", ic: "MSTR", ex: "Stock · daily", name: "Strategy (MicroStrategy)", d: "Strategy (MicroStrategy), daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MSTR", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:COIN", label: "COIN", ic: "COIN", ex: "Stock · daily", name: "Coinbase", d: "Coinbase, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_COIN", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:MARA", label: "MARA", ic: "MARA", ex: "Stock · daily", name: "MARA Holdings", d: "MARA Holdings, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MARA", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:RIOT", label: "RIOT", ic: "RIOT", ex: "Stock · daily", name: "Riot Platforms", d: "Riot Platforms, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RIOT", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:CLSK", label: "CLSK", ic: "CLSK", ex: "Stock · daily", name: "CleanSpark", d: "CleanSpark, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CLSK", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:HUT", label: "HUT", ic: "HUT", ex: "Stock · daily", name: "Hut 8", d: "Hut 8, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HUT", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:CRCL", label: "CRCL", ic: "CRCL", ex: "Stock · daily", name: "Circle", d: "Circle, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CRCL", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:GLXY", label: "GLXY", ic: "GLXY", ex: "Stock · daily", name: "Galaxy Digital", d: "Galaxy Digital, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GLXY", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:IBIT", label: "IBIT", ic: "IBIT", ex: "ETF · daily", name: "iShares Bitcoin Trust (ETF)", d: "iShares Bitcoin Trust (ETF), daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_IBIT", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:FBTC", label: "FBTC", ic: "FBTC", ex: "ETF · daily", name: "Fidelity Bitcoin Fund (ETF)", d: "Fidelity Bitcoin Fund (ETF), daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_FBTC", tf: CH_DAY },
+    { tab: "stocks", sub: "Crypto Stocks", id: "STOCK:ETHA", label: "ETHA", ic: "ETHA", ex: "ETF · daily", name: "iShares Ethereum Trust (ETF)", d: "iShares Ethereum Trust (ETF), daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ETHA", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:LLY", label: "LLY", ic: "LLY", ex: "Stock · daily", name: "Eli Lilly", d: "Eli Lilly, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_LLY", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:JNJ", label: "JNJ", ic: "JNJ", ex: "Stock · daily", name: "Johnson & Johnson", d: "Johnson & Johnson, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_JNJ", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:ABBV", label: "ABBV", ic: "ABBV", ex: "Stock · daily", name: "AbbVie", d: "AbbVie, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ABBV", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:UNH", label: "UNH", ic: "UNH", ex: "Stock · daily", name: "UnitedHealth", d: "UnitedHealth, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_UNH", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:MRK", label: "MRK", ic: "MRK", ex: "Stock · daily", name: "Merck", d: "Merck, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MRK", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:ABT", label: "ABT", ic: "ABT", ex: "Stock · daily", name: "Abbott", d: "Abbott, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ABT", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:TMO", label: "TMO", ic: "TMO", ex: "Stock · daily", name: "Thermo Fisher", d: "Thermo Fisher, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TMO", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:ISRG", label: "ISRG", ic: "ISRG", ex: "Stock · daily", name: "Intuitive Surgical", d: "Intuitive Surgical, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ISRG", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:AMGN", label: "AMGN", ic: "AMGN", ex: "Stock · daily", name: "Amgen", d: "Amgen, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AMGN", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:PFE", label: "PFE", ic: "PFE", ex: "Stock · daily", name: "Pfizer", d: "Pfizer, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PFE", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:DHR", label: "DHR", ic: "DHR", ex: "Stock · daily", name: "Danaher", d: "Danaher, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DHR", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:BSX", label: "BSX", ic: "BSX", ex: "Stock · daily", name: "Boston Scientific", d: "Boston Scientific, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BSX", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:SYK", label: "SYK", ic: "SYK", ex: "Stock · daily", name: "Stryker", d: "Stryker, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SYK", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:GILD", label: "GILD", ic: "GILD", ex: "Stock · daily", name: "Gilead", d: "Gilead, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GILD", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:VRTX", label: "VRTX", ic: "VRTX", ex: "Stock · daily", name: "Vertex", d: "Vertex, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_VRTX", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:MDT", label: "MDT", ic: "MDT", ex: "Stock · daily", name: "Medtronic", d: "Medtronic, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MDT", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:BMY", label: "BMY", ic: "BMY", ex: "Stock · daily", name: "Bristol-Myers Squibb", d: "Bristol-Myers Squibb, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BMY", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:CVS", label: "CVS", ic: "CVS", ex: "Stock · daily", name: "CVS Health", d: "CVS Health, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CVS", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:ELV", label: "ELV", ic: "ELV", ex: "Stock · daily", name: "Elevance", d: "Elevance, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ELV", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:CI", label: "CI", ic: "CI", ex: "Stock · daily", name: "Cigna", d: "Cigna, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CI", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:REGN", label: "REGN", ic: "REGN", ex: "Stock · daily", name: "Regeneron", d: "Regeneron, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_REGN", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:ZTS", label: "ZTS", ic: "ZTS", ex: "Stock · daily", name: "Zoetis", d: "Zoetis, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ZTS", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:NVO", label: "NVO", ic: "NVO", ex: "Stock · daily", name: "Novo Nordisk", d: "Novo Nordisk, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NVO", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:AZN", label: "AZN", ic: "AZN", ex: "Stock · daily", name: "AstraZeneca", d: "AstraZeneca, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AZN", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:NVS", label: "NVS", ic: "NVS", ex: "Stock · daily", name: "Novartis", d: "Novartis, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NVS", tf: CH_DAY },
+    { tab: "stocks", sub: "Health Care", id: "STOCK:HCA", label: "HCA", ic: "HCA", ex: "Stock · daily", name: "HCA Healthcare", d: "HCA Healthcare, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HCA", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:GE", label: "GE", ic: "GE", ex: "Stock · daily", name: "GE Aerospace", d: "GE Aerospace, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GE", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:CAT", label: "CAT", ic: "CAT", ex: "Stock · daily", name: "Caterpillar", d: "Caterpillar, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CAT", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:RTX", label: "RTX", ic: "RTX", ex: "Stock · daily", name: "RTX", d: "RTX, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RTX", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:HON", label: "HON", ic: "HON", ex: "Stock · daily", name: "Honeywell", d: "Honeywell, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_HON", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:UNP", label: "UNP", ic: "UNP", ex: "Stock · daily", name: "Union Pacific", d: "Union Pacific, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_UNP", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:BA", label: "BA", ic: "BA", ex: "Stock · daily", name: "Boeing", d: "Boeing, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BA", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:DE", label: "DE", ic: "DE", ex: "Stock · daily", name: "Deere", d: "Deere, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DE", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:LMT", label: "LMT", ic: "LMT", ex: "Stock · daily", name: "Lockheed Martin", d: "Lockheed Martin, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_LMT", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:ETN", label: "ETN", ic: "ETN", ex: "Stock · daily", name: "Eaton", d: "Eaton, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ETN", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:UPS", label: "UPS", ic: "UPS", ex: "Stock · daily", name: "UPS", d: "UPS, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_UPS", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:GEV", label: "GEV", ic: "GEV", ex: "Stock · daily", name: "GE Vernova", d: "GE Vernova, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GEV", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:PH", label: "PH", ic: "PH", ex: "Stock · daily", name: "Parker-Hannifin", d: "Parker-Hannifin, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PH", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:TT", label: "TT", ic: "TT", ex: "Stock · daily", name: "Trane", d: "Trane, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TT", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:WM", label: "WM", ic: "WM", ex: "Stock · daily", name: "Waste Management", d: "Waste Management, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WM", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:GD", label: "GD", ic: "GD", ex: "Stock · daily", name: "General Dynamics", d: "General Dynamics, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GD", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:NOC", label: "NOC", ic: "NOC", ex: "Stock · daily", name: "Northrop Grumman", d: "Northrop Grumman, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NOC", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:MMM", label: "MMM", ic: "MMM", ex: "Stock · daily", name: "3M", d: "3M, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MMM", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:FDX", label: "FDX", ic: "FDX", ex: "Stock · daily", name: "FedEx", d: "FedEx, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_FDX", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:CSX", label: "CSX", ic: "CSX", ex: "Stock · daily", name: "CSX", d: "CSX, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CSX", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:ITW", label: "ITW", ic: "ITW", ex: "Stock · daily", name: "Illinois Tool Works", d: "Illinois Tool Works, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ITW", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:EMR", label: "EMR", ic: "EMR", ex: "Stock · daily", name: "Emerson", d: "Emerson, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_EMR", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:DAL", label: "DAL", ic: "DAL", ex: "Stock · daily", name: "Delta Air Lines", d: "Delta Air Lines, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DAL", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:UAL", label: "UAL", ic: "UAL", ex: "Stock · daily", name: "United Airlines", d: "United Airlines, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_UAL", tf: CH_DAY },
+    { tab: "stocks", sub: "Industrials", id: "STOCK:AXON", label: "AXON", ic: "AXON", ex: "Stock · daily", name: "Axon", d: "Axon, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AXON", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:XOM", label: "XOM", ic: "XOM", ex: "Stock · daily", name: "Exxon Mobil", d: "Exxon Mobil, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_XOM", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:CVX", label: "CVX", ic: "CVX", ex: "Stock · daily", name: "Chevron", d: "Chevron, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CVX", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:COP", label: "COP", ic: "COP", ex: "Stock · daily", name: "ConocoPhillips", d: "ConocoPhillips, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_COP", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:SHEL", label: "SHEL", ic: "SHEL", ex: "Stock · daily", name: "Shell", d: "Shell, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SHEL", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:EOG", label: "EOG", ic: "EOG", ex: "Stock · daily", name: "EOG Resources", d: "EOG Resources, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_EOG", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:SLB", label: "SLB", ic: "SLB", ex: "Stock · daily", name: "Schlumberger", d: "Schlumberger, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SLB", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:OXY", label: "OXY", ic: "OXY", ex: "Stock · daily", name: "Occidental", d: "Occidental, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_OXY", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:MPC", label: "MPC", ic: "MPC", ex: "Stock · daily", name: "Marathon Petroleum", d: "Marathon Petroleum, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_MPC", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:PSX", label: "PSX", ic: "PSX", ex: "Stock · daily", name: "Phillips 66", d: "Phillips 66, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PSX", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:KMI", label: "KMI", ic: "KMI", ex: "Stock · daily", name: "Kinder Morgan", d: "Kinder Morgan, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_KMI", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:WMB", label: "WMB", ic: "WMB", ex: "Stock · daily", name: "Williams", d: "Williams, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WMB", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:LIN", label: "LIN", ic: "LIN", ex: "Stock · daily", name: "Linde", d: "Linde, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_LIN", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:SHW", label: "SHW", ic: "SHW", ex: "Stock · daily", name: "Sherwin-Williams", d: "Sherwin-Williams, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SHW", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:FCX", label: "FCX", ic: "FCX", ex: "Stock · daily", name: "Freeport-McMoRan", d: "Freeport-McMoRan, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_FCX", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:NEM", label: "NEM", ic: "NEM", ex: "Stock · daily", name: "Newmont", d: "Newmont, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NEM", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:APD", label: "APD", ic: "APD", ex: "Stock · daily", name: "Air Products", d: "Air Products, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_APD", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:ECL", label: "ECL", ic: "ECL", ex: "Stock · daily", name: "Ecolab", d: "Ecolab, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ECL", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:NUE", label: "NUE", ic: "NUE", ex: "Stock · daily", name: "Nucor", d: "Nucor, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NUE", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:BHP", label: "BHP", ic: "BHP", ex: "Stock · daily", name: "BHP", d: "BHP, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_BHP", tf: CH_DAY },
+    { tab: "stocks", sub: "Energy & Materials", id: "STOCK:RIO", label: "RIO", ic: "RIO", ex: "Stock · daily", name: "Rio Tinto", d: "Rio Tinto, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_RIO", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:NEE", label: "NEE", ic: "NEE", ex: "Stock · daily", name: "NextEra Energy", d: "NextEra Energy, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NEE", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:SO", label: "SO", ic: "SO", ex: "Stock · daily", name: "Southern Company", d: "Southern Company, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SO", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:DUK", label: "DUK", ic: "DUK", ex: "Stock · daily", name: "Duke Energy", d: "Duke Energy, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DUK", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:CEG", label: "CEG", ic: "CEG", ex: "Stock · daily", name: "Constellation Energy", d: "Constellation Energy, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_CEG", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:VST", label: "VST", ic: "VST", ex: "Stock · daily", name: "Vistra", d: "Vistra, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_VST", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:AEP", label: "AEP", ic: "AEP", ex: "Stock · daily", name: "American Electric Power", d: "American Electric Power, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AEP", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:PLD", label: "PLD", ic: "PLD", ex: "Stock · daily", name: "Prologis", d: "Prologis, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_PLD", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:AMT", label: "AMT", ic: "AMT", ex: "Stock · daily", name: "American Tower", d: "American Tower, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_AMT", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:EQIX", label: "EQIX", ic: "EQIX", ex: "Stock · daily", name: "Equinix", d: "Equinix, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_EQIX", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:WELL", label: "WELL", ic: "WELL", ex: "Stock · daily", name: "Welltower", d: "Welltower, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_WELL", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:O", label: "O", ic: "O", ex: "Stock · daily", name: "Realty Income", d: "Realty Income, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_O", tf: CH_DAY },
+    { tab: "stocks", sub: "Utilities & Real Estate", id: "STOCK:SPG", label: "SPG", ic: "SPG", ex: "Stock · daily", name: "Simon Property", d: "Simon Property, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SPG", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:SPY", label: "SPY", ic: "SPY", ex: "ETF · daily", name: "SPDR S&P 500 ETF", d: "SPDR S&P 500 ETF, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SPY", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:QQQ", label: "QQQ", ic: "QQQ", ex: "ETF · daily", name: "Invesco QQQ", d: "Invesco QQQ, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_QQQ", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:IWM", label: "IWM", ic: "IWM", ex: "ETF · daily", name: "iShares Russell 2000", d: "iShares Russell 2000, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_IWM", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:DIA", label: "DIA", ic: "DIA", ex: "ETF · daily", name: "SPDR Dow Jones", d: "SPDR Dow Jones, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_DIA", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:GLD", label: "GLD", ic: "GLD", ex: "ETF · daily", name: "SPDR Gold Shares", d: "SPDR Gold Shares, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_GLD", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:SLV", label: "SLV", ic: "SLV", ex: "ETF · daily", name: "iShares Silver", d: "iShares Silver, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_SLV", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:TLT", label: "TLT", ic: "TLT", ex: "ETF · daily", name: "iShares 20+ Year Treasury", d: "iShares 20+ Year Treasury, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_TLT", tf: CH_DAY },
+    { tab: "stocks", sub: "ETFs", id: "STOCK:ARKK", label: "ARKK", ic: "ARKK", ex: "ETF · daily", name: "ARK Innovation", d: "ARK Innovation, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_ARKK", tf: CH_DAY }
+  ];
+  /* Spot in US dollars: Bitstamp where it lists the coin, Coinbase otherwise; the other one if the first does not answer */
+  function chnSpotVia(s) {
+    var bs = chnListed.bs, cb = chnListed.cb;
+    if (bs && bs[s.toLowerCase() + "usd"]) return "Bitstamp"; if (cb && cb[s + "-USD"]) return "Coinbase";
+    return bs && cb ? null : "auto";
+  }
+  var CH_CB = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "1D": 86400 }, CH_CBFROM = { "3m": "1m", "4h": "1h", "1W": "1D", "1M": "1D" };
+  function chCb(base, tf, end) { /* Coinbase candles: 300 at most per answer, newest first; 3m, 4h, 1W and 1M are merged from smaller ones */
+    var nt = CH_CB[tf] ? tf : CH_CBFROM[tf], g = CH_CB[nt], q = "?granularity=" + g + (end ? "&start=" + new Date(end - 300 * g * 1000).toISOString() + "&end=" + new Date(end - 1).toISOString() : "");
+    return getJson("https://api.exchange.coinbase.com/products/" + base + "-USD/candles" + q, 12000).then(function (j) {
+      if (!Array.isArray(j)) throw new Error("Coinbase answered without data");
+      var l = j.map(function (r) { return { timestamp: r[0] * 1000, low: +r[1], high: +r[2], open: +r[3], close: +r[4], volume: +r[5] || 0 }; }).sort(function (x, y) { return x.timestamp - y.timestamp; });
+      return nt === tf ? l : chMerge(l, tf, l.length >= 300);
+    });
+  }
+  function chUsdSpot(a, tf, end) {
+    var bs = function () { return chOne(["bitstamp", a.base.toLowerCase() + "usd"], tf, end); }, cb = function () { return chCb(a.base, tf, end); };
+    var first = a.used === "Coinbase" || a.via === "Coinbase" ? [cb, "Coinbase", bs, "Bitstamp"] : [bs, "Bitstamp", cb, "Coinbase"];
+    return first[0]().then(function (l) { if (!l.length && !end) throw new Error("empty"); a.used = first[1]; return l; }).catch(function (e) { if (end && a.used) return []; return first[2]().then(function (l) { a.used = first[3]; return l; }); });
+  }
+  function chMkt(a) { /* the daily futures candles the snapshot job records (data/markets) */
+    return repoJson("data/markets/" + a.file + ".json").catch(function () { return null; }).then(function (j) {
+      return ((j && j.days) || []).map(function (r) { return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] || 0 }; });
+    });
+  }
+  /* CoinAtlas Charts: the 5-minute closes recorded every day for the top 200 (data/intraday), into candles: each opens at the close before it.
+     Bigger timeframes are merged from them; days without a recording use the close of that day's snapshot */
+  var chAtlasDays = null, CH_ATLAS_FROM = "2026-11-12";
+  function chAtlasLoad() {
+    if (chAtlasDays) return chAtlasDays;
+    var ks = [], t = Date.parse(CH_ATLAS_FROM + "T00:00:00Z"); for (; t <= Date.now(); t += 864e5) ks.push(new Date(t).toISOString().slice(0, 10));
+    return (chAtlasDays = Promise.all(ks.map(function (k) { return Promise.all([snapIntra(k), (snapLists && snapLists[k] && snapLists[k].coins ? Promise.resolve(snapLists[k]) : repoJson("data/snapshots/" + k + ".json").catch(function () { return null; }))]).then(function (r) { return { k: k, i: r[0], s: r[1] }; }); })));
+  }
+  function chAtlas(a, tf) {
+    return chAtlasLoad().then(function (D) {
+      var pts = [];
+      D.forEach(function (d) {
+        var arr = d.i && d.i.coins && d.i.coins[a.coin];
+        if (arr && arr.length) arr.forEach(function (v, i) { if (v != null && isFinite(v)) pts.push([d.i.start + i * (d.i.step || 3e5), +v]); });
+        else if (d.s && d.s.coins) { var c = d.s.coins.filter(function (x) { return String(x[0]).toUpperCase() === a.coin; })[0]; if (c && c[2]) pts.push([Date.parse(d.s.taken || d.k + "T23:55:00Z"), +c[2]]); }
+      });
+      pts.sort(function (x, y) { return x[0] - y[0]; });
+      var l = pts.map(function (p, i) { var o = i ? pts[i - 1][1] : p[1]; return { timestamp: p[0] - p[0] % 3e5, open: o, high: Math.max(o, p[1]), low: Math.min(o, p[1]), close: p[1], volume: 0 }; });
+      if (!l.length) return l;
+      return tf === "5m" ? l : chMerge(l, tf, false);
+    });
+  }
+  /* which perpetuals and pairs the exchanges list, so a tile only shows where the chart exists */
+  getJson("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES", 12000).then(function (j) { if (j && j.data) { chnListed.perp = {}; j.data.forEach(function (x) { chnListed.perp[x.symbol] = +x.lastPr; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://fapi.binance.com/fapi/v1/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.bperp = {}; j.forEach(function (x) { chnListed.bperp[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://www.bitstamp.net/api/v2/trading-pairs-info/", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.bs = {}; j.forEach(function (x) { if (x.trading !== "Disabled") chnListed.bs[x.url_symbol] = 1; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://api.exchange.coinbase.com/products", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.cb = {}; j.forEach(function (x) { if (x.quote_currency === "USD" && x.status === "online") chnListed.cb[x.id] = 1; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://data-api.binance.vision/api/v3/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.binance = {}; j.forEach(function (x) { chnListed.binance[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
+
+  var chLegacyPick = chEl.pick.innerHTML;
+  /* the watchlist has sections of its own, e.g. "Majors" or "Memes": the + on a tile adds it to one or more of them */
+  var CHN_GKEY = "coinatlas-watchlist-groups", chnGroups = null;
+  try { chnGroups = JSON.parse(localStorage.getItem(CHN_GKEY) || "null"); } catch (e) {}
+  if (!Array.isArray(chnGroups)) chnGroups = [{ n: "Main", ids: chnWatch.slice() }];
+  function chnAll() { var s = []; chnGroups.forEach(function (g) { g.ids.forEach(function (id) { if (s.indexOf(id) < 0) s.push(id); }); }); return s; }
+  function chnGSave() { chnWatch = chnAll(); try { localStorage.setItem(CHN_GKEY, JSON.stringify(chnGroups)); } catch (e) {} chnSave(); }
+  chnWatch = chnAll();
+  function chnIcon(x) { /* the coin's logo, or a short sign for everything that is not a coin */
+    if (x.coin && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: x.coin, image: x.im }) + '</span>';
+    return '<span class="csn-lg"><span class="logo ph csn-ic">' + esc(String(x.ic || String(x.label || x.id).replace(/[^A-Z0-9]/gi, "")).slice(0, 3)) + '</span></span>';
+  }
+  function chnTile(x) {
+    var on = chnWatch.indexOf(x.id) > -1, live = chAsset && chAsset.id === x.id;
+    return '<div class="csn-tile' + (live ? ' live' : '') + '" data-ch="' + esc(x.id) + '" role="button" tabindex="0">' +
+      '<span class="csn-rk">' + (x.rank ? "No. " + x.rank : esc(x.sub || x.ex || x.g || "")) + '</span>' +
+      '<button type="button" class="csn-star' + (on ? ' on' : '') + '" data-star="' + esc(x.id) + '" aria-label="' + (on ? "Remove from the watchlist" : "Add to a watchlist section") + '" title="' + (on ? "Remove from the watchlist" : "Add to a watchlist section") + '">' + (on ? "−" : "+") + '</button>' +
+      '<div class="csn-tt">' + chnIcon(x) + '<b>' + esc(x.label || x.id) + '</b></div><span class="csn-nm">' + esc(x.name) + '</span><span class="csn-ex">' + esc(x.ex || x.g || "") + ' · ' + x.tf[0] + (x.tf.length > 1 ? '–' + x.tf[x.tf.length - 1] : '') + '</span></div>';
+  }
+  function chnItems(sec) {
+    if (sec === "fut") sec = chnFutEx;
+    if (sec === "cme" || sec === "stocks") return CHN_MKT.filter(function (a) { return a.tab === sec; });
+    if (sec === "comm") return CHN_MKT.filter(function (a) { return a.tab === "comm"; }).concat(CH_ASSETS.filter(function (a) { return a.sub === "Commodities"; }).map(function (a) { return Object.assign({}, a, { sub: "Spot Prices · FRED", label: a.id, ex: "FRED · daily", ic: a.id.slice(0, 3) }); }));
+    if (sec === "index" || sec === "eco") return CH_ASSETS.filter(function (a) { return sec === "eco" ? a.g === "Economy" : a.src !== "perp" && a.g !== "Economy"; }).map(function (a) { a.label = a.label || a.id; a.ex = a.ex || a.g; return a; });
+    return chnCoins().map(function (c) { return chnMake(sec, c); }).filter(Boolean);
+  }
+  function chnBlocks(sec, q) { /* [[section title, assets, group index or -1]]: the watchlist by its own sections, CoinAtlas and Economy by their fixed ones */
+    var hit = function (x) { return !q || ((x.label || x.id) + " " + x.name + " " + (x.coin || "") + " " + (x.sub || "")).toUpperCase().indexOf(q) > -1; };
+    if (sec === "watch") return chnGroups.map(function (g, gi) { return [g.n, g.ids.map(chAssetById).filter(Boolean).filter(hit), gi]; });
+    var L = chnItems(sec).filter(hit); if (["index", "eco", "cme", "comm", "stocks"].indexOf(sec) < 0) return [["", L, -1]];
+    var B = []; L.forEach(function (x) { var t = x.sub || "Other", b = B.filter(function (y) { return y[0] === t; })[0]; if (!b) B.push(b = [t, [], -1]); b[1].push(x); });
+    return B;
+  }
+  /* one search over everything, and a filter next to it: which kinds of charts to show, or only the watchlist */
+  var CHN_CATS = [["Crypto", [["spot", "Spot · USD"], ["bperp", "Futures · Binance"], ["perp", "Futures · Bitget"]]], ["Markets", [["stocks", "Stocks"], ["cme", "CME Futures"], ["comm", "Commodities"]]], ["CoinAtlas", [["index", "CoinAtlas"], ["eco", "Economy"]]]];
+  /* like the filters of the list on the home screen: nothing selected shows everything, a click shows only what is selected */
+  var chnF = { watch: false }; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { chnF[k[0]] = false; }); });
+  try { var f0 = JSON.parse(localStorage.getItem(CHN_SKEY + "-f2") || "null"); if (f0) Object.keys(chnF).forEach(function (k) { if (k in f0) chnF[k] = !!f0[k]; }); } catch (e) {}
+  function chnFSave() { try { localStorage.setItem(CHN_SKEY + "-f2", JSON.stringify(chnF)); } catch (e) {} }
+  function chnFOn() { var n = 0; Object.keys(chnF).forEach(function (k) { if (chnF[k]) n++; }); return n; }
+  function chnFShow(k) { var any = CHN_CATS.some(function (C) { return C[1].some(function (x) { return chnF[x[0]]; }); }); return !any || chnF[k]; }
+  var CHN_FICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>';
+  function chnFHtml() {
+    var b = function (k, label) { return '<button type="button" data-flt="' + k + '"' + (chnF[k] ? ' class="on"' : '') + '><span>' + (chnF[k] ? "✓" : "") + '</span>' + label + '</button>'; };
+    return '<div class="csn-fs"><div class="csn-ft">Show</div>' + b("watch", "Only my watchlist") + '</div>' + CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
+      (chnFOn() ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
+  }
+  function chnHead() { /* built once, so the search field never moves or loses focus */
+    chEl.pick.innerHTML = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
+      '<div class="csn-bar"><div class="search csn-sw"><input class="csn-search" type="search" placeholder="Search everything: a coin, a stock, Gold, CPI…" autocomplete="off" spellcheck="false" aria-label="Search"><span class="kbd-hint" aria-hidden="true" title="Press T to search">T</span><button type="button" class="q-clear" data-qclear="1" aria-label="Clear the search" title="Clear" hidden>✕</button></div>' + /* the same search field as on the home screen: T to jump in, ✕ to clear */
+      '<button type="button" class="csn-fbtn" data-fbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i></i></button><div class="csn-fpop" hidden></div></div><div class="csn-res"></div></div>';
+    chEl.pick.querySelector(".csn-search").value = chnQ; chnQState();
+  }
+  function chnQState() { var w = chEl.pick.querySelector(".csn-sw"); if (!w) return; w.classList.toggle("has-q", !!chnQ); w.querySelector(".q-clear").hidden = !chnQ; }
+  function chnRender() {
+    if (chnModeNow !== "new" || !chEl.pick) return;
+    if (!chEl.pick.querySelector(".csn-res")) chnHead();
+    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOn(), html = "", total = 0;
+    fb.textContent = off ? off : ""; chEl.pick.querySelector(".csn-fbtn").classList.toggle("on", !!off);
+    var pop = chEl.pick.querySelector(".csn-fpop"); if (!pop.hidden) pop.innerHTML = chnFHtml();
+    var blocks = function (B, wl) { return B.map(function (b) {
+      if (!b[1].length && (q || !wl)) return "";
+      var tools = b[2] > -1 ? '<span class="csn-gt"><button type="button" data-gren="' + b[2] + '" title="Rename this section">Rename</button>' + (chnGroups.length > 1 ? '<button type="button" data-gdel="' + b[2] + '" title="Delete this section">Delete</button>' : '') + '</span>' : '';
+      return (b[0] ? '<div class="csn-gh"><span>' + esc(b[0]) + '</span><i>' + b[1].length + '</i>' + tools + '</div>' : '') + '<div class="csn-grid">' + (b[1].length ? b[1].map(chnTile).join("") : '<div class="csn-empty">Empty</div>') + '</div>';
+    }).join(""); };
+    if (chnF.watch) {
+      var W = chnBlocks("watch", q); total = W.reduce(function (s, b) { return s + b[1].length; }, 0);
+      html = '<div class="csn-cat"><span>Watchlist</span><i>' + chnWatch.length + '</i></div>' + (chnWatch.length ? '' : '<div class="csn-note">Your watchlist is empty. Click the + on any tile to add it to a section.</div>') + blocks(W, true) + '<button type="button" class="csn-add csn-gnew" data-gnew="1">+ New section</button>';
+    } else CHN_CATS.forEach(function (C) { C[1].forEach(function (k) {
+      if (!chnFShow(k[0])) return; var B = chnBlocks(k[0], q), n = B.reduce(function (s, b) { return s + b[1].length; }, 0); total += n; if (!n) return;
+      html += '<div class="csn-cat"><span>' + k[1] + '</span><i>' + n + '</i></div>' + blocks(B, false);
+    }); });
+    res.innerHTML = html + (!total ? '<div class="csn-note">' + (q ? 'Nothing found for "' + esc(chnQ) + '"' + (off ? ' with this filter.' : '.') : 'Nothing to show with this filter.') + '</div>' : '');
+    chnSide();
+  }
+
+  function chnNewGroup(addId) { var n = window.prompt("Name of the new watchlist section:", ""); if (!n || !n.trim()) return; chnGroups.push({ n: n.trim().slice(0, 40), ids: addId ? [addId] : [] }); chnGSave(); chnRender(); }
+  /* the small menu of the +: one line per section, a click puts the asset in or takes it out */
+  var chnMenu = document.createElement("div"); chnMenu.className = "csn-menu"; chnMenu.hidden = true; chScreen.appendChild(chnMenu);
+  function chnMenuOpen(id, btn) {
+    chnMenu.dataset.id = id;
+    chnMenu.innerHTML = '<div class="csn-mh">Add to watchlist</div>' + chnGroups.map(function (g, gi) { var on = g.ids.indexOf(id) > -1; return '<button type="button" data-gtog="' + gi + '"><span>' + (on ? "✓" : "") + '</span>' + esc(g.n) + '</button>'; }).join("") + '<hr><button type="button" data-gnew="1"><span>+</span>New section…</button>';
+    chnMenu.hidden = false; var r = btn.getBoundingClientRect(), w = 220;
+    chnMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px"; chnMenu.style.top = Math.min(r.bottom + 4, innerHeight - chnMenu.offsetHeight - 8) + "px";
+  }
+  chnMenu.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-gtog]"), id = chnMenu.dataset.id;
+    if (t) { var g = chnGroups[+t.dataset.gtog], i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); else g.ids.push(id); chnGSave(); chnRender(); var b = chEl.pick.querySelector('[data-star="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (b && !b.classList.contains("on")) chnMenuOpen(id, b); else if (b) { b.textContent = "−"; chnMenuOpen(id, b); } else chnMenu.hidden = true; return; }
+    if (e.target.closest("[data-gnew]")) { chnMenu.hidden = true; chnNewGroup(id); }
+  });
+  document.addEventListener("mousedown", function (e) { if (!chnMenu.hidden && !e.target.closest(".csn-menu,[data-star]")) chnMenu.hidden = true; var pop = chEl.pick.querySelector(".csn-fpop"); if (pop && !pop.hidden && !e.target.closest(".csn-fpop,[data-fbtn]")) pop.hidden = true; });
+  chEl.pick.addEventListener("click", function (e) {
+    var st = e.target.closest("[data-star]"), sc = e.target.closest("[data-nsec]"), rn = e.target.closest("[data-gren]"), dl = e.target.closest("[data-gdel]");
+    if (st) { e.stopPropagation(); if (st.classList.contains("on")) { chnMenu.hidden = true; chnStar(st.dataset.star); return; } if (!chnMenu.hidden && chnMenu.dataset.id === st.dataset.star) chnMenu.hidden = true; else chnMenuOpen(st.dataset.star, st); return; }
+    if (e.target.closest("[data-qclear]")) { chnQ = ""; var si = chEl.pick.querySelector(".csn-search"); si.value = ""; chnQState(); chnRender(); si.focus(); return; }
+    var fbtn = e.target.closest("[data-fbtn]"), flt = e.target.closest("[data-flt]"), pop = chEl.pick.querySelector(".csn-fpop");
+    if (fbtn) { pop.hidden = !pop.hidden; if (!pop.hidden) pop.innerHTML = chnFHtml(); return; }
+    if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); chnRender(); return; }
+    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { chnF[k] = false; }); chnFSave(); chnRender(); return; }
+    if (e.target.closest("[data-gnew]")) { chnNewGroup(null); return; }
+    if (rn) { var g = chnGroups[+rn.dataset.gren], n = window.prompt("New name of the section:", g.n); if (n && n.trim()) { g.n = n.trim().slice(0, 40); chnGSave(); chnRender(); } return; }
+    if (dl) { var g2 = chnGroups[+dl.dataset.gdel]; if (window.confirm('Delete the section "' + g2.n + '"' + (g2.ids.length ? " and its " + g2.ids.length + " assets" : "") + "?")) { chnGroups.splice(+dl.dataset.gdel, 1); chnGSave(); chnRender(); } }
+  });
+  chEl.pick.addEventListener("input", function (e) { if (e.target.classList.contains("csn-search")) { chnQ = e.target.value; chnQState(); chnRender(); } });
+  chEl.pick.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.classList.contains("csn-search")) { var f = chEl.pick.querySelector(".csn-res .csn-tile"); if (f) { e.preventDefault(); f.click(); } return; } var t = e.target.closest(".csn-tile"); if (t && (e.key === "Enter" || e.key === " ") && e.target === t) { e.preventDefault(); t.click(); } });
+  function chnStar(id) { chnGroups.forEach(function (g) { var i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); }); chnGSave(); chnRender(); chnSide(); } /* takes an asset out of every section */
+  /* the watchlist on the right, by section: last price and change of the day, a click swaps the asset and keeps the date on screen */
+  var chnSideEl = document.getElementById("cs-side"), chnPx = {}, chnPxAt = 0;
+  function chnSide() {
+    var on = chnModeNow === "new" && chnSideOn; chnSideEl.hidden = !on; chScreen.classList.toggle("side", on); document.getElementById("cs-wl").classList.toggle("on", on);
+    if (!on) return;
+    var row = function (x) {
+      var p = chnPx[x.id], ch = p && p.o ? (p.c / p.o - 1) * 100 : null;
+      return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c)) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div></div>';
+    };
+    chScreen.style.setProperty("--sidew", chnSideW + "px"); chnSideEl.classList.toggle("slim", chnSideW < 160);
+    chnSideEl.innerHTML = '<div class="csn-drag" title="Drag to change the width"></div><div class="csn-sh">Watchlist <span>' + chnWatch.length + '</span></div>' + (chnWatch.length ? chnGroups.map(function (g) {
+      var L = g.ids.map(chAssetById).filter(Boolean); return L.length ? '<div class="csn-sg">' + esc(g.n) + '</div>' + L.map(row).join("") : ''; }).join("") : '<div class="csn-note">Click the + on a tile to add it here.</div>') + '<button type="button" class="csn-add" data-addwl="1">+ Add assets</button>';
+    if (!chScreen.hidden && Date.now() - chnPxAt > 20000) chnPrices(chnWatch.map(chAssetById).filter(Boolean));
+  }
+  function chnPrices(L) {
+    chnPxAt = Date.now();
+    L.slice(0, 40).forEach(function (x) { chLoad(x, x.tf.indexOf("1D") > -1 ? "1D" : x.tf[0]).then(function (l) { var z = l[l.length - 1]; if (!z) return; chnPx[x.id] = { c: z.close, o: z.open }; if (!chnSideEl.hidden) chnSidePaint(); }, function () {}); });
+  }
+  var chnPaintT = null; function chnSidePaint() { clearTimeout(chnPaintT); chnPaintT = setTimeout(function () { chnPxAt = Date.now(); chnSide(); }, 150); }
+  setInterval(function () { if (!chScreen.hidden && !chnSideEl.hidden && !document.hidden) chnPrices(chnWatch.map(chAssetById).filter(Boolean)); }, 15000);
+  chnSideEl.addEventListener("click", function (e) {
+    var u = e.target.closest("[data-unstar]"), r = e.target.closest("[data-wl]");
+    if (u) { chnStar(u.dataset.unstar); return; }
+    if (e.target.closest("[data-addwl]")) { chnF.watch = false; chnFSave(); chnRender(); chPick(true); var si = chEl.pick.querySelector(".csn-search"); if (si) si.focus(); return; }
+    if (r) { var x = chAssetById(r.dataset.wl); if (!x) return; chAsset = x; chPick(false); chShow(); }
+  });
+  document.getElementById("cs-wl").addEventListener("click", function () { chnSideOn = !chnSideOn; chnSave(); chnSide(); setTimeout(function () { if (chChart) chChart.resize(); }, 0); });
+  /* the watchlist's width: drag its left border */
+  chnSideEl.addEventListener("pointerdown", function (e) {
+    if (!e.target.classList.contains("csn-drag")) return; e.preventDefault();
+    var x0 = e.clientX, w0 = chnSideW, raf = 0; document.body.classList.add("csn-resizing");
+    var mv = function (ev) { chnSideW = Math.max(92, Math.min(Math.round(innerWidth * 0.5), w0 + x0 - ev.clientX)); chScreen.style.setProperty("--sidew", chnSideW + "px"); chnSideEl.classList.toggle("slim", chnSideW < 160); if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (chChart) chChart.resize(); }); };
+    var up = function () { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.body.classList.remove("csn-resizing"); chnSave(); if (chChart) chChart.resize(); };
+    document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+  });
+  /* T opens the search, like on the list of the home screen */
+  document.addEventListener("keydown", function (e) {
+    if (chScreen.hidden || chnModeNow !== "new" || (e.key !== "t" && e.key !== "T") || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tg = e.target, tn = tg && tg.tagName; if (tn === "INPUT" || tn === "TEXTAREA" || tn === "SELECT" || (tg && tg.isContentEditable)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (chEl.pick.hidden) { chnRender(); chPick(true); }
+    var i = chEl.pick.querySelector(".csn-search"); if (i) { i.focus(); i.select(); }
+  }, true);
+  /* Settings, Customization: logos on or off, for the Asset List and for the Charts on their own */
+  [["logo-list-toggle", "coinatlas-logos-list", "no-list-logos"], ["logo-charts-toggle", "coinatlas-logos-charts", "no-chart-logos"]].forEach(function (T) {
+    var b = document.getElementById(T[0]); if (!b) return; var on = true; try { on = localStorage.getItem(T[1]) !== "0"; } catch (e) {}
+    var set = function () { b.setAttribute("aria-checked", on ? "true" : "false"); document.body.classList.toggle(T[2], !on); };
+    set(); b.addEventListener("click", function () { on = !on; try { localStorage.setItem(T[1], on ? "1" : "0"); } catch (e) {} set(); });
+  });
+  function chListSettings(show) { /* the settings of the list of charts; the same switch as in Settings, Customization, Charts */
+    if (!show) { chSet.hidden = true; return; }
+    var t = document.getElementById("logo-charts-toggle"), on = !t || t.getAttribute("aria-checked") === "true";
+    chSet.innerHTML = '<div class="cs-set-in"><div class="cs-set-h"><b>Chart list settings</b><button type="button" data-cs-close="1" aria-label="Close">✕</button></div>' +
+      '<label><input type="checkbox" data-lst="logo"' + (on ? ' checked' : '') + '><span>Show Asset Logo</span></label>' +
+      '<div class="cs-set-n">The settings of a chart (candles, colours, background) are here once a chart is open.</div></div>';
+    chSet.hidden = false;
+  }
+  chSet.addEventListener("change", function (e) { if (e.target.dataset.lst === "logo") { var t = document.getElementById("logo-charts-toggle"); if (t && (t.getAttribute("aria-checked") === "true") !== e.target.checked) t.click(); } });
+  function chnAfterShow() { if (chnModeNow === "new") chnSide(); }
+  function chnMode(m) {
+    chnModeNow = m === "legacy" ? "legacy" : "new"; chnSave();
+    chScreen.classList.toggle("atlas", chnModeNow === "new");
+    Array.prototype.forEach.call(document.querySelectorAll("#cs-mode button"), function (b) { b.classList.toggle("on", b.dataset.mode === chnModeNow); });
+    if (chnModeNow === "legacy") { chEl.pick.innerHTML = chLegacyPick; chnSide(); } else { chEl.pick.innerHTML = ""; chnRender(); }
+    setTimeout(function () { if (chChart) chChart.resize(); }, 0);
+  }
+  document.getElementById("cs-mode").addEventListener("click", function (e) { var b = e.target.closest("[data-mode]"); if (!b) return; chnMode(b.dataset.mode); if (!chAsset) chPick(true); });
+  chnModeNow = "new"; chnMode("new"); /* Legacy is gone from the screen; its code stays until New has fully replaced it */
 
   function snapListHtml(k) {
     var L = snapLists[k];
@@ -5346,7 +6036,7 @@
     { title: "More Ways to Customize The Asset List", notes: ["Planned. Settings now have a Customization tab with Sub Tabs: Asset List (empty for now), Sentiment Squares (a skin for coins up 50% or more) and Portfolio Tint. Skins: Gold, Silver, Diamond, Emerald, Ruby, Sapphire.", "Planned: Site Themes in Customization. Default Black (the site as it is now), White, and Atlas: the whole site in the old atlas style of the New Charts screen, with sepia paper and ink, a brass accent, serif titles and fine double rules. Seasonal themes like Christmas and Easter come later."], desc: "Let Users make the Asset List their own: Effects like Gold or Diamond for strong movers, Colours, which Columns to show, Highlights for chosen Coins and more." },
     { title: "Transactions Tab in the Portfolio Manager", notes: ["Planned. A Transactions button in the Portfolio Manager opens a table like a spreadsheet: one row per transaction, e.g. 4 Nov, bought 300 COIN for USDC. Columns for date and time, type, coin, amount, price, total, fees, exchange or wallet, from and to addresses, transaction hash and a note; sortable, filterable, and exportable as CSV or Excel. Saved in this browser first, later to the Account."], desc: "Write down every transaction you make, so you always have them documented in one place: what, when, where, how much and with which addresses." },
     { title: "Portfolio Manager Network Additions", notes: ["Planned. Now: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche and Solana. Next without the Backend: more EVM chains via public RPCs, plus Bitcoin and Tron addresses. Sites like CoinGecko or CoinMarketCap cover 25+ networks through paid indexer APIs (e.g. Zerion, Moralis, Covalent); that needs the Backend for the API key.", "Once the Backend exists: Swaps on Solana, and on BNB Chain and Avalanche (these need an API key that must not sit in the public Site)."], desc: "More Networks for the Portfolio Manager, so Wallets on every common Chain are read, together with their Swaps." },
-    { title: "Charts Additions", notes: ["Planned: more Assets on the Charts screen.", "Planned: Fiat pairs: EUR/CHF, USD/EUR and USD/CHF.", "Planned: Drawings saved to the Account. Every time a Drawing is added or changed, its type and position are saved. All Drawings together are encrypted into one string of letters and numbers, tied to the Account ID, and turned back into the Drawings when the site opens. Needs the Backend and Accounts.", "Planned: Backtesting. Go back to any day in a chart and play it forward candle by candle, to test a strategy without seeing the future."], desc: "More Assets for the Charts screen, a Backtesting Feature, and Drawings that are saved to your Account, so they are still there on the next visit and on every Device." },
+    { title: "Charts Additions", st: "wip", notes: ["Works: the new Charts screen. One search over everything with a filter: Spot in USD (Bitstamp, Coinbase), Futures (Binance, Bitget), Stocks, CME Futures, Commodities, CoinAtlas (TOTAL200, BTC.D, USDT, USDT.D, STABLECOINS, STABLECOINS.D) and Economy from FRED. Watchlist with own sections, logos, colours for one asset or all, and the date on screen stays when the asset changes.", "Planned: Fiat pairs: EUR/CHF, USD/EUR and USD/CHF.", "Planned: Drawings saved to the Account. Every time a Drawing is added or changed, its type and position are saved. All Drawings together are encrypted into one string of letters and numbers, tied to the Account ID, and turned back into the Drawings when the site opens. Needs the Backend and Accounts.", "Planned: Backtesting. Go back to any day in a chart and play it forward candle by candle, to test a strategy without seeing the future."], desc: "More Assets for the Charts screen, a Backtesting Feature, and Drawings that are saved to your Account, so they are still there on the next visit and on every Device." },
     { title: "Statistics in the Profile Tab", notes: ["Planned, after Accounts. A small extra: your own numbers, like Time Spent in Charts, Drawings Placed, Charts Opened, the Asset you watched most and your longest streak of days."], desc: "Your own stats in the Profile tab: how long you spent in the Charts, how many drawings you placed and more." },
     { title: "Customizable Image Export", notes: ["Planned. Arrange an image before downloading it: move, resize or leave out its parts."], desc: "Every image export arranged the way you want it." },
     { title: "Tab Dragging & Quick Actions", notes: ["Planned. Long press the top of any window, like the top of a browser tab, and drag it: move windows above or below each other in the Landing Area, or drop one onto a header button for a quick action. Example: drop the Portfolio Manager onto Staking, and Staking opens with what share of your Portfolio you could stake.", "Drop any window onto Data Export, and its image export opens right away."], desc: "Workflow shortcuts: windows you can pick up, reorder and combine." },
@@ -8408,7 +9098,7 @@
     function txt(id) { var e = document.getElementById(id); return e && e.options ? e.options[e.selectedIndex].text : ""; }
     function on(id) { var e = document.getElementById(id); return e && e.getAttribute("aria-checked") === "true"; }
     function sums() {
-      var S = { list: "Nothing to set yet", sq: txt("sq-fx") === "Off" ? "No skin" : txt("sq-fx") + " from +50%", tt: txt("tt-tone") + " tone",
+      var S = { list: on("logo-list-toggle") ? "Logos on" : "Logos off", charts: on("logo-charts-toggle") ? "Logos on" : "Logos off", sq: txt("sq-fx") === "Off" ? "No skin" : txt("sq-fx") + " from +50%", tt: txt("tt-tone") + " tone",
         pf: (on("pf-tint-profit") ? "Profit Tint" : "") + (on("pf-tint-extra") ? (on("pf-tint-profit") ? " · " : "") + txt("pf-tint-skin") + " from +" + ((document.getElementById("pf-tint-at") || {}).value || 50) + "%" : "") || "Off" };
       Array.prototype.forEach.call(tiles.querySelectorAll("[data-sum]"), function (e) { e.textContent = S[e.dataset.sum] || ""; });
     }
