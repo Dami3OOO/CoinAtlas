@@ -911,6 +911,8 @@
   .dx-tt { margin: -4px 0 12px; padding: 10px 12px; border: 1px solid #facc15; border-radius: 8px; color: #facc15; font-size: 12px; text-align: center; background: rgba(250,204,21,.06); }
   .dx-list { display: flex; flex-direction: column; gap: 6px; } .dx-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; } .dx-item:hover { background: #2a2a28; } .dx-item b { font-size: 13px; } .dx-item span { grid-column: 1; font-size: 11px; color: var(--muted); } .dx-item i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
   .dx-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 92px; gap: 8px; } .dx-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; transition: background .15s ease; } .dx-tile:hover { background: #2a2a28; } .dx-tile b { font-size: 14px; } .dx-tile span { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .dx-grid { grid-auto-rows: 128px; } .dx-tile { position: relative; justify-content: flex-end; align-items: center; gap: 0; padding: 8px 8px 7px; overflow: hidden; } .dx-pv { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  .dx-pv svg { width: 100%; height: 100%; } .dx-coin { height: 100%; aspect-ratio: 1; } .dx-tile b { font-size: 11px; font-weight: 600; letter-spacing: .04em; opacity: .45; margin-top: 4px; transition: opacity .15s ease; } .dx-tile:hover b, .dx-tile.on b { opacity: .9; }
   .dx-step { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0 6px; } .dx-what { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; } .dx-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; animation: rtAskIn .45s ease both; }
   .dx-ask div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; } .dx-ask button { font: inherit; font-size: 13px; font-weight: 700; color: var(--fg); background: var(--bg); border: 1px solid #3a3a36; border-radius: 18px; padding: 9px 22px; min-width: 120px; cursor: pointer; transition: transform .15s ease, background .15s ease; } .dx-ask button:hover { transform: translateY(-1px); background: #2a2a28; }
   .dx-rows { width: 100%; display: flex; flex-direction: column; gap: 6px; } .dx-rows .snap-head { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); } .dx-rows .snap-head:hover { background: #2a2a28; }
@@ -5586,6 +5588,32 @@
       });
     }).catch(function () { dxSink = null; dxBusy = false; co.remove(); document.body.classList.remove("dx-combining"); dxPending("Combined Image"); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The combined image could not be built. Please try again.</div>'; });
   }
+  /* the tiles show a tiny picture of what each export looks like, the name only faint beneath */
+  var DX_SVG = (function () { var F = "#e8e2da", M = "#3a3a36", L = "#2a2a28", G = "#22c55e", R = "#ef4444", O = "#f7931a", B = "#627eea";
+    var head = '<rect x="58" y="6" width="44" height="4" rx="2" fill="' + F + '" opacity=".8"/>';
+    var sq = function (x, y, n, m, s) { var o = "", c = [G, G, R, G, "#86efac", R, G, "#fca5a5", G, R, G, G]; for (var i = 0; i < n; i++) for (var j = 0; j < m; j++) o += '<rect x="' + (x + j * (s + 2)) + '" y="' + (y + i * (s + 2)) + '" width="' + s + '" height="' + s + '" rx="1" fill="' + c[(i * 5 + j * 7) % c.length] + '" opacity=".85"/>'; return o; };
+    return {
+      "default": head + '<rect x="10" y="16" width="64" height="66" rx="3" fill="' + L + '"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<rect x="14" y="' + (20 + i * 7.6) + '" width="' + (40 - i * 3) + '" height="3" rx="1.5" fill="' + M + '"/><rect x="60" y="' + (20 + i * 7.6) + '" width="10" height="3" rx="1.5" fill="' + (i % 3 ? G : R) + '"/>'; }).join("") +
+        '<rect x="80" y="16" width="70" height="30" rx="3" fill="' + L + '"/><path d="M84 40 L96 34 L106 37 L118 26 L130 29 L146 21" fill="none" stroke="' + G + '" stroke-width="1.6"/>' +
+        '<rect x="80" y="50" width="33" height="32" rx="3" fill="' + L + '"/><path d="M86 74 A11 11 0 0 1 107 74" fill="none" stroke="' + M + '" stroke-width="4"/><path d="M86 74 A11 11 0 0 1 100 64" fill="none" stroke="#facc15" stroke-width="4"/>' +
+        '<rect x="117" y="50" width="33" height="32" rx="3" fill="' + L + '"/>' + sq(121, 54, 4, 4, 4.5),
+      fg: head + '<path d="M42 72 A38 38 0 0 1 118 72" fill="none" stroke="' + L + '" stroke-width="10"/><path d="M42 72 A38 38 0 0 1 56 43" fill="none" stroke="' + R + '" stroke-width="10"/><path d="M56 43 A38 38 0 0 1 80 34" fill="none" stroke="#f97316" stroke-width="10"/><path d="M80 34 A38 38 0 0 1 104 43" fill="none" stroke="#facc15" stroke-width="10"/><path d="M104 43 A38 38 0 0 1 118 72" fill="none" stroke="' + G + '" stroke-width="10"/><path d="M80 72 L97 48" stroke="' + F + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="80" cy="72" r="3.5" fill="' + F + '"/>',
+      sq: head + sq(31, 18, 6, 12, 6.5),
+      ratio: head + '<path d="M12 70 L30 62 L44 66 L60 48 L76 52 L92 38 L108 44 L124 30 L148 34" fill="none" stroke="' + O + '" stroke-width="2"/><path d="M12 56 L30 60 L44 54 L60 64 L76 58 L92 66 L108 60 L124 68 L148 62" fill="none" stroke="' + B + '" stroke-width="2"/><path d="M12 82 H148" stroke="' + M + '"/>',
+      stake: head + [["ETH", 62], ["SOL", 48], ["ADA", 40], ["DOT", 30], ["ATOM", 22]].map(function (x, i) { return '<rect x="14" y="' + (20 + i * 12) + '" width="18" height="6" rx="3" fill="' + M + '"/><rect x="38" y="' + (20 + i * 12) + '" width="' + x[1] * 1.6 + '" height="6" rx="3" fill="#c4b5fd" opacity="' + (1 - i * 0.12) + '"/>'; }).join(""),
+      t200: head + '<path d="M12 74 L26 66 L40 70 L54 54 L68 58 L82 42 L96 46 L110 32 L124 36 L148 22 L148 82 L12 82 Z" fill="' + G + '" opacity=".18"/><path d="M12 74 L26 66 L40 70 L54 54 L68 58 L82 42 L96 46 L110 32 L124 36 L148 22" fill="none" stroke="' + G + '" stroke-width="2"/>',
+      dom: head + '<circle cx="80" cy="50" r="24" fill="none" stroke="' + M + '" stroke-width="10"/><circle cx="80" cy="50" r="24" fill="none" stroke="' + O + '" stroke-width="10" stroke-dasharray="90 200" transform="rotate(-90 80 50)"/><circle cx="80" cy="50" r="24" fill="none" stroke="' + B + '" stroke-width="10" stroke-dasharray="20 200" stroke-dashoffset="-90" transform="rotate(-90 80 50)"/>',
+      fomc: head + [0, 1, 2, 3].map(function (r) { return [0, 1, 2, 3, 4, 5, 6].map(function (c) { var on = r === 2 && c === 3; return '<rect x="' + (35 + c * 13) + '" y="' + (22 + r * 15) + '" width="10" height="11" rx="2" fill="' + (on ? "#facc15" : L) + '"/>'; }).join(""); }).join("")
+    }; })();
+  function dxThumb(id) { return id === "coin" ? '<canvas class="dx-coin" width="1" height="1"></canvas>' : '<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet">' + (DX_SVG[id] || "") + '</svg>'; }
+  var dxCoinId = 0;
+  function dxCoinAnim() { /* the Coin tile: a small Bitcoin in dots that sways like the GIF */
+    var cv = dxBox.querySelector(".dx-coin"); if (!cv) return; var me = ++dxCoinId, c = pfCoin("BTC") || { symbol: "btc", image: "" };
+    txCoinLoad(c).then(function (T) { var t0 = performance.now(); (function loop(now) {
+      if (me !== dxCoinId || !cv.isConnected) return; var dpr = window.devicePixelRatio || 1, S = Math.round(cv.clientHeight * dpr); if (S < 8) { requestAnimationFrame(loop); return; }
+      if (cv.width !== S) { cv.width = cv.height = S; } var th = (now - t0) / 1000 * 2 * Math.PI / 3.2, g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+      txDrawCoin(g, S, 30, T, TX_POSE[0] + Math.sin(th) * 0.08, TX_POSE[1] + Math.sin(th + 1) * 0.05); requestAnimationFrame(loop); })(t0); }).catch(function () {});
+  }
   function dxCurWeek() { var iw = isoWk(ttDay || dxToday()); return iw.y + "-W" + (iw.w < 10 ? "0" : "") + iw.w; }
   function renderDX() { /* step by step, each step the whole window: the export, then Live or Snapshot, then the range, then the day or week */
     if (!dxVisible) { dxBox.hidden = true; dxBox.innerHTML = ""; updatePinnedColVisibility(); return; }
@@ -5597,7 +5625,8 @@
     var ask = function (q, btns) { return '<div class="dx-step"><div class="dx-what">' + esc(d[1]) + '</div><div class="dx-ask"><span>' + q + '</span><div>' + btns.map(function (b) { return '<button type="button" ' + b[0] + '>' + b[1] + '</button>'; }).join("") + '</div></div></div>'; };
     if (!d) {
       var cm = dxComb !== null;
-      h += '<div class="dx-grid' + (cm ? ' picking' : '') + '">' + DX.map(function (x) { var on = cm && dxComb.indexOf(x[0]) > -1, off = cm && x[0] === "default"; return '<button type="button" class="dx-tile' + (on ? ' on' : '') + (off ? ' off' : '') + '" data-dx="' + x[0] + '"' + (off ? ' disabled title="Already holds every other export"' : '') + '><b>' + x[1] + (on ? ' <i class="dx-n">' + (dxComb.indexOf(x[0]) + 1) + '</i>' : '') + '</b><span>' + x[2] + '</span></button>'; }).join("") + '</div>' +
+      h += '<div class="dx-grid' + (cm ? ' picking' : '') + '">' + DX.map(function (x) { var on = cm && dxComb.indexOf(x[0]) > -1, off = cm && x[0] === "default"; return '<button type="button" class="dx-tile' + (on ? ' on' : '') + (off ? ' off' : '') + '" data-dx="' + x[0] + '"' + (off ? ' disabled title="Already holds every other export"' : '') + ' title="' + esc(x[2]) + '"><span class="dx-pv">' + dxThumb(x[0]) + '</span><b>' + x[1] + (on ? ' <i class="dx-n">' + (dxComb.indexOf(x[0]) + 1) + '</i>' : '') + '</b></button>'; }).join("") +
+        (cm ? '' : '<button type="button" class="dx-tile dx-tcoin" data-dxcoin="1" title="Your coins as swaying dot coins, as PNG or GIF"><span class="dx-pv">' + dxThumb("coin") + '</span><b>Coin</b></button>') + '</div>' +
         (cm ? '<div class="fg-sub t2-note">Mark two exports. They are put into one PNG, the first above the second' + (ttDay ? ', both showing ' + snapDate(ttDay) : ', both live') + '.</div><div class="dx-cb"><button type="button" class="snap-showlist" data-dxcomb="go"' + (dxComb.length === 2 ? '' : ' disabled') + '><b>' + (dxComb.length === 2 ? 'Combine into one PNG' : 'Marked [' + dxComb.length + '/2]') + '</b></button><button type="button" class="gear" data-dxcomb="off">Cancel</button></div>'
           : '<button type="button" class="snap-showlist dx-combb" data-dxcomb="on"><b>Combine Exports</b><span>Two exports in one PNG</span></button><div class="fg-sub t2-note">Every image is made for a desktop screen. Windows are exported the way you have set them.</div>');
     } else if (!dxMode) {
@@ -5610,7 +5639,7 @@
         (dxSpan === "week" ? wks.map(function (id) { var w = snapWeekFromId(id); return '<button type="button" class="snap-head" data-dxkey="' + id + '"><b>' + w.name + '</b><span style="grid-column:span 2">[' + w.range + ']</span><span>[' + w.have.length + '/7 Snapshots]</span><span class="fg-sub">PNG ›</span></button>'; })
           : ks.map(function (k) { var x = snapDays[k] || []; return '<button type="button" class="snap-head" data-dxkey="' + k + '"><b>' + snapDate(k) + '</b><span style="color:' + BTC_C + '">BTC ' + (+x[0]).toFixed(1) + '%</span><span style="color:' + ETH_C + '">ETH ' + (+x[1]).toFixed(1) + '%</span><span>[' + (x[2] ? compact(x[2]) : "–") + ']</span><span class="fg-sub">PNG ›</span></button>'; })).join("") + '</div></div>';
     } else h += '<div class="dx-step"><div class="dx-what">' + esc(d[1]) + '</div><div class="rt-empty">Building the image…</div></div>';
-    dxBox.innerHTML = h + '</div>';
+    dxBox.innerHTML = h + '</div>'; dxCoinAnim();
   }
   var dxBusy = false;
   function dxPending(title, note) { /* the preview opens at once, so a click never looks like it did nothing */
@@ -5629,6 +5658,10 @@
     var t = e.target, weekly = dxPick === "default" || dxPick === "sq";
     if (t.closest("[data-dxback]")) { if (dxSpan && weekly) dxSpan = null; else if (dxMode) { dxMode = null; dxSpan = null; } else dxPick = null; renderDX(); return; }
     var cb = t.closest("[data-dxcomb]"); if (cb) { var a = cb.dataset.dxcomb; if (a === "on") dxComb = []; else if (a === "off") dxComb = null; else if (dxComb && dxComb.length === 2) { dxCombine(dxComb.slice()); return; } renderDX(); return; }
+    if (t.closest("[data-dxcoin]")) { /* the coins come from the Portfolio Manager: open it if it is closed, then pick */
+      if (pfShareOk()) { pfCoinsOpen(1); return; }
+      if (!portfolioVisible) document.getElementById("pf-btn").click();
+      var tries = 0, wait = setInterval(function () { if (pfShareOk()) { clearInterval(wait); pfCoinsOpen(1); } else if (++tries > 40) { clearInterval(wait); dxPending("Coin Image", "Add coins in the Portfolio Manager first, then pick which to show."); } }, 250); return; }
     var it = t.closest("[data-dx]"); if (it) { if (dxComb !== null) { if (it.dataset.dx === "default") return; var q = dxComb.indexOf(it.dataset.dx); if (q > -1) dxComb.splice(q, 1); else if (dxComb.length < 2) dxComb.push(it.dataset.dx); renderDX(); return; } dxPick = it.dataset.dx; dxMode = null; dxSpan = null; renderDX(); return; }
     var m = t.closest("[data-dxmode]"); if (m) { dxMode = m.dataset.dxmode; dxSpan = weekly ? null : "day"; if (dxMode === "live" && !weekly) dxStart(); else renderDX(); return; }
     var sp = t.closest("[data-dxspan]"); if (sp) { dxSpan = sp.dataset.dxspan; if (dxMode === "live") dxStart(); else renderDX(); return; }
@@ -8455,7 +8488,8 @@
     return txLogoImg("#e8e2da").then(function (lg) {
       g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); /* grey corners, never see-through */
       g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
-      txDotHead(g, lg, "CoinAtlas", W, 24);
+      g.font = "20px " + SER; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, x0 = (W - tw - 30) / 2;
+      if (lg) g.drawImage(lg, x0, 26, 22, 22); g.fillText("CoinAtlas", x0 + 30, 44);
       g.drawImage(dots, P, 60, W - 2 * P, W - 2 * P);
       var y = 60 + W - 2 * P + 20; g.textAlign = "center"; g.font = "700 24px " + FF; g.fillText(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big, W / 2, y + 8);
       g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(m.sub, W / 2, y + 28);
@@ -8574,7 +8608,8 @@
     var D = pfCoinsData, rows = D.rows, n = rows.length, cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4, rws = Math.ceil(n / cols), P = 28, cw = 150, W = Math.max(360, cols * cw + 2 * P), ch = cw + 56, H = 92 + rws * ch + 10;
     var cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K); var g = cv.getContext("2d"); g.scale(K, K);
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
-    txDotHead(g, D.logo, "CoinAtlas Portfolio", W, 26);
+    g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; var tl = "CoinAtlas Portfolio", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2;
+    if (D.logo) g.drawImage(D.logo, x0, 28, 22, 22); g.fillText(tl, x0 + 30, 46);
     var gx = (W - cols * cw) / 2;
     rows.forEach(function (r, i) {
       var cx = gx + (i % cols) * cw, cy = 78 + Math.floor(i / cols) * ch + 10, sz = cw - 46, ph = th + i * 0.9; /* each coin a little out of step */
