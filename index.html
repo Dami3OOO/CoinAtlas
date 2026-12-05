@@ -9290,6 +9290,8 @@
   var expCopy = false;
   function expSave(a) { /* a finished GIF: downloaded, or copied when Copy was chosen */
     if (!expCopy) { document.body.appendChild(a); a.click(); a.remove(); return; } expCopy = false;
+    if (!(window.ClipboardItem && ClipboardItem.supports && ClipboardItem.supports("image/gif"))) { /* most browsers cannot hold a GIF: the clipboard would keep the image copied before, so it is downloaded instead and said so */
+      expNote("This browser cannot copy a GIF, so it was downloaded"); document.body.appendChild(a); a.click(); a.remove(); return; }
     fetch(a.href).then(function (r) { return r.blob(); }).then(function (b) { return navigator.clipboard.write([new ClipboardItem({ "image/gif": b })]); })
       .then(function () { expNote("GIF copied"); }, function () { expNote("This browser cannot copy a GIF, so it was downloaded"); document.body.appendChild(a); a.click(); a.remove(); });
   }
