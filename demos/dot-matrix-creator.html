@@ -55,6 +55,8 @@
     <div class="grp"><span>Export size</span><div class="seg" data-k="size"><button data-v="512">512</button><button data-v="1024" class="on">1024</button><button data-v="2048">2048</button><button data-v="4096">4096</button></div>
       <div class="row">Custom <input type="number" id="px" min="32" max="8192" step="1" value="1024" class="num"> px</div><div class="sub" id="ppd"></div></div>
     <button class="btn main" id="png">Download PNG</button>
+    <button class="btn" id="gif">Export as GIF</button>
+    <div class="sub">The GIF is one full sway, looping. Above 1024 px it is made at 1024, so it stays small enough to share.</div>
     <button class="btn" id="reset">Back to the resting pose</button>
   </aside>
   <main><div class="stage check" id="stage"><canvas id="c"></canvas></div><div class="hint">Hold the left mouse button and drag to turn it in any direction. Let go and it drifts back.</div></main>
@@ -150,6 +152,46 @@
   $("png").addEventListener("click", function () { /* the picture as it stands now, in the size picked */
     var k = document.createElement("canvas"); k.width = k.height = opt.size; draw(k.getContext("2d"), opt.size, cur[0], cur[1], $("trans").checked ? null : "#121211");
     var a = document.createElement("a"); a.href = k.toDataURL("image/png"); a.download = "dot-matrix-" + (opt.shape === "auto" ? found : opt.shape) + "-" + opt.size + ".png"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  function gifEncode(frames, w, h, delay, see) { /* see: see-through where the picture is empty (index 0) */ /* frames: RGBA arrays, never see-through. One palette for all: the 256 most used colours, 5 bits a channel, the rest to the nearest */
+    var key = function (p, i) { return (p[i] >> 3) << 10 | (p[i + 1] >> 3) << 5 | p[i + 2] >> 3; };
+    var cnt = new Uint32Array(32768), f, i, p;
+    for (f = 0; f < frames.length; f += 2) { p = frames[f]; for (i = 0; i < p.length; i += 8) if (p[i + 3] > 127) cnt[key(p, i)]++; }
+    var bins = []; for (i = 0; i < 32768; i++) if (cnt[i]) bins.push(i); bins.sort(function (a, b) { return cnt[b] - cnt[a]; }); bins = bins.slice(0, see ? 255 : 256);
+    var col = function (b) { return [(b >> 10) * 8 + 4, (b >> 5 & 31) * 8 + 4, (b & 31) * 8 + 4]; }, pal = (see ? [[0, 0, 0]] : []).concat(bins.map(col)), map = new Int16Array(32768).fill(-1);
+    var near = function (k) { if (map[k] >= 0) return map[k]; var c = col(k), best = see ? 1 : 0, bd = 1e9;
+      for (var j = see ? 1 : 0; j < pal.length; j++) { var dr = pal[j][0] - c[0], dg = pal[j][1] - c[1], db = pal[j][2] - c[2], dd = dr * dr * 3 + dg * dg * 4 + db * db * 2; if (dd < bd) { bd = dd; best = j; } } return (map[k] = best); };
+    var out = [], put = function () { for (var a = 0; a < arguments.length; a++) out.push(arguments[a]); }, u16 = function (v) { put(v & 255, v >> 8 & 255); };
+    "GIF89a".split("").forEach(function (ch) { put(ch.charCodeAt(0)); }); u16(w); u16(h); put(0xF7, 0, 0);
+    for (i = 0; i < 256; i++) { var c = pal[i] || [0, 0, 0]; put(c[0], c[1], c[2]); }
+    put(0x21, 0xFF, 11); "NETSCAPE2.0".split("").forEach(function (ch) { put(ch.charCodeAt(0)); }); put(3, 1, 0, 0, 0); /* loop forever */
+    frames.forEach(function (p) {
+      put(0x21, 0xF9, 4, see ? 0x09 : 0x04); u16(delay); put(0, 0); /* each frame whole, nothing see-through */
+      put(0x2C); u16(0); u16(0); u16(w); u16(h); put(0);
+      var idx = new Uint8Array(w * h); for (var q = 0, o = 0; q < idx.length; q++, o += 4) idx[q] = see && p[o + 3] < 128 ? 0 : near(key(p, o));
+      /* LZW, 8 bit */
+      put(8); var buf = [], acc = 0, nb = 0, size = 9, CLR = 256, eoi = 257, next = 258, dict = new Map();
+      var emit = function (code) { acc |= code << nb; nb += size; while (nb >= 8) { buf.push(acc & 255); acc >>= 8; nb -= 8; } };
+      emit(CLR); var cur = idx[0];
+      for (var z = 1; z < idx.length; z++) { var k = idx[z], lk = cur * 256 + k, hit = dict.get(lk);
+        if (hit !== undefined) { cur = hit; continue; }
+        emit(cur); if (next < 4096) { dict.set(lk, next++); if (next > (1 << size) && size < 12) size++; } else { emit(CLR); dict.clear(); next = 258; size = 9; }
+        cur = k; }
+      emit(cur); emit(eoi); if (nb > 0) buf.push(acc & 255);
+      for (var s0 = 0; s0 < buf.length; s0 += 255) { var n = Math.min(255, buf.length - s0); put(n); for (var y = 0; y < n; y++) out.push(buf[s0 + y]); }
+      put(0);
+    });
+    put(0x3B);
+    return new Blob([new Uint8Array(out)], { type: "image/gif" });
+  }
+  $("gif").addEventListener("click", function () {
+    var btn = $("gif"); if (btn.disabled) return; btn.disabled = true; var S = Math.min(1024, opt.size), N = 40, frames = [], P = pose(), clear = $("trans").checked;
+    var k = document.createElement("canvas"); k.width = k.height = S; var kg = k.getContext("2d");
+    (function step(i) {
+      if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(gifEncode(frames, S, S, 8, clear)); a.download = "dot-matrix-" + (opt.shape === "auto" ? found : opt.shape) + "-" + S + ".gif"; document.body.appendChild(a); a.click(); a.remove(); btn.disabled = false; btn.textContent = "Export as GIF"; return; }
+      var th = i / N * Math.PI * 2; draw(kg, S, P[0] + Math.sin(th) * 0.08, P[1] + Math.sin(th + 1) * 0.05, clear ? null : "#121211"); /* one full sway: the last frame meets the first */
+      frames.push(kg.getImageData(0, 0, S, S).data); btn.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0);
+    })(0);
   });
   function info() { var n = +$("N").value; $("ppd").textContent = n + " × " + n + " dots, " + (opt.size / n).toFixed(1) + " px each"; }
   $("px").addEventListener("input", function () { var v = Math.max(32, Math.min(8192, Math.round(+$("px").value || 0))); if (!v) return; opt.size = v; document.querySelectorAll('[data-k="size"] button').forEach(function (x) { x.classList.toggle("on", +x.dataset.v === v); }); info(); });
