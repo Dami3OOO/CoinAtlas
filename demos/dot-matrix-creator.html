@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoinAtlas · Dot-Matrix Creator</title>
+<style>
+  :root { --bg: #0b0b0a; --pop: #161614; --line: #2a2a28; --fg: #e8e2da; --muted: #9b8f83; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font: 14px -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  aside { background: var(--pop); border-right: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+  h1 { font: 20px "Iowan Old Style", Palatino, Georgia, serif; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: var(--muted); font-size: 12px; margin: 0; }
+  .drop { border: 1px dashed #4a4a46; border-radius: 10px; padding: 18px 12px; text-align: center; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .drop.over, .drop:hover { border-color: var(--fg); color: var(--fg); }
+  .grp { display: flex; flex-direction: column; gap: 6px; }
+  .grp > span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+  .seg button { flex: 1; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 6px; padding: 6px 4px; cursor: pointer; }
+  .seg button.on { background: var(--fg); color: var(--bg); }
+  label.r { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12px; color: var(--muted); }
+  label.r input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: #f7931a; }
+  label.r b { color: var(--fg); font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  input[type=color] { width: 34px; height: 26px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 0; }
+  .btn { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; background: var(--bg); color: var(--fg); }
+  .btn.main { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  main { display: grid; place-items: center; padding: 24px; position: relative; }
+  .stage { width: min(78vh, 100%); aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; background: #121211; border: 1px solid var(--line); }
+  .stage.check { background: repeating-conic-gradient(#1b1b19 0 25%, #121211 0 50%) 0 0 / 24px 24px; }
+  canvas#c { width: 92%; height: 92%; cursor: grab; touch-action: none; }
+  .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 12px; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div><h1>Dot-Matrix Creator</h1><p class="sub">Upload a logo (PNG, SVG, JPG). It becomes a tilted 3D coin or tile made of dots. Drag it to turn it.</p></div>
+    <div class="drop" id="drop">Drop an image here or click to pick one<input type="file" id="file" accept="image/*" hidden></div>
+    <div class="grp"><span>Shape</span><div class="seg" data-k="shape"><button data-v="coin" class="on">Coin</button><button data-v="square">Square</button></div></div>
+    <div class="grp"><span>Dots</span><div class="seg" data-k="dot"><button data-v="sq" class="on">Squares</button><button data-v="round">Round</button></div></div>
+    <label class="r">Grid <b id="vN"></b><input type="range" id="N" min="16" max="120" value="56"></label>
+    <label class="r">Thickness <b id="vT"></b><input type="range" id="T" min="0" max="60" value="26"></label>
+    <label class="r">Turn left / right <b id="vY"></b><input type="range" id="Y" min="-90" max="90" value="32"></label>
+    <label class="r">Tip back / forward <b id="vX"></b><input type="range" id="X" min="-90" max="90" value="21"></label>
+    <label class="r">Dot size <b id="vD"></b><input type="range" id="D" min="40" max="100" value="82"></label>
+    <label class="r">Sign shadow <b id="vS"></b><input type="range" id="S" min="0" max="100" value="60"></label>
+    <div class="row"><input type="checkbox" id="auto" checked> <label for="auto">Coin colour from the image</label> <input type="color" id="col" value="#f7931a"></div>
+    <div class="row"><input type="checkbox" id="sway" checked> <label for="sway">Gentle sway</label></div>
+    <div class="row"><input type="checkbox" id="trans" checked> <label for="trans">Transparent background in PNG</label></div>
+    <div class="grp"><span>Export size</span><div class="seg" data-k="size"><button data-v="512">512</button><button data-v="1024" class="on">1024</button><button data-v="2048">2048</button></div></div>
+    <button class="btn main" id="png">Download PNG</button>
+    <button class="btn" id="reset">Back to the resting pose</button>
+  </aside>
+  <main><div class="stage check" id="stage"><canvas id="c"></canvas></div><div class="hint">Hold the left mouse button and drag to turn it in any direction. Let go and it drifts back.</div></main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("c"), g = cv.getContext("2d"), TEX = 256, tex = null, base = [247, 147, 26], img = null;
+  var opt = { shape: "coin", dot: "sq", size: 1024 };
+
+  /* ---- the image, read pixel by pixel ---- */
+  function load(src) { var im = new Image(); im.onload = function () { img = im; build(); }; im.src = src; }
+  function build() {
+    var k = document.createElement("canvas"); k.width = k.height = TEX; var x = k.getContext("2d");
+    if (img) { var s = Math.min(TEX / img.width, TEX / img.height); x.drawImage(img, (TEX - img.width * s) / 2, (TEX - img.height * s) / 2, img.width * s, img.height * s); }
+    else { x.fillStyle = "#f7931a"; x.beginPath(); x.arc(TEX / 2, TEX / 2, TEX / 2, 0, 7); x.fill(); x.fillStyle = "#fff"; x.font = "bold " + TEX * 0.62 + "px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.translate(TEX / 2, TEX / 2); x.rotate(0.24); x.fillText("₿", 0, TEX * 0.03); }
+    var d = x.getImageData(0, 0, TEX, TEX).data, r = 0, gg = 0, b = 0, n = 0, j;
+    for (j = 0; j < d.length; j += 4) if (d[j + 3] > 200) { var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); if (mx - mn > 40) { r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; } }
+    var auto = n ? [r / n, gg / n, b / n] : [150, 150, 150];
+    if ($("auto").checked) { base = auto; $("col").value = "#" + base.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); }
+    else { var h = $("col").value; base = [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+    if (!$("auto").checked || !n) for (j = 0; j < d.length; j += 4) { var a = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]); if (a < 40 && d[j + 3] > 90) { var l = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11) / 255; if (l < 0.9) { d[j] = base[0] * (0.35 + l); d[j + 1] = base[1] * (0.35 + l); d[j + 2] = base[2] * (0.35 + l); } } } /* a logo without colour takes the coin colour; white stays white */
+    tex = d;
+  }
+
+  /* ---- one picture: the shape turned in space, every cell of the grid asks what it sees ---- */
+  function draw(G, W, ay, ax, bg) {
+    var N = +$("N").value, T = +$("T").value / 100, DS = +$("D").value / 100, SH = +$("S").value / 100, sq = opt.shape === "square";
+    var R = sq ? 0.66 : 0.78, cell = W / N;
+    var px = function (u, v, back) { if (back) u = -u; var X = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), Y = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1)))), o = (Y * TEX + X) * 4; return tex[o + 3] < 90 ? null : [tex[o], tex[o + 1], tex[o + 2]]; };
+    var glyph = function (p) { return p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 150; };
+    var sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
+    var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
+    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1;
+    var rimA = base.map(function (v) { return v * 0.62 + 255 * 0.38; }), rimB = base.map(function (v) { return v * 0.75 + 255 * 0.25; }), shade = base.map(function (v) { return v * 0.32; });
+    var inside = sq ? function (u, v) { var a = Math.abs(u), b = Math.abs(v), c = R * 0.82; if (a > R || b > R) return false; if (a > c && b > c) return Math.hypot(a - c, b - c) <= R - c; return true; } : function (u, v) { return u * u + v * v <= R * R; };
+    var edge = sq ? function (u, v) { return Math.max(Math.abs(u), Math.abs(v)) / R; } : function (u, v) { return Math.hypot(u, v) / R; };
+    var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return inside(u, v) ? [u / R, v / R, edge(u, v)] : null; };
+    G.clearRect(0, 0, W, W); if (bg) { G.fillStyle = bg; G.fillRect(0, 0, W, W); }
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var x = ((i + 0.5) / N - 0.5) * 2, y = ((j + 0.5) / N - 0.5) * 2, col = null, f = hit(x, y, side * T / 2);
+      if (f) { var p = tex ? px(f[0], f[1], side < 0) : null, sh = 0.72 + 0.28 * lit;
+        if (!p) p = base;
+        else if (SH > 0 && !glyph(p) && glyph(px(f[0] + 0.07, f[1] - 0.06, side < 0))) p = p.map(function (v, k) { return v + (shade[k] - v) * SH; }); /* the sign casts a shadow down and to the left */
+        if (!sq && f[2] > 0.89 && f[2] < 0.94 && !glyph(p)) p = p.map(function (v) { return v * 0.78; }); /* the raised edge of a coin */
+        col = [p[0] * sh, p[1] * sh, p[2] * sh]; }
+      else if (T > 0) for (var s = 8; s >= -8 && !col; s--) { var h = hit(x, y, side * s / 8 * T / 2); if (h) col = (Math.round((s + 8) / 3) % 2 ? rimA : rimB); } /* the side, in bands */
+      if (!col) continue;
+      G.fillStyle = "rgb(" + Math.min(255, col[0] | 0) + "," + Math.min(255, col[1] | 0) + "," + Math.min(255, col[2] | 0) + ")";
+      var q = cell * DS, X0 = i * cell + cell / 2, Y0 = j * cell + cell / 2;
+      if (opt.dot === "round") { G.beginPath(); G.arc(X0, Y0, q / 2, 0, 6.2832); G.fill(); } else G.fillRect(X0 - q / 2, Y0 - q / 2, q, q);
+    }
+  }
+
+  /* ---- the live view: drag to turn, let go and it drifts back, then sways ---- */
+  var drag = null, oy = 0, ox = 0, idle = 1, spin = 0, last = performance.now();
+  var pose = function () { return [+$("Y").value * Math.PI / 180, +$("X").value * Math.PI / 180]; };
+  function fit() { var r = cv.getBoundingClientRect(), D = Math.min(2, window.devicePixelRatio || 1); cv.width = cv.height = Math.round(r.width * D); }
+  window.addEventListener("resize", fit); fit();
+  cv.addEventListener("pointerdown", function (e) { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, oy: oy, ox: ox }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", function (e) { if (!drag) return; var r = cv.getBoundingClientRect(); oy = drag.oy + (e.clientX - drag.x) / r.width * 3.2; ox = drag.ox - (e.clientY - drag.y) / r.height * 3.2; });
+  var up = function () { drag = null; cv.style.cursor = ""; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  var cur = [0, 0];
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; var sway = $("sway").checked;
+    if (drag) idle = 0; else { var k = Math.min(1, dt * 1.2); oy -= oy * k; ox -= ox * k; if (Math.abs(oy) + Math.abs(ox) < 0.05) idle = Math.min(1, idle + dt * 0.6); spin += dt * 0.35 * idle; }
+    var P = pose(), a = sway ? idle : 0; cur = [P[0] + oy + Math.sin(spin) * 0.08 * a, P[1] + ox + Math.sin(spin * 0.7 + 1) * 0.05 * a];
+    draw(g, cv.width, cur[0], cur[1]);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- controls ---- */
+  ["N", "T", "Y", "X", "D", "S"].forEach(function (k) { var u = { N: "", T: "%", Y: "°", X: "°", D: "%", S: "%" }[k], f = function () { $("v" + k).textContent = $(k).value + u; }; $(k).addEventListener("input", f); f(); });
+  document.querySelectorAll(".seg").forEach(function (sg) { sg.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var k = sg.dataset.k; opt[k] = k === "size" ? +b.dataset.v : b.dataset.v; sg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); }); });
+  $("auto").addEventListener("change", build); $("col").addEventListener("input", function () { $("auto").checked = false; build(); });
+  $("reset").addEventListener("click", function () { oy = ox = 0; });
+  $("trans").addEventListener("change", function () { $("stage").classList.toggle("check", $("trans").checked); });
+  var drop = $("drop"), file = $("file");
+  drop.addEventListener("click", function () { file.click(); });
+  file.addEventListener("change", function () { if (file.files[0]) read(file.files[0]); });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { var f = e.dataTransfer.files[0]; if (f) read(f); });
+  function read(f) { var r = new FileReader(); r.onload = function () { $("auto").checked = true; load(r.result); drop.firstChild.textContent = f.name + " · click to change"; }; r.readAsDataURL(f); }
+  $("png").addEventListener("click", function () { /* the picture as it stands now, in the size picked */
+    var k = document.createElement("canvas"); k.width = k.height = opt.size; draw(k.getContext("2d"), opt.size, cur[0], cur[1], $("trans").checked ? null : "#121211");
+    var a = document.createElement("a"); a.href = k.toDataURL("image/png"); a.download = "dot-matrix-" + opt.shape + "-" + opt.size + ".png"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  build(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
