@@ -689,6 +689,13 @@
   .csn-ff { display: flex; justify-content: flex-end; padding: 6px 12px 2px; } .csn-fclear { font: inherit; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; } .csn-fclear:hover { color: var(--ink); border-color: var(--brass); } /* the Clear Filters button of the home screen */
   .csn-cat { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 3px double var(--rule); } .csn-cat span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 19px; letter-spacing: .05em; color: var(--ink); } .csn-cat i { font-style: normal; font-size: 12px; color: var(--ink2); }
   .csn-res > .csn-cat:first-child { margin-top: 4px; } .csn-cat + .csn-grid { margin-top: 10px; }
+  .cs-scope { display: flex; gap: 4px; padding: 3px; margin: 4px 0 6px; border: 1px solid #4a3d33; border-radius: 8px; } .cs-scope button { flex: 1; font: inherit; font-size: 12px; color: #b9aea2; background: transparent; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-scope button.on { color: #1f1915; background: #e8e2da; } .cs-scope button:disabled { opacity: .4; cursor: default; }
+  #chart-screen .cs-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; } .cs-bl, .cs-br { display: flex; align-items: center; gap: 10px; min-width: 0; } .cs-br { justify-content: flex-end; } .cs-br .cs-info { margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #chart-screen .cs-asset.search { position: relative; display: flex; align-items: center; gap: 8px; width: 340px; max-width: 34vw; height: 34px; padding: 0 40px 0 12px; font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); cursor: text; } /* looks like the search field of the home screen */
+  #chart-screen .cs-asset svg { flex: none; color: var(--muted); } .cs-al { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #chart-screen.picking .cs-asset { visibility: hidden; }
+  #chart-screen.atlas .cs-asset.search { font-family: inherit; font-size: 14px; color: var(--ink); background: var(--paper2); border-color: var(--rule); } #chart-screen.atlas .cs-asset.search:hover { border-color: var(--brass); } #chart-screen.atlas .cs-asset .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); }
+  @media (max-width: 900px) { #chart-screen .cs-bar { grid-template-columns: 1fr; } .cs-br { justify-content: flex-start; flex-wrap: wrap; } #chart-screen .cs-asset.search { width: 100%; max-width: none; } }
+  .cs-mode[hidden] { display: none !important; }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
   tr.ago-none td { color: #4b5563 !important; } tr.ago-none img { filter: grayscale(1); opacity: .35; } tr.ago-none td:nth-child(3) { font-size: 11px; white-space: normal; }
   .rt-pyc.ph-btc { background-image: linear-gradient(rgba(59,130,246,.07), rgba(59,130,246,.07)); } .rt-pyc.ph-eth { background-image: linear-gradient(rgba(247,147,26,.07), rgba(247,147,26,.07)); }
@@ -3246,7 +3253,9 @@
   var CH_KEY = "coinatlas-chart-tf", chTf = "15m", chAsset = null, chChart = null, chPoll = null, chSeq = 0;
   try { chTf = localStorage.getItem(CH_KEY) || "15m"; } catch (e) {}
   var chScreen = document.createElement("div"); chScreen.id = "chart-screen"; chScreen.hidden = true;
-  chScreen.innerHTML = '<div class="cs-bar"><b class="cs-title">Charts</b><div class="cs-mode" id="cs-mode" role="tablist"><button type="button" data-mode="legacy">Legacy</button><button type="button" data-mode="new">New</button></div><button type="button" class="cs-asset" id="cs-asset">Choose Asset</button><div class="cs-tfs" id="cs-tfs"></div><span class="cs-info" id="cs-info"></span><button type="button" class="cs-wl" id="cs-wl" title="Show or hide the watchlist">Watchlist</button><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div>' +
+  chScreen.innerHTML = '<div class="cs-bar"><div class="cs-bl"><b class="cs-title">Charts</b><div class="cs-mode" id="cs-mode" hidden><button type="button" data-mode="new">New</button></div><div class="cs-tfs" id="cs-tfs"></div></div>' +
+    '<div class="cs-bm"><button type="button" class="cs-asset search" id="cs-asset" title="Search another asset (T)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="cs-al">Choose Asset</span><span class="kbd-hint" aria-hidden="true">T</span></button></div>' +
+    '<div class="cs-br"><span class="cs-info" id="cs-info"></span><button type="button" class="cs-wl" id="cs-wl" title="Show or hide the watchlist">Watchlist</button><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div>' +
     '<div class="cs-body"><div class="cs-tools" id="cs-tools"></div><div class="cs-chart" id="cs-chart"></div><div class="cs-dbar" id="cs-dbar" hidden></div><div class="cs-pick" id="cs-pick"></div><div class="cs-side" id="cs-side" hidden></div></div>';
   document.body.appendChild(chScreen);
   var chEl = { chart: document.getElementById("cs-chart"), pick: document.getElementById("cs-pick"), tfs: document.getElementById("cs-tfs"), info: document.getElementById("cs-info"), asset: document.getElementById("cs-asset") };
@@ -3363,11 +3372,14 @@
   function chPrec(v) { return v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 7; }
   var CH_SKEY = "coinatlas-chart-style", CH_DEF = { bg: "#FFE0B2", gridV: false, gridH: false, gridVc: "#d9c3a0", gridHc: "#d9c3a0", cross: "#000000", crossStyle: "dashed",
     body: true, up: "#43b147", dn: "#F23645", border: true, bUp: "#000000", bDn: "#000000", wick: true, wUp: "#000000", wDn: "#000000",
-    auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, tdef: null };
+    auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, tdef: null, lineAll: null, per: null };
   var chS = {}; (function () { var x = {}; try { x = JSON.parse(localStorage.getItem(CH_SKEY) || "{}") || {}; } catch (e) {} Object.keys(CH_DEF).forEach(function (k) { chS[k] = k in x ? x[k] : CH_DEF[k]; }); })();
   function chSave() { try { localStorage.setItem(CH_SKEY, JSON.stringify(chS)); } catch (e) {} }
-  function chStyles(line, col) { /* line: a value recorded once a day or week (CoinAtlas, Economy), always drawn as a graph in its own colour, like on the rest of the site */ /* built from the chart settings: clean by default, no grid lines, black dashed crosshair, green and red bodies with black borders and wicks */
-    var S = chS, tx = "#787B86", ln = "rgba(0,0,0,0.25)", tr = "rgba(0,0,0,0)", FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
+  /* the settings of one asset: the ones for all assets, with what was changed for "Only This Asset" on top */
+  function chEff(a) { var o = {}, p = a && chS.per && chS.per[a.id]; Object.keys(chS).forEach(function (k) { o[k] = chS[k]; }); if (p) Object.keys(p).forEach(function (k) { o[k] = p[k]; }); return o; }
+  function chLineCol(a) { var p = a && chS.per && chS.per[a.id]; return (p && p.line) || chS.lineAll || (a && a.col) || chS.caLine || "#000000"; } /* a graph: its own colour, else the one for all graphs, else its colour on the site */
+  function chStyles(line, a) { /* line: a value recorded once a day or week (CoinAtlas, Economy), always drawn as a graph in its own colour, like on the rest of the site */ /* built from the chart settings: clean by default, no grid lines, black dashed crosshair, green and red bodies with black borders and wicks */
+    var S = chEff(a), col = chLineCol(a), tx = "#787B86", ln = "rgba(0,0,0,0.25)", tr = "rgba(0,0,0,0)", FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
     var cr = function () { return { line: { color: S.cross, style: S.crossStyle, dashedValue: [4, 4], size: 1 }, text: { color: "#ffffff", backgroundColor: "#000000", borderColor: "#000000", family: FF, size: 12, weight: "normal", borderRadius: 2, paddingLeft: 8, paddingRight: 8, paddingTop: 4, paddingBottom: 4 } }; };
     return { grid: { show: S.gridV || S.gridH, horizontal: { show: S.gridH, color: S.gridHc, style: "solid" }, vertical: { show: S.gridV, color: S.gridVc, style: "solid" } },
       candle: { type: line ? "area" : "candle_solid",
@@ -3382,7 +3394,7 @@
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
-  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred", chAsset.col)); chFree(true); }
+  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chEff(chAsset).bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred", chAsset)); chFree(true); }
   function chFree(on) { /* no auto-fit of the price axis unless "Auto" is on: the chart can be dragged freely up and down */
     try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setAutoCalcTickFlag(chS.auto || !on); } catch (e) {}
   }
@@ -3422,20 +3434,21 @@
   var chSet = document.createElement("div"); chSet.className = "cs-set"; chSet.hidden = true; chScreen.appendChild(chSet);
   function chSettings(show) {
     if (!show) { chSet.hidden = true; return; }
-    var S = chS, col = function (k) { return '<input type="color" data-cs="' + k + '" value="' + S[k] + '">'; }, box = function (k) { return '<input type="checkbox" data-cs="' + k + '"' + (S[k] ? ' checked' : '') + '>'; };
+    var one = chScope === "one" && chAsset, S = one ? chEff(chAsset) : chS, col = function (k) { return '<input type="color" data-cs="' + k + '" value="' + (k === "line" ? (one ? chLineCol(chAsset) : chS.lineAll || (chAsset && chAsset.col) || chS.caLine) : S[k]) + '">'; }, box = function (k) { return '<input type="checkbox" data-cs="' + k + '"' + (S[k] ? ' checked' : '') + '>'; };
     chSet.innerHTML = '<div class="cs-set-in"><div class="cs-set-h"><b>Chart settings</b><button type="button" data-cs-close="1" aria-label="Close">✕</button></div>' +
+      '<div class="cs-scope" role="tablist"><button type="button" data-scope="one"' + (one ? ' class="on"' : '') + (chAsset ? '' : ' disabled') + '>Only This Asset' + (chAsset ? ' · ' + esc(chAsset.label || chAsset.id) : '') + '</button><button type="button" data-scope="all"' + (one ? '' : ' class="on"') + '>All Assets</button></div>' +
       '<div class="cs-set-t">Candles</div>' +
       '<label>' + box("body") + '<span>Body</span>' + col("up") + col("dn") + '</label>' +
       '<label>' + box("border") + '<span>Borders</span>' + col("bUp") + col("bDn") + '</label>' +
       '<label>' + box("wick") + '<span>Wick</span>' + col("wUp") + col("wDn") + '</label>' +
-      '<div class="cs-set-t">Graphs (CoinAtlas and Economy: always a line, CoinAtlas in the colours of the site)</div>' +
-      '<label><i></i><span>Line colour (Economy)</span>' + col("caLine") + '</label>' +
+      '<div class="cs-set-t">Graphs (CoinAtlas and Economy)</div>' +
+      '<label><i></i><span>Line colour</span>' + col("line") + '</label>' +
       '<div class="cs-set-t">Chart basic styles</div>' +
       '<label><i></i><span>Background</span>' + col("bg") + '</label>' +
       '<label>' + box("gridV") + '<span>Vertical grid lines</span>' + col("gridVc") + '</label>' +
       '<label>' + box("gridH") + '<span>Horizontal grid lines</span>' + col("gridHc") + '</label>' +
       '<label><i></i><span>Crosshair</span>' + col("cross") + '<select data-cs="crossStyle"><option value="dashed"' + (S.crossStyle === "dashed" ? " selected" : "") + '>- - - -</option><option value="solid"' + (S.crossStyle === "solid" ? " selected" : "") + '>———</option></select></label>' +
-      '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to defaults</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
+      '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to Default</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
     chSet.hidden = false;
   }
   /* candles drawn on whole screen pixels: with a display scale like 125%, the library put wicks and borders between two pixels, which made them grey and soft */
@@ -3507,7 +3520,7 @@
       left = dd ? dd + "d " + p2(Math.floor(s % 86400 / 3600)) + "h" : (s >= 3600 ? p2(Math.floor(s / 3600)) + ":" : "") + p2(Math.floor(s % 3600 / 60)) + ":" + p2(s % 60);
     }
     chBadge.innerHTML = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : '');
-    chBadge.style.background = line ? chAsset.col || chS.caLine : x.close >= x.open ? chS.up : chS.dn;
+    var E = chEff(chAsset); chBadge.style.background = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn;
     /* the badge sits inside the price axis, between its scale and the crosshair layer, so the crosshair's price label stays on top where they overlap */
     var pane = chEl.chart.querySelector(":scope > div > div"), yc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0];
     if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); chBadge.style.left = "0px"; chBadge.style.width = "100%"; }
@@ -3515,11 +3528,20 @@
     chBadge.style.top = y + "px"; chBadge.hidden = false;
   }
   (function loop() { chBadgeTick(); setTimeout(function () { requestAnimationFrame(loop); }, 80); })();
-  chSet.addEventListener("input", function (e) { var k = e.target.dataset.cs; if (!k) return; chS[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; chSave(); chApply(); });
+  var chScope = "all"; /* "one": changes only the open asset, "all": every asset */
+  chSet.addEventListener("input", function (e) {
+    var k = e.target.dataset.cs; if (!k) return; var v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    if (chScope === "one" && chAsset) { chS.per = chS.per || {}; var p = chS.per[chAsset.id] = chS.per[chAsset.id] || {}; p[k] = v; }
+    else if (k === "line") chS.lineAll = v; else chS[k] = v;
+    chSave(); chApply();
+  });
   chSet.addEventListener("click", function (e) {
     if (e.target.closest("[data-cs-close]") || e.target === chSet) chSettings(false);
     else if (e.target.closest("[data-cs-copy]")) { var txt = "CoinAtlas chart settings: " + JSON.stringify(chS), bt = e.target.closest("[data-cs-copy]"); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { bt.textContent = "Copied"; }, function () { window.prompt("Copy these settings:", txt); }); }
-    else if (e.target.closest("[data-cs-reset]")) { Object.keys(CH_DEF).forEach(function (k) { chS[k] = CH_DEF[k]; }); chSave(); chApply(); chSettings(true); }
+    else if (e.target.closest("[data-scope]")) { chScope = e.target.closest("[data-scope]").dataset.scope; chSettings(true); }
+    else if (e.target.closest("[data-cs-reset]")) { /* Only This Asset: back to the settings of all assets; All Assets: everything back to the default of the site */
+      if (chScope === "one" && chAsset) { if (chS.per) delete chS.per[chAsset.id]; } else Object.keys(CH_DEF).forEach(function (k) { chS[k] = CH_DEF[k]; });
+      chSave(); chApply(); chSettings(true); }
   });
 
 
@@ -3873,7 +3895,7 @@
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
   function chFindAsset(id) { return chAssetById(id); }
-  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line, a.col); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
+  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line, a); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
     chMinis = chMinis.filter(function (m) { return chFindAsset(m.id); });
@@ -3883,7 +3905,7 @@
     if (!window.klinecharts) return;
     chMinis.forEach(function (m, i) {
       var a = chFindAsset(m.id), el = chMiniBox.querySelector('.mini-chart[data-mopen="' + i + '"]'), info = chMiniBox.querySelector('[data-mi="' + i + '"]'), line = a.src === "snap" || a.src === "fred";
-      el.style.background = chS.bg;
+      el.style.background = chEff(a).bg;
       var c = klinecharts.init(el, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tvm" + (a.unit || "") } } }, { type: "xAxis" }] }), live = { el: el, c: c, a: a };
       chMiniLive.push(live); c.setStyles(chMiniStyles(a)); c.setScrollEnabled(false); c.setZoomEnabled(false); chPatchTime(c, function () { return m.tf; });
       var show = function (l) { var x = l[l.length - 1]; info.textContent = chVal(x.close, a.unit || null) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrec(Math.abs(x.close)), maximumFractionDigits: chPrec(Math.abs(x.close)) }); };
@@ -3900,7 +3922,7 @@
       }, function () { info.textContent = "Could not load"; });
     });
   }
-  function chMiniRestyle() { chMiniLive.forEach(function (m) { m.el.style.background = chS.bg; m.c.setStyles(chMiniStyles(m.a)); }); }
+  function chMiniRestyle() { chMiniLive.forEach(function (m) { m.el.style.background = chEff(m.a).bg; m.c.setStyles(chMiniStyles(m.a)); }); }
   chMiniBox.addEventListener("click", function (e) {
     var d = e.target.closest("[data-mdel]"), o = e.target.closest("[data-mopen]");
     if (d) { chMinis.splice(+d.dataset.mdel, 1); chMiniSave(); chMiniRender(); return; }
@@ -3922,12 +3944,12 @@
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
     var anchor = chChart && chShown ? chAnchor() : null; chShown = a.id; /* the date on screen stays when the timeframe or the asset changes */
     if (a.tf.indexOf(tf) < 0) tf = chTf = a.tf[0];
-    chTfs(); chEl.asset.textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
+    chTfs(); chEl.asset.querySelector(".cs-al").textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
-    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(line, a.col));
+    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a));
     chChart.setLoadDataCallback(function (p) {
       if (p.type !== "forward" || line || !p.data) return p.callback([], false);
       var first = p.data;
@@ -3962,13 +3984,21 @@
       }, 5000);
     }, function (e) { if (seq === chSeq) chEl.info.textContent = "Could not load the chart: " + (e && e.message ? e.message : "no answer"); });
   }
-  function chPick(show) { chEl.pick.hidden = !show; chScreen.classList.toggle("picking", !!show); }
-  function chOpen() { chScreen.hidden = false; document.body.classList.add("cs-open"); chnMode(chnModeNow); chPick(true); chTfs(); if (chChart) chChart.resize(); }
+  function chPick(show) { /* opening the search: the search field flies from the top bar to its place in the menu, so it is clear that it is the same field */
+    var from = show && chEl.pick.hidden && !chScreen.hidden ? chEl.asset.getBoundingClientRect() : null;
+    chEl.pick.hidden = !show; chScreen.classList.toggle("picking", !!show);
+    var to = from && chEl.pick.querySelector(".csn-sw"); if (!to || !from.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var r = to.getBoundingClientRect(); if (!r.width) return;
+    to.style.transition = "none"; to.style.transformOrigin = "0 0"; to.style.transform = "translate(" + (from.left - r.left) + "px," + (from.top - r.top) + "px) scale(" + (from.width / r.width) + "," + (from.height / r.height) + ")";
+    to.getBoundingClientRect(); to.style.transition = "transform .32s cubic-bezier(.2,.8,.2,1)"; to.style.transform = "";
+    setTimeout(function () { to.style.transition = ""; to.style.transformOrigin = ""; }, 360);
+  }
+  function chOpen() { chScreen.hidden = false; document.body.classList.add("cs-open"); chnMode("new"); chPick(true); chTfs(); if (chChart) chChart.resize(); }
   function chClose() { chScreen.hidden = true; document.body.classList.remove("cs-open"); clearInterval(chPoll); chMiniRender(); }
   document.getElementById("charts-btn").addEventListener("click", chOpen);
   document.getElementById("cs-close").addEventListener("click", chClose);
   document.getElementById("cs-gear").addEventListener("click", function () { chSettings(chSet.hidden); });
-  chEl.asset.addEventListener("click", function () { chPick(chEl.pick.hidden); });
+  chEl.asset.addEventListener("click", function () { if (!chEl.pick.hidden) { if (chAsset) chPick(false); return; } chnRender(); chPick(true); var i = chEl.pick.querySelector(".csn-search"); if (i) { i.focus(); i.select(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chScreen.hidden) { if (!chMenu.hidden) chMenu.hidden = true; else if (!chSet.hidden) chSettings(false); else if (!chEl.pick.hidden && chAsset) chPick(false); else chClose(); } });
   chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search,.csn-bar")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
   chEl.tfs.addEventListener("click", function (e) { var b = e.target.closest("[data-tf]"); if (!b || b.disabled) return; chTf = b.dataset.tf; try { localStorage.setItem(CH_KEY, chTf); } catch (x) {} chShow(); });
@@ -4520,7 +4550,7 @@
     setTimeout(function () { if (chChart) chChart.resize(); }, 0);
   }
   document.getElementById("cs-mode").addEventListener("click", function (e) { var b = e.target.closest("[data-mode]"); if (!b) return; chnMode(b.dataset.mode); if (!chAsset) chPick(true); });
-  chnMode(chnModeNow);
+  chnModeNow = "new"; chnMode("new"); /* Legacy is gone from the screen; its code stays until New has fully replaced it */
 
   function snapListHtml(k) {
     var L = snapLists[k];
