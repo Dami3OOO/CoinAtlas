@@ -79,6 +79,11 @@ jobs:
         if: steps.due.outputs.run == 'true'
         continue-on-error: true
         run: node scripts/record-markets.mjs
+      # Daily candles of every crypto chart (spot, Binance and Bitget futures): only the last days, merged into data/candles; a failure here never stops the snapshot.
+      - name: Record candles
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        run: node scripts/record-candles.mjs
       - name: Commit
         if: steps.due.outputs.run == 'true'
         run: |
