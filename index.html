@@ -416,6 +416,8 @@
   .fomc-cv { display: block; width: 100%; max-width: 460px; margin: 6px auto; }
   .dom-coins { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 10px; } .dom-c { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 230px; padding: 8px 4px 10px; font: inherit; color: var(--fg); background: transparent; border: 1px solid transparent; border-radius: 12px; cursor: pointer; }
   .dom-c:hover { background: #1f1f1d; } .dom-c.on { border-color: var(--line); background: #1f1f1d; } .dom-c.dim { opacity: .45; } .dom-c span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .dom-c span i { width: 8px; height: 8px; border-radius: 50%; } .dom-c b { font-size: 18px; } .dom-cv { cursor: pointer; }
+  .snx.fgx.fgp { width: 560px; padding: 30px 28px 24px; gap: 14px; } .fgp-h { text-align: center; } .fgp-t { display: flex; align-items: center; justify-content: center; gap: 10px; } .fgp-t svg { width: 26px; height: 26px; color: #e8e2da; stroke: #e8e2da; } .fgx.fgp .fgx-box { width: auto !important; max-width: 100%; box-sizing: border-box; min-width: 0; } .fgx.fgp .fg-hit-area svg { width: 100% !important; } .fgx.fgp .fg-hit-area { overflow: hidden; } .fgp-t b { font-size: 22px; letter-spacing: -0.01em; } .fgp-h span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .fgp-wheel { height: 210px; } .fgp-val { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; } .fgp-val .fg-current-val { font-size: 30px; } .fgx.fgp .fg-annual-section { margin-top: 10px; }
   .tx-pl { display: flex; flex-direction: column; gap: 4px; max-height: 56vh; overflow: auto; } .tx-pr { display: grid; grid-template-columns: 34px 18px 1fr auto auto 90px; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .tx-pr:hover { background: #2a2a28; color: var(--fg); } .tx-pr b { color: var(--fg); font-weight: 600; } .tx-pr img.logo { width: 18px; height: 18px; margin: 0; } .tx-pr span:last-child { text-align: right; } .tx-pn { font-variant-numeric: tabular-nums; }
   .pf-co-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .pf-co-c { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; } .pf-co-c img.logo { width: 16px; height: 16px; margin: 0; } .pf-co-c.on { color: var(--fg); border-color: var(--fg); }
@@ -933,7 +935,7 @@
   .dx-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 92px; gap: 8px; } .dx-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; transition: background .15s ease; } .dx-tile:hover { background: #2a2a28; } .dx-tile b { font-size: 14px; } .dx-tile span { font-size: 11px; color: var(--muted); line-height: 1.4; }
   .dx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; } .dx-tile { position: relative; display: block; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; background: #0b0b0a center top / cover no-repeat; }
   .dx-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.1) 55%, rgba(0,0,0,0)); }
-  .dx-tile b { position: absolute; left: 0; right: 0; bottom: 7px; z-index: 1; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); } .dx-grid .dx-tile, .dx-grid .dx-tile:hover { background-color: #0b0b0a; transition: none; } /* a tile stays still on hover */
+  .dx-tile b { position: absolute; left: 0; right: 0; bottom: 7px; z-index: 1; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); } .dx-grid .dx-tile, .dx-grid .dx-tile:hover { background-color: #0b0b0a; background-position: center top; background-size: cover; background-repeat: no-repeat; transition: none; } /* a tile stays still on hover */
   .dx-tile .dx-pv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px 8px 24px; } .dx-coin { height: 100%; aspect-ratio: 1; }
   .dx-step { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0 6px; } .dx-what { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; } .dx-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; animation: rtAskIn .45s ease both; }
   .dx-ask div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; } .dx-ask button { font: inherit; font-size: 13px; font-weight: 700; color: var(--fg); background: var(--bg); border: 1px solid #3a3a36; border-radius: 18px; padding: 9px 22px; min-width: 120px; cursor: pointer; transition: transform .15s ease, background .15s ease; } .dx-ask button:hover { transform: translateY(-1px); background: #2a2a28; }
@@ -5676,6 +5678,7 @@
     var it = t.closest("[data-dx]"); if (it && dxComb === null && it.dataset.dx === "t200") { t2Share(); return; }
     if (it && dxComb === null && it.dataset.dx === "stake") { stkShareOpen(null); return; }
     if (it && dxComb === null && it.dataset.dx === "fomc") { fomcShare(); return; }
+    if (it && dxComb === null && it.dataset.dx === "dom") { domShare(); return; }
     if (it && dxComb === null && it.dataset.dx === "fg") { fgShare(); return; }
     if (it) { if (dxComb !== null) { if (it.dataset.dx === "default") return; var q = dxComb.indexOf(it.dataset.dx); if (q > -1) dxComb.splice(q, 1); else if (dxComb.length < 2) dxComb.push(it.dataset.dx); renderDX(); return; } dxPick = it.dataset.dx; dxMode = null; dxSpan = null; renderDX(); return; }
     var m = t.closest("[data-dxmode]"); if (m) { dxMode = m.dataset.dxmode; dxSpan = weekly ? null : "day"; if (dxMode === "live" && !weekly) dxStart(); else renderDX(); return; }
@@ -5761,7 +5764,7 @@
       (domFocus ? '<button type="button" class="dom-all" data-domf="0">‹ All four</button>' : '') + domChart(k, 520, 240, domFocus) + '<div class="t2-src">Before 12 Nov 2026: Created using Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></div></div>';
     domDotsStart();
   }
-  var domDots = null;
+  var domDots = null, fomcAnim = 0;
   function domCoinOf(n) { /* Bitcoin and Ethereum as themselves; Stablecoins a teal $ coin, Altcoins a grey ALT coin */
     if (n === 1) return pfCoin("BTC") || { symbol: "btc" }; if (n === 2) return pfCoin("ETH") || { symbol: "eth" };
     return n === 3 ? { tex: function () { return tokTexOf("$", "#0f766e", "#ffffff"); } } : { tex: function () { return tokTexOf("ALT", "#4b5563", "#ffffff"); } };
@@ -5804,10 +5807,11 @@
       return '<div class="fomc-row' + (past ? ' past' : '') + (isNx ? ' on' : '') + '"><b>' + span(m) + '</b><span>' + (m[2] ? 'Strategy discussion, no decision' : past ? 'Done' : isNx ? 'Next' : 'in ' + days + ' days') + '</span></div>';
     }).join("") + '</div><div class="fg-sub t2-note">Dates as published by the Federal Reserve; tentative until confirmed at the meeting before. Created using Data from <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">federalreserve.gov</a></div></div>';
     fomcBox.innerHTML = h;
-    var draw = function (left) { var cv = document.getElementById("fomc-cv"); if (!cv) return false; var dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 360, t = fomcCdShort(left), cols = 0; for (var i = 0; i < t.length; i++) cols += t[i] === " " ? 3 : 6; var hh = w / (cols + 7) * 13; /* cols counted one too many above, as in fomcMatrix (N = cols - 1 + 8) */
-      cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.height = hh + "px"; var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, hh); fomcMatrix(g, 0, 0, w, t); cv.setAttribute("aria-label", fomcCd(left)); return true; };
-    if (nx) draw(fomcAt(nx[1]) - now);
-    if (nx && !ttDay) fomcTimer = setInterval(function () { var left = fomcAt(nx[1]) - Date.now(); if (left <= 0) return renderFOMC(); if (!draw(left)) clearInterval(fomcTimer); }, 1000);
+    if (nx) { var cv0 = document.getElementById("fomc-cv"), t0 = performance.now(), me = ++fomcAnim;
+      (function loop(tn) { var cv = document.getElementById("fomc-cv"); if (me !== fomcAnim || cv !== cv0 || !cv.isConnected) return; var left = fomcAt(nx[1]) - (ttDay ? now : Date.now()); if (left <= 0 && !ttDay) return renderFOMC();
+        var dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 360, t = fomcCdMin(left), cols = 0; for (var i = 0; i < t.length; i++) cols += t[i] === " " ? 3 : 6; var inner = w - 60, hh = inner / (cols + 7) * 13 + 40;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.height = hh + "px"; }
+        var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, hh); fomcSlab(g, w / 2, hh / 2, inner, t, (tn - t0) / 1000 * 2 * Math.PI / 3.2); cv.setAttribute("aria-label", fomcCd(left)); requestAnimationFrame(loop); })(t0); } /* sways like the coins, to the minute */
   }
   fomcBtn.addEventListener("click", function () { fomcVisible = !fomcVisible; fomcBtn.classList.toggle("active", fomcVisible); renderFOMC(); });
 
@@ -6310,9 +6314,9 @@
       (btcD.err && !B.length ? '<div class="pf-explain">mempool.space could not be reached. The blocks and fees come back on their own.</div>' : '') +
       '<div class="btc-chain">' + fut + '<div class="btc-div"><span>now</span></div>' + past + '</div>' +
       '<div class="btc-sec">' + tiles + '</div>' +
-      '<div class="btc-sec"><h4>The proposal that matters most</h4>' + bips + '</div>' +
-      '<div class="btc-sec"><h4>Latest Bitcoin Core release</h4><div class="btc-card">' + rel + '</div></div>' +
-      '<div class="btc-sec"><h4>What developers work on · Optech Newsletter</h4><div class="btc-card">' + news + '</div></div>' +
+      '<div class="btc-sec"><h4>Bitcoin Improvement Proposal</h4>' + bips + '</div>' +
+      '<div class="btc-sec"><h4>Latest Bitcoin Core Release</h4><div class="btc-card">' + rel + '</div></div>' +
+      '<div class="btc-sec"><h4>Bitcoin Development Newsletter</h4><div class="btc-card">' + news + '</div></div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
       '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases, release notes and the newsletter from GitHub.</div></div>';
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
@@ -8813,7 +8817,7 @@
     (asLogo ? Promise.resolve(asLogo) : txLogoImg("#e8e2da")).then(function (lg) { asLogo = lg;
       if (id !== tkId) return; pv.innerHTML = '<canvas class="pf-co-live"></canvas>'; var live = pv.querySelector("canvas"), last = performance.now();
       (function loop(now) { if (id !== tkId || !live.isConnected || ov.hidden) return; tkTh += Math.min(0.05, (now - last) / 1000) * 2 * Math.PI / 3.2; last = now;
-        var dpr = window.devicePixelRatio || 1, K = Math.max(1, (pv.clientWidth - 2) * dpr / 400), f = cfg.frame(tkTh, K);
+        var dpr = window.devicePixelRatio || 1, K = Math.max(0.5, (pv.clientWidth - 2) * dpr / (cfg.baseW || 400)), f = cfg.frame(tkTh, K);
         if (live.width !== f.width || live.height !== f.height) { live.width = f.width; live.height = f.height; live.style.width = f.width / dpr + "px"; live.style.height = f.height / dpr + "px"; }
         var lg2 = live.getContext("2d"); lg2.clearRect(0, 0, live.width, live.height); lg2.drawImage(f, 0, 0); requestAnimationFrame(loop); })(last); });
   }
@@ -8824,7 +8828,7 @@
     if (t.closest("#tk-back")) { ov.hidden = true; tkId++; tkC.back[1](); return; }
     var gb = t.closest("#tk-gif"); if (gb && !gb.disabled) { gb.disabled = true; var label = gb.textContent, frames = [], cfg = tkC, N = cfg.gifN || 40, W = 0, H = 0;
       (function step(i) { if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(txGifEncode(frames, W, H, cfg.gifD || 8)); a.download = cfg.name("gif"); expSave(a); gb.disabled = false; gb.textContent = label; return; }
-        var f = cfg.frame(i / N * Math.PI * 2, 1.5); W = f.width; H = f.height; frames.push(f.getContext("2d").getImageData(0, 0, W, H).data); gb.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0); })(0); return; }
+        var f = cfg.frame(i / N * Math.PI * 2, cfg.gifK || 1.5); W = f.width; H = f.height; frames.push(f.getContext("2d").getImageData(0, 0, W, H).data); gb.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0); })(0); return; }
     if (t.closest("#tk-dl")) { var a2 = document.createElement("a"); a2.href = tkC.frame(tkTh, 4).toDataURL("image/png"); a2.download = tkC.name("png"); document.body.appendChild(a2); a2.click(); a2.remove(); return; }
     var b = t.closest("#tk-cp"); if (b) new Promise(function (ok) { tkC.frame(tkTh, 4).toBlob(ok, "image/png"); }).then(function (bl) { return navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); })
       .then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Copy not supported here"; }).then(function () { setTimeout(function () { b.textContent = "Copy Image"; }, 1600); });
@@ -8886,13 +8890,13 @@
   }
   function fomcNext(now) { return FOMC.filter(function (m) { return !m[2] && fomcAt(m[1]) > now; })[0]; }
   function fomcFrame(th, K) { /* the export: title, the matrix countdown, the day, and the meetings still to come */
-    var W = 400, P = 22, now = (ttDay ? nyDay(Date.parse(ttDay + "T12:00:00Z")).end : Date.now()) + Math.round(th / (2 * Math.PI) * 10) * 1000, nx = fomcNext(now), up = FOMC.filter(function (m) { return !m[2] && fomcAt(m[1]) > now; }).slice(1, 5);
-    var tx0 = nx ? fomcCdShort(fomcAt(nx[1]) - now) : "", cl = 0; for (var q = 0; q < tx0.length; q++) cl += tx0[q] === " " ? 3 : 6; var mh0 = nx ? (W - 2 * P) / (cl + 7) * 13 : 0;
+    var W = 400, P = 22, now = (ttDay ? nyDay(Date.parse(ttDay + "T12:00:00Z")).end : Date.now()) + 0, nx = fomcNext(now), up = FOMC.filter(function (m) { return !m[2] && fomcAt(m[1]) > now; }).slice(1, 5);
+    var tx0 = nx ? fomcCdMin(fomcAt(nx[1]) - now) : "", cl = 0; for (var q = 0; q < tx0.length; q++) cl += tx0[q] === " " ? 3 : 6; var mh0 = nx ? (W - 2 * P - 40) / (cl + 7) * 13 + 30 : 0;
     var H = 96 + mh0 + 30 + 48 + up.length * 28 + 40, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K); var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
     g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tl = "CoinAtlas FOMC", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2; if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(tl, x0 + 30, 44);
     g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText("Next Rate Decision", W / 2, 84);
-    var mh = nx ? fomcMatrix(g, P, 96, W - 2 * P, fomcCdShort(fomcAt(nx[1]) - now)) : 0, y = 96 + mh + 30;
+    if (nx) fomcSlab(g, W / 2, 96 + mh0 / 2, W - 2 * P - 40, tx0, th); var y = 96 + mh0 + 30;
     var dd = function (d, o) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, o)); };
     if (nx) { g.font = "700 17px " + FF; g.fillStyle = "#e8e2da"; g.fillText(dd(nx[1], { weekday: "long", day: "numeric", month: "long", year: "numeric" }), W / 2, y); g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText("2:00 PM New York · press conference 2:30 PM", W / 2, y + 20); }
     else { g.font = "600 14px " + FF; g.fillStyle = "#9b8f83"; g.fillText("No meeting announced yet", W / 2, y); }
@@ -8901,54 +8905,94 @@
     g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.fillText("Dates from federalreserve.gov · coinatlas", W / 2, H - 14);
     return cv;
   }
-  function fomcShare() { tkOpen({ title: "FOMC", frame: fomcFrame, gifN: 10, gifD: 100, name: function (ext) { return "coinatlas-fomc-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); }
+  /* ---- Dominance export: the tab as a card: four swaying coins sized by share, the shares, and the year's lines ---- */
+  function domShare() {
+    return (snapDomAll ? Promise.resolve() : snapLoadDays()).then(function () {
+      var ks = Object.keys(snapDomAll || {}).filter(function (d) { return +(snapDomAll[d] || [])[0] > 0 && (!ttDay || d <= ttDay); }).sort(); if (!ks.length) return;
+      var ys = []; ks.forEach(function (d) { var Y = d.slice(0, 4); if (ys.indexOf(Y) < 0) ys.unshift(Y); });
+      var TX = {}, seg = "0", yr = String(domYear || ys[0]);
+      [1, 2, 3, 4].forEach(function (n) { var c = domCoinOf(n); if (c.tex) TX[n] = c.tex(); else txCoinLoad(c).then(function (t) { TX[n] = t; }); });
+      var frame = function (th, K) {
+        var k = ks.filter(function (d) { return d.slice(0, 4) === yr; }).pop(), P = domSeries(k), L = domNow(k, P), F = +seg || 0, S4 = domS();
+        var W = 400, Pd = 22, H = 66 + 2 * 150 + 40 + 220 + 50, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K); var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
+        g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
+        g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tl = "CoinAtlas Dominance", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2; if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(tl, x0 + 30, 44);
+        var mx = 0; S4.forEach(function (S) { var v = L && L[S[2]]; if (v > mx) mx = v; });
+        S4.forEach(function (S, i) { var v = L && L[S[2]], cx = Pd + (W - 2 * Pd) * (i % 2 ? 0.75 : 0.25), cy = 66 + Math.floor(i / 2) * 150 + 56, sz = v > 0 && mx > 0 ? 80 + 30 * Math.sqrt(v / mx) : 80;
+          g.globalAlpha = F && F !== S[2] ? 0.35 : 1;
+          var d = document.createElement("canvas"); d.width = d.height = Math.round(sz * K); txDrawCoin(d.getContext("2d"), d.width, 56, TX[S[2]], TX_POSE[0] + Math.sin(th + i) * 0.08, TX_POSE[1] + Math.sin(th + i + 1) * 0.05); g.drawImage(d, cx - sz / 2, cy - sz / 2, sz, sz);
+          g.textAlign = "center"; g.font = "600 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(S[0], cx, 66 + Math.floor(i / 2) * 150 + 124); g.font = "700 17px " + FF; g.fillStyle = S[1]; g.fillText(v == null ? "–" : v.toFixed(1) + "%", cx, 66 + Math.floor(i / 2) * 150 + 143); g.globalAlpha = 1; });
+        var y0 = 66 + 300 + 30, chH = 200, ix0 = Pd + 30, ix1 = W - Pd, a = Date.UTC(+yr, 0, 1), b = Date.UTC(+yr + 1, 0, 1), vs = [];
+        g.textAlign = "left"; g.font = "700 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText((F ? S4[F - 1][0] + " Dominance · " : "Dominance · ") + yr, Pd, y0 - 6);
+        P.forEach(function (p) { for (var q = 1; q < 5; q++) if (p[q] != null && (!F || q === F)) vs.push(p[q]); });
+        if (vs.length) { var lo = 0, hi = Math.min(100, Math.max.apply(null, vs) * 1.08); if (F) { var v0 = Math.min.apply(null, vs), v1 = Math.max.apply(null, vs), pd = Math.max(0.2, (v1 - v0) * 0.15); lo = Math.max(0, v0 - pd); hi = Math.min(100, v1 + pd); }
+          var X = function (t) { return ix0 + (t - a) / (b - a) * (ix1 - ix0); }, Y = function (v) { return y0 + 10 + chH - (v - lo) / (hi - lo) * chH; };
+          g.strokeStyle = "#2a2a28"; g.lineWidth = 1; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "right";
+          for (var t = 0; t <= 4; t++) { var vv = lo + (hi - lo) * t / 4, yy = Y(vv); g.beginPath(); g.moveTo(ix0, yy); g.lineTo(ix1, yy); g.stroke(); g.fillText(vv.toFixed(hi - lo < 5 ? 1 : 0) + "%", ix0 - 4, yy + 3); }
+          S4.forEach(function (S) { if (F && S[2] !== F) return; g.strokeStyle = S[1]; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath(); var on = false; P.forEach(function (p) { var v = p[S[2]]; if (v == null) { on = false; return; } if (on) g.lineTo(X(p[0]), Y(v)); else { g.moveTo(X(p[0]), Y(v)); on = true; } }); g.stroke(); });
+          g.textAlign = "center"; g.fillStyle = "#6b625a"; ["Jan", "Apr", "Jul", "Oct", "Dec"].forEach(function (m, i) { g.fillText(m, ix0 + (ix1 - ix0) * Math.min(i * 0.25, 0.96), y0 + chH + 26); });
+        } else { g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText("Nothing recorded in " + yr + " yet.", W / 2, y0 + chH / 2); }
+        g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.fillText("Before 12 Nov 2026: data from coingecko.com · coinatlas", W / 2, H - 14);
+        return cv;
+      };
+      tkOpen({ title: "Dominance", segs: [["0", "All"], ["1", "Bitcoin"], ["2", "Ethereum"], ["3", "Stablecoins"], ["4", "Altcoins"]], seg: String(domFocus || 0), onSeg: function (v) { seg = v; }, frame: frame, name: function (ext) { return "coinatlas-dominance-" + yr + "." + ext; } });
+      seg = String(domFocus || 0);
+    });
+  }
+  function fomcShare() { tkOpen({ title: "FOMC", frame: fomcFrame, name: function (ext) { return "coinatlas-fomc-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); }
   /* ---- Fear & Greed as a card: the wheel in dots, this year's chart, then four years or the months of one year ---- */
   function fgCol(v) { return v < 25 ? "#ef4444" : v < 45 ? "#f97316" : v < 56 ? "#eab308" : v < 76 ? "#84cc16" : "#22c55e"; }
-  function fgWheel(g, cx, cy, R, val, th) { /* a half wheel of square dots, coloured from fear (left) to greed (right), the needle in white */
-    var d = R / 26, sc = g.getTransform ? g.getTransform().a : 1, sn = function (v) { return Math.round(v * sc) / sc; }, gap = Math.max(1 / sc, d * 0.14), na = Math.PI * (1 - val / 100);
-    for (var j = -27; j <= 0; j++) for (var i = -27; i <= 27; i++) { var x = (i + 0.5) * d, y = (j + 0.5) * d, r = Math.hypot(x, y) / R; if (y > 0) continue; var a = Math.atan2(-y, x), v = (1 - a / Math.PI) * 100, col = null;
-      if (r >= 0.62 && r <= 1.0) col = fgCol(v); else { var px = Math.cos(na), py = Math.sin(na), along = (x * px - y * py), off = Math.abs(x * py + y * px); if (along > 0 && along < R * 0.56 && off < d * 1.3) col = "#ffffff"; else if (r < 0.1) col = "#ffffff"; }
-      if (!col) { if (r < 1.0) { col = "#1d1d1b"; } else continue; }
-      var ax = sn(cx + i * d), ay = sn(cy + j * d); g.globalAlpha = col === "#ffffff" && r > 0.14 ? 0.8 + 0.2 * Math.sin(th) : 1; g.fillStyle = col; g.fillRect(ax, ay, Math.max(1 / sc, sn(cx + (i + 1) * d) - ax - gap), Math.max(1 / sc, sn(cy + (j + 1) * d) - ay - gap)); }
-    g.globalAlpha = 1;
-  }
-  var fgShSeg = "years", fgShD = null; /* the history from the repository, if the window was never opened */
-  function fgFrame(th, K) {
-    var D = (fgData && fgData.length ? fgData : fgShD) || [], last = D[D.length - 1], val = last ? last.value : 50, cy = new Date().getFullYear(), FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
-    var yr = D.filter(function (x) { return new Date(x.timestamp * 1000).getFullYear() === cy; }).map(function (x) { return { t: x.timestamp * 1000, v: x.value }; });
-    var mean = function (a) { return a.length ? a.reduce(function (s, b) { return s + b; }, 0) / a.length : null; }, open = fgShSeg !== "years" ? +fgShSeg : null;
-    var W = 400, P = 22, H = 66 + 24 + 150 + 60 + 160 + 20 + (open ? 3 * 58 : 4 * 34) + 40, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K); var g = cv.getContext("2d"); g.scale(K, K);
-    g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
-    g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tl = "CoinAtlas Fear & Greed Index", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2; if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(tl, x0 + 30, 44);
-    g.textAlign = "center"; g.font = "500 11px " + FF; g.fillStyle = "#9b8f83"; g.fillText("Data provided by Alternative.me", W / 2, 66);
-    fgWheel(g, W / 2, 84 + 150, 150, val, th);
-    var y = 84 + 150 + 34; g.font = "700 30px " + FF; g.fillStyle = fgCol(val); g.fillText(String(val), W / 2, y); g.font = "600 13px " + FF; g.fillText(classifyFG(val), W / 2, y + 20);
-    var c0 = y + 36, chH = 130, ix0 = P + 10, ix1 = W - P - 10;
-    g.fillStyle = "#171716"; g.beginPath(); g.roundRect ? g.roundRect(P, c0, W - 2 * P, chH + 24, 10) : g.rect(P, c0, W - 2 * P, chH + 24); g.fill();
-    g.font = "600 10px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "left"; g.fillText(cy + " · average " + (yr.length ? Math.round(mean(yr.map(function (p) { return p.v; }))) : "–"), ix0, c0 + 14);
-    if (yr.length > 1) { var t0 = Date.UTC(cy, 0, 1), t1 = Date.UTC(cy + 1, 0, 1), X = function (t) { return ix0 + (t - t0) / (t1 - t0) * (ix1 - ix0); }, Y = function (v) { return c0 + chH + 4 - v / 100 * (chH - 22); };
-      [25, 50, 75].forEach(function (v) { g.strokeStyle = "#232321"; g.beginPath(); g.moveTo(ix0, Y(v)); g.lineTo(ix1, Y(v)); g.stroke(); });
-      for (var q = 1; q < yr.length; q++) { g.strokeStyle = fgCol(yr[q].v); g.lineWidth = 1.8; g.beginPath(); g.moveTo(X(yr[q - 1].t), Y(yr[q - 1].v)); g.lineTo(X(yr[q].t), Y(yr[q].v)); g.stroke(); }
-      g.font = "500 10px " + FF; g.fillStyle = "#9b8f83"; ["Jan", "Apr", "Jul", "Oct"].forEach(function (m, i) { g.textAlign = "left"; g.fillText(m, X(Date.UTC(cy, i * 3, 1)), c0 + chH + 18); }); }
-    y = c0 + chH + 24 + 22;
-    if (open) { /* the twelve months of that year */
-      g.textAlign = "left"; g.font = "700 12px " + FF; g.fillStyle = "#e8e2da"; g.fillText(open + " by month", P, y); y += 10; var mn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], cw = (W - 2 * P - 5 * 6) / 6;
-      for (var m = 0; m < 12; m++) { var vs = D.filter(function (x) { var dt = new Date(x.timestamp * 1000); return dt.getFullYear() === open && dt.getMonth() === m; }).map(function (x) { return x.value; }), a = mean(vs), bx = P + (m % 6) * (cw + 6), by = y + Math.floor(m / 6) * 58;
-        g.fillStyle = "#171716"; g.beginPath(); g.roundRect ? g.roundRect(bx, by, cw, 50, 8) : g.rect(bx, by, cw, 50); g.fill(); g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#9b8f83"; g.fillText(mn[m], bx + cw / 2, by + 16);
-        g.font = "700 17px " + FF; g.fillStyle = a == null ? "#4a4a46" : fgCol(a); g.fillText(a == null ? "–" : String(Math.round(a)), bx + cw / 2, by + 38); }
-    } else { /* the last four years, each its average */
-      for (var k = 0; k < 4; k++) { var Y0 = cy - k, vs2 = D.filter(function (x) { return new Date(x.timestamp * 1000).getFullYear() === Y0; }).map(function (x) { return x.value; }), a2 = mean(vs2);
-        g.fillStyle = "#171716"; g.beginPath(); g.roundRect ? g.roundRect(P, y + k * 34 - 6, W - 2 * P, 28, 7) : g.rect(P, y + k * 34 - 6, W - 2 * P, 28); g.fill();
-        g.textAlign = "left"; g.font = "600 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText(String(Y0) + (Y0 === cy ? " (so far)" : ""), P + 12, y + k * 34 + 12); g.textAlign = "right"; g.font = "700 13px " + FF; g.fillStyle = a2 == null ? "#4a4a46" : fgCol(a2); g.fillText(a2 == null ? "–" : Math.round(a2) + " · " + classifyFG(Math.round(a2)), W - P - 12, y + k * 34 + 12); }
-    }
-    g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.fillText(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · coinatlas", W / 2, H - 14);
-    return cv;
-  }
+  /* ---- Fear & Greed export: the tab itself, drawn as it is set (chart, Past Years, open years), with the wheel as a swaying dot slab on top ---- */
   function fgShare() {
-    var go = function () { var cy = new Date().getFullYear(); fgShSeg = "years";
-      tkOpen({ title: "Fear & Greed Index", segs: [["years", "Last 4 Years"]].concat([cy, cy - 1, cy - 2, cy - 3].map(function (y) { return [String(y), String(y)]; })), seg: "years", onSeg: function (k) { fgShSeg = k; }, frame: fgFrame, name: function (ext) { return "coinatlas-fear-greed-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); };
-    if (fgData && fgData.length) return go();
-    repoJson("data/history/fear-greed.json").then(function (j) { fgShD = j.days.map(function (x) { return { timestamp: Date.parse(x[0] + "T00:00:00Z") / 1000, value: x[1], value_classification: classifyFG(x[1]) }; }); go(); }, go);
+    var ready = fgData && fgData.length ? Promise.resolve() : (fgLoading || loadFGData(), snapWait(function () { return fgData && fgData.length; }, 15000));
+    dxPending("Fear & Greed Image");
+    ready.then(loadH2C).then(function (h2c) {
+      var x = document.createElement("div"); x.className = "snx fgx fgp";
+      x.innerHTML = '<div class="fgp-h"><div class="fgp-t">' + (function () { var sv = document.getElementById("logo-svg"); return sv ? '<img alt="" width="26" height="26" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#e8e2da" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv.innerHTML.replace(/var\(--fg\)/g, "#e8e2da").replace(/var\(--bg\)/g, "#121211") + '</svg>') + '">' : ""; })() + '<b>CoinAtlas Fear &amp; Greed Index</b></div><span>Data provided by Alternative.me</span></div><div class="fgp-wheel" id="fgp-wheel"></div><div class="fgp-val" id="fgp-val"></div><div class="pinned-card chart-container fgx-box" id="fgx-box"></div>';
+      document.body.appendChild(x);
+      var real = fgContainer, ids = Array.prototype.slice.call(real.querySelectorAll("[id]")); ids.forEach(function (n) { n.id = "keep-" + n.id; });
+      try { fgContainer = document.getElementById("fgx-box"); renderFGChart(); } finally { fgContainer = real; ids.forEach(function (n) { n.id = n.id.slice(5); }); }
+      var box = document.getElementById("fgx-box"), gc = box.querySelector(".fg-gauge-col"), vb = document.getElementById("fgp-val");
+      if (gc) { var cv = gc.querySelector(".fg-current-val"), lb = gc.querySelector("div:not(.fg-current-val)"); if (cv) vb.appendChild(cv); if (lb) vb.appendChild(lb); }
+      var tr = box.querySelector(".fg-top-row"); if (tr) tr.remove(); [".fg-hr", "#fg-timer", ".fg-dlb", ".fg-header .fg-current-val"].forEach(function (q) { var n = box.querySelector(q); if (n) n.remove(); });
+      var pl = box.querySelector(".fg-py-list"); if (pl) { var k = 0; [].forEach.call(pl.children, function (c) { if (c.classList.contains("upcoming")) { c.remove(); return; } if (c.classList.contains("open")) return; if (++k > 4) c.remove(); }); } /* the open years as in the tab, else the four latest */
+      Array.prototype.forEach.call(x.querySelectorAll("svg, svg *"), function (n) {
+        ["fill", "stroke", "stop-color", "color"].forEach(function (at) { var v = n.getAttribute && n.getAttribute(at); if (v && v.indexOf("var(") > -1) n.setAttribute(at, v.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); });
+        if (n.getAttribute && n.getAttribute("style") && n.getAttribute("style").indexOf("var(") > -1) n.setAttribute("style", n.getAttribute("style").replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); }));
+      });
+      var W = x.offsetWidth, wr = document.getElementById("fgp-wheel").getBoundingClientRect(), xr = x.getBoundingClientRect(), hole = { x: wr.left - xr.left, y: wr.top - xr.top, w: wr.width, h: wr.height };
+      return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (shot) {
+        x.remove(); var last = fgData[fgData.length - 1], val = last ? last.value : 50, colf = fgWheelCol(val), Hh = shot.height / 2, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
+        tkOpen({ title: "Fear & Greed Index", baseW: W, gifK: 1, frame: function (th, K) {
+          var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); var g = c.getContext("2d"); g.drawImage(shot, 0, 0, c.width, c.height); g.scale(K, K);
+          var ww = Math.min(hole.w - 80, hole.h * 1.6); slabDraw(g, hole.x + hole.w / 2, hole.y + hole.h * 0.62, ww, 56, 30, colf, th, 3); return c; },
+          name: function (ext) { return "coinatlas-fear-greed-" + new Date().toISOString().slice(0, 10) + "." + ext; } });
+      });
+    }).catch(function () { var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; });
+  }
+
+  /* ---- any flat dot picture as a thick, tilted slab that sways like the coins: rows × cols cells, col(i, j) the colour or null ---- */
+  function slabDraw(g, cx, cy, Wd, cols, rows, col, th, depth) {
+    var d = Wd / cols, ay = 0.36 + Math.sin(th) * 0.09, ax = 0.3 + Math.sin(th + 1) * 0.05, ca = Math.cos(ay), sa = Math.sin(ay), cb = Math.cos(ax), sb = Math.sin(ax), L = depth || 4;
+    var sc = g.getTransform ? g.getTransform().a : 1, sn = function (v) { return Math.round(v * sc) / sc; }, sz = d * 0.84;
+    var shade = function (c, f) { var n = parseInt(c.slice(1), 16), r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255; return "rgb(" + Math.round(r * f) + "," + Math.round(gg * f) + "," + Math.round(b * f) + ")"; };
+    var C = [], E = [], i, j, at = {}; for (j = 0; j < rows; j++) for (i = 0; i < cols; i++) { var c = col(i, j); if (c) { at[i + "_" + j] = 1; C.push([i, j, c]); } }
+    C.forEach(function (q) { if (!at[(q[0] - 1) + "_" + q[1]] || !at[(q[0] + 1) + "_" + q[1]] || !at[q[0] + "_" + (q[1] - 1)] || !at[q[0] + "_" + (q[1] + 1)]) E.push(q); }); /* only the outline gets a thickness: no seams inside */
+    var P = function (i, j, z) { var x = (i + 0.5 - cols / 2) * d, y = (j + 0.5 - rows / 2) * d, x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb; return [cx + x1, cy + y1]; };
+    for (var k = L; k >= 0; k--) { var z = -k * d * 0.9, f = k ? 0.42 + 0.1 * (L - k) / L : 1; /* the back layers first, darker: the thickness */
+      var A = k ? E : C; for (var q = 0; q < A.length; q++) { var p = P(A[q][0], A[q][1], z), w = k ? d * 1.02 : sz; g.fillStyle = k ? shade(A[q][2], f) : A[q][2]; g.fillRect(sn(p[0] - w / 2), sn(p[1] - w / 2), Math.max(1 / sc, sn(w)), Math.max(1 / sc, sn(w))); } }
+  }
+  function fgWheelCol(val) { /* the half wheel as cells: 56 × 30 */
+    var na = Math.PI * (1 - val / 100), px = Math.cos(na), py = Math.sin(na);
+    return function (i, j) { var R = 28, x = i - 28 + 0.5, y = j - 28 + 0.5; if (y > 0.5) return null; var r = Math.hypot(x, y) / R; if (r > 1) return null; var a = Math.atan2(-y, x), v = (1 - a / Math.PI) * 100;
+      if (r >= 0.62) return fgCol(Math.max(0, Math.min(100, v))); var along = x * px - y * py, off = Math.abs(x * py + y * px); if ((along > 0 && along < R * 0.56 && off < 1.3) || r < 0.1) return "#ffffff"; return "#1d1d1b"; };
+  }
+  function fomcCdMin(ms) { var s = Math.max(0, Math.floor(ms / 1000)), p = function (n) { return (n < 10 ? "0" : "") + n; }; return Math.floor(s / 86400) + "D " + p(Math.floor(s % 86400 / 3600)) + "H " + p(Math.floor(s % 3600 / 60)) + "M"; }
+  function fomcSlab(g, cx, cy, Wd, text, th) { /* the countdown: light blue dots, the time in white, to the minute */
+    var cols = 0, i; for (i = 0; i < text.length; i++) cols += text[i] === " " ? 3 : 6; cols -= 1; var N = cols + 8, on = {}, c0 = 4;
+    for (var k = 0; k < text.length; k++) { var f = TX_FONT[text[k]]; if (f && text[k] !== " ") for (var r = 0; r < 7; r++) for (var c = 0; c < 5; c++) if (f[r * 5 + c] === "1") on[(r + 3) + "_" + (c0 + c)] = 1; c0 += text[k] === " " ? 3 : 6; }
+    slabDraw(g, cx, cy, Wd, N, 13, function (i, j) { return on[j + "_" + i] ? "#ffffff" : "#4f97ea"; }, th, 3);
+    return Wd / N * 13;
   }
   function asOpen(step) {
     var ov = document.getElementById("as-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "as-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
@@ -8996,7 +9040,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target, ov = document.getElementById("as-sh"); if (!ov || ov.hidden) return;
     if (t === ov || t.closest("#as-x")) { ov.hidden = true; asId++; return; }
-    var r = t.closest("[data-asr]"); if (r) { asR = r.dataset.asr; [].forEach.call(ov.querySelectorAll("[data-asr]"), function (b) { b.classList.toggle("on", b === r); }); if (document.getElementById("as-img")) asBuild(); return; }
+    var r = t.closest("[data-asr]"); if (r) { asR = r.dataset.asr; [].forEach.call(ov.querySelectorAll("[data-asr]"), function (b) { b.classList.toggle("on", b === r); }); if (document.getElementById("as-img") && asTex) { var id0 = asId; asLoad(asC, asR).then(function (l) { if (id0 === asId) asPts = l; }, function () { if (id0 === asId) asPts = []; }); } else if (document.getElementById("as-img")) asBuild(); return; } /* the same picture stays, only the chart changes: nothing scrolls */
     var c = t.closest("[data-as]"); if (c) { asC = coins.filter(function (x) { return x.symbol === c.dataset.as; })[0]; if (asC) asOpen(2); return; }
     if (t.closest("#as-back")) { asOpen(1); return; }
     var gb = t.closest("#as-gif"); if (gb) { asGif(gb); return; }
