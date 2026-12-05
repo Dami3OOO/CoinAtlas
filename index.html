@@ -2509,6 +2509,8 @@
     }
     c.socials = j.links || {};
     c.whitepaper = (j.links && j.links.whitepaper) || null;
+    if (String(c.symbol).toUpperCase() === "BTC") { /* Bitcoin: the English site and the original whitepaper, not a copy and not a translated page */
+      c.socials = Object.assign({}, c.socials, { homepage: ["https://bitcoin.org/en/"] }); c.whitepaper = "https://bitcoin.org/bitcoin.pdf"; }
     var ct = {}, pl = j.platforms || {};
     Object.keys(pl).forEach(function (k) { if (k && pl[k]) ct[k] = pl[k]; });
     if (!Object.keys(ct).length && j.detail_platforms) Object.keys(j.detail_platforms).forEach(function (k) { var a = j.detail_platforms[k].contract_address; if (k && a) ct[k] = a; });
