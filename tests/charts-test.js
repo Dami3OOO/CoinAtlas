@@ -18,6 +18,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.evaluate(() => document.documentElement.classList.remove('locked')); /* the code gate is not part of this test */
   lg('loaded'); await p.evaluate(() => document.getElementById('charts-btn').click()); lg('charts open'); await p.waitForTimeout(800);
   const tiles = await p.$$eval('.csn-tile', l => l.length).catch(() => -1);
+  lg('spot tiles: ' + await p.evaluate(() => { const h = [...document.querySelectorAll('.csn-cat')].find(e => /^Spot/.test(e.textContent)); let n = h && h.nextElementSibling, out = []; while (n && !n.classList.contains('csn-cat')) { n.querySelectorAll && n.querySelectorAll('.csn-tile b').forEach(b => out.push(b.textContent)); n = n.nextElementSibling; } return out.join(' '); }));
   await p.screenshot({ path: path.join(require('os').tmpdir(), 'charts-pick.png') });
   await p.click('#cs-gear'); lg('list settings: ' + await p.$eval('.cs-set-h b', e => e.textContent)); await p.click('[data-lst="logo"]'); lg('logos off: ' + await p.evaluate(() => document.body.classList.contains('no-chart-logos'))); await p.click('[data-lst="logo"]'); await p.click('[data-cs-close]');
   await p.evaluate(() => { const t = document.querySelector('.csn-tile[data-ch="TOTAL200"]'); if (t) t.click(); }); await p.waitForTimeout(800);
