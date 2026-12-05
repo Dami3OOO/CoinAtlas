@@ -365,8 +365,12 @@
   .pf-avg.empty { color: var(--muted); }
   .pf-card { position: relative; }
   .pf-share-w { position: absolute; top: 10px; right: 12px; z-index: 3; }
-  .pf-tx-open { position: absolute; top: 10px; left: 12px; z-index: 3; }
-  .tx-box { width: min(1100px, 100%); overflow: auto; } .tx-bar { display: flex; gap: 8px; margin: 12px 0; } .tx-bar .gear { height: 30px; font-size: 12px; font-weight: 600; } .tx-bar .gear:disabled { opacity: .45; cursor: default; }
+  .pf-tx-open { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; margin: 0 0 8px; font-size: 12px; font-weight: 600; }
+  #tx-panel:empty { display: none; } #tx-panel { margin-top: 14px; } .tx-ph { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } .tx-ph b { font-size: 14px; }
+  .tx-plans { margin: 4px 0 12px; } .tx-plan { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; font-size: 12.5px; } .tx-plan .logo { width: 20px; height: 20px; margin: 0; } .tx-plan span { color: var(--muted); } .tx-plan .tx-pa { margin-left: auto; display: flex; gap: 6px; }
+  .tx-plan .tx-pa button { font: inherit; font-size: 11px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; } .tx-plan .tx-pa button:hover { color: var(--fg); } .tx-plan.off { opacity: .55; }
+  .tx-rep { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; margin: 12px 0 4px; cursor: pointer; } .tx-repf[hidden] { display: none; } .tx-auto { font-size: 10px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+  .pf-sh-box.tx-box { width: min(1100px, 100%); overflow: auto; } .tx-bar { display: flex; gap: 8px; margin: 12px 0; } .tx-bar .gear { height: 30px; font-size: 12px; font-weight: 600; } .tx-bar .gear:disabled { opacity: .45; cursor: default; }
   .tx-tw { overflow-x: auto; } .tx-t { width: 100%; border-collapse: collapse; font-size: 12.5px; } .tx-t th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .tx-t td { padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; } .tx-t td i { display: block; font-style: normal; font-size: 11px; color: var(--muted); } .tx-t tr:hover td { background: var(--hover); }
   .tx-as { display: flex; align-items: center; gap: 8px; } .tx-as .logo { width: 20px; height: 20px; margin: 0; } .tx-w { max-width: 160px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
@@ -6195,7 +6199,7 @@
     { title: "X Market Sentiment", notes: ["Not started. Reading posts on X needs the paid X API or a paid social sentiment provider; scraping is against the terms of X and breaks often. The Fear & Greed Index already carries a social component."], desc: "A market sentiment built from what is being posted about Bitcoin and Ethereum on X." },
     { title: "Where can i stake?", st: "done", notes: ["Works: 47 assets with trusted staking: Liquid Staking (Lido, Rocket Pool, Coinbase, Jito, Marinade, Benqi), Lending (Aave) and Native Staking of 37 chains, each with a link straight to its staking page or guide. Real rates from DefiLlama and free official chain data where they exist, else Rate on site.", "Works: lavender Staking tag in the list (\"STAKING APY 7.2%\", the best rate of the top 3) and a Staking filter. Stablecoins on Aave show as Lending.", "Only trusted providers from a hand-picked list (years on the market, audited, never lost user funds), e.g. Lido, Rocket Pool, Coinbase, Jito, Marinade, Benqi, Aave and the chains' own staking pages. Rates from DefiLlama, every night with the snapshot.", "Works: Staking button in the Header. A list of every asset with trusted staking (#, Asset, best rate, Locked or Unlocked) with a search, a calculator per asset (Tokens or $, 1, 3, 6 or 12 months, rewards and holdings at the end for the top 3 providers), a lavender Rate History chart (from 30 recorded days on) and \"Use Portfolio Manager Holdings\": the Staking Potential of your Portfolio. A click on a Staking tag in the list opens the calculator.", "Next: rates for Native Staking (Cosmos chains and Cardano can be read for free), more chains (NEAR, TRX, SUI, APT, TON). With partners: referral links, and the \"not sponsored\" line goes away."], desc: "\"Staking\" Tag like the Highest Loss / Highest Gain Tags and Staking Filter, which displays every assets thats stakeable.\nAdd that into the Description of Tokens. The best Staking rewards and the APY shown on the site. It would in the future also show the Sites or wallets to stake on, and then you could collab with said Staking providers. So, the Goal is to let Users know how much they can get in Staking Rewards from the Top 3 Providers.\nThen theres an easy 3-Click Function where users can just Click on the Link to said Staking Provider, then connect their Wallet, and click Start Stake. Its as easy as that, if implemented Correctly." },
     { title: "More Ways to Customize The Asset List", notes: ["Planned. Settings now have a Customization tab with Sub Tabs: Asset List (empty for now), Sentiment Squares (a skin for coins up 50% or more) and Portfolio Tint. Skins: Gold, Silver, Diamond, Emerald, Ruby, Sapphire.", "Planned: Site Themes in Customization. Default Black (the site as it is now), White, and Atlas: the whole site in the old atlas style of the New Charts screen, with sepia paper and ink, a brass accent, serif titles and fine double rules. Seasonal themes like Christmas and Easter come later."], desc: "Let Users make the Asset List their own: Effects like Gold or Diamond for strong movers, Colours, which Columns to show, Highlights for chosen Coins and more." },
-    { title: "Transactions Tab in the Portfolio Manager", st: "wip", notes: ["Works: a Transactions button in the Portfolio Manager. Add buys, sells, swaps, transfers, staking rewards, airdrops and more with what a tax report asks for: date and time, amount, price, total in USD, what was paid or received, fees, exchange or wallet, addresses, hash and a note. Export as CSV. Share any transaction as a card with its coin as a turning Dot Matrix in the coin's own colours. Saved in this browser.", "Share: every transaction gets a Share button. It opens a card with the coin as a big Dot Matrix (coloured dots or tiny squares forming the logo) that turns and tilts with the mouse, or the gyroscope on a phone, and below it the purchase: date, time of day, amount of tokens and dollars. A first version for BTC is in demos/dot-coin.html.", "Planned. A Transactions button in the Portfolio Manager opens a table like a spreadsheet: one row per transaction, e.g. 4 Nov, bought 300 COIN for USDC. Columns for date and time, type, coin, amount, price, total, fees, exchange or wallet, from and to addresses, transaction hash and a note; sortable, filterable, and exportable as CSV or Excel. Saved in this browser first, later to the Account."], desc: "Write down every transaction you make, so you always have them documented in one place: what, when, where, how much and with which addresses." },
+    { title: "Transactions Tab in the Portfolio Manager", st: "wip", notes: ["Works: a Transactions button in the Portfolio Manager, above Show Allocation; Add opens the form at the bottom of the Portfolio Manager. Savings plans: a buy repeated every day, week, 2 weeks or month, added by itself at each day's price. Add buys, sells, swaps, transfers, staking rewards, airdrops and more with what a tax report asks for: date and time, amount, price, total in USD, what was paid or received, fees, exchange or wallet, addresses, hash and a note. Export as CSV. Share any transaction as a card with its coin as a turning Dot Matrix in the coin's own colours. Saved in this browser.", "Share: every transaction gets a Share button. It opens a card with the coin as a big Dot Matrix (coloured dots or tiny squares forming the logo) that turns and tilts with the mouse, or the gyroscope on a phone, and below it the purchase: date, time of day, amount of tokens and dollars. A first version for BTC is in demos/dot-coin.html.", "Planned. A Transactions button in the Portfolio Manager opens a table like a spreadsheet: one row per transaction, e.g. 4 Nov, bought 300 COIN for USDC. Columns for date and time, type, coin, amount, price, total, fees, exchange or wallet, from and to addresses, transaction hash and a note; sortable, filterable, and exportable as CSV or Excel. Saved in this browser first, later to the Account."], desc: "Write down every transaction you make, so you always have them documented in one place: what, when, where, how much and with which addresses." },
     { title: "Portfolio Manager Network Additions", notes: ["Planned. Now: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche and Solana. Next without the Backend: more EVM chains via public RPCs, plus Bitcoin and Tron addresses. Sites like CoinGecko or CoinMarketCap cover 25+ networks through paid indexer APIs (e.g. Zerion, Moralis, Covalent); that needs the Backend for the API key.", "Once the Backend exists: Swaps on Solana, and on BNB Chain and Avalanche (these need an API key that must not sit in the public Site)."], desc: "More Networks for the Portfolio Manager, so Wallets on every common Chain are read, together with their Swaps." },
     { title: "Charts Additions", st: "done", notes: ["Works: the new Charts screen. One search over everything with a filter: Spot in USD (Bitstamp, Coinbase), Futures (Binance, Bitget), Stocks, CME Futures, Commodities, CoinAtlas (TOTAL200, BTC.D, USDT, USDT.D, STABLECOINS, STABLECOINS.D) and Economy from FRED. Watchlist with own sections, logos, colours for one asset or all, and the date on screen stays when the asset changes.", "Planned: Fiat pairs: EUR/CHF, USD/EUR and USD/CHF.", "Planned: Drawings saved to the Account. Every time a Drawing is added or changed, its type and position are saved. All Drawings together are encrypted into one string of letters and numbers, tied to the Account ID, and turned back into the Drawings when the site opens. Needs the Backend and Accounts.", "Planned: Backtesting. Go back to any day in a chart and play it forward candle by candle, to test a strategy without seeing the future."], desc: "More Assets for the Charts screen, a Backtesting Feature, and Drawings that are saved to your Account, so they are still there on the next visit and on every Device." },
     { title: "Statistics in the Profile Tab", notes: ["Planned, after Accounts. A small extra: your own numbers, like Time Spent in Charts, Drawings Placed, Charts Opened, the Asset you watched most and your longest streak of days."], desc: "Your own stats in the Profile tab: how long you spent in the Charts, how many drawings you placed and more." },
@@ -7614,7 +7618,7 @@
     var body = document.getElementById("pf-body"); if (!body) return;
     var s = pfState, mb = document.getElementById("pf-manual"), sw = pfBox.querySelector(".pf-share-w"); if (sw) sw.hidden = !pfShareOk();
     var showMan = !pfWallets.length && (s.status === "idle" || s.status === "error"); if (mb) mb.hidden = !showMan; var mw = document.getElementById("pf-manual-wrap"); if (mw) mw.hidden = !showMan;
-    if (s.status === "idle") { body.innerHTML = '<div class="pf-msg">' + esc(s.msg || "Enter a wallet address above and press Save, or build a portfolio by hand. You can save several wallets.") + '</div>'; return; }
+    if (s.status === "idle") { body.innerHTML = TX_BTN + '<div class="pf-msg">' + esc(s.msg || "Enter a wallet address above and press Save, or build a portfolio by hand. You can save several wallets.") + '</div>'; return; }
     if (s.status === "loading") { body.innerHTML = '<div class="pf-msg">' + esc(s.msg || "Loading…") + '</div>'; return; }
     if (s.status === "error") { body.innerHTML = '<div class="pf-msg err">' + esc(s.msg) + '</div>'; return; }
     var rows = pfRows();
@@ -7623,7 +7627,7 @@
     if (!rows.length) { body.innerHTML = bar + '<div class="pf-msg">' + (med ? 'Click a coin in the list on the left to add it to ' + esc(pfWName(pfEditW)) + '.' : nMan ? 'This portfolio is empty. Click a Manual Wallet above, then click coins in the list on the left to add them.' : 'No supported assets found in this wallet.') + '</div>'; return; }
     var foot = '<div class="pf-foot">' + (s.msg ? esc(s.msg) + '<br>' : '') + (med ? 'Edit mode: click coins in the list on the left to add them to ' + esc(pfWName(pfEditW)) + '. Type an amount and an Average Cost for each asset, then press Done.' : pfEdit ? 'Edit mode: type an Average Cost for each asset, then press Done.' : 'Hover an asset or the Total Balance for a value chart, click to lock it. Press Edit to change amounts and Average Costs.') + '</div>';
     var html = '<div class="pf-sum dev-target" id="pf-sum" data-dev-name="Portfolio Amount Header" data-dev-color="#34d399">' + pfSumHtml(rows) + '</div>' +
-      (pfEdit ? '' : '<button type="button" class="gear pf-pie-btn' + (pfPie ? ' active' : '') + '" id="pf-pie-btn" aria-expanded="' + pfPie + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 2.5a8 8 0 0 1 7.5 7.5H14z"/></svg>' + (pfPie ? 'Hide Allocation' : 'Show Allocation') + '</button>') +
+      (pfEdit ? '' : TX_BTN) + (pfEdit ? '' : '<button type="button" class="gear pf-pie-btn' + (pfPie ? ' active' : '') + '" id="pf-pie-btn" aria-expanded="' + pfPie + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 2.5a8 8 0 0 1 7.5 7.5H14z"/></svg>' + (pfPie ? 'Hide Allocation' : 'Show Allocation') + '</button>') +
       bar +
       '<div class="pf-cols"><span>Asset</span><span>Average Cost</span><span>Price</span></div>';
     rows.forEach(function (r, i) {
@@ -7924,6 +7928,7 @@
   var txEditId = null, txFormOpen = false;
   function txOv() { var ov = document.getElementById("tx-ov"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-ov"; ov.className = "pf-sh"; document.body.appendChild(ov); } return ov; }
   var TX_X = '<button class="chart-close-btn" type="button" data-tx="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
+  var TX_BTN = '<button class="gear pf-tx-open" type="button" id="pf-tx-open" title="Your transactions, for taxes and to share">Transactions</button>';
   function txFormHtml(t) {
     t = t || { type: "buy", t: txLocalNow() };
     var f = function (k, label, ph, extra) { return '<label><span>' + label + '</span><input data-tf="' + k + '" value="' + esc(t[k] == null ? "" : t[k]) + '" placeholder="' + esc(ph || "") + '"' + (extra || "") + '></label>'; };
@@ -7936,25 +7941,33 @@
       '<div class="tx-sec">Paid with or received for <i>for swaps and sells</i></div><div class="tx-grid">' + f("psym", "Asset", "USDC", ' list="tx-coins" autocapitalize="characters"') + f("pamt", "Amount", "4120.38", ' inputmode="decimal"') + '</div>' +
       '<div class="tx-sec">Fees</div><div class="tx-grid">' + f("fee", "Fee amount", "0.0001", ' inputmode="decimal"') + f("fsym", "Fee asset", "BTC", ' list="tx-coins" autocapitalize="characters"') + f("fusd", "Fee in USD", "9.70", ' inputmode="decimal"') + '</div>' +
       '<div class="tx-sec">For your tax report <i>never shown when you share</i></div><div class="tx-grid">' + f("wallet", "Exchange or wallet", "Coinbase, Ledger…") + f("from", "From address", "0x… / bc1…") + f("to", "To address", "0x… / bc1…") + f("hash", "Transaction hash or ID", "") + f("note", "Note", "") + '</div>' +
+      (txEditId ? '' : '<label class="tx-rep"><input type="checkbox" data-tf="rep"> Repeat this buy: a savings plan</label><div class="tx-repf" hidden><div class="tx-sec">Savings plan <i>bought again and again for you, at each day\'s price; the amount of coins follows from the Total in USD</i></div><div class="tx-grid">' +
+        '<label><span>Every</span><select data-tf="freq"><option value="d">Day</option><option value="w">Week</option><option value="2w">2 Weeks</option><option value="m" selected>Month</option></select></label>' + f("until", "Until (optional)", "", ' type="date"') + '</div></div>') +
       '<div class="tx-actions"><button class="gear" type="button" data-tx="cancel">Cancel</button><button class="gear tx-save" type="button" data-tx="save">' + (txEditId ? "Save Changes" : "Add Transaction") + '</button></div></div>';
   }
   function txRender() {
     var ov = txOv(), L = txList.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; });
     var rows = L.map(function (t) { var c = txCoin(t.sym), w = txWhen(t.t), out = txOut(t.type);
-      return '<tr data-id="' + esc(t.id) + '"><td>' + w.d + '<i>' + w.h + '</i></td><td><span class="tx-ty' + (out ? ' out' : '') + '">' + esc(txTypeName(t.type)) + '</span></td>' +
+      return '<tr data-id="' + esc(t.id) + '"><td>' + w.d + '<i>' + w.h + '</i></td><td><span class="tx-ty' + (out ? ' out' : '') + '">' + esc(txTypeName(t.type)) + '</span>' + (t.plan ? '<span class="tx-auto" title="Added by a savings plan">Plan</span>' : '') + '</td>' +
         '<td class="tx-as">' + logoHtml(c) + '<b>' + esc(String(t.sym).toUpperCase()) + '</b></td><td>' + (out ? "−" : "+") + pfAmt(+t.amt || 0) + '</td><td>' + (t.px ? price5(+t.px) : "–") + '</td><td>' + (t.usd ? price(+t.usd) : "–") + '</td>' +
         '<td>' + (t.fee ? pfAmt(+t.fee) + " " + esc(t.fsym || "") : "–") + '</td><td class="tx-w">' + esc(t.wallet || "–") + '</td>' +
         '<td class="tx-acts"><button class="gear" type="button" data-tx="share">' + PF_SHARE_IC + 'Share</button><button type="button" data-tx="edit" title="Edit">Edit</button><button type="button" data-tx="del" title="Delete" aria-label="Delete">×</button></td></tr>'; }).join("");
     ov.innerHTML = '<div class="pf-sh-box tx-box" role="dialog" aria-label="Transactions"><div class="pf-sh-head"><b>Transactions</b><span class="pf-sh-mode">' + txList.length + '</span>' + TX_X + '</div>' +
       '<div class="tx-bar"><button class="gear" type="button" data-tx="add">+ Add Transaction</button><button class="gear" type="button" data-tx="csv"' + (txList.length ? '' : ' disabled') + '>Export CSV for taxes</button></div>' +
-      (txFormOpen ? txFormHtml(txEditId ? txList.filter(function (x) { return x.id === txEditId; })[0] : null) : '') +
+      txPlansHtml() +
       (L.length ? '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount</th><th>Price</th><th>Total</th><th>Fee</th><th>Exchange or Wallet</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : (txFormOpen ? '' : '<div class="pf-msg">No transactions yet. Add your buys, sells, swaps and transfers: with date and time, price, fees and the wallet, everything a tax report asks for. Saved in this browser only.</div>')) + '</div>';
+        : (txPlans.length ? '' : '<div class="pf-msg">No transactions yet. Add your buys, sells, swaps and transfers: with date and time, price, fees and the wallet, everything a tax report asks for. Saved in this browser only.</div>')) + '</div>';
     ov.hidden = false;
   }
+  function txPanelRender() { /* the form sits at the bottom of the Portfolio Manager, like the Total Balance chart */
+    var p = document.getElementById("tx-panel"); if (!p) return;
+    p.innerHTML = txFormOpen ? '<div class="tx-ph"><b>' + (txEditId ? "Edit Transaction" : "Add Transaction") + '</b></div>' + txFormHtml(txEditId ? txList.filter(function (x) { return x.id === txEditId; })[0] : null) : "";
+  }
+  function txOpenForm(id) { txEditId = id || null; txFormOpen = true; var ov = document.getElementById("tx-ov"); if (ov) ov.hidden = true; txPanelRender();
+    var p = document.getElementById("tx-panel"); if (p) { p.scrollIntoView({ behavior: "smooth", block: "start" }); var s0 = p.querySelector('[data-tf="sym"]'); if (s0) setTimeout(function () { s0.focus({ preventScroll: true }); }, 300); } }
   function txReadForm() {
-    var o = {}; txOv().querySelectorAll("[data-tf]").forEach(function (e) { o[e.dataset.tf] = e.value.trim(); });
-    ["sym", "psym", "fsym"].forEach(function (k) { o[k] = o[k].toUpperCase(); });
+    var o = {}; document.getElementById("tx-panel").querySelectorAll("[data-tf]").forEach(function (e) { o[e.dataset.tf] = e.type === "checkbox" ? e.checked : e.value.trim(); });
+    ["sym", "psym", "fsym"].forEach(function (k) { o[k] = (o[k] || "").toUpperCase(); });
     ["amt", "px", "usd", "pamt", "fee", "fusd"].forEach(function (k) { o[k] = txNum(o[k]); });
     if (o.usd == null && o.amt != null && o.px != null) o.usd = +(o.amt * o.px).toFixed(2);
     if (o.px == null && o.amt && o.usd != null) o.px = o.usd / o.amt;
@@ -7967,6 +7980,47 @@
       return [isNaN(d) ? "" : d.toISOString().replace("T", " ").slice(0, 19), t.t, txTypeName(t.type), t.sym, t.amt, t.px, t.usd, t.psym, t.pamt, t.fee, t.fsym, t.fusd, t.wallet, t.from, t.to, t.hash, t.note].map(q).join(","); });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([H.join(",") + "\n" + rows.join("\n") + "\n"], { type: "text/csv" })); a.download = "coinatlas-transactions-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
   }
+  /* ---- savings plans: a buy repeated every day, week, 2 weeks or month; each one is added with that day's price (the saved daily candles), today's with the live price ---- */
+  var TXP_KEY = "coinatlas-tx-plans", txPlans = [];
+  try { txPlans = JSON.parse(localStorage.getItem(TXP_KEY) || "[]") || []; } catch (e) { txPlans = []; }
+  function txPlansSave() { try { localStorage.setItem(TXP_KEY, JSON.stringify(txPlans)); } catch (e) {} }
+  var TXP_F = { d: "Day", w: "Week", "2w": "2 Weeks", m: "Month" };
+  function txPlanDates(p) { /* every date and time of a plan up to now (and up to its end) */
+    var out = [], s = new Date(p.t), now = Date.now(), end = p.until ? Date.parse(p.until + "T23:59:59") : Infinity, i, d;
+    for (i = 0; i < 2000; i++) {
+      d = new Date(s); if (p.freq === "m") { d.setMonth(s.getMonth() + i); if (d.getDate() !== s.getDate()) d.setDate(0); } else d.setDate(s.getDate() + i * ({ d: 1, w: 7, "2w": 14 }[p.freq] || 30));
+      if (d.getTime() > now || d.getTime() > end || p.off && d.getTime() > p.off) break; out.push(d);
+    }
+    return out;
+  }
+  var txPxCache = {};
+  function txDayPx(sym) { /* the daily closes CoinAtlas saves, as { "2026-12-05": price } */
+    if (txPxCache[sym]) return txPxCache[sym];
+    var tryF = function (L) { if (!L.length) return Promise.resolve({}); return repoJson("data/candles/spot/" + L[0] + ".json").then(function (j) { var m = {}; ((j && j.days) || []).forEach(function (r) { m[r[0]] = r[4]; }); if (!Object.keys(m).length) throw 0; return m; }).catch(function () { return tryF(L.slice(1)); }); };
+    return (txPxCache[sym] = tryF([sym + "USD", sym + "USDT"]));
+  }
+  function txRunPlans() { /* adds what is due and not added yet; runs on load and every hour */
+    txPlans.forEach(function (p) {
+      var have = {}; txList.forEach(function (t) { if (t.plan === p.id) have[t.t] = 1; });
+      var due = txPlanDates(p).filter(function (d) { return !have[txLocalIso(d)]; }); if (!due.length) return;
+      txDayPx(p.sym).then(function (M) {
+        var c = pfCoin(p.sym), today = new Date().toISOString().slice(0, 10), added = 0;
+        due.forEach(function (d) { var key = txLocalIso(d), day = d.toISOString().slice(0, 10), px = day === today && c ? c.current_price : M[day] || (c && day >= today ? c.current_price : null);
+          if (!(px > 0) || txList.some(function (t) { return t.plan === p.id && t.t === key; })) return;
+          var fee = p.fusd || null;
+          txList.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), plan: p.id, type: "buy", t: key, sym: p.sym, usd: p.usd, px: +px, amt: +((p.usd - (fee || 0)) / px).toPrecision(8), psym: p.psym || "USD", pamt: p.usd, fusd: fee, wallet: p.wallet || "", note: "Savings plan, every " + TXP_F[p.freq] }); added++; });
+        if (added) { txSave(); var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden) txRender(); }
+      });
+    });
+  }
+  function txLocalIso(d) { var x = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return x.toISOString().slice(0, 16); }
+  function txPlansHtml() {
+    if (!txPlans.length) return "";
+    return '<div class="tx-sec">Savings plans</div><div class="tx-plans">' + txPlans.map(function (p) { var n = txList.filter(function (t) { return t.plan === p.id; }).length;
+      return '<div class="tx-plan' + (p.off ? ' off' : '') + '" data-plan="' + esc(p.id) + '">' + logoHtml(txCoin(p.sym)) + '<b>' + price(p.usd) + ' of ' + esc(p.sym) + '</b><span>every ' + TXP_F[p.freq] + ' since ' + txWhen(p.t).d + (p.until ? ' until ' + esc(p.until) : '') + ' · ' + n + (n === 1 ? ' buy' : ' buys') + (p.off ? ' · stopped' : '') + '</span>' +
+        '<span class="tx-pa">' + (p.off ? '' : '<button type="button" data-txp="stop">Stop</button>') + '<button type="button" data-txp="del">Delete plan</button></span></div>'; }).join("") + '</div>';
+  }
+  setInterval(txRunPlans, 36e5);
   var txDot = null;
   function txShare(t) { /* the card to share: CoinAtlas, the coin turning in dots, and the trade. Never the addresses, hash, wallet or note */
     var c = txCoin(t.sym), w = txWhen(t.t), out = txOut(t.type), S = String(t.sym).toUpperCase();
@@ -7981,32 +8035,44 @@
   }
   document.addEventListener("click", function (e) {
     var t = e.target;
-    if (t.closest("#pf-tx-open")) { txFormOpen = false; txEditId = null; txRender(); return; }
+    if (t.closest("#pf-tx-open")) { txRunPlans(); txRender(); return; }
+    var pb = t.closest("#tx-panel [data-tx]"); if (pb) { /* the form at the bottom of the Portfolio Manager */
+      var pa = pb.dataset.tx;
+      if (pa === "cancel") { txFormOpen = false; txEditId = null; txPanelRender(); return; }
+      if (pa === "save") { var o = txReadForm(); if (!o.sym || !o.t || !(o.amt > 0 || (o.rep && o.usd > 0))) { pb.textContent = o.rep ? "Coin, Total in USD and date needed" : "Coin, amount and date needed"; setTimeout(function () { pb.textContent = txEditId ? "Save Changes" : "Add Transaction"; }, 1800); return; }
+        if (o.rep) { var pl = { id: "p" + Date.now().toString(36), sym: o.sym, usd: o.usd, freq: o.freq || "m", t: o.t, until: o.until || "", wallet: o.wallet, fusd: o.fusd, psym: o.psym }; txPlans.push(pl); txPlansSave(); txRunPlans(); }
+        else { delete o.rep; delete o.freq; delete o.until; if (txEditId) { var k = txList.map(function (q) { return q.id; }).indexOf(txEditId); o.id = txEditId; if (txList[k] && txList[k].plan) o.plan = txList[k].plan; txList[k] = o; } else { o.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); txList.push(o); } txSave(); }
+        txFormOpen = false; txEditId = null; txPanelRender(); setTimeout(txRender, 400); return; }
+      return;
+    }
+    var rp = t.closest("#tx-panel [data-tf=\"rep\"]"); if (rp) { var rf = document.querySelector("#tx-panel .tx-repf"); if (rf) rf.hidden = !rp.checked; return; }
     var sh = document.getElementById("tx-sh");
     if (sh && !sh.hidden && (t === sh || t.closest('[data-tx="shclose"]'))) { sh.hidden = true; if (txDot) txDot.stop(); return; }
     var ov = document.getElementById("tx-ov"); if (!ov || ov.hidden || !ov.contains(t)) return;
     if (t === ov) { ov.hidden = true; return; }
+    var pp = t.closest("[data-txp]"); if (pp) { var pid = pp.closest("[data-plan]").dataset.plan, P = txPlans.filter(function (q) { return q.id === pid; })[0]; if (!P) return;
+      if (pp.dataset.txp === "stop") { P.off = Date.now(); txPlansSave(); txRender(); return; }
+      if (!window.confirm("Delete this savings plan?")) return; var nb = txList.filter(function (q) { return q.plan === pid; }).length;
+      if (nb && window.confirm("Also remove the " + nb + (nb === 1 ? " buy" : " buys") + " it added? Cancel keeps them in your transactions.")) txList = txList.filter(function (q) { return q.plan !== pid; });
+      txPlans = txPlans.filter(function (q) { return q.id !== pid; }); txPlansSave(); txSave(); txRender(); return; }
     var b = t.closest("[data-tx]"); if (!b) return; var a = b.dataset.tx, id = (t.closest("tr") || {}).dataset ? t.closest("tr") && t.closest("tr").dataset.id : null, x = txList.filter(function (q) { return q.id === id; })[0];
     if (a === "close") { ov.hidden = true; return; }
-    if (a === "add") { txFormOpen = true; txEditId = null; txRender(); var s0 = ov.querySelector('[data-tf="sym"]'); if (s0) s0.focus(); return; }
-    if (a === "cancel") { txFormOpen = false; txEditId = null; txRender(); return; }
+    if (a === "add") { txOpenForm(); return; }
     if (a === "csv") { txCsv(); return; }
-    if (a === "save") { var o = txReadForm(); if (!o.sym || !(o.amt > 0) || !o.t) { b.textContent = "Coin, amount and date needed"; setTimeout(function () { b.textContent = txEditId ? "Save Changes" : "Add Transaction"; }, 1800); return; }
-      if (txEditId) { var k = txList.map(function (q) { return q.id; }).indexOf(txEditId); o.id = txEditId; txList[k] = o; } else { o.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); txList.push(o); }
-      txSave(); txFormOpen = false; txEditId = null; txRender(); return; }
     if (!x) return;
     if (a === "share") { txShare(x); return; }
-    if (a === "edit") { txEditId = x.id; txFormOpen = true; txRender(); return; }
+    if (a === "edit") { txOpenForm(x.id); return; }
     if (a === "del" && window.confirm("Delete this transaction?")) { txList = txList.filter(function (q) { return q.id !== x.id; }); txSave(); txRender(); }
   });
   document.addEventListener("input", function (e) { /* price × amount = total, filled in while typing; the current price as a start */
-    var k = e.target.dataset && e.target.dataset.tf; if (!k) return; var ov = txOv(), v = function (n) { var el = ov.querySelector('[data-tf="' + n + '"]'); return el ? txNum(el.value) : null; }, set = function (n, val) { var el = ov.querySelector('[data-tf="' + n + '"]'); if (el) el.value = val; };
+    var k = e.target.dataset && e.target.dataset.tf; if (!k || k === "rep") return; var ov = document.getElementById("tx-panel"); if (!ov) return; var v = function (n) { var el = ov.querySelector('[data-tf="' + n + '"]'); return el ? txNum(el.value) : null; }, set = function (n, val) { var el = ov.querySelector('[data-tf="' + n + '"]'); if (el) el.value = val; };
     if (k === "sym") { var c = pfCoin(e.target.value.trim().toUpperCase()); if (c && !v("px")) set("px", c.current_price); }
     var amt = v("amt"), px = v("px"), usd = v("usd");
     if ((k === "amt" || k === "px" || k === "sym") && amt != null && px != null) set("usd", (amt * px).toFixed(2));
     if (k === "usd" && amt && usd != null) set("px", +(usd / amt).toPrecision(8));
   });
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; var sh = document.getElementById("tx-sh"); if (sh && !sh.hidden) { sh.hidden = true; if (txDot) txDot.stop(); return; } var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden) ov.hidden = true; });
+  setTimeout(txRunPlans, 4000); /* the plans catch up once the prices have loaded */
 
   /* ---- the Total Balance chart opens by itself the first time a portfolio is shown, so nobody misses it ---- */
   var PF_FIRST_KEY = "top200-pf-total-shown";
@@ -8020,15 +8086,15 @@
     if (!portfolioVisible) { pfBox.hidden = true; pfBox.innerHTML = ""; updatePinnedColVisibility(); return; }
     pfBox.hidden = false;
     pfBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Portfolio Manager" data-dev-color="#38bdf8">' +
-      '<div class="pf-title">CoinAtlas Portfolio Manager</div><button class="gear pf-share pf-tx-open" type="button" id="pf-tx-open" title="Your transactions, for taxes and to share">Transactions</button>' +
+      '<div class="pf-title">CoinAtlas Portfolio Manager</div>' +
       '<div class="pf-share-w"><button class="gear pf-share" type="button" id="pf-share" aria-haspopup="menu" title="Share your portfolio as an image">' + PF_SHARE_IC + 'Share</button>' +
       '<div class="pf-share-m" id="pf-share-m" role="menu" hidden><button type="button" role="menuitem" data-share="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-share="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-share="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button></div></div>' +
       '<form class="pf-form" id="pf-form" autocomplete="off"><input id="pf-addr" type="text" placeholder="Wallet address (Solana or EVM, 0x…)" spellcheck="false" aria-label="Wallet address"><button class="gear" type="submit">Save</button></form><div class="pf-wl" id="pf-wl" hidden></div>' +
       '<div id="pf-manual-wrap" class="pf-manual-wrap"><div class="pf-or">or</div><button class="gear pf-manual" type="button" id="pf-manual" hidden>Add Manually</button><div class="pf-explain">No wallet address needed. Pick your coins and amounts by hand. If you do enter a wallet address, CoinAtlas only reads the publicly available blockchain data to see what the wallet holds. Nothing is connected or signed.</div></div>' +
-      '<div id="pf-body"></div><div id="pf-lock"></div></div>';
+      '<div id="pf-body"></div><div id="tx-panel"></div><div id="pf-lock"></div></div>';
     pfMigrate(); pfWlRender();
     updatePinnedColVisibility();
-    pfRenderBody(); pfRenderLock();
+    pfRenderBody(); pfRenderLock(); txPanelRender();
     if (pfState.status === "idle" && pfWallets.some(function (w) { return w.on !== false; })) pfLoadAll();
   }
 
