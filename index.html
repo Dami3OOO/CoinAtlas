@@ -970,7 +970,16 @@
   .dmc .dm-ymax { position: absolute; left: 6px; top: 4px; font-size: 10px; color: var(--muted); } .dm-tv { display: flex; flex-direction: column; gap: 2px; } .dm-tr { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; } .dm-tr b { font-variant-numeric: tabular-nums; }
   .t2-top { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: -4px 0 12px; } .t2-top b { font-size: 26px; } .t2-note { text-align: center; margin-top: 12px; } .t2-note a { color: inherit; }
   .fomc-next { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); } .fomc-next b { font-size: 26px; font-variant-numeric: tabular-nums; color: #93c5fd; } .fomc-next > span:not(.fg-sub) { font-size: 13px; font-weight: 600; }
-  .fomc-list { display: flex; flex-direction: column; gap: 4px; } .fomc-row { display: flex; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 12px; } .fomc-row span { color: var(--muted); } .fomc-row.past { opacity: .45; } .fomc-row.on { border-color: #93c5fd; } .fomc-row.on span { color: #93c5fd; font-weight: 700; }
+  .fomc-list { display: flex; flex-direction: column; gap: 4px; }
+  .cal-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; } .cal-dot.l2 { background: #ef4444; } .cal-dot.l1 { background: #f97316; }
+  .cal-nx { display: flex; align-items: center; gap: 6px; font-size: 15px !important; font-weight: 700; }
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; } .cal-nav b { font-size: 15px; } .cal-nav .gear { width: 32px; height: 28px; padding: 0; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .cal-wd { font-size: 10px; color: var(--muted); text-align: center; padding-bottom: 2px; }
+  .cal-day { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 62px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: border-color .15s ease; }
+  .cal-day:hover { border-color: rgba(255,255,255,.35); } .cal-day.past { opacity: .42; } .cal-day.today { border-color: #93c5fd; } .cal-day.sel { box-shadow: inset 0 0 0 1px #e8e2da; } .cal-day.l2 { background: rgba(239,68,68,.08); } .cal-day.l1 { background: rgba(249,115,22,.06); }
+  .cal-n { font-size: 12px; font-weight: 700; } .cal-e { display: flex; align-items: flex-start; gap: 4px; font-size: 9.5px; line-height: 1.2; } .cal-e .cal-dot { width: 6px; height: 6px; margin-top: 2px; } .cal-more { position: absolute; top: 5px; right: 6px; font-size: 9.5px; color: var(--muted); }
+  .cal-row { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 2px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 12px; } .cal-row span, .cal-row small { grid-column: 2; color: var(--muted); } .cal-row small { font-size: 11px; }
+  .cal-key { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 11px; color: var(--muted); } .cal-key span { display: flex; align-items: center; gap: 5px; } .fomc-row { display: flex; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 12px; } .fomc-row span { color: var(--muted); } .fomc-row.past { opacity: .45; } .fomc-row.on { border-color: #93c5fd; } .fomc-row.on span { color: #93c5fd; font-weight: 700; }
   .snx-t2s { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-top: 16px; } .snx-t2s div { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; border-top: 1px solid var(--line); padding-top: 8px; } .snx-t2s span { color: var(--muted); }
   .snx-rd .snx-rdt { font-size: 15px; line-height: 1.55; font-weight: 600; margin-bottom: 12px; } .snx-fm .fg-tip { display: none !important; } .snx-fm .rt-fm-rows, .snx-fm .rt-fm-total { font-size: 14px; } .snx.tags-off .badge, .snx.tag-off-stake .badge-stake, .snx.tag-off-gain .badge-gain, .snx.tag-off-loss .badge-loss, .snx.tag-off-new .badge-new { display: none; }
   .snx-brand { display: flex; align-items: center; gap: 10px; } .snx-brand svg { width: 36px; height: 36px; stroke: var(--fg); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; } .snx-brand b { font-size: 24px; letter-spacing: -0.02em; }
@@ -1322,7 +1331,7 @@
       <button class="gear" type="button" id="ratio-btn">BTC|ETH Ratio</button>
       <button class="gear" type="button" id="t200-btn">TOTAL 200</button>
       <button class="gear" type="button" id="dom-btn">Dominance</button>
-      <button class="gear" type="button" id="fomc-btn">FOMC</button>
+      <button class="gear" type="button" id="fomc-btn">Calendar</button>
       <button class="gear" type="button" id="charts-btn">Charts</button>
       <button class="gear" type="button" id="pf-btn">Portfolio Manager</button>
       <button class="gear" type="button" id="sq-btn">Sentiment Squares</button>
@@ -1350,7 +1359,7 @@
               <div class="grp"><span class="lbl">BTC|ETH Ratio</span><button class="toggle" type="button" data-hb="ratio-btn" role="switch" aria-checked="true" aria-label="Show BTC|ETH Ratio in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">TOTAL 200</span><button class="toggle" type="button" data-hb="t200-btn" role="switch" aria-checked="true" aria-label="Show TOTAL 200 in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Dominance</span><button class="toggle" type="button" data-hb="dom-btn" role="switch" aria-checked="true" aria-label="Show Dominance in the header"><span></span></button></div>
-              <div class="grp"><span class="lbl">FOMC</span><button class="toggle" type="button" data-hb="fomc-btn" role="switch" aria-checked="true" aria-label="Show FOMC in the header"><span></span></button></div>
+              <div class="grp"><span class="lbl">Calendar</span><button class="toggle" type="button" data-hb="fomc-btn" role="switch" aria-checked="true" aria-label="Show Calendar in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Charts</span><button class="toggle" type="button" data-hb="charts-btn" role="switch" aria-checked="true" aria-label="Show Charts in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Portfolio Manager</span><button class="toggle" type="button" data-hb="pf-btn" role="switch" aria-checked="true" aria-label="Show Portfolio Manager in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Staking</span><button class="toggle" type="button" data-hb="stake-btn" role="switch" aria-checked="true" aria-label="Show Staking in the header"><span></span></button></div>
@@ -5404,7 +5413,7 @@
   }
   /* ---------- DATA EXPORT: every image export in one place. Live = what the site shows right now (in Time Travel: the travelled day), or any recorded Snapshot ---------- */
   var dxVisible = false, dxBtn = document.getElementById("dx-btn"), dxBox = document.getElementById("dx-container");
-  var DX = [["default", "CoinAtlas Default", "Top 50, TOTAL 200, Fear & Greed, BTC|ETH, Staking and Sentiment Squares on one image"], ["fg", "Fear & Greed Index", "The chart as you set it, the wheel, History and Past Years"], ["sq", "Sentiment Squares", "The squares as they are right now"], ["ratio", "BTC|ETH Ratio", "The whole window as it is set"], ["stake", "Staking", "The Staking window as it is open"], ["t200", "TOTAL 200", "The year of the Top 200 market cap"], ["dom", "Dominance", "Bitcoin, Ethereum, Stablecoins and Altcoins over the year"], ["fomc", "FOMC", "Countdown and meeting calendar"]];
+  var DX = [["default", "CoinAtlas Default", "Top 50, TOTAL 200, Fear & Greed, BTC|ETH, Staking and Sentiment Squares on one image"], ["fg", "Fear & Greed Index", "The chart as you set it, the wheel, History and Past Years"], ["sq", "Sentiment Squares", "The squares as they are right now"], ["ratio", "BTC|ETH Ratio", "The whole window as it is set"], ["stake", "Staking", "The Staking window as it is open"], ["t200", "TOTAL 200", "The year of the Top 200 market cap"], ["dom", "Dominance", "Bitcoin, Ethereum, Stablecoins and Altcoins over the year"], ["fomc", "Calendar", "The important US dates of the month and the next one counting down"]];
   function dxToday() { return new Date(nyDay(Date.now()).start + 6 * 36e5).toISOString().slice(0, 10); }
   function dxLiveJ() { /* the list as it is right now, in the shape of a snapshot */
     var top = coins.slice(0, 300), t200 = top.slice(0, 200), total = t200.reduce(function (a, c) { return a + (+c.market_cap || 0); }, 0), f = function (S) { return top.filter(function (c) { return String(c.symbol).toUpperCase() === S; })[0] || {}; }, chg = {};
@@ -5596,7 +5605,7 @@
     var co = document.createElement("div"); co.className = "pf-sh dx-comb-ov"; document.body.appendChild(co); /* its own preview while both parts are built out of sight */
     var step = function (n) { co.innerHTML = '<div class="pf-sh-box snx-box"><div class="pf-sh-head"><b>Combined Image</b><span class="pf-sh-mode">' + esc(names.join(" + ")) + '</span></div><div class="pf-sh-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>' + (n < 2 ? 'Building ' + esc(names[n]) + '… [' + (n + 1) + '/2]' : 'Putting both into one image…') + '</div></div></div>'; };
     var run = Promise.resolve(); ids.forEach(function (id, n) { run = run.then(function () { step(n); var n0 = cvs.length; return Promise.resolve(dxGo(id, "live", "day")).then(function () { if (cvs.length === n0) throw new Error("no image"); }); }); });
-    var TT = { default: "Daily Snapshot", fg: "Fear & Greed Index", sq: "Sentiment Squares", ratio: "BTC|ETH Ratio", stake: "Staking", t200: "TOTAL 200", dom: "Market Cap Dominance", fomc: "FOMC" };
+    var TT = { default: "Daily Snapshot", fg: "Fear & Greed Index", sq: "Sentiment Squares", ratio: "BTC|ETH Ratio", stake: "Staking", t200: "TOTAL 200", dom: "Market Cap Dominance", fomc: "Calendar" };
     return run.then(function () {
       step(2); dxSink = null; document.body.classList.remove("dx-combining");
       var A = cvs[cvs.length - 2], B = cvs[cvs.length - 1], W = Math.max(A.width, B.width), brand = (document.getElementById("logo-svg") || {}).outerHTML || "";
@@ -5620,7 +5629,7 @@
     if (!dxVisible) { dxBox.hidden = true; dxBox.innerHTML = ""; updatePinnedColVisibility(); return; }
     dxBox.hidden = false; updatePinnedColVisibility();
     if (!snapDays) snapLoadDays().then(renderDX);
-    var DXF = { t200: "TOTAL 200", stake: "Staking", fomc: "FOMC", dom: "Market Cap Dominance", fg: "Fear & Greed Index", coin: "Coin" };
+    var DXF = { t200: "TOTAL 200", stake: "Staking", fomc: "Calendar", dom: "Market Cap Dominance", fg: "Fear & Greed Index", coin: "Coin" };
     var d = dxFmtPick ? [dxFmtPick, DXF[dxFmtPick]] : DX.filter(function (x) { return x[0] === dxPick; })[0], weekly = d && (d[0] === "default" || d[0] === "sq");
     var h = '<div class="pinned-card chart-container pf-card dx-card dev-target" data-dev-name="Data Export" data-dev-color="#a78bfa"><div class="snap-top">' + (d ? '<button type="button" class="gear snap-back" data-dxback="1">‹ Back</button>' : '') + '<div class="pf-title">Data Export</div></div>' +
       (ttDay ? '<div class="dx-tt">You are Time Traveling: Live exports show ' + snapDate(ttDay) + ', drawn from that day\'s Snapshot, not the live data.</div>' : '');
@@ -5812,24 +5821,68 @@
     var g = Date.parse(d + "T19:00:00Z"), h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(new Date(g)); return g + (14 - h) * 36e5;
   }
   function fomcCd(ms) { var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; return "[" + d + "d " + p(h) + "h " + p(m) + "m " + p(x) + "s]"; }
+  /* ---- Calendar: the important US dates. Red important, orange medium. Fixed dates from the BLS and BEA schedules, the rest from rules ---- */
+  var CAL_D = { /* [name, level 2|1, time ET "h:mm", what] */
+    nfp: ["Jobs Report (NFP)", 2, "8:30", "Nonfarm Payrolls and the unemployment rate of the month before, from the BLS"],
+    cpi: ["CPI Inflation", 2, "8:30", "Consumer prices of the month before, from the BLS"],
+    pce: ["PCE Inflation", 2, "8:30", "The Fed's preferred inflation measure, with personal income and spending, from the BEA"],
+    gdp: ["GDP", 1, "8:30", "Gross Domestic Product estimate, from the BEA"],
+    ppi: ["PPI", 1, "8:30", "Producer prices of the month before, from the BLS"],
+    fomc: ["FOMC Rate Decision", 2, "14:00", "The Fed's interest rate decision; press conference at 2:30 PM"],
+    min: ["FOMC Minutes", 1, "14:00", "The minutes of the meeting three weeks before"],
+    jc: ["Jobless Claims", 1, "8:30", "Weekly initial claims for unemployment benefits"],
+    roll: ["Bitcoin Futures Rollover", 2, "11:00", "CME Bitcoin futures of the month expire (4 PM London); positions roll to the next month"],
+    opx: ["Quarterly Options Expiry", 2, "3:00", "The big quarterly Bitcoin options expiry on Deribit (8:00 UTC)"] };
+  var CAL_FIX = { /* official release days */
+    nfp: ["2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
+    cpi: ["2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10"],
+    ppi: ["2026-12-15", "2027-02-12", "2027-03-12", "2027-04-14", "2027-05-13", "2027-06-11", "2027-07-15", "2027-08-10", "2027-09-10", "2027-10-15", "2027-11-12", "2027-12-15"],
+    pce: ["2026-12-23", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"],
+    gdp: ["2026-12-23", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"] };
+  var CAL_OFF = { "2026-04-03": 1, "2026-12-25": 1, "2027-01-01": 1, "2027-03-26": 1, "2027-12-24": 1, "2028-04-14": 1 }; /* Good Fridays and holidays: an expiry moves to the day before */
+  var calMap = null, calMonth = null, calSel = null;
+  function calKey(t) { var d = new Date(t); return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }
+  function calEv() { /* every event by day: { "2026-12-10": [[key, ...CAL_D], ...] }, the most important first */
+    if (calMap) return calMap; var m = {}, add = function (d, k) { (m[d] = m[d] || []).push([k].concat(CAL_D[k])); };
+    Object.keys(CAL_FIX).forEach(function (k) { CAL_FIX[k].forEach(function (d) { add(d, k); }); });
+    FOMC.forEach(function (f) { if (f[2]) return; add(f[1], "fomc"); add(calKey(Date.parse(f[1] + "T12:00:00Z") + 21 * 864e5), "min"); });
+    for (var y = 2026; y <= 2027; y++) for (var mo = 0; mo < 12; mo++) {
+      var last = new Date(Date.UTC(y, mo + 1, 0, 12)); while (last.getUTCDay() !== 5) last = new Date(last - 864e5);
+      var k = calKey(+last); while (CAL_OFF[k]) k = calKey(Date.parse(k + "T12:00:00Z") - 864e5); add(k, "roll"); if (mo % 3 === 2) add(k, "opx");
+      for (var d = 1; d <= 31; d++) { var t = new Date(Date.UTC(y, mo, d, 12)); if (t.getUTCMonth() !== mo || t.getUTCDay() !== 4) continue; var kk = calKey(+t); if (/-(11-2[2-8])$/.test(kk) || CAL_OFF[calKey(+t + 864e5)] || CAL_OFF[kk]) kk = calKey(+t - 864e5); add(kk, "jc"); } } /* Thursdays; Thanksgiving and holiday weeks a day earlier */
+    Object.keys(m).forEach(function (d) { m[d].sort(function (a, b) { return b[2] - a[2]; }); }); return (calMap = m);
+  }
+  function etAt(d, hm) { var p = hm.split(":"), g = Date.parse(d + "T12:00:00Z"), h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(new Date(g)); return Date.parse(d + "T00:00:00Z") + (+p[0] * 60 + +p[1]) * 6e4 + (12 - h) * 36e5; }
+  function etTxt(hm) { var p = hm.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + (h < 12 ? " AM" : " PM") + " ET"; }
+  function calNow() { return ttDay ? nyDay(Date.parse(ttDay + "T12:00:00Z")).end : Date.now(); }
+  function calNext(now, lv) { var m = calEv(), best = null; Object.keys(m).sort().forEach(function (d) { if (best) return; m[d].forEach(function (e) { if (!best && e[2] >= (lv || 1) && etAt(d, e[3]) > now) best = [d, e]; }); }); return best; }
+  function calCd(ms) { var s0 = Math.max(0, Math.floor(ms / 1000)), p = function (n) { return (n < 10 ? "0" : "") + n; }; return Math.floor(s0 / 86400) + "d " + p(Math.floor(s0 % 86400 / 3600)) + "h " + p(Math.floor(s0 % 3600 / 60)) + "m " + p(s0 % 60) + "s"; }
+  function calWeek(now) { /* Monday of the week shown in the Mobile export: this week while an event is still to come, else the week of the next event */
+    var mon = function (t) { var d = new Date(t), w = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - w, 12); }, nx = calNext(now, 1);
+    return nx ? mon(Date.parse(nx[0] + "T12:00:00Z")) : mon(now);
+  }
   function renderFOMC() {
     clearInterval(fomcTimer);
     if (!fomcVisible) { fomcBox.hidden = true; fomcBox.innerHTML = ""; updatePinnedColVisibility(); return; }
     fomcBox.hidden = false; updatePinnedColVisibility();
-    var now = ttDay ? nyDay(Date.parse(ttDay + "T12:00:00Z")).end : Date.now(), nx = FOMC.filter(function (m) { return !m[2] && fomcAt(m[1]) > now; })[0]; /* in Time Travel: as seen at the end of the travelled day */
-    var dd = function (d, o) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, o)); };
-    var span = function (m) { return dd(m[1], { weekday: "short", day: "numeric", month: "short", year: "numeric" }); }; /* the day of the decision; the meeting starts the day before */
-    var h = '<div class="pinned-card chart-container pf-card fomc-card dev-target" data-dev-name="FOMC" data-dev-color="#93c5fd"><div class="pf-title">FOMC</div>';
-    if (nx) { var at = fomcAt(nx[1]);
-      h += '<div class="fomc-next"><span class="fg-sub">Next Rate Decision</span><b id="fomc-cd">' + fomcCd(at - now) + '</b><span>' + dd(nx[1], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ' · 2:00 PM New York · ' + new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ' your time</span><span class="fg-sub">Statement at 2:00 PM, press conference at 2:30 PM</span></div>'; }
-    var y = new Date(now).getUTCFullYear();
-    h += '<div class="rt-val-title snap-sec">Meetings ' + y + ' and ' + (y + 1) + '</div><div class="fomc-list">' + FOMC.filter(function (m) { var my = +m[0].slice(0, 4); return my === y || my === y + 1; }).map(function (m) {
-      var past = fomcAt(m[1]) <= now, isNx = nx && m === nx, days = Math.ceil((fomcAt(m[1]) - now) / 864e5);
-      return '<div class="fomc-row' + (past ? ' past' : '') + (isNx ? ' on' : '') + '"><b>' + span(m) + '</b><span>' + (m[2] ? 'Strategy discussion, no decision' : past ? 'Done' : isNx ? 'Next' : 'in ' + days + ' days') + '</span></div>';
-    }).join("") + '</div><div class="fg-sub t2-note">Dates as published by the Federal Reserve; tentative until confirmed at the meeting before. Created using Data from <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">federalreserve.gov</a></div></div>';
+    var now = calNow(), today = calKey(now - 5 * 36e5), m = calEv(), nx = calNext(now, 2); if (!calMonth) calMonth = today.slice(0, 7); if (!calSel) calSel = today;
+    var Y = +calMonth.slice(0, 4), M = +calMonth.slice(5) - 1, first = new Date(Date.UTC(Y, M, 1, 12)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(Y, M + 1, 0, 12)).getUTCDate();
+    var h = '<div class="pinned-card chart-container pf-card fomc-card dev-target" data-dev-name="Calendar" data-dev-color="#93c5fd"><div class="pf-title">Calendar</div>';
+    if (nx) h += '<div class="fomc-next"><span class="fg-sub">Next Important Event</span><span class="cal-nx"><i class="cal-dot l2"></i>' + esc(nx[1][1]) + '</span><b id="fomc-cd">' + calCd(etAt(nx[0], nx[1][3]) - now) + '</b><span class="fg-sub">' + new Date(nx[0] + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + ' · ' + etTxt(nx[1][3]) + '</span></div>';
+    h += '<div class="cal-nav"><button type="button" class="gear" data-calm="-1" aria-label="Month before">‹</button><b>' + first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) + '</b><button type="button" class="gear" data-calm="1" aria-label="Month after">›</button></div>';
+    h += '<div class="cal-grid">' + ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(function (w) { return '<span class="cal-wd">' + w + '</span>'; }).join("");
+    for (var q = 0; q < lead; q++) h += '<span></span>';
+    for (var d = 1; d <= days; d++) { var k = calMonth + "-" + ("0" + d).slice(-2), ev = m[k] || [], e = ev[0];
+      h += '<button type="button" class="cal-day' + (k < today ? ' past' : '') + (k === today ? ' today' : '') + (k === calSel ? ' sel' : '') + (e ? ' l' + e[2] : '') + '" data-cald="' + k + '"><span class="cal-n">' + d + '</span>' + (e ? '<span class="cal-e"><i class="cal-dot l' + e[2] + '"></i>' + esc(e[1]) + '</span>' + (ev.length > 1 ? '<span class="cal-more">+' + (ev.length - 1) + '</span>' : '') : '') + '</button>'; }
+    h += '</div>';
+    var se = m[calSel] || []; h += '<div class="rt-val-title snap-sec">' + new Date(calSel + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + '</div><div class="fomc-list">' +
+      (se.length ? se.map(function (e) { return '<div class="cal-row"><i class="cal-dot l' + e[2] + '"></i><b>' + esc(e[1]) + '</b><span>' + etTxt(e[3]) + ' · ' + new Date(etAt(calSel, e[3])).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ' your time</span><small>' + esc(e[4]) + '</small></div>'; }).join("") : '<div class="fg-sub">No important US event on this day.</div>') +
+      '</div><div class="cal-key"><span><i class="cal-dot l2"></i>Important</span><span><i class="cal-dot l1"></i>Medium</span></div><div class="fg-sub t2-note">US only. Release days from the <a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noopener noreferrer">BEA</a> and <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a>; expiries by the CME and Deribit rules.</div></div>';
     fomcBox.innerHTML = h;
-    if (nx && !ttDay) fomcTimer = setInterval(function () { var el = document.getElementById("fomc-cd"); if (!el) return clearInterval(fomcTimer); var left = fomcAt(nx[1]) - Date.now(); if (left <= 0) renderFOMC(); else el.textContent = fomcCd(left); }, 1000);
+    if (nx && !ttDay) fomcTimer = setInterval(function () { var el = document.getElementById("fomc-cd"); if (!el) return clearInterval(fomcTimer); var left = etAt(nx[0], nx[1][3]) - Date.now(); if (left <= 0) renderFOMC(); else el.textContent = calCd(left); }, 1000);
   }
+  fomcBox.addEventListener("click", function (e) { var a = e.target.closest("[data-calm]"); if (a) { var Y = +calMonth.slice(0, 4), M = +calMonth.slice(5) - 1 + +a.dataset.calm, d = new Date(Date.UTC(Y, M, 1)); calMonth = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2); renderFOMC(); return; }
+    var c = e.target.closest("[data-cald]"); if (c) { calSel = c.dataset.cald; renderFOMC(); } });
   fomcBtn.addEventListener("click", function () { fomcVisible = !fomcVisible; fomcBtn.classList.toggle("active", fomcVisible); renderFOMC(); });
 
   function ttSwitch(k, r, chg) { /* the page's data becomes day k (r = its files; chg = other moves, e.g. a week's), or live again for k null */
@@ -8847,7 +8900,7 @@
       if (dc) g.drawImage(dc, 0, 0, c.width, c.height); else { g.scale(K, K); g.fillStyle = "#121211"; g.fillRect(0, 0, W, H); g.fillStyle = "#9b8f83"; g.font = "500 14px -apple-system, 'Segoe UI', Roboto, sans-serif"; g.textAlign = "center"; g.fillText("Building the Desktop Format…", W / 2, H / 2); } return c; }; }
   function tkFmt() { /* after the format changed: wide box, GIF only where something moves, the wide image built if needed */
     var ov = document.getElementById("tk-sh"); if (!ov || !tkC) return; var bx = ov.querySelector(".pf-sh-box"); bx.classList.toggle("ex-wide", expWide);
-    var gb = ov.querySelector('[data-exp="gif"]'); if (gb) gb.hidden = !!tkDesk();
+    var gb = ov.querySelector('[data-exp="gif"]'); if (gb) gb.hidden = !!tkDesk() || !!tkC.still;
     if (tkDesk() && !tkC._dc && !tkC._busy) { var c0 = tkC; c0._busy = true; dxGrab = function (cv) { c0._dc = cv; c0._busy = false; }; Promise.resolve(dxGo(c0.deskId, "live", "day")).catch(function () { c0._busy = false; dxGrab = null; }); }
   }
   FMT_ON.tk = tkFmt;
@@ -8993,7 +9046,44 @@
       seg = String(domFocus || 0);
     });
   }
-  function fomcShare() { tkOpen({ title: "FOMC", deskId: "fomc", frame: fomcFrame, name: function (ext) { return "coinatlas-fomc-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); }
+  function calHead(g, W, FF, title) { g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText(title).width, x0 = (W - tw - 30) / 2; if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(title, x0 + 30, 44); }
+  function calCv(W, H, K) { var cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K); var g = cv.getContext("2d"); g.scale(K, K); g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill(); return [cv, g]; }
+  var CAL_RED = "#ef4444", CAL_OR = "#f97316", CAL_FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
+  function calNextBlock(g, W, y, now) { /* the next important event and its countdown */
+    var nx = calNext(now, 2), FF = CAL_FF; g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText("Next Important Event", W / 2, y); if (!nx) return y + 20;
+    g.font = "700 15px " + FF; g.fillStyle = "#e8e2da"; g.fillText(nx[1][1], W / 2, y + 24); g.font = "700 32px " + FF; g.fillStyle = "#93c5fd"; g.fillText(calCd(etAt(nx[0], nx[1][3]) - now), W / 2, y + 62);
+    g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(new Date(nx[0] + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + " · " + etTxt(nx[1][3]), W / 2, y + 84); return y + 104;
+  }
+  function calMob(K) { /* Mobile: the countdown, then every event of the week (this week while one is still to come, else the next week with one) */
+    var now = calNow(), m = calEv(), w0 = calWeek(now), rows = [], d;
+    for (d = 0; d < 7; d++) { var k = calKey(w0 + d * 864e5); (m[k] || []).forEach(function (e, i) { rows.push([k, e, i === 0]); }); }
+    var days = 0; rows.forEach(function (r) { if (r[2]) days++; });
+    var W = 400, P = 22, H = 66 + 110 + 40 + rows.length * 26 + days * 30 + 50, c = calCv(W, H, K), g = c[1], FF = CAL_FF; calHead(g, W, FF, "CoinAtlas Calendar");
+    var y = calNextBlock(g, W, 84, now) + 10, a = new Date(w0), b = new Date(w0 + 6 * 864e5), o = { day: "numeric", month: "short", timeZone: "UTC" };
+    g.strokeStyle = "#2a2a28"; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke(); y += 22;
+    g.textAlign = "left"; g.font = "700 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText("Week of " + a.toLocaleDateString("en-GB", o) + " – " + b.toLocaleDateString("en-GB", Object.assign({ year: "numeric" }, o)), P, y); y += 10;
+    rows.forEach(function (r) { var past = etAt(r[0], r[1][3]) <= now; if (r[2]) { y += 24; g.textAlign = "left"; g.font = "600 11px " + FF; g.fillStyle = "#9b8f83"; g.fillText(new Date(r[0] + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).toUpperCase(), P, y); y += 6; }
+      y += 20; g.globalAlpha = past ? 0.45 : 1; g.fillStyle = r[1][2] > 1 ? CAL_RED : CAL_OR; g.beginPath(); g.arc(P + 4, y - 4, 4, 0, 7); g.fill(); g.font = "600 13px " + FF; g.fillStyle = "#e8e2da"; g.textAlign = "left"; g.fillText(r[1][1], P + 16, y); g.textAlign = "right"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(etTxt(r[1][3]), W - P, y); g.globalAlpha = 1; });
+    if (!rows.length) { y += 30; g.textAlign = "center"; g.fillStyle = "#9b8f83"; g.font = "500 12px " + FF; g.fillText("No event this week", W / 2, y); }
+    g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.fillText("US · BLS, BEA, Federal Reserve · coinatlas", W / 2, H - 14); return c[0];
+  }
+  function calDesk(K) { /* Desktop: the month as tiles, the countdown on top */
+    var now = calNow(), today = calKey(now - 5 * 36e5), m = calEv(), mk = calMonth || today.slice(0, 7), Y = +mk.slice(0, 4), M = +mk.slice(5) - 1, first = new Date(Date.UTC(Y, M, 1, 12)), lead = (first.getUTCDay() + 6) % 7, nd = new Date(Date.UTC(Y, M + 1, 0, 12)).getUTCDate(), rowsN = Math.ceil((lead + nd) / 7);
+    var W = 920, P = 22, cw = (W - 2 * P - 6 * 6) / 7, ch = 74, top = 196, H = top + 20 + rowsN * (ch + 6) + 40, c = calCv(W, H, K), g = c[1], FF = CAL_FF; calHead(g, W, FF, "CoinAtlas Calendar");
+    calNextBlock(g, W, 78, now); g.textAlign = "left"; g.font = "700 15px " + FF; g.fillStyle = "#e8e2da"; g.fillText(first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }), P, top - 6);
+    g.textAlign = "right"; g.font = "600 11px " + FF; g.fillStyle = CAL_OR; g.fillText("● Medium", W - P, top - 6); g.fillStyle = CAL_RED; g.fillText("● Important", W - P - 70, top - 6);
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (w, i) { g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#9b8f83"; g.fillText(w, P + i * (cw + 6) + cw / 2, top + 12); });
+    for (var d = 1; d <= nd; d++) { var q = lead + d - 1, x = P + (q % 7) * (cw + 6), y = top + 20 + Math.floor(q / 7) * (ch + 6), k = mk + "-" + ("0" + d).slice(-2), ev = m[k] || [], e = ev[0];
+      g.globalAlpha = k < today ? 0.45 : 1; g.fillStyle = e ? (e[2] > 1 ? "rgba(239,68,68,.1)" : "rgba(249,115,22,.08)") : "#171716"; g.beginPath(); g.roundRect ? g.roundRect(x, y, cw, ch, 8) : g.rect(x, y, cw, ch); g.fill();
+      if (k === today) { g.strokeStyle = "#93c5fd"; g.lineWidth = 1.5; g.stroke(); }
+      g.textAlign = "left"; g.font = "700 12px " + FF; g.fillStyle = "#e8e2da"; g.fillText(d, x + 7, y + 16);
+      if (ev.length > 1) { g.textAlign = "right"; g.font = "500 10px " + FF; g.fillStyle = "#9b8f83"; g.fillText("+" + (ev.length - 1), x + cw - 7, y + 16); }
+      if (e) { g.fillStyle = e[2] > 1 ? CAL_RED : CAL_OR; g.beginPath(); g.arc(x + 10, y + 32, 3.5, 0, 7); g.fill(); g.textAlign = "left"; g.font = "600 10.5px " + FF; g.fillStyle = "#e8e2da";
+        var words = e[1].split(" "), line = "", ly = y + 36, lx = x + 18; words.forEach(function (wd) { var t = line ? line + " " + wd : wd; if (g.measureText(t).width > cw - 24 && line) { g.fillText(line, lx, ly); ly += 13; line = wd; } else line = t; }); g.fillText(line, lx, ly); }
+      g.globalAlpha = 1; }
+    g.textAlign = "center"; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.fillText("US only · Release days from the BLS, BEA and Federal Reserve; expiries by the CME and Deribit rules · coinatlas", W / 2, H - 14); return c[0];
+  }
+  function fomcShare() { tkOpen({ title: "Calendar", still: true, deskW: 920, frame: function (th, K) { return expWide ? calDesk(K) : calMob(K); }, name: function (ext) { return "coinatlas-calendar-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); }
   /* ---- Fear & Greed as a card: the wheel in dots, this year's chart, then four years or the months of one year ---- */
   function fgCol(v) { return v < 25 ? "#ef4444" : v < 45 ? "#f97316" : v < 56 ? "#eab308" : v < 76 ? "#84cc16" : "#22c55e"; }
   /* ---- Fear & Greed export: the tab itself, drawn as it is set (chart, Past Years, open years), with the wheel as a swaying dot slab on top ---- */
