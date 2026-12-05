@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoinAtlas · Dot Matrix Coin</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b0a; color: #e8e2da; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { min-height: 100%; display: grid; place-items: center; gap: 18px; padding: 24px; box-sizing: border-box; }
+  .card { width: min(420px, 92vw); background: #121211; border: 1px solid #2a2a28; border-radius: 18px; padding: 22px 22px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .brand { text-align: center; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 20px; letter-spacing: .04em; color: #d6b46a; margin-bottom: 6px; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; }
+  .tx { margin-top: 8px; border-top: 1px solid #2a2a28; padding-top: 14px; display: grid; grid-template-columns: 1fr auto; row-gap: 8px; font-size: 13px; }
+  .tx span { color: #9b8f83; } .tx b { font-weight: 600; text-align: right; }
+  .big { grid-column: 1 / -1; text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 4px; } .big small { display: block; font-size: 12px; font-weight: 500; color: #9b8f83; margin-top: 2px; }
+  .hint { font-size: 12px; color: #6b655e; text-align: center; }
+  .ctl { display: flex; gap: 8px; justify-content: center; } .ctl button { font: inherit; font-size: 12px; color: #e8e2da; background: #1e1e1c; border: 1px solid #3a3a36; border-radius: 8px; padding: 6px 12px; cursor: pointer; } .ctl button.on { border-color: #d6b46a; color: #d6b46a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand">CoinAtlas</div>
+    <canvas id="c"></canvas>
+    <div class="tx">
+      <div class="big">+0.0425 BTC<small>Bought Bitcoin</small></div>
+      <span>Date</span><b>4 Nov 2026</b>
+      <span>Time of day</span><b>14:32</b>
+      <span>Amount</span><b>0.0425 BTC</b>
+      <span>Paid</span><b>$4,120.38</b>
+      <span>Price per BTC</span><b>$96,950.12</b>
+    </div>
+  </div>
+  <div class="ctl"><button data-s="dot" class="on">Dots</button><button data-s="sq">Squares</button><button data-c="blue" class="on">Blue</button><button data-c="orange">Bitcoin Orange</button></div>
+  <div class="hint">Move the mouse over the coin to tilt it; it spins on its own. A demo of the Share screen for the Transactions Tab.</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("c"), g = cv.getContext("2d"), DPR = Math.min(2, window.devicePixelRatio || 1);
+  var TEX = 256, tex, texBack, shape = "dot", pal = "blue";
+  var PALS = { blue: { face: [64, 110, 240], hi: [140, 175, 255], lo: [28, 52, 150], glyph: [18, 22, 30], rim: [40, 70, 190] },
+    orange: { face: [247, 147, 26], hi: [255, 196, 110], lo: [170, 92, 10], glyph: [36, 22, 8], rim: [196, 110, 14] } };
+
+  function buildTex() { /* the coin face drawn once, then read as brightness: 1 = face, 0 = glyph */
+    var c = document.createElement("canvas"); c.width = c.height = TEX; var x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, TEX, TEX);
+    x.strokeStyle = "#000"; x.lineWidth = TEX * 0.035; x.beginPath(); x.arc(TEX / 2, TEX / 2, TEX * 0.43, 0, 7); x.stroke(); /* inner ring */
+    x.fillStyle = "#000"; x.font = "bold " + Math.round(TEX * 0.62) + "px Arial, Helvetica, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.save(); x.translate(TEX / 2, TEX / 2 + TEX * 0.02); x.rotate(0.24); x.fillText("₿", 0, 0); x.restore(); /* the Bitcoin sign, tilted like the logo */
+    var d = x.getImageData(0, 0, TEX, TEX).data, a = new Float32Array(TEX * TEX), i;
+    for (i = 0; i < a.length; i++) a[i] = d[i * 4] / 255;
+    return a;
+  }
+  tex = buildTex();
+  function sample(u, v, mirror) { /* u, v in -1..1 on the face */
+    if (mirror) u = -u;
+    var px = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), py = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1))));
+    return tex[py * TEX + px];
+  }
+
+  var W = 0, N = 46, spin = 0, tx = 0, ty = 0, cx = 0, cy = 0, hover = false, last = performance.now();
+  function size() { var r = cv.getBoundingClientRect(); W = Math.round(r.width * DPR); cv.width = cv.height = W; }
+  window.addEventListener("resize", size); size();
+  cv.addEventListener("pointermove", function (e) { var r = cv.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - 0.5) * 2; ty = ((e.clientY - r.top) / r.height - 0.5) * 2; hover = true; });
+  cv.addEventListener("pointerleave", function () { hover = false; });
+  window.addEventListener("deviceorientation", function (e) { if (e.gamma == null) return; tx = Math.max(-1, Math.min(1, e.gamma / 35)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 35)); hover = true; }); /* the gyroscope on phones */
+
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    spin += dt * (hover ? 0.35 : 0.9); /* turns on its own, slower while the mouse is on it */
+    cx += ((hover ? ty * 0.55 : 0) - cx) * Math.min(1, dt * 6); cy += ((hover ? tx * 0.7 : 0) - cy) * Math.min(1, dt * 6);
+    var ay = Math.sin(spin) * 0.75 + cy, ax = 0.18 + cx; /* yaw: a slow rock with the spin, plus the tilt of the mouse; pitch: a small lean */
+    var sy = Math.sin(ay), cyy = Math.cos(ay), sx = Math.sin(ax), cxx = Math.cos(ax);
+    /* the coin's axes in screen space: e1 (face x), e2 (face y), n (normal), rotated by yaw then pitch */
+    var e1 = [cyy, sx * sy, -cxx * sy], e2 = [0, cxx, sx], n = [sy, -sx * cyy, cxx * cyy];
+    var P = PALS[pal], R = 0.82, T = 0.10, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
+    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1;
+    g.clearRect(0, 0, W, W);
+    var cell = W / N, i, j;
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var x = ((i + 0.5) / N - 0.5) * 2, y = ((j + 0.5) / N - 0.5) * 2, col = null, bright = 0;
+      var hit = function (off) { /* where the view ray through (x, y) meets the face plane moved by off along the normal */
+        if (Math.abs(n[2]) < 1e-3) return null;
+        var z = (off - n[0] * x - n[1] * y) / n[2], p = [x, y, z], u = p[0] * e1[0] + p[1] * e1[1] + p[2] * e1[2], v = p[0] * e2[0] + p[1] * e2[1] + p[2] * e2[2];
+        return u * u + v * v <= R * R ? [u / R, v / R] : null;
+      };
+      var f = hit(side * T / 2);
+      if (f) { var t = sample(f[0], f[1], side < 0), shade = 0.45 + 0.55 * lit, k = (f[0] * -0.5 + f[1] * -0.5) * 0.25;
+        col = t > 0.5 ? mix(mix(P.lo, P.face, shade), P.hi, Math.max(0, k + lit * 0.35)) : P.glyph; bright = t > 0.5 ? 0.55 + 0.45 * shade : 0.9; }
+      else if (hit(-side * T / 2) || hitRim(x, y)) { col = mix(P.lo, P.rim, 0.6); bright = 0.7; } /* the rim of the coin */
+      if (!col) continue;
+      var r = cell * (shape === "dot" ? 0.40 : 0.43) * (0.7 + 0.3 * bright);
+      g.fillStyle = "rgb(" + (col[0] | 0) + "," + (col[1] | 0) + "," + (col[2] | 0) + ")";
+      var X = (i + 0.5) * cell, Y = (j + 0.5) * cell;
+      if (shape === "dot") { g.beginPath(); g.arc(X, Y, r, 0, 6.2832); g.fill(); } else g.fillRect(X - r, Y - r, r * 2, r * 2);
+    }
+    function hitRim(x, y) { /* between the two faces: sample a few depths through the coin's thickness */
+      for (var s = -2; s <= 2; s++) { var off = s / 4 * T / 2; if (Math.abs(n[2]) < 1e-3) return false;
+        var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2], d = u * u + v * v;
+        if (d <= R * R && d >= (R * 0.9) * (R * 0.9)) return true; }
+      return false;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.querySelector(".ctl").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.s) { shape = b.dataset.s; document.querySelectorAll("[data-s]").forEach(function (x) { x.classList.toggle("on", x === b); }); }
+    if (b.dataset.c) { pal = b.dataset.c; document.querySelectorAll("[data-c]").forEach(function (x) { x.classList.toggle("on", x === b); }); } });
+})();
+</script>
+</body>
+</html>
