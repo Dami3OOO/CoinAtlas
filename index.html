@@ -9144,9 +9144,9 @@
         var b = sv.getBoundingClientRect(), c = sv.cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", Math.round(b.width)); c.setAttribute("height", Math.round(b.height)); c.removeAttribute("style");
         var im = new Image(); im.width = Math.round(b.width); im.height = Math.round(b.height); im.style.display = "block"; im.style.margin = "0 auto"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); sv.parentNode.replaceChild(im, sv); });
       var W = x.offsetWidth;
-      dxStep("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: "#121211", scale: 2, useCORS: true, logging: false }); }).then(function (shot) { dxStep("Done", 100);
-        x.remove(); var Hh = shot.height / 2, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
-        tkOpen({ title: "Fear & Greed Index", deskId: "fg", baseW: W, gifK: 1, frame: function (th, K) {
+      dxStep("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: "#121211", scale: 4, useCORS: true, logging: false }); }).then(function (shot) { dxStep("Done", 100);
+        x.remove(); var Hh = shot.height / 4, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
+        tkOpen({ title: "Fear & Greed Index", still: true, deskId: "fg", baseW: W, gifK: 1, frame: function (th, K) {
           var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); c.getContext("2d").drawImage(shot, 0, 0, c.width, c.height); return c; },
           name: function (ext) { return "coinatlas-fear-greed-" + new Date().toISOString().slice(0, 10) + "." + ext; } });
       });
