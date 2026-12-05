@@ -416,7 +416,7 @@
   .fomc-cv { display: block; width: 100%; max-width: 460px; margin: 6px auto; }
   .dom-coins { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 10px; } .dom-c { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 230px; padding: 8px 4px 10px; font: inherit; color: var(--fg); background: transparent; border: 1px solid transparent; border-radius: 12px; cursor: pointer; }
   .dom-c:hover { background: #1f1f1d; } .dom-c.on { border-color: var(--line); background: #1f1f1d; } .dom-c.dim { opacity: .45; } .dom-c span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .dom-c span i { width: 8px; height: 8px; border-radius: 50%; } .dom-c b { font-size: 18px; } .dom-cv { cursor: pointer; }
-  .snx.fgx.fgp { width: 560px; padding: 30px 28px 24px; gap: 14px; } .fgp-h { text-align: center; } .fgp-t { display: flex; align-items: center; justify-content: center; gap: 10px; } .fgp-t svg { width: 26px; height: 26px; color: #e8e2da; stroke: #e8e2da; } .fgx.fgp .fgx-box { width: auto !important; max-width: 100%; box-sizing: border-box; min-width: 0; } .fgx.fgp .fg-hit-area svg { width: 100% !important; } .fgx.fgp .fg-hit-area { overflow: hidden; } .fgp-t b { font-size: 22px; letter-spacing: -0.01em; } .fgp-h span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .snx.fgx.fgp { background: #121211; width: 560px; padding: 30px 28px 24px; gap: 14px; } .fgp-h { text-align: center; } .fgp-t { display: flex; align-items: center; justify-content: center; gap: 10px; } .fgp-t svg { width: 26px; height: 26px; color: #e8e2da; stroke: #e8e2da; } .fgx.fgp .fgx-box { width: auto !important; max-width: 100%; box-sizing: border-box; min-width: 0; } .fgx.fgp .fg-hit-area svg { width: 100% !important; } .fgx.fgp .fg-hit-area { overflow: hidden; } .fgp-t b { font-size: 22px; letter-spacing: -0.01em; } .fgp-h span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
   .fgp-wheel { min-height: 120px; display: flex; justify-content: center; align-items: center; } .fgp-val { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; } .fgp-val .fg-current-val { font-size: 30px; } .fgx.fgp .fg-annual-section { margin-top: 10px; }
   .tx-pl { display: flex; flex-direction: column; gap: 4px; max-height: 56vh; overflow: auto; } .tx-pr { display: grid; grid-template-columns: 34px 18px 1fr auto auto 90px; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .tx-pr:hover { background: #2a2a28; color: var(--fg); } .tx-pr b { color: var(--fg); font-weight: 600; } .tx-pr img.logo { width: 18px; height: 18px; margin: 0; } .tx-pr span:last-child { text-align: right; } .tx-pn { font-variant-numeric: tabular-nums; }
@@ -2210,7 +2210,7 @@
       (avgLine > 0 ? avgOverlayTag(avgLine, min, max, H) : '') +
       '</div>';
 
-    var html = head(c, right, cls, mode === "ALL" ? changeOf(c) : change, showClose) + svgHtml + axisHtml + stats(c, sMin, sMax);
+    var html = head(c, right, cls, d.pcOver ? changeOf(c) : change, showClose) /* the Tier of the move the chart shows, not of today */ + svgHtml + axisHtml + stats(c, sMin, sMax);
 
     if (showClose) html += infoHtml(c);
     return html;
@@ -8876,6 +8876,9 @@
     var x = document.createElement("div"); x.className = "pinned-card chart-container tok-shot " + (o.shotCls || ""); x.style.cssText = "position:fixed;left:-10000px;top:0;width:" + w + "px;margin:0;box-sizing:border-box"; x.innerHTML = o.html; document.body.appendChild(x);
     [].forEach.call(x.querySelectorAll(".chart-close-btn, .price-tooltip, .crosshair-line, .hover-dot, .gear, .fg-yr-wrap"), function (n) { if (n.closest(".stk-yrs") || !n.classList.contains("gear")) n.remove(); });
     [].forEach.call(x.querySelectorAll("svg, svg *"), function (n) { ["fill", "stroke", "stop-color", "color"].forEach(function (at) { var v = n.getAttribute && n.getAttribute(at); if (v && v.indexOf("var(") > -1) n.setAttribute(at, v.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); }); });
+    [].forEach.call(x.querySelectorAll("svg[viewBox]"), function (sv) { /* html2canvas ignores non-scaling strokes: give the lines the width they have on screen */
+      var vb = sv.viewBox.baseVal, rc = sv.getBoundingClientRect(); if (!vb || !vb.width || !rc.width) return; var sc = (rc.width / vb.width + rc.height / vb.height) / 2;
+      [].forEach.call(sv.querySelectorAll("*"), function (n) { if (n.getAttribute("vector-effect") !== "non-scaling-stroke" && getComputedStyle(n).vectorEffect !== "non-scaling-stroke") return; var w = parseFloat(getComputedStyle(n).strokeWidth) || 1; n.setAttribute("stroke-width", w / sc); n.style.strokeWidth = (w / sc) + "px"; n.removeAttribute("vector-effect"); n.style.vectorEffect = "none"; }); });
     loadH2C().then(function (h2c) { return h2c(x, { backgroundColor: null, scale: 3, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); tokShots[key].cv = cv; }, function () { x.remove(); delete tokShots[key]; });
     return null;
   }
@@ -8887,8 +8890,8 @@
     g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText(o.title).width, x0 = (W - tw - 30) / 2;
     if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(o.title, x0 + 30, 44);
     var cxm = wd ? P + 150 : W / 2, d = document.createElement("canvas"); d.width = d.height = Math.round(CS * K); txDrawCoin(d.getContext("2d"), d.width, 56, o.tex, TX_POSE[0] + Math.sin(th) * 0.08, TX_POSE[1] + Math.sin(th + 1) * 0.05);
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(d, Math.round((cxm - CS / 2) * K), Math.round(62 * K)); g.restore();
-    var y = 66 + CS + 24;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); var cy0 = wd ? Math.max(62, (H - CS - (o.big ? 60 : 0)) / 2) : 62; /* Desktop: the coin in the middle of its column */ g.drawImage(d, Math.round((cxm - CS / 2) * K), Math.round(cy0 * K)); g.restore();
+    var y = cy0 + 4 + CS + 24;
     if (o.html) { /* coin, numbers in the tab's style, then the tab's own chart */
       if (o.big) { g.textAlign = "center"; g.fillStyle = o.bigCol || "#e8e2da"; g.font = "700 26px " + FF; g.fillText(o.big, cxm, y + 6); g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.sub || "", cxm, y + 28); }
       var sx0 = wd ? P + 320 : P, sy0 = wd ? 70 : y + (o.big ? 50 : -4);
@@ -8935,8 +8938,8 @@
   var tkGrab = null, DX_MOB = ["t200", "dom", "fomc", "fg"];
   function dxCombMob(ids) { /* each Mobile Format built as usual but handed over instead of opened, then all of them side by side in one window */
     var got = [], run = function (i) {
-      if (i >= ids.length) { var G = 24, P = 0, fr = function (th, K) { var cs = got.map(function (c) { return c.frame(th, K * 400 / (c.baseW || 400)); }) /* every card the same width */, w = cs.reduce(function (a, c) { return a + c.width; }, 0) + Math.round(G * K) * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; })), o = document.createElement("canvas"); o.width = w; o.height = h;
-          var g = o.getContext("2d"), x = 0; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + Math.round(G * K); }); return o; };
+      if (i >= ids.length) { var G = 24, P = 0, fr = function (th, K) { var tb = TX_BACK; TX_BACK = "#121211"; /* the corners in card colour too */ var cs; try { cs = got.map(function (c) { return c.frame(th, K * 400 / (c.baseW || 400)); }); } finally { TX_BACK = tb; } var w = cs.reduce(function (a, c) { return a + c.width; }, 0) + Math.round(G * K) * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; })), o = document.createElement("canvas"); o.width = w; o.height = h;
+          var g = o.getContext("2d"), x = 0; g.fillStyle = "#121211"; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + Math.round(G * K); }); return o; };
         expWide = false; tkOpen({ title: "Combined Export", baseW: 400 * got.length + G * (got.length - 1), gifK: 1, frame: fr, name: function (ext) { return "coinatlas-" + ids.join("-") + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } });
         var bx = document.querySelector("#tk-sh .pf-sh-box"); if (bx) bx.classList.add("ex-wide"); return; }
       tkGrab = function (cfg) { got.push(cfg); run(i + 1); }; expWide = false;
@@ -9140,7 +9143,7 @@
         var b = sv.getBoundingClientRect(), c = sv.cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", Math.round(b.width)); c.setAttribute("height", Math.round(b.height)); c.removeAttribute("style");
         var im = new Image(); im.width = Math.round(b.width); im.height = Math.round(b.height); im.style.display = "block"; im.style.margin = "0 auto"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); sv.parentNode.replaceChild(im, sv); });
       var W = x.offsetWidth;
-      dxStep("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (shot) { dxStep("Done", 100);
+      dxStep("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: "#121211", scale: 2, useCORS: true, logging: false }); }).then(function (shot) { dxStep("Done", 100);
         x.remove(); var Hh = shot.height / 2, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
         tkOpen({ title: "Fear & Greed Index", deskId: "fg", baseW: W, gifK: 1, frame: function (th, K) {
           var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); c.getContext("2d").drawImage(shot, 0, 0, c.width, c.height); return c; },
