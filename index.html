@@ -8944,7 +8944,8 @@
     var c = asC, L = asPts || [], v0 = L.length ? L[0].v : null, v1 = c.current_price || (L.length ? L[L.length - 1].v : null), ch = v0 ? (v1 / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
     var rn = (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1];
     var html = null; if (L.length > 1) { var d = { v: L.map(function (p) { return p.v; }), times: L.map(function (p) { return p.t; }), label: rn, frac: 1 }; d.hi = d.v; d.lo = d.v; html = chart(c, d, null, false, null, asR === "today" ? undefined : "ALL"); } /* the locked chart of the list, as it is in the tab */
-    if (html) return tokFrame({ title: "CoinAtlas Assets", tex: asTex, html: html, shotKey: "as|" + c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t }, th, K);
+    if (html) html = html.replace(/<div class="mid">[\s\S]*?<\/div>/, "<div></div>"); /* the price stands under the coin: only Low and High below the chart */
+    if (html) return tokFrame({ title: "CoinAtlas Assets", tex: asTex, html: html, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, shotKey: "as|" + c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t }, th, K);
     return tokFrame({ title: "CoinAtlas Assets", tex: asTex, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "%", up ? "#22c55e" : "#ef4444"], pts: L, col: up ? "#22c55e" : "#ef4444",
       empty: asPts ? "No price history for this range" : "Loading the chart…", dfmt: function (t) { var dd = new Date(t); return asR === "today" ? dd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : dd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: asR === "all" || asR === "year" ? "numeric" : undefined }); } }, th, K);
   }
