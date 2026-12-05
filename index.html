@@ -8739,7 +8739,7 @@
       b.push(0); return b;
     };
     var F = ids.length, body = ids.map(function (idx, j) { return enc(idx, j ? ids[j - 1] : null); }), wrap = F > 1 ? enc(ids[0], ids[F - 1]) : body[0];
-    var reps = Math.max(1, Math.round((secs || 60) * 100 / (delay * F))), app = function (arr) { for (var t = 0; t < arr.length; t++) out.push(arr[t]); };
+    var reps = Math.max(1, Math.round((secs || 30) * 100 / (delay * F))), app = function (arr) { for (var t = 0; t < arr.length; t++) out.push(arr[t]); };
     for (var r = 0; r < reps; r++) for (var j = 0; j < F; j++) app(r && !j ? wrap : body[j]);
     put(0x3B);
     return new Blob([new Uint8Array(out)], { type: "image/gif" });
