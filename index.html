@@ -4004,7 +4004,7 @@
   function chClose() { chScreen.hidden = true; document.body.classList.remove("cs-open"); clearInterval(chPoll); chMiniRender(); }
   document.getElementById("charts-btn").addEventListener("click", chOpen);
   document.getElementById("cs-close").addEventListener("click", chClose);
-  document.getElementById("cs-gear").addEventListener("click", function () { chSettings(chSet.hidden); });
+  document.getElementById("cs-gear").addEventListener("click", function () { if (!chEl.pick.hidden && chnModeNow === "new") { chListSettings(chSet.hidden); return; } chSettings(chSet.hidden); }); /* in the list of charts: the settings of the list, not of a chart */
   chEl.asset.addEventListener("click", function () { if (!chEl.pick.hidden) { if (chAsset) chPick(false); return; } chnRender(); chPick(true); var i = chEl.pick.querySelector(".csn-search"); if (i) { i.focus(); i.select(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chScreen.hidden) { if (!chMenu.hidden) chMenu.hidden = true; else if (!chSet.hidden) chSettings(false); else if (!chEl.pick.hidden && chAsset) chPick(false); else chClose(); } });
   chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search,.csn-bar")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
@@ -4554,6 +4554,15 @@
     var set = function () { b.setAttribute("aria-checked", on ? "true" : "false"); document.body.classList.toggle(T[2], !on); };
     set(); b.addEventListener("click", function () { on = !on; try { localStorage.setItem(T[1], on ? "1" : "0"); } catch (e) {} set(); });
   });
+  function chListSettings(show) { /* the settings of the list of charts; the same switch as in Settings, Customization, Charts */
+    if (!show) { chSet.hidden = true; return; }
+    var t = document.getElementById("logo-charts-toggle"), on = !t || t.getAttribute("aria-checked") === "true";
+    chSet.innerHTML = '<div class="cs-set-in"><div class="cs-set-h"><b>Chart list settings</b><button type="button" data-cs-close="1" aria-label="Close">✕</button></div>' +
+      '<label><input type="checkbox" data-lst="logo"' + (on ? ' checked' : '') + '><span>Show Asset Logo</span></label>' +
+      '<div class="cs-set-n">The settings of a chart (candles, colours, background) are here once a chart is open.</div></div>';
+    chSet.hidden = false;
+  }
+  chSet.addEventListener("change", function (e) { if (e.target.dataset.lst === "logo") { var t = document.getElementById("logo-charts-toggle"); if (t && (t.getAttribute("aria-checked") === "true") !== e.target.checked) t.click(); } });
   function chnAfterShow() { if (chnModeNow === "new") chnSide(); }
   function chnMode(m) {
     chnModeNow = m === "legacy" ? "legacy" : "new"; chnSave();

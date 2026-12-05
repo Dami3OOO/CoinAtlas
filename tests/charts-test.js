@@ -19,9 +19,10 @@ const { chromium } = require('playwright'); const path = require('path');
   lg('loaded'); await p.evaluate(() => document.getElementById('charts-btn').click()); lg('charts open'); await p.waitForTimeout(800);
   const tiles = await p.$$eval('.csn-tile', l => l.length).catch(() => -1);
   await p.screenshot({ path: path.join(require('os').tmpdir(), 'charts-pick.png') });
+  await p.click('#cs-gear'); lg('list settings: ' + await p.$eval('.cs-set-h b', e => e.textContent)); await p.click('[data-lst="logo"]'); lg('logos off: ' + await p.evaluate(() => document.body.classList.contains('no-chart-logos'))); await p.click('[data-lst="logo"]'); await p.click('[data-cs-close]');
   await p.evaluate(() => { const t = document.querySelector('.csn-tile[data-ch="TOTAL200"]'); if (t) t.click(); }); await p.waitForTimeout(800);
   lg('opened TOTAL200'); await p.keyboard.press('t'); lg('t'); await p.waitForTimeout(500); await p.keyboard.type('BTC'); await p.waitForTimeout(300); lg('typed'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); lg('enter');
-  await p.click('#cs-gear').catch(e => errs.push('gear: ' + e.message)); await p.waitForTimeout(300); await p.click('[data-scope="one"]').catch(e => errs.push('scope: ' + e.message)); await p.keyboard.press('Escape');
+  await p.click('#cs-gear').catch(e => errs.push('gear: ' + e.message)); await p.waitForTimeout(300); lg('chart settings: ' + await p.$eval('.cs-set-h b', e => e.textContent)); await p.click('[data-scope="one"]').catch(e => errs.push('scope: ' + e.message)); await p.keyboard.press('Escape');
   await p.click('#cs-wl').catch(e => errs.push('wl: ' + e.message)); await p.click('#cs-wl').catch(() => {});
   const d = await p.$('.csn-drag'), bb = d && await d.boundingBox(); if (bb) { await p.mouse.move(bb.x + 3, bb.y + 200); await p.mouse.down(); await p.mouse.move(bb.x + 200, bb.y + 200, { steps: 5 }); await p.mouse.up(); }
   lg('slim: ' + await p.$eval('#cs-side', e => e.className + ' ' + e.offsetWidth));
