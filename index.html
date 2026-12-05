@@ -8336,7 +8336,9 @@
     if (txType === "buy" || txType === "sell") { if (!o.sym) return; if (src) src.textContent = "Looking up the price…";
       txPriceAt(o.sym, o.t).then(function (r) { if (seq !== txPxSeq) return; if (src) src.textContent = r ? "Price: " + r.src : "No price found for that time: type it in."; if (!r) { txSet("px", ""); return; } txSet("px", +(+r.px).toPrecision(8)); txCalc(); }); }
     if (txType === "swap") { var S = o.psym || o.sym; if (!S || !(o.pamt > 0 || o.amt > 0)) return; if (src) src.textContent = "Looking up the value…";
-      txPriceAt(o.pamt > 0 && o.psym ? o.psym : o.sym, o.t).then(function (r) { if (seq !== txPxSeq || !r) { if (src && seq === txPxSeq) src.textContent = ""; return; } var v = (o.pamt > 0 && o.psym ? o.pamt : o.amt) * r.px; txSet("usd", v.toFixed(2)); if (src) src.textContent = "Value: " + r.src; }); }
+      txPriceAt(o.pamt > 0 && o.psym ? o.psym : o.sym, o.t).then(function (r) { if (seq !== txPxSeq || !r) { if (src && seq === txPxSeq) src.textContent = ""; return; } var v = (o.pamt > 0 && o.psym ? o.pamt : o.amt) * r.px; txSet("usd", v.toFixed(2)); if (src) src.textContent = "Value: " + r.src;
+        var ae = txOv().querySelector('[data-tf="amt"]'); if (!(o.pamt > 0 && o.psym && o.sym) || !ae || (ae.value && !ae.dataset.auto)) return; /* Amount got: the value given, in the coin got at that time */
+        txPriceAt(o.sym, o.t).then(function (q) { if (seq !== txPxSeq || !q || !(q.px > 0) || (ae.value && !ae.dataset.auto)) return; ae.value = +(v / q.px).toPrecision(8); ae.dataset.auto = "1"; }); }); }
   }
   function txSet(k, v) { var el = txOv().querySelector('[data-tf="' + k + '"]'); if (el) el.value = v; }
   function txCalc() { /* amount ↔ total, through the price; the field typed last stays */
@@ -8629,7 +8631,8 @@
     var k = el.dataset && el.dataset.tf; if (!k || !el.closest("#tx-ov")) return;
     if (k === "amt" || k === "usd") { txLast = k; if (txType === "buy" || txType === "sell") txCalc(); }
     if (k === "px") txCalc();
-    if (txType === "swap" && (k === "amt" || k === "pamt")) { clearTimeout(txCalc.tm); txCalc.tm = setTimeout(function () { txChanged("swap"); }, 400); }
+    if (k === "amt") delete el.dataset.auto; /* typed by hand: no longer filled in */
+    if (txType === "swap" && k === "pamt") { clearTimeout(txCalc.tm); txCalc.tm = setTimeout(function () { txChanged("swap"); }, 400); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.target.classList && e.target.classList.contains("tx-cpi")) { if (e.key === "Enter") { e.preventDefault(); var f = e.target.closest(".tx-cp").querySelector(".tx-cpo"); if (f) txCpSet(e.target.closest(".tx-cp"), f.dataset.sym); } if (e.key !== "Escape") return; }
