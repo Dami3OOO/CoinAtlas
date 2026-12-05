@@ -8632,7 +8632,7 @@
     if (k === "amt" || k === "usd") { txLast = k; if (txType === "buy" || txType === "sell") txCalc(); }
     if (k === "px") txCalc();
     if (k === "amt") delete el.dataset.auto; /* typed by hand: no longer filled in */
-    if (txType === "swap" && k === "pamt") { clearTimeout(txCalc.tm); txCalc.tm = setTimeout(function () { txChanged("swap"); }, 400); }
+    if (txType === "swap" && (k === "pamt" || k === "amt" && !txRead().pamt)) { clearTimeout(txCalc.tm); txCalc.tm = setTimeout(function () { txChanged("swap"); }, 400); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.target.classList && e.target.classList.contains("tx-cpi")) { if (e.key === "Enter") { e.preventDefault(); var f = e.target.closest(".tx-cp").querySelector(".tx-cpo"); if (f) txCpSet(e.target.closest(".tx-cp"), f.dataset.sym); } if (e.key !== "Escape") return; }
