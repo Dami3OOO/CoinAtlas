@@ -408,6 +408,11 @@
   .t2-coin { display: flex; justify-content: center; margin: 4px 0 6px; } .t2-dots { width: 200px; height: 200px; cursor: grab; }
   .stk-dotw { display: flex; justify-content: center; margin: 6px 0 4px; } .stk-dots { width: 180px; height: 180px; cursor: grab; }
   .tx-pr.sk-pr { grid-template-columns: 1fr auto auto; }
+  .exp-note { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9010; background: var(--pop); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: var(--fg); box-shadow: 0 10px 30px rgba(0,0,0,.4); } .exp-note[hidden] { display: none; } .exp-m { z-index: 9008; }
+  html:has(.pf-sh:not([hidden])) body { overflow: hidden; } .pf-sh, .pf-sh-img, .tx-pl, .as-pick, .pf-co-pick { overscroll-behavior: contain; } /* scrolling inside a preview never moves the page behind it */
+  .al-list { display: flex; flex-direction: column; } .al-row { display: grid; grid-template-columns: 34px 1fr auto 90px auto; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 13px; color: var(--fg); background: transparent; border: none; border-bottom: 1px solid var(--line); padding: 9px 6px; cursor: pointer; }
+  .al-row:hover { background: #2a2a28; } .al-n { color: var(--muted); font-size: 12px; } .al-c { display: flex; align-items: center; gap: 8px; min-width: 0; } .al-c img.logo, .al-c .logo { width: 22px; height: 22px; margin: 0; } .al-c b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .al-c i { font-style: normal; color: var(--muted); font-size: 11px; }
+  .al-p, .al-m { text-align: right; font-variant-numeric: tabular-nums; } .al-m { color: var(--muted); } .al-ck { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #4a4a46; } .al-row.on .al-ck { background: var(--fg); border-color: var(--fg); box-shadow: inset 0 0 0 3px var(--bg); }
   .tx-pl { display: flex; flex-direction: column; gap: 4px; max-height: 56vh; overflow: auto; } .tx-pr { display: grid; grid-template-columns: 34px 18px 1fr auto auto 90px; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .tx-pr:hover { background: #2a2a28; color: var(--fg); } .tx-pr b { color: var(--fg); font-weight: 600; } .tx-pr img.logo { width: 18px; height: 18px; margin: 0; } .tx-pr span:last-child { text-align: right; } .tx-pn { font-variant-numeric: tabular-nums; }
   .pf-co-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .pf-co-c { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; } .pf-co-c img.logo { width: 16px; height: 16px; margin: 0; } .pf-co-c.on { color: var(--fg); border-color: var(--fg); }
@@ -8026,7 +8031,7 @@
       '<span class="pf-sh-mode">' + { uncensored: "Uncensored", light: "Light Censor", full: "Full Censor" }[mode] + '</span>' +
       '<button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="pf-sh-note">' + ({ light: 'Light Censor: every amount is hidden. Prices, Average Prices, percentages and the shape of the chart stay.', full: 'Full Censor: every amount, every Average Price and every gain in % is hidden (a gain in % would give away the Average Price). Prices, allocation and the shape of the chart stay.' }[mode] || 'Uncensored: shows your amounts and values.') + ' Wallet addresses are never shown, hidden wallets are left out.</div>' +
-      '<div class="pf-sh-img" id="pf-sh-img"></div><div class="pf-sh-foot"><button class="gear" type="button" id="pf-sh-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="pf-sh-dl">Download PNG</button></div></div>';
+      '<div class="pf-sh-img" id="pf-sh-img"></div><div class="pf-sh-foot">' + expBtns('', '<button class="gear" type="button" id="pf-sh-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="pf-sh-dl">Download PNG</button>') + '</div></div>';
     ov.hidden = false; pfShareBuild();
   }
   document.addEventListener("click", function (e) {
@@ -8510,7 +8515,7 @@
       '<div class="pf-sh-note">' + (cen ? (plan ? "Censored: the end date and the amount of each buy are hidden. How often and since when stay." : "Censored: the amount and the value are hidden. Date, time and price stay.") : "Uncensored: shows your amounts and values.") + ' Addresses, hash, wallet and note are never shown.</div>' +
       (picking ? '<div class="pf-sh-img tx-shimg"><div class="pf-sh-note">Pick the transaction to add.</div><div class="tx-pl">' + others.slice().reverse().map(function (x) { var t = x[0], w = txWhen(t.t), S = String(t.sym).toUpperCase(), c = txCoin(t.sym);
         return '<button type="button" class="tx-pr" data-txadd="' + esc(t.id) + '"><span class="tx-pn">#' + x[1] + '</span>' + logoHtml(c) + '<b>' + esc(txTypeName(t.type)) + ' ' + esc(S) + '</b><span>' + (txOut(t.type) ? "−" : "+") + esc(pfAmt(+t.amt || 0)) + ' ' + esc(S) + '</span><span>' + esc(w.d) + (w.h ? ' · ' + esc(w.h) : '') + '</span><span>' + (t.usd != null ? esc(price(+t.usd)) : '') + '</span></button>'; }).join("") + '</div></div>'
-        : '<div class="pf-sh-img tx-shimg"><div class="tx-cards">' + txShareMs.map(function (m, i) { return txCardHtml(m, i, many); }).join("") + '</div></div>') + '<div class="pf-sh-foot tx-shft">' + add + (picking ? '' : '<span class="tx-shr"><button class="gear" type="button" data-tx="gif">Export as GIF</button><button class="gear" type="button" data-tx="shcp">Copy Image</button><button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button></span>') + '</div></div>';
+        : '<div class="pf-sh-img tx-shimg"><div class="tx-cards">' + txShareMs.map(function (m, i) { return txCardHtml(m, i, many); }).join("") + '</div></div>') + '<div class="pf-sh-foot tx-shft">' + add + (picking ? '' : expBtns('<button class="gear" type="button" data-tx="gif">Export as GIF</button>', '<button class="gear" type="button" data-tx="shcp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button>')) + '</div></div>';
     ov.hidden = false; if (txDot) txDot.stop();
     var ds = [].map.call(ov.querySelectorAll(".tx-dots"), function (cv, i) { return txDotCoin(cv, txShareMs[i].c); });
     txDot = { stop: function () { ds.forEach(function (d) { d.stop(); }); } };
@@ -8622,7 +8627,7 @@
       });
     }).then(function () {
       var blob = txGifEncode(frames, W, H, 8), a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-      a.download = "coinatlas-" + ms.map(function (m) { return String(m.c.symbol).toLowerCase(); }).join("-") + (txShareCen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".gif"; document.body.appendChild(a); a.click(); a.remove();
+      a.download = "coinatlas-" + ms.map(function (m) { return String(m.c.symbol).toLowerCase(); }).join("-") + (txShareCen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".gif"; expSave(a);
     }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = label; });
   }
 
@@ -8691,7 +8696,7 @@
   function pfCoinsGif(btn) {
     if (!pfCoinsData || btn.disabled) return; btn.disabled = true; var label = btn.textContent, frames = [], N = 40, W = 0, H = 0;
     (function step(i) {
-      if (i >= N) { var blob = txGifEncode(frames, W, H, 8), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "coinatlas-coins-" + new Date().toISOString().slice(0, 10) + ".gif"; document.body.appendChild(a); a.click(); a.remove(); btn.disabled = false; btn.textContent = label; return; }
+      if (i >= N) { var blob = txGifEncode(frames, W, H, 8), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "coinatlas-coins-" + new Date().toISOString().slice(0, 10) + ".gif"; expSave(a); btn.disabled = false; btn.textContent = label; return; }
       var f = pfCoinsFrame(i / N * Math.PI * 2, 2); W = f.width; H = f.height; frames.push(f.getContext("2d").getImageData(0, 0, W, H).data);
       btn.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0);
     })(0);
@@ -8704,9 +8709,9 @@
     var n = rows.filter(function (r) { return pfCoinsSel[r.h.sym]; }).length;
     ov.innerHTML = step === 2
       ? '<div class="pf-sh-box" role="dialog" aria-label="Share individual coins">' + head + '<div class="pf-sh-note">Each coin shows how much you hold and what it is worth now. Wallet addresses are never shown.</div>' +
-        '<div class="pf-sh-img" id="pf-co-img"></div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="pf-co-back">Change coins</button><span class="tx-shr"><button class="gear" type="button" id="pf-co-gif">Export as GIF</button><button class="gear" type="button" id="pf-co-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="pf-co-dl">Download PNG</button></span></div></div>'
+        '<div class="pf-sh-img" id="pf-co-img"></div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="pf-co-back">Change coins</button>' + expBtns('<button class="gear" type="button" id="pf-co-gif">Export as GIF</button>', '<button class="gear" type="button" id="pf-co-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="pf-co-dl">Download PNG</button>') + '</div></div>'
       : '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Share individual coins">' + head + '<div class="pf-sh-note">Pick the coins to show.</div>' +
-        '<div class="pf-co-pick">' + rows.map(function (r) { var S = String(r.h.sym).toUpperCase(); return '<button type="button" class="pf-co-c' + (pfCoinsSel[r.h.sym] ? ' on' : '') + '" data-co="' + esc(r.h.sym) + '">' + logoHtml(r.c) + esc(S) + '</button>'; }).join("") + '</div>' +
+        '<div class="as-pick">' + assetRowsHtml(rows.map(function (r) { return r.c; }), ["data-co", function (c) { return rows.filter(function (q) { return q.c === c; })[0].h.sym; }], function (c) { return !!pfCoinsSel[rows.filter(function (q) { return q.c === c; })[0].h.sym]; }) + '</div>' +
         '<div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="pf-co-go"' + (n ? '' : ' disabled') + '>Show Image</button></div></div>';
     ov.hidden = false; if (step === 2) pfCoinsBuild(); else pfCoinsId++;
   }
@@ -8786,7 +8791,7 @@
     tkC = cfg; var ov = document.getElementById("tk-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tk-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="' + esc(cfg.title) + '"><div class="pf-sh-head"><b>' + esc(cfg.title) + '</b>' + (cfg.mode ? '<span class="pf-sh-mode">' + esc(cfg.mode) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="tk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="pf-sh-img" id="tk-img"></div>' + (cfg.segs && cfg.segs.length > 1 ? '<div class="pf-sh-foot as-foot"><div class="as-seg">' + cfg.segs.map(function (r) { return '<button type="button" class="' + (r[0] === cfg.seg ? 'on' : '') + '" data-tks="' + esc(r[0]) + '">' + esc(r[1]) + '</button>'; }).join("") + '</div></div>' : '') +
-      '<div class="pf-sh-foot pf-co-foot">' + (cfg.back ? '<button class="gear" type="button" id="tk-back">' + esc(cfg.back[0]) + '</button>' : '<span></span>') + '<span class="tx-shr"><button class="gear" type="button" id="tk-gif">Export as GIF</button><button class="gear" type="button" id="tk-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button></span></div></div>';
+      '<div class="pf-sh-foot pf-co-foot">' + (cfg.back ? '<button class="gear" type="button" id="tk-back">' + esc(cfg.back[0]) + '</button>' : '<span></span>') + '' + expBtns('<button class="gear" type="button" id="tk-gif">Export as GIF</button>', '<button class="gear" type="button" id="tk-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button>') + '</div></div>';
     ov.hidden = false; var id = ++tkId, pv = ov.querySelector("#tk-img");
     (asLogo ? Promise.resolve(asLogo) : txLogoImg("#e8e2da")).then(function (lg) { asLogo = lg;
       if (id !== tkId) return; pv.innerHTML = '<canvas class="pf-co-live"></canvas>'; var live = pv.querySelector("canvas"), last = performance.now();
@@ -8801,7 +8806,7 @@
     var s = t.closest("[data-tks]"); if (s) { tkC.seg = s.dataset.tks; if (tkC.onSeg) tkC.onSeg(tkC.seg); [].forEach.call(ov.querySelectorAll("[data-tks]"), function (b) { b.classList.toggle("on", b === s); }); return; }
     if (t.closest("#tk-back")) { ov.hidden = true; tkId++; tkC.back[1](); return; }
     var gb = t.closest("#tk-gif"); if (gb && !gb.disabled) { gb.disabled = true; var label = gb.textContent, frames = [], N = 40, W = 0, H = 0, cfg = tkC;
-      (function step(i) { if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(txGifEncode(frames, W, H, 8)); a.download = cfg.name("gif"); document.body.appendChild(a); a.click(); a.remove(); gb.disabled = false; gb.textContent = label; return; }
+      (function step(i) { if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(txGifEncode(frames, W, H, 8)); a.download = cfg.name("gif"); expSave(a); gb.disabled = false; gb.textContent = label; return; }
         var f = cfg.frame(i / N * Math.PI * 2, 1.5); W = f.width; H = f.height; frames.push(f.getContext("2d").getImageData(0, 0, W, H).data); gb.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0); })(0); return; }
     if (t.closest("#tk-dl")) { var a2 = document.createElement("a"); a2.href = tkC.frame(tkTh, 4).toDataURL("image/png"); a2.download = tkC.name("png"); document.body.appendChild(a2); a2.click(); a2.remove(); return; }
     var b = t.closest("#tk-cp"); if (b) new Promise(function (ok) { tkC.frame(tkTh, 4).toBlob(ok, "image/png"); }).then(function (bl) { return navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); })
@@ -8813,7 +8818,7 @@
   function t2Opt(y) { /* the card of one year (the latest day of it) */
     var ks = Object.keys(snapDomAll || {}).filter(function (d) { return +(snapDomAll[d] || [])[2] > 0 && (!ttDay || d <= ttDay); }).sort(), k = ks.filter(function (d) { return +d.slice(0, 4) === +y; }).pop() || ks[ks.length - 1];
     if (!k) return null; var P = t200Points(k).map(function (p) { return { t: p[0], v: p[1] }; }), v = +snapDomAll[k][2], v0 = P.length ? P[0].v : null, ch = v0 ? (v / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
-    return { title: "CoinAtlas TOTAL 200", tex: t2Tex(), big: "$" + compact(v).replace(/^\$/, ""), sub: "Market cap of the Top 200 · " + (k === ks[ks.length - 1] ? snapDate(k) : "End of " + y), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: "#16a34a", fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
+    return { title: "CoinAtlas TOTAL 200", tex: t2Tex(), big: "$" + compact(v).replace(/^\$/, ""), sub: "Market cap of the Top 200 · " + (k === ks[ks.length - 1] ? snapDate(k) : "End of " + y), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: T200_C, fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
   }
   function t2Share() {
     return (snapDomAll ? Promise.resolve() : snapLoadDays()).then(function () {
@@ -8828,10 +8833,10 @@
     var head = function (t) { return '<div class="pf-sh-head"><b>' + t + '</b><button class="chart-close-btn" type="button" id="sk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'; };
     var st = sym && stakeData[sym], c = sym && stkCoin(sym);
     if (st && c) ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking · " + esc(c.name)) + '<div class="pf-sh-note">Pick a provider.</div><div class="tx-pl">' +
-      st.list.map(function (x) { return '<button type="button" class="tx-pr sk-pr" data-skprov="' + esc(x.name) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.kind) + '</span><span>' + esc(stkRateTxt(x)) + '</span></button>'; }).join("") + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="sk-back">‹ All Assets</button><span></span></div></div>';
-    else { var list = Object.keys(stakeData).map(function (S) { return stkCoin(S); }).filter(Boolean).sort(function (a, b) { return (+b.market_cap || 0) - (+a.market_cap || 0); });
-      ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking") + '<div class="pf-sh-note">Pick an asset.</div><div class="pf-co-pick as-pick">' +
-        (list.length ? list.map(function (c2) { return '<button type="button" class="pf-co-c" data-sksym="' + esc(String(c2.symbol).toUpperCase()) + '">' + logoHtml(c2) + esc(String(c2.symbol).toUpperCase()) + '</button>'; }).join("") : '<div class="pf-sh-note">No staking data loaded yet.</div>') + '</div></div>'; }
+      st.list.filter(function (x) { return x.apy != null; }).map(function (x) { return '<button type="button" class="tx-pr sk-pr" data-skprov="' + esc(x.name) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.kind) + '</span><span>' + esc(stkRateTxt(x)) + '</span></button>'; }).join("") + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="sk-back">‹ All Assets</button><span></span></div></div>';
+    else { var list = Object.keys(stakeData).filter(function (S) { return stakeData[S] && stakeData[S].list && stakeData[S].list.some(function (x) { return x.apy != null; }); }).map(function (S) { return stkCoin(S); }).filter(Boolean).sort(function (a, b) { return (+b.market_cap || 0) - (+a.market_cap || 0); });
+      ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking") + '<div class="pf-sh-note">Pick an asset.</div><div class="as-pick">' +
+        (list.length ? assetRowsHtml(list, ["data-sksym", function (c2) { return String(c2.symbol).toUpperCase(); }]) : '<div class="pf-sh-note">No staking data loaded yet.</div>') + '</div></div>'; }
     ov.dataset.sym = sym || ""; ov.hidden = false;
   }
   function stkShareCard(sym, prov) {
@@ -8850,24 +8855,28 @@
     var a = t.closest("[data-sksym]"); if (a) { stkShareOpen(a.dataset.sksym); return; }
     var p = t.closest("[data-skprov]"); if (p) { ov.hidden = true; stkShareCard(ov.dataset.sym, p.dataset.skprov); }
   });
+  function assetRowsHtml(list, attr, on) { /* the asset pickers as the main list: rank, coin, price, market cap, largest first */
+    return '<div class="al-list">' + list.slice().sort(function (a, b) { return (+b.market_cap || 0) - (+a.market_cap || 0); }).map(function (c) { var S = String(c.symbol).toUpperCase(), k = attr[1](c);
+      return '<button type="button" class="al-row' + (on && on(c) ? ' on' : '') + '" ' + attr[0] + '="' + esc(k) + '"><span class="al-n">' + (c.market_cap_rank || "") + '</span><span class="al-c">' + logoHtml(c) + '<b>' + esc(c.name) + '</b><i>' + esc(S) + '</i></span><span class="al-p">' + price(c.current_price) + '</span><span class="al-m">' + (c.market_cap ? compact(+c.market_cap) : "") + '</span>' + (on ? '<span class="al-ck"></span>' : '') + '</button>'; }).join("") + '</div>';
+  }
   function asOpen(step) {
     var ov = document.getElementById("as-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "as-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     var head = '<div class="pf-sh-head"><b>CoinAtlas Assets</b>' + (step === 2 && asC ? '<span class="pf-sh-mode">' + esc(asC.name) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="as-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>';
     var seg = '<div class="as-seg">' + AS_R.map(function (r) { return '<button type="button" class="' + (r[0] === asR ? 'on' : '') + '" data-asr="' + r[0] + '">' + r[1] + '</button>'; }).join("") + '</div>';
     if (step === 2) {
       ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-img" id="as-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>Loading…</div></div>' +
-        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button><span class="tx-shr"><button class="gear" type="button" id="as-gif">Export as GIF</button><button class="gear" type="button" id="as-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button></span></div></div>';
+        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button>' + expBtns('<button class="gear" type="button" id="as-gif">Export as GIF</button>', '<button class="gear" type="button" id="as-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button>') + '</div></div>';
       ov.hidden = false; asBuild(); return;
     }
     asId++;
     ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-note">Pick any coin of the Top 200.</div>' +
-      '<input class="as-q" id="as-q" type="search" placeholder="Search a coin" autocomplete="off" value="' + esc(asQ) + '"><div class="pf-co-pick as-pick" id="as-pick"></div></div>';
+      '<input class="as-q" id="as-q" type="search" placeholder="Search a coin" autocomplete="off" value="' + esc(asQ) + '"><div class="as-pick" id="as-pick"></div></div>';
     ov.hidden = false; asList(); var q = ov.querySelector("#as-q"); q.focus(); q.oninput = function () { asQ = q.value; asList(); };
   }
   function asList() {
     var box = document.getElementById("as-pick"); if (!box) return; var q = asQ.trim().toLowerCase();
     var l = coins.slice(0, 200).filter(function (c) { return !q || String(c.symbol).toLowerCase().indexOf(q) === 0 || String(c.name).toLowerCase().indexOf(q) > -1; });
-    box.innerHTML = l.length ? l.map(function (c) { return '<button type="button" class="pf-co-c" data-as="' + esc(c.symbol) + '">' + logoHtml(c) + esc(String(c.symbol).toUpperCase()) + '</button>'; }).join("") : '<div class="pf-sh-note">' + (coins.length ? 'No coin found.' : 'The coin list is still loading.') + '</div>';
+    box.innerHTML = l.length ? assetRowsHtml(l, ["data-as", function (c) { return c.symbol; }]) : '<div class="pf-sh-note">' + (coins.length ? 'No coin found.' : 'The coin list is still loading.') + '</div>';
   }
   function asBuild() {
     var id = ++asId, c = asC; asPts = null;
@@ -8888,7 +8897,7 @@
   function asGif(btn) {
     if (!asC || !asTex || btn.disabled) return; btn.disabled = true; var label = btn.textContent, frames = [], N = 40, W = 0, H = 0;
     (function step(i) {
-      if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(txGifEncode(frames, W, H, 8)); a.download = asName("gif"); document.body.appendChild(a); a.click(); a.remove(); btn.disabled = false; btn.textContent = label; return; }
+      if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(txGifEncode(frames, W, H, 8)); a.download = asName("gif"); expSave(a); btn.disabled = false; btn.textContent = label; return; }
       var f = asFrame(i / N * Math.PI * 2, 1.5); W = f.width; H = f.height; frames.push(f.getContext("2d").getImageData(0, 0, W, H).data);
       btn.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0);
     })(0);
@@ -8922,6 +8931,28 @@
     if (t.closest("#tx-share-m [data-shm]")) { ov.hidden = true; return; }
     var r = t.closest("[data-txpk]"); if (r) { var q = txList.filter(function (x) { return x.id === r.dataset.txpk; })[0]; if (q) { e.stopPropagation(); txShareMenu(r, txShareModel(q)); } }
   }, true);
+  /* ---- Export GIF / Export PNG: two buttons, each asks Copy or Download; the old buttons stay hidden and do the work ---- */
+  var expCopy = false;
+  function expSave(a) { /* a finished GIF: downloaded, or copied when Copy was chosen */
+    if (!expCopy) { document.body.appendChild(a); a.click(); a.remove(); return; } expCopy = false;
+    fetch(a.href).then(function (r) { return r.blob(); }).then(function (b) { return navigator.clipboard.write([new ClipboardItem({ "image/gif": b })]); })
+      .then(function () { expNote("GIF copied"); }, function () { expNote("This browser cannot copy a GIF, so it was downloaded"); document.body.appendChild(a); a.click(); a.remove(); });
+  }
+  function expNote(t) { var n = document.getElementById("exp-note"); if (!n) { n = document.createElement("div"); n.id = "exp-note"; n.className = "exp-note"; document.body.appendChild(n); } n.textContent = t; n.hidden = false; clearTimeout(expNote.t); expNote.t = setTimeout(function () { n.hidden = true; }, 2200); }
+  function expBtns(gif, cp, dl) { /* the two visible buttons, and the three that do the work, hidden */
+    return '<span class="tx-shr">' + (gif ? '<button class="gear" type="button" data-exp="gif">Export GIF</button>' : '') + '<button class="gear pf-sh-dl" type="button" data-exp="png">Export PNG</button><span class="exp-h" hidden>' + gif + cp + dl + '</span></span>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, m = document.getElementById("exp-m"), b = t.closest("[data-exp]");
+    if (b) { if (!m) { m = document.createElement("div"); m.id = "exp-m"; m.className = "pf-share-m tx-share-m exp-m"; m.setAttribute("role", "menu"); document.body.appendChild(m); }
+      if (!m.hidden && m._b === b) { m.hidden = true; return; } m._b = b;
+      m.innerHTML = '<button type="button" role="menuitem" data-expdo="copy"><b>Copy</b><span>To paste it anywhere</span></button><button type="button" role="menuitem" data-expdo="dl"><b>Download</b><span>Save the ' + (b.dataset.exp === "gif" ? "GIF" : "PNG") + ' file</span></button>';
+      m.hidden = false; var r = b.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + "px"; m.style.top = (r.top - m.offsetHeight - 6) + "px"; return; }
+    if (!m || m.hidden) return; var d = t.closest("[data-expdo]"); m.hidden = true; if (!d) return;
+    var h = m._b.parentNode.querySelector(".exp-h"), bs = h ? h.querySelectorAll("button") : [], gif = m._b.dataset.exp === "gif", cp = d.dataset.expdo === "copy";
+    if (gif) { expCopy = cp; if (bs[0]) bs[0].click(); } else if (cp) { if (bs[bs.length - 2]) bs[bs.length - 2].click(); } else if (bs[bs.length - 1]) bs[bs.length - 1].click();
+  }, true);
+  /* while a preview is open the page behind it stays put */
   /* ---- our own confirmation: type DELETE to delete ---- */
   function txConfirm(title, text, extra, ok) {
     var ov = document.getElementById("tx-cf"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-cf"; ov.className = "pf-sh tx-cf"; document.body.appendChild(ov); }
