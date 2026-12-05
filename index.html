@@ -625,7 +625,7 @@
   .cs-dbar select, .cs-dbar button { font: inherit; font-size: 12px; color: #e5e5e5; background: #111; border: 1px solid #444; border-radius: 5px; padding: 4px 8px; cursor: pointer; } .cs-dbar button:hover { background: #2c2c2c; } .cs-dbar button.on { color: #111; background: #e5e5e5; }
   .cs-dbar button:has(svg) { width: 30px; height: 28px; padding: 0; display: grid; place-items: center; } .cs-dbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .cs-tools button { position: relative; } .cs-hk { position: absolute; right: 2px; bottom: 1px; font-style: normal; font-size: 8px; line-height: 1; font-weight: 700; opacity: .7; }
-  .cs-set.cs-dset { inset: auto; top: 56px; right: 76px; display: block; padding: 0; background: transparent; z-index: 5; } .cs-set.cs-dset[hidden] { display: none; }
+  .cs-set.cs-dset { inset: auto; top: 56px; right: 76px; display: block; padding: 0; background: transparent; z-index: 5; } .cs-set.cs-dset[hidden] { display: none; } .cs-dset .cs-set-h { cursor: grab; user-select: none; touch-action: none; } .cs-dset.drag .cs-set-h { cursor: grabbing; } .cs-dset .cs-set-h b::before { content: "⠿"; margin-right: 8px; opacity: .55; font-weight: 400; }
   .cs-dset .cs-set-in { width: 340px; max-height: calc(100vh - 150px); overflow-y: auto; } .cs-dset em { font-style: normal; font-size: 11px; color: #9b8f83; width: 34px; text-align: right; }
   .cs-dset input[type=range] { width: 90px; accent-color: #e8e2da; } .cs-dset input[type=number] { width: 110px; font: inherit; font-size: 12px; color: #e8e2da; background: #1f1915; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px 6px; }
   .cs-fib { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .cs-fib label { gap: 6px; padding: 3px 0; } .cs-fib input[type=number] { width: 70px; } .cs-fib input[type=color] { width: 30px; height: 26px; }
@@ -3723,6 +3723,16 @@
   var CH_HOT = CH_TOOLS.filter(function (t) { return t && /^ca/.test(t[0]); }).map(function (t) { return t[0]; }); /* keys 1 to 6 pick the drawing tools */
   var chTools = document.getElementById("cs-tools"), chDbar = document.getElementById("cs-dbar");
   var chDset = document.createElement("div"); chDset.className = "cs-set cs-dset"; chDset.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chDset);
+  /* the drawing settings can be dragged by their title bar anywhere over the chart; the spot is kept until the page reloads */
+  chDset.addEventListener("pointerdown", function (e) {
+    var h = e.target.closest(".cs-set-h"); if (!h || e.button !== 0 || e.target.closest("button,input,select")) return;
+    var body = chDset.parentNode.getBoundingClientRect(), r = chDset.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    e.preventDefault(); h.setPointerCapture(e.pointerId); chDset.classList.add("drag");
+    var mv = function (ev) {
+      var x = Math.max(0, Math.min(ev.clientX - dx - body.left, body.width - r.width)), y = Math.max(0, Math.min(ev.clientY - dy - body.top, body.height - 40));
+      chDset.style.left = x + "px"; chDset.style.top = y + "px"; chDset.style.right = "auto"; };
+    var up = function () { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); chDset.classList.remove("drag"); };
+    h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
   function chToolsHtml() {
     var on = { mag: chS.mag || chCtrl, lock: chLockAll, hide: chHideAll };
     chTools.innerHTML = CH_TOOLS.map(function (t) { if (!t) return "<hr>"; var a = t[0] in on ? on[t[0]] : chTool === t[0], k = CH_HOT.indexOf(t[0]) + 1;
