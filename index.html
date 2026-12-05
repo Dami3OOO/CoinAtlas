@@ -696,7 +696,7 @@
   #chart-screen.atlas .cs-asset.search { font-family: inherit; font-size: 14px; color: var(--ink); background: var(--paper2); border-color: var(--rule); } #chart-screen.atlas .cs-asset.search:hover { border-color: var(--brass); } #chart-screen.atlas .cs-asset .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); }
   @media (max-width: 900px) { #chart-screen .cs-bar { grid-template-columns: 1fr; } .cs-br { justify-content: flex-start; flex-wrap: wrap; } #chart-screen .cs-asset.search { width: 100%; max-width: none; } }
   .cs-mode[hidden] { display: none !important; }
-  body.no-chart-logos .csn-lg { display: none; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
+  body.no-chart-logos .csn-lg { display: none; } .csn-lg { position: relative; } .csn-fl { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg.pair .csn-fl { position: absolute; width: 15px; height: 15px; } .csn-lg.pair .csn-fl:first-child { left: 0; top: 0; z-index: 1; } .csn-lg.pair .csn-fl:last-child { right: 0; bottom: 0; } .csn-lg.pair .csn-fl:only-child { position: static; } .csn-ca svg { width: 20px; height: 20px; } .csn-lg .logo[src*="image-stock"] { background: #fff; object-fit: contain; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
   .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
   body.no-chart-logos .cs-side.slim .csn-rn { display: block; } body.no-chart-logos .cs-side.slim .csn-rn small { display: none; }
   .csn-lg .csn-ic { font-size: 7px !important; letter-spacing: -.02em !important; overflow: hidden; }
@@ -3267,6 +3267,7 @@
     { g: "Economy", id: "EURUSD", sub: "Currencies", name: "EUR / USD", d: "The euro in US dollars, daily (FRED, DEXUSEU).", src: "fred", series: "DEXUSEU", scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "USDJPY", sub: "Currencies", name: "USD / JPY", d: "The US dollar in Japanese yen, daily (FRED, DEXJPUS).", src: "fred", series: "DEXJPUS", scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "USDCNY", sub: "Currencies", name: "USD / CNY", d: "The US dollar in Chinese yuan, daily (FRED, DEXCHUS).", src: "fred", series: "DEXCHUS", scale: 1, unit: null, tf: ["1D"] },
+    { g: "Economy", id: "CHFUSD", sub: "Currencies", name: "CHF / USD", d: "The Swiss franc in US dollars, daily (FRED, the inverse of DEXSZUS).", src: "fred", series: "DEXSZUS", inv: true, scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "OIL", sub: "Commodities", name: "Crude Oil (WTI)", d: "The price of a barrel of West Texas crude oil, in US dollars, daily (FRED, DCOILWTICO).", src: "fred", series: "DCOILWTICO", scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "BRENT", sub: "Commodities", name: "Crude Oil (Brent)", d: "The price of a barrel of Brent crude oil, in US dollars, daily (FRED, DCOILBRENTEU).", src: "fred", series: "DCOILBRENTEU", scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "NATGAS", sub: "Commodities", name: "Natural Gas", d: "The Henry Hub natural gas price, US dollars per million BTU, daily (FRED, DHHNGSP).", src: "fred", series: "DHHNGSP", scale: 1, unit: null, tf: ["1D"] }
@@ -3315,7 +3316,7 @@
     if (a.src === "fiat") return chFiat(a, tf, end);
     if (end) return Promise.resolve([]);
     if (a.src === "snap") return repoJson("data/dominance.json").then(function (j) { return chAgg(chSteps(Object.keys(j || {}).sort().map(function (k) { var v = a.f ? a.f(j[k]) : j[k][a.k]; return v == null ? null : { timestamp: Date.parse(k + "T00:00:00Z"), open: v * a.scale, high: v * a.scale, low: v * a.scale, close: v * a.scale, volume: 0 }; }).filter(Boolean)), tf, a); });
-    return repoJson(a.series === "WALCL" ? "data/fred-walcl.json" : "data/fred/" + a.series + ".json").catch(function () { return null; }).then(function (j) { /* missing until the first weekly import */ return chAgg(chSteps(((j && j.days) || []).map(function (r) { var v = (r.length > 2 ? r[2] : r[1]) * a.scale; return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: v, high: v, low: v, close: v, volume: 0, lo: r.length > 2 ? r[1] * a.scale : undefined }; })), /* [date, lower, upper]: a range, drawn at its upper end */ tf, a); });
+    return repoJson(a.series === "WALCL" ? "data/fred-walcl.json" : "data/fred/" + a.series + ".json").catch(function () { return null; }).then(function (j) { /* missing until the first weekly import */ return chAgg(chSteps(((j && j.days) || []).map(function (r) { var v = (r.length > 2 ? r[2] : r[1]) * a.scale; if (a.inv) v = 1 / v; /* CHF / USD is the inverse of FRED's USD / CHF */ return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: v, high: v, low: v, close: v, volume: 0, lo: r.length > 2 ? r[1] * a.scale : undefined }; })), /* [date, lower, upper]: a range, drawn at its upper end */ tf, a); });
   }
   function chSteps(l) { /* one value per day or week into candles: each one opens at the value before it and closes at its own */
     return l.map(function (x, i) { var o = i ? l[i - 1].close : x.close; return { timestamp: x.timestamp, open: o, high: Math.max(o, x.close), low: Math.min(o, x.close), close: x.close, volume: 0, lo: x.lo }; });
@@ -4438,8 +4439,16 @@
   function chnAll() { var s = []; chnGroups.forEach(function (g) { g.ids.forEach(function (id) { if (s.indexOf(id) < 0) s.push(id); }); }); return s; }
   function chnGSave() { chnWatch = chnAll(); try { localStorage.setItem(CHN_GKEY, JSON.stringify(chnGroups)); } catch (e) {} chnSave(); }
   chnWatch = chnAll();
-  function chnIcon(x) { /* the coin's logo, or a short sign for everything that is not a coin */
+  /* flags of the two currencies of a pair (left: the one priced, right: the one it is priced in); all other Economy data is American */
+  var CHN_FLAGS = { EURUSD: ["eu", "us"], USDJPY: ["us", "jp"], USDCNY: ["us", "cn"], CHFUSD: ["ch", "us"], "6E1!": ["eu", "us"], "6J1!": ["jp", "us"], "6B1!": ["gb", "us"], "6S1!": ["ch", "us"], "6A1!": ["au", "us"], "6C1!": ["ca", "us"], "6M1!": ["mx", "us"], "6N1!": ["nz", "us"] };
+  function chnFlag(c) { return '<img class="csn-fl" src="https://flagcdn.com/w40/' + c + '.png" alt="" loading="lazy">'; }
+  function chnIcon(x) { /* the coin's logo, a stock's logo, a flag, the CoinAtlas logo, or a short sign */
     if (x.coin && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: x.coin, image: x.im }) + '</span>';
+    var fl = CHN_FLAGS[x.id] || ((x.g === "Economy" || x.id === "DX1!") && ["us"]);
+    if (fl) return '<span class="csn-lg' + (fl.length > 1 ? ' pair' : '') + '">' + fl.map(chnFlag).join("") + '</span>';
+    if (x.g === "CoinAtlas") { var lg = document.getElementById("logo-svg"); if (lg) return '<span class="csn-lg csn-ca"><svg viewBox="0 0 24 24">' + lg.innerHTML + '</svg></span>'; }
+    if (x.tab === "stocks" && x.label) { var ph = esc(String(x.ic || x.label).slice(0, 3)); /* the stock's logo; if none is found, its short sign */
+      return '<span class="csn-lg"><img class="logo" src="https://financialmodelingprep.com/image-stock/' + encodeURIComponent(x.label) + '.png" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;logo ph csn-ic&quot;>' + ph + '</span>\'"></span>'; }
     return '<span class="csn-lg"><span class="logo ph csn-ic">' + esc(String(x.ic || String(x.label || x.id).replace(/[^A-Z0-9]/gi, "")).slice(0, 3)) + '</span></span>';
   }
   function chnTile(x) {
