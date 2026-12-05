@@ -696,6 +696,10 @@
   #chart-screen.atlas .cs-asset.search { font-family: inherit; font-size: 14px; color: var(--ink); background: var(--paper2); border-color: var(--rule); } #chart-screen.atlas .cs-asset.search:hover { border-color: var(--brass); } #chart-screen.atlas .cs-asset .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); }
   @media (max-width: 900px) { #chart-screen .cs-bar { grid-template-columns: 1fr; } .cs-br { justify-content: flex-start; flex-wrap: wrap; } #chart-screen .cs-asset.search { width: 100%; max-width: none; } }
   .cs-mode[hidden] { display: none !important; }
+  body.no-chart-logos .csn-lg { display: none; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
+  .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
+  body.no-chart-logos .cs-side.slim .csn-rn { display: block; } body.no-chart-logos .cs-side.slim .csn-rn small { display: none; }
+  .csn-lg .csn-ic { font-size: 7px !important; letter-spacing: -.02em !important; overflow: hidden; }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
   tr.ago-none td { color: #4b5563 !important; } tr.ago-none img { filter: grayscale(1); opacity: .35; } tr.ago-none td:nth-child(3) { font-size: 11px; white-space: normal; }
   .rt-pyc.ph-btc { background-image: linear-gradient(rgba(59,130,246,.07), rgba(59,130,246,.07)); } .rt-pyc.ph-eth { background-image: linear-gradient(rgba(247,147,26,.07), rgba(247,147,26,.07)); }
@@ -1328,11 +1332,13 @@
               <div class="section-title">Customization</div>
               <div class="cust-tiles" id="cust-tiles">
                 <button type="button" class="cust-tile" data-sub="list"><i class="cust-sw" style="background: linear-gradient(135deg, #2a2a28, #3a3a36)"></i><b>Asset List</b><span data-sum="list"></span></button>
+                <button type="button" class="cust-tile" data-sub="charts"><i class="cust-sw" style="background: linear-gradient(135deg, #1b1813, #c9a45c)"></i><b>Charts</b><span data-sum="charts"></span></button>
                 <button type="button" class="cust-tile" data-sub="sq"><i class="cust-sw" style="background: linear-gradient(135deg, #22c55e, #ef4444)"></i><b>Sentiment Squares</b><span data-sum="sq"></span></button>
                 <button type="button" class="cust-tile" data-sub="pf"><i class="cust-sw" style="background: linear-gradient(135deg, #34d399, #f5c451)"></i><b>Portfolio Tint</b><span data-sum="pf"></span></button>
                 <button type="button" class="cust-tile" data-sub="tt"><i class="cust-sw" style="background: linear-gradient(135deg, #a47148, #facc15)"></i><b>Time Travel</b><span data-sum="tt"></span></button>
               </div>
-              <div class="sub-pane" data-pane="list" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Asset List</div><div class="set-note">Nothing to customize here yet. More ways to customize the Asset List are on the Roadmap.</div></div>
+              <div class="sub-pane" data-pane="list" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Asset List</div><div class="grp"><span class="lbl">Show Asset Logo</span><button class="toggle" type="button" id="logo-list-toggle" role="switch" aria-checked="true" aria-label="Show the logos in the Asset List"><span></span></button></div><div class="set-note">Off: only the names, without logos. More ways to customize the Asset List are on the Roadmap.</div></div>
+              <div class="sub-pane" data-pane="charts" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Charts</div><div class="grp"><span class="lbl">Show Asset Logo</span><button class="toggle" type="button" id="logo-charts-toggle" role="switch" aria-checked="true" aria-label="Show the logos in the Charts"><span></span></button></div><div class="set-note">Off: the tiles and the watchlist of the Charts show only text.</div></div>
               <div class="sub-pane" data-pane="sq" hidden><button type="button" class="cust-back" data-sub="">‹ Customization</button><div class="cust-h">Sentiment Squares</div>
                 <div class="grp"><span class="lbl">Squares from +50%</span><select id="sq-fx" aria-label="Skin for coins up 50% or more in the Sentiment Squares"><option value="off">Off</option><option value="gold">Gold</option><option value="silver">Silver</option><option value="diamond">Diamond</option><option value="emerald">Emerald</option><option value="ruby">Ruby</option><option value="sapphire">Sapphire</option></select></div>
                 <div class="set-note">Coins up 50% or more in the Sentiment Squares get this skin: a flowing shine with a slight pulse.</div>
@@ -3255,7 +3261,7 @@
   var chScreen = document.createElement("div"); chScreen.id = "chart-screen"; chScreen.hidden = true;
   chScreen.innerHTML = '<div class="cs-bar"><div class="cs-bl"><b class="cs-title">Charts</b><div class="cs-mode" id="cs-mode" hidden><button type="button" data-mode="new">New</button></div><div class="cs-tfs" id="cs-tfs"></div></div>' +
     '<div class="cs-bm"><button type="button" class="cs-asset search" id="cs-asset" title="Search another asset (T)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="cs-al">Choose Asset</span><span class="kbd-hint" aria-hidden="true">T</span></button></div>' +
-    '<div class="cs-br"><span class="cs-info" id="cs-info"></span><button type="button" class="cs-wl" id="cs-wl" title="Show or hide the watchlist">Watchlist</button><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div>' +
+    '<div class="cs-br"><span class="cs-info" id="cs-info"></span><button type="button" class="cs-wl" id="cs-wl" title="Show or hide the watchlist">Watchlist</button><button type="button" class="cs-land" id="cs-land" title="Show this chart small and live in the Landing Area">Move to Landing Area</button><button type="button" class="cs-gear" id="cs-gear" aria-label="Chart settings" title="Chart settings">⚙</button><button type="button" class="cs-close" id="cs-close" aria-label="Close the charts">✕</button></div></div>' +
     '<div class="cs-body"><div class="cs-tools" id="cs-tools"></div><div class="cs-chart" id="cs-chart"></div><div class="cs-dbar" id="cs-dbar" hidden></div><div class="cs-pick" id="cs-pick"></div><div class="cs-side" id="cs-side" hidden></div></div>';
   document.body.appendChild(chScreen);
   var chEl = { chart: document.getElementById("cs-chart"), pick: document.getElementById("cs-pick"), tfs: document.getElementById("cs-tfs"), info: document.getElementById("cs-info"), asset: document.getElementById("cs-asset") };
@@ -4403,7 +4409,7 @@
   chnWatch = chnAll();
   function chnIcon(x) { /* the coin's logo, or a short sign for everything that is not a coin */
     if (x.coin && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: x.coin, image: x.im }) + '</span>';
-    return '<span class="csn-lg"><span class="logo ph csn-ic">' + esc(x.ic || String(x.label || x.id).replace(/[^A-Z0-9]/gi, "").slice(0, 3)) + '</span></span>';
+    return '<span class="csn-lg"><span class="logo ph csn-ic">' + esc(String(x.ic || String(x.label || x.id).replace(/[^A-Z0-9]/gi, "")).slice(0, 3)) + '</span></span>';
   }
   function chnTile(x) {
     var on = chnWatch.indexOf(x.id) > -1, live = chAsset && chAsset.id === x.id;
@@ -4506,9 +4512,9 @@
     if (!on) return;
     var row = function (x) {
       var p = chnPx[x.id], ch = p && p.o ? (p.c / p.o - 1) * 100 : null;
-      return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c)) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div><button type="button" data-unstar="' + esc(x.id) + '" aria-label="Remove" title="Remove from the watchlist">✕</button></div>';
+      return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c)) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div></div>';
     };
-    chScreen.style.setProperty("--sidew", chnSideW + "px");
+    chScreen.style.setProperty("--sidew", chnSideW + "px"); chnSideEl.classList.toggle("slim", chnSideW < 160);
     chnSideEl.innerHTML = '<div class="csn-drag" title="Drag to change the width"></div><div class="csn-sh">Watchlist <span>' + chnWatch.length + '</span></div>' + (chnWatch.length ? chnGroups.map(function (g) {
       var L = g.ids.map(chAssetById).filter(Boolean); return L.length ? '<div class="csn-sg">' + esc(g.n) + '</div>' + L.map(row).join("") : ''; }).join("") : '<div class="csn-note">Click the + on a tile to add it here.</div>') + '<button type="button" class="csn-add" data-addwl="1">+ Add assets</button>';
     if (!chScreen.hidden && Date.now() - chnPxAt > 20000) chnPrices(chnWatch.map(chAssetById).filter(Boolean));
@@ -4530,7 +4536,7 @@
   chnSideEl.addEventListener("pointerdown", function (e) {
     if (!e.target.classList.contains("csn-drag")) return; e.preventDefault();
     var x0 = e.clientX, w0 = chnSideW, raf = 0; document.body.classList.add("csn-resizing");
-    var mv = function (ev) { chnSideW = Math.max(170, Math.min(Math.round(innerWidth * 0.5), w0 + x0 - ev.clientX)); chScreen.style.setProperty("--sidew", chnSideW + "px"); if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (chChart) chChart.resize(); }); };
+    var mv = function (ev) { chnSideW = Math.max(92, Math.min(Math.round(innerWidth * 0.5), w0 + x0 - ev.clientX)); chScreen.style.setProperty("--sidew", chnSideW + "px"); chnSideEl.classList.toggle("slim", chnSideW < 160); if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (chChart) chChart.resize(); }); };
     var up = function () { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.body.classList.remove("csn-resizing"); chnSave(); if (chChart) chChart.resize(); };
     document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
   });
@@ -4541,6 +4547,12 @@
     e.preventDefault(); e.stopImmediatePropagation(); if (chEl.pick.hidden) { chnRender(); chPick(true); }
     var i = chEl.pick.querySelector(".csn-search"); if (i) { i.focus(); i.select(); }
   }, true);
+  /* Settings, Customization: logos on or off, for the Asset List and for the Charts on their own */
+  [["logo-list-toggle", "coinatlas-logos-list", "no-list-logos"], ["logo-charts-toggle", "coinatlas-logos-charts", "no-chart-logos"]].forEach(function (T) {
+    var b = document.getElementById(T[0]); if (!b) return; var on = true; try { on = localStorage.getItem(T[1]) !== "0"; } catch (e) {}
+    var set = function () { b.setAttribute("aria-checked", on ? "true" : "false"); document.body.classList.toggle(T[2], !on); };
+    set(); b.addEventListener("click", function () { on = !on; try { localStorage.setItem(T[1], on ? "1" : "0"); } catch (e) {} set(); });
+  });
   function chnAfterShow() { if (chnModeNow === "new") chnSide(); }
   function chnMode(m) {
     chnModeNow = m === "legacy" ? "legacy" : "new"; chnSave();
@@ -9074,7 +9086,7 @@
     function txt(id) { var e = document.getElementById(id); return e && e.options ? e.options[e.selectedIndex].text : ""; }
     function on(id) { var e = document.getElementById(id); return e && e.getAttribute("aria-checked") === "true"; }
     function sums() {
-      var S = { list: "Nothing to set yet", sq: txt("sq-fx") === "Off" ? "No skin" : txt("sq-fx") + " from +50%", tt: txt("tt-tone") + " tone",
+      var S = { list: on("logo-list-toggle") ? "Logos on" : "Logos off", charts: on("logo-charts-toggle") ? "Logos on" : "Logos off", sq: txt("sq-fx") === "Off" ? "No skin" : txt("sq-fx") + " from +50%", tt: txt("tt-tone") + " tone",
         pf: (on("pf-tint-profit") ? "Profit Tint" : "") + (on("pf-tint-extra") ? (on("pf-tint-profit") ? " · " : "") + txt("pf-tint-skin") + " from +" + ((document.getElementById("pf-tint-at") || {}).value || 50) + "%" : "") || "Off" };
       Array.prototype.forEach.call(tiles.querySelectorAll("[data-sum]"), function (e) { e.textContent = S[e.dataset.sum] || ""; });
     }
