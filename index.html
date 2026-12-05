@@ -3204,12 +3204,12 @@
     { g: "CoinAtlas Currency Pairs", id: "BTCUSD", sub: "Bitcoin in Currencies", name: "Bitcoin / U.S. Dollar", d: "Bitcoin in US dollars from Bitstamp, since 2018 (Binance BTC/USDT if Bitstamp does not answer). The base of the two pairs next to it.", src: "fiat", cur: "USD", tf: CH_ALL },
     { g: "CoinAtlas Currency Pairs", id: "BTCEUR", sub: "Bitcoin in Currencies", name: "Bitcoin / Euro", d: "Calculated by CoinAtlas: BTCUSD times the euro rate of the European Central Bank of the same day.", src: "fiat", cur: "EUR", tf: CH_ALL },
     { g: "CoinAtlas Currency Pairs", id: "BTCCHF", sub: "Bitcoin in Currencies", name: "Bitcoin / Swiss Franc", d: "Calculated by CoinAtlas: BTCUSD times the Swiss franc rate of the European Central Bank of the same day.", src: "fiat", cur: "CHF", tf: CH_ALL },
-    { g: "CoinAtlas", id: "TOTAL200", sub: "Market Cap & Dominance", name: "Top 200 Market Cap", d: "House-made: the market cap of the top 200 coins added up, in US dollars, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[2]; }, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "BTC.D", sub: "Market Cap & Dominance", name: "Bitcoin Dominance", d: "House-made: Bitcoin's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[0]; }, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "CoinAtlas", id: "USDT", sub: "Stablecoins", name: "Tether Market Cap", d: "House-made: the market cap of Tether (USDT), in US dollars: its share of the top 200 times TOTAL200. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5] == null ? null : r[2] * r[5] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "USDT.D", sub: "Stablecoins", name: "Tether Dominance", d: "House-made: Tether's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5]; }, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "CoinAtlas", id: "STABLECOINS", sub: "Stablecoins", name: "Stablecoins Market Cap", d: "House-made: the market caps of every stablecoin in the top 200 added up, in US dollars. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6] == null ? null : r[2] * r[6] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "STABLECOINS.D", sub: "Stablecoins", name: "Stablecoin Dominance", d: "House-made: the share of all stablecoins in the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "TOTAL200", col: "#0f8a55", sub: "Market Cap & Dominance", name: "Top 200 Market Cap", d: "House-made: the market cap of the top 200 coins added up, in US dollars, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[2]; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "BTC.D", col: "#f7931a", sub: "Market Cap & Dominance", name: "Bitcoin Dominance", d: "House-made: Bitcoin's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[0]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "USDT", col: "#2dd4bf", sub: "Stablecoins", name: "Tether Market Cap", d: "House-made: the market cap of Tether (USDT), in US dollars: its share of the top 200 times TOTAL200. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5] == null ? null : r[2] * r[5] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "USDT.D", col: "#2dd4bf", sub: "Stablecoins", name: "Tether Dominance", d: "House-made: Tether's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "STABLECOINS", col: "#60a5fa", sub: "Stablecoins", name: "Stablecoins Market Cap", d: "House-made: the market caps of every stablecoin in the top 200 added up, in US dollars. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6] == null ? null : r[2] * r[6] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "STABLECOINS.D", col: "#60a5fa", sub: "Stablecoins", name: "Stablecoin Dominance", d: "House-made: the share of all stablecoins in the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6]; }, scale: 1, unit: "%", tf: CH_DAY },
     { g: "Economy", id: "WALCL", sub: "Fed & Liquidity", name: "Fed Balance Sheet", d: "Total assets of the US Federal Reserve, in US dollars. The Fed publishes it once a week (FRED, series WALCL).", src: "fred", series: "WALCL", weekly: true, scale: 1e6, unit: "$", tf: CH_WEEK },
     { g: "Economy", id: "DOLLAR", sub: "Currencies", name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: CH_DAY },
     { g: "Economy", id: "NASDAQ100", sub: "Stock Markets", name: "Nasdaq 100", d: "The Nasdaq 100 index, daily closes (FRED, NASDAQ100). The index itself, not the NQ1! futures contract.", src: "fred", series: "NASDAQ100", scale: 1, unit: null, tf: CH_DAY },
@@ -3365,15 +3365,15 @@
     auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, tdef: null };
   var chS = {}; (function () { var x = {}; try { x = JSON.parse(localStorage.getItem(CH_SKEY) || "{}") || {}; } catch (e) {} Object.keys(CH_DEF).forEach(function (k) { chS[k] = k in x ? x[k] : CH_DEF[k]; }); })();
   function chSave() { try { localStorage.setItem(CH_SKEY, JSON.stringify(chS)); } catch (e) {} }
-  function chStyles(line) { /* built from the chart settings: clean by default, no grid lines, black dashed crosshair, green and red bodies with black borders and wicks */
+  function chStyles(line, col) { /* line: a value recorded once a day or week (CoinAtlas, Economy), always drawn as a graph in its own colour, like on the rest of the site */ /* built from the chart settings: clean by default, no grid lines, black dashed crosshair, green and red bodies with black borders and wicks */
     var S = chS, tx = "#787B86", ln = "rgba(0,0,0,0.25)", tr = "rgba(0,0,0,0)", FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
     var cr = function () { return { line: { color: S.cross, style: S.crossStyle, dashedValue: [4, 4], size: 1 }, text: { color: "#ffffff", backgroundColor: "#000000", borderColor: "#000000", family: FF, size: 12, weight: "normal", borderRadius: 2, paddingLeft: 8, paddingRight: 8, paddingTop: 4, paddingBottom: 4 } }; };
     return { grid: { show: S.gridV || S.gridH, horizontal: { show: S.gridH, color: S.gridHc, style: "solid" }, vertical: { show: S.gridV, color: S.gridVc, style: "solid" } },
-      candle: { type: line && S.caView === "line" ? "area" : "candle_solid",
+      candle: { type: line ? "area" : "candle_solid",
         bar: { upColor: S.body ? S.up : tr, downColor: S.body ? S.dn : tr, noChangeColor: S.body ? "#888" : tr,
           upBorderColor: S.border ? S.bUp : (S.body ? S.up : tr), downBorderColor: S.border ? S.bDn : (S.body ? S.dn : tr), noChangeBorderColor: S.border ? S.bUp : "#888",
           upWickColor: S.wick ? S.wUp : tr, downWickColor: S.wick ? S.wDn : tr, noChangeWickColor: S.wick ? S.wUp : tr },
-        area: { lineSize: 2, lineColor: S.caLine, value: "close", backgroundColor: [{ offset: 0, color: tr }, { offset: 1, color: tr }], point: { show: false } },
+        area: { lineSize: 2, lineColor: col || S.caLine, value: "close", backgroundColor: [{ offset: 0, color: chRgba(col || S.caLine, 0) }, { offset: 1, color: chRgba(col || S.caLine, 0.22) }], point: { show: false } },
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
         tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
@@ -3381,7 +3381,7 @@
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
-  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred")); chFree(true); }
+  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred", chAsset.col)); chFree(true); }
   function chFree(on) { /* no auto-fit of the price axis unless "Auto" is on: the chart can be dragged freely up and down */
     try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setAutoCalcTickFlag(chS.auto || !on); } catch (e) {}
   }
@@ -3427,9 +3427,8 @@
       '<label>' + box("body") + '<span>Body</span>' + col("up") + col("dn") + '</label>' +
       '<label>' + box("border") + '<span>Borders</span>' + col("bUp") + col("bDn") + '</label>' +
       '<label>' + box("wick") + '<span>Wick</span>' + col("wUp") + col("wDn") + '</label>' +
-      '<div class="cs-set-t">CoinAtlas charts (TOTAL200, BTC.D, USDT.D, WALCL)</div>' +
-      '<label><i></i><span>View</span><select data-cs="caView"><option value="candles"' + (S.caView === "candles" ? " selected" : "") + '>Candles</option><option value="line"' + (S.caView === "line" ? " selected" : "") + '>Line</option></select></label>' +
-      '<label><i></i><span>Line colour</span>' + col("caLine") + '</label>' +
+      '<div class="cs-set-t">Graphs (CoinAtlas and Economy: always a line, CoinAtlas in the colours of the site)</div>' +
+      '<label><i></i><span>Line colour (Economy)</span>' + col("caLine") + '</label>' +
       '<div class="cs-set-t">Chart basic styles</div>' +
       '<label><i></i><span>Background</span>' + col("bg") + '</label>' +
       '<label>' + box("gridV") + '<span>Vertical grid lines</span>' + col("gridVc") + '</label>' +
@@ -3507,7 +3506,7 @@
       left = dd ? dd + "d " + p2(Math.floor(s % 86400 / 3600)) + "h" : (s >= 3600 ? p2(Math.floor(s / 3600)) + ":" : "") + p2(Math.floor(s % 3600 / 60)) + ":" + p2(s % 60);
     }
     chBadge.innerHTML = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : '');
-    chBadge.style.background = line && chS.caView === "line" ? chS.caLine : x.close >= x.open ? chS.up : chS.dn;
+    chBadge.style.background = line ? chAsset.col || chS.caLine : x.close >= x.open ? chS.up : chS.dn;
     /* the badge sits inside the price axis, between its scale and the crosshair layer, so the crosshair's price label stays on top where they overlap */
     var pane = chEl.chart.querySelector(":scope > div > div"), yc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0];
     if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); chBadge.style.left = "0px"; chBadge.style.width = "100%"; }
@@ -3873,7 +3872,7 @@
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
   function chFindAsset(id) { return chAssetById(id); }
-  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
+  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line, a.col); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
     chMinis = chMinis.filter(function (m) { return chFindAsset(m.id); });
@@ -3927,7 +3926,7 @@
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
-    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(line));
+    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chS.bg; chChart.setStyles(chStyles(line, a.col));
     chChart.setLoadDataCallback(function (p) {
       if (p.type !== "forward" || line || !p.data) return p.callback([], false);
       var first = p.data;
