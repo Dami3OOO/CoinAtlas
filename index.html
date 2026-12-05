@@ -3232,7 +3232,8 @@
     { g: "Economy", id: "NASDAQ100", sub: "Stock Markets", name: "Nasdaq 100", d: "The Nasdaq 100 index, daily closes (FRED, NASDAQ100). The index itself, not the NQ1! futures contract.", src: "fred", series: "NASDAQ100", scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "SP500", sub: "Stock Markets", name: "S&P 500", d: "The S&P 500 index, daily closes of the last ten years (FRED, SP500).", src: "fred", series: "SP500", scale: 1, unit: null, tf: ["1D"] },
     { g: "Economy", id: "US10Y", sub: "Bonds & Yields", name: "US 10 Year Yield", d: "The yield of 10 year US government bonds, in %, daily (FRED, DGS10).", src: "fred", series: "DGS10", scale: 1, unit: "%", tf: ["1D"] },
-    { g: "Economy", id: "FEDFUNDS", sub: "Fed & Money", name: "Fed Interest Rate", d: "The US interest rate the Fed sets (Fed Funds Rate): what banks pay each other overnight, in %, daily (FRED, DFF).", src: "fred", series: "DFF", scale: 1, unit: "%", tf: ["1D"] },
+    { g: "Economy", id: "FEDFUNDS", sub: "Fed & Money", name: "Fed Interest Rate", d: "The target range of the Fed Funds Rate that the Fed sets, e.g. 3.75–4.00%, at the end of every month (FRED, DFEDTARL and DFEDTARU; before Dec 2008 one target, DFEDTAR). The line is the upper end of the range.", src: "fred", series: "FEDRANGE", range: true, scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "EFFR", sub: "Fed & Money", name: "Effective Fed Funds Rate", d: "What banks really paid each other overnight, inside the Fed's target range, in %, daily (FRED, DFF).", src: "fred", series: "DFF", scale: 1, unit: "%", tf: ["1D"] },
     { g: "Economy", id: "CPI", sub: "Inflation", name: "Inflation (CPI)", d: "US consumer prices against the same month a year before, in %, monthly (FRED, CPIAUCSL, turned into the yearly change by CoinAtlas).", src: "fred", series: "CPIYOY", scale: 1, unit: "%", tf: ["1M"] },
     { g: "Economy", id: "UNRATE", sub: "Jobs", name: "Unemployment Rate", d: "The US unemployment rate, in %, monthly (FRED, UNRATE).", src: "fred", series: "UNRATE", scale: 1, unit: "%", tf: ["1M"] },
     { g: "Economy", id: "M2", sub: "Fed & Money", name: "US Money Supply (M2)", d: "The amount of US dollars in cash, accounts and savings, monthly (FRED, M2SL, billions turned into dollars).", src: "fred", series: "M2SL", scale: 1000000000.0, unit: "$", tf: ["1M"] },
@@ -3314,10 +3315,10 @@
     if (a.src === "fiat") return chFiat(a, tf, end);
     if (end) return Promise.resolve([]);
     if (a.src === "snap") return repoJson("data/dominance.json").then(function (j) { return chAgg(chSteps(Object.keys(j || {}).sort().map(function (k) { var v = a.f ? a.f(j[k]) : j[k][a.k]; return v == null ? null : { timestamp: Date.parse(k + "T00:00:00Z"), open: v * a.scale, high: v * a.scale, low: v * a.scale, close: v * a.scale, volume: 0 }; }).filter(Boolean)), tf, a); });
-    return repoJson(a.series === "WALCL" ? "data/fred-walcl.json" : "data/fred/" + a.series + ".json").catch(function () { return null; }).then(function (j) { /* missing until the first weekly import */ return chAgg(chSteps(((j && j.days) || []).map(function (r) { var v = r[1] * a.scale; return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: v, high: v, low: v, close: v, volume: 0 }; })), tf, a); });
+    return repoJson(a.series === "WALCL" ? "data/fred-walcl.json" : "data/fred/" + a.series + ".json").catch(function () { return null; }).then(function (j) { /* missing until the first weekly import */ return chAgg(chSteps(((j && j.days) || []).map(function (r) { var v = (r.length > 2 ? r[2] : r[1]) * a.scale; return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: v, high: v, low: v, close: v, volume: 0, lo: r.length > 2 ? r[1] * a.scale : undefined }; })), /* [date, lower, upper]: a range, drawn at its upper end */ tf, a); });
   }
   function chSteps(l) { /* one value per day or week into candles: each one opens at the value before it and closes at its own */
-    return l.map(function (x, i) { var o = i ? l[i - 1].close : x.close; return { timestamp: x.timestamp, open: o, high: Math.max(o, x.close), low: Math.min(o, x.close), close: x.close, volume: 0 }; });
+    return l.map(function (x, i) { var o = i ? l[i - 1].close : x.close; return { timestamp: x.timestamp, open: o, high: Math.max(o, x.close), low: Math.min(o, x.close), close: x.close, volume: 0, lo: x.lo }; });
   }
   /* CoinAtlas Currency Pairs: BTCUSD from Bitstamp (Binance BTC/USDT if it does not answer), since 2018.
      BTCEUR and BTCCHF are calculated here: every candle times the ECB rate of its day, the last known one on weekends and holidays. Weeks and months are built from the converted days. */
@@ -3390,6 +3391,7 @@
     var u = arguments.length > 1 ? arguments[1] : chAsset && chAsset.unit; if (!u || v == null || !isFinite(v)) return null; if (u === "%") return v.toFixed(2) + "%";
     var a = Math.abs(v); return a >= 1e12 ? (v / 1e12).toFixed(3) + "T" : a >= 1e9 ? (v / 1e9).toFixed(2) + "B" : a >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.round(v).toLocaleString("en-US");
   }
+  function chRange(x) { return x.lo === x.close ? x.close.toFixed(2) + "%" : x.lo.toFixed(2) + " – " + x.close.toFixed(2) + "%"; } /* the Fed's target range, e.g. 3.75 – 4.00% */
   function chPrec(v) { return v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 7; }
   var CH_SKEY = "coinatlas-chart-style", CH_DEF = { bg: "#FFE0B2", gridV: false, gridH: false, gridVc: "#d9c3a0", gridHc: "#d9c3a0", cross: "#000000", crossStyle: "dashed",
     body: true, up: "#43b147", dn: "#F23645", border: true, bUp: "#000000", bDn: "#000000", wick: true, wUp: "#000000", wDn: "#000000",
@@ -3409,7 +3411,7 @@
           upWickColor: S.wick ? S.wUp : tr, downWickColor: S.wick ? S.wDn : tr, noChangeWickColor: S.wick ? S.wUp : tr },
         area: { lineSize: 2, lineColor: col || S.caLine, value: "close", backgroundColor: [{ offset: 0, color: chRgba(col || S.caLine, 0) }, { offset: 1, color: chRgba(col || S.caLine, 0.22) }], point: { show: false } },
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
-        tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
+        tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
       xAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } },
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
@@ -3533,7 +3535,7 @@
     if (!x || !ax || !mn) { chBadge.hidden = true; return; }
     var y = chChart.convertToPixel({ value: x.close }, { paneId: "candle_pane" }).y;
     if (!(y >= 0 && y <= mn.height)) { chBadge.hidden = true; return; }
-    var line = chAsset.src === "snap" || chAsset.src === "fred", txt = chVal(x.close) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow }), left = "";
+    var line = chAsset.src === "snap" || chAsset.src === "fred", txt = (x.lo != null ? chRange(x) : null) || chVal(x.close) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow }), left = "";
     if (!line) {
       var now = Date.now(), end;
       if (CH_MS[chTf]) end = x.timestamp + CH_MS[chTf]; else { var d = new Date(x.timestamp); end = chTf === "1W" ? x.timestamp + 6048e5 : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); }

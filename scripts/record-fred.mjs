@@ -17,7 +17,7 @@ console.log("WALCL:", days.length, "weeks, last", days[days.length - 1][0]);
 // and NETLIQ (WALCL minus WTREGEN minus RRPONTSYD, millions of US dollars, on the WALCL weeks).
 import { mkdirSync } from "node:fs";
 const DIR = join(dirname(OUT), "fred"); mkdirSync(DIR, { recursive: true });
-const IDS = ["DTWEXBGS", "NASDAQ100", "NASDAQCOM", "SP500", "DJIA", "VIXCLS", "DGS10", "DGS2", "DGS3MO", "T10Y2Y", "DFF", "MORTGAGE30US", "BAMLH0A0HYM2", "T10YIE",
+const IDS = ["DTWEXBGS", "NASDAQ100", "NASDAQCOM", "SP500", "DJIA", "VIXCLS", "DGS10", "DGS2", "DGS3MO", "T10Y2Y", "DFF", "DFEDTARU", "DFEDTARL", "DFEDTAR", "MORTGAGE30US", "BAMLH0A0HYM2", "T10YIE",
   "CPIAUCSL", "PCEPILFE", "CPILFESL", "PCEPI", "PPIACO", "CES0500000003", "JTSJOL", "CCSA", "A191RL1Q225SBEA", "RSAFS", "INDPRO", "HOUST", "BOPGSTB", "UNRATE", "PAYEMS", "ICSA", "UMCSENT", "M2SL", "WTREGEN", "RRPONTSYD", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DCOILWTICO", "DCOILBRENTEU", "DHHNGSP"];
 const got = { WALCL: days };
 const save = (name, list, what) => writeFileSync(join(DIR, name + ".json"), '{"updated":"' + list[list.length - 1][0] + '","source":"FRED, ' + what + '","days":[\n' + list.map(d => JSON.stringify(d)).join(",\n") + "\n]}\n");
@@ -41,6 +41,13 @@ for (const id of IDS) {
     else save(id, rows, "series " + id);
     console.log(id + ":", rows.length, "rows, last", rows[rows.length - 1][0]);
   } catch (e) { console.log(id + ": skipped,", e.message); } /* one series failing does not stop the others or WALCL */
+}
+if (got.DFEDTARU && got.DFEDTARL) { /* the Fed's target range at the end of every month: [month, lower, upper]; one target before Dec 2008 */
+  const lo = new Map(got.DFEDTARL), m = new Map();
+  (got.DFEDTAR || []).forEach(r => m.set(r[0].slice(0, 7) + "-01", [r[0].slice(0, 7) + "-01", r[1], r[1]]));
+  got.DFEDTARU.forEach(r => { const l = lo.get(r[0]); if (l != null) m.set(r[0].slice(0, 7) + "-01", [r[0].slice(0, 7) + "-01", l, r[1]]); });
+  const fr = [...m.values()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if (fr.length) { save("FEDRANGE", fr, "DFEDTARL and DFEDTARU (DFEDTAR before Dec 2008), end of month, [month, lower, upper] in %"); console.log("FEDRANGE:", fr.length, "months"); }
 }
 if (got.WTREGEN && got.RRPONTSYD) { /* Net Liquidity on every Fed week that has all three */
   const tga = new Map(got.WTREGEN), rrp = got.RRPONTSYD; let k = 0;
