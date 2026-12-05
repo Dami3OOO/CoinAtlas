@@ -563,7 +563,7 @@
   .sqm-top-in { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .sqm-top-in input { width: 56px; height: 26px; font: inherit; font-size: 12px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; text-align: center; }
   .sqm-x { font: inherit; font-size: 14px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; width: 30px; height: 26px; cursor: pointer; } .sqm-x:hover { color: var(--fg); background: var(--hover); }
-  .sqm-ctrl { position: relative; } .sqm-mx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; } .sqm-x.sqm-mxb { width: auto; padding: 0 10px; font-size: 12px; } .sqm-mxb.on { color: #111; background: var(--fg); } .sqm-ctrl .sqm-tfw { margin-left: auto; }
+  .sqm-ctrl { position: relative; } .tx-pk-foot { display: block; } .tx-pk-foot .tx-pk-ok { width: 100%; justify-content: center; } .tx-pk-ok:disabled { opacity: .45; cursor: default; } .tx-pl .tx-pr.on { border-color: var(--fg); background: var(--hover); } .tx-pl .tx-pr.off { opacity: .45; } .sqm-mx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; } .sqm-x.sqm-mxb { width: auto; padding: 0 10px; font-size: 12px; } .sqm-mxb.on { color: #111; background: var(--fg); } .sqm-ctrl .sqm-tfw { margin-left: auto; }
   .sqm-cnt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; font-variant-numeric: tabular-nums; } .sqm-cnt span { color: var(--muted); } .sqm-cnt b { pointer-events: auto; }
   .sqm-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 12px; font-variant-numeric: tabular-nums; } .sqm-front-l { font-weight: 700; }
   .sqm-top { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -8628,7 +8628,7 @@
     if (!m.hidden && m._btn === btn) { m.hidden = true; btn.classList.remove("active"); return; }
     m.innerHTML = '<button type="button" role="menuitem" data-shm="0"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-shm="1"><b>Censored</b><span>' + (model.cenBig === 0 ? "End date and amount per buy hidden" : "Amount and value hidden") + '</span></button>';
     var r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6) + "px"; m.style.left = Math.max(8, r.right - 190) + "px";
-    if (m._btn) m._btn.classList.remove("active"); m._btn = btn; m._model = model; m.hidden = false; btn.classList.add("active");
+    if (m._btn) m._btn.classList.remove("active"); m._btn = btn; m._model = model; m._more = null; m.hidden = false; btn.classList.add("active");
     if (r.bottom + 120 > window.innerHeight) m.style.top = (r.top - m.offsetHeight - 6) + "px";
   }
   function txShareMenuClose() { var m = document.getElementById("tx-share-m"); if (m && !m.hidden) { m.hidden = true; if (m._btn) m._btn.classList.remove("active"); } }
@@ -8683,7 +8683,7 @@
   }
   document.addEventListener("click", function (e) {
     var t = e.target, m = document.getElementById("tx-share-m");
-    var mi = t.closest("#tx-share-m [data-shm]"); if (mi) { txShareOpen(m._model, mi.dataset.shm === "1"); return; }
+    var mi = t.closest("#tx-share-m [data-shm]"); if (mi) { var more = m._more; txShareOpen(m._model, mi.dataset.shm === "1"); if (more && more.length) { txShareMs = txShareMs.concat(more); txShareRender(); } return; }
     if (!t.closest("#tx-share-m") && !t.closest("[data-txa=share],[data-txp=share]")) txShareMenuClose();
     var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(t)) return;
     if (t.closest('[data-tx="shadd"]')) { txShareRender(true); return; }
@@ -9264,17 +9264,23 @@
     var ov = document.getElementById("tx-pk"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-pk"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     var all = txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (t, i) { return [t, i + 1]; }).reverse();
     ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Share a transaction"><div class="pf-sh-head"><b>Share Transaction</b><button class="chart-close-btn" type="button" id="tx-pk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
-      (all.length ? '<div class="pf-sh-note">Pick the transaction to share.</div><div class="tx-pl">' + all.map(function (x) { var t = x[0], w = txWhen(t.t), S = String(t.sym).toUpperCase(), c = txCoin(t.sym);
+      (all.length ? '<div class="pf-sh-note">Pick up to ' + TX_SH_MAX + ' transactions to share.</div><div class="tx-pl">' + all.map(function (x) { var t = x[0], w = txWhen(t.t), S = String(t.sym).toUpperCase(), c = txCoin(t.sym);
         return '<button type="button" class="tx-pr" data-txpk="' + esc(t.id) + '"><span class="tx-pn">#' + x[1] + '</span>' + logoHtml(c) + '<b>' + esc(txTypeName(t.type)) + ' ' + esc(S) + '</b><span>' + (txOut(t.type) ? "−" : "+") + esc(pfAmt(+t.amt || 0)) + ' ' + esc(S) + '</span><span>' + esc(w.d) + (w.h ? ' · ' + esc(w.h) : '') + '</span><span>' + (t.usd != null ? esc(price(+t.usd)) : '') + '</span></button>'; }).join("") + '</div>'
-        : '<div class="pf-sh-note">No transactions yet. Add them in the Portfolio Manager under Transactions.</div>') + '</div>';
-    ov.hidden = false;
+        : '<div class="pf-sh-note">No transactions yet. Add them in the Portfolio Manager under Transactions.</div>') + (all.length ? '<div class="pf-sh-foot tx-pk-foot"><button class="gear pf-sh-dl tx-pk-ok" type="button" id="tx-pk-ok" disabled>Confirm Selection</button></div>' : '') + '</div>';
+    ov.hidden = false; txPkSel = [];
   }
   document.addEventListener("click", function (e) {
     var t = e.target, ov = document.getElementById("tx-pk"); if (!ov || ov.hidden) return;
     if (t === ov || t.closest("#tx-pk-x")) { ov.hidden = true; txShareMenuClose(); return; }
     if (t.closest("#tx-share-m [data-shm]")) { ov.hidden = true; return; }
-    var r = t.closest("[data-txpk]"); if (r) { var q = txList.filter(function (x) { return x.id === r.dataset.txpk; })[0]; if (q) { e.stopPropagation(); txShareMenu(r, txShareModel(q)); } }
+    var r = t.closest("[data-txpk]"); if (r) { e.stopPropagation(); txShareMenuClose(); var id = r.dataset.txpk, k = txPkSel.indexOf(id); /* a click picks or unpicks, up to three */
+      if (k > -1) txPkSel.splice(k, 1); else if (txPkSel.length < TX_SH_MAX) txPkSel.push(id);
+      [].forEach.call(ov.querySelectorAll("[data-txpk]"), function (b) { var n = txPkSel.indexOf(b.dataset.txpk); b.classList.toggle("on", n > -1); b.classList.toggle("off", n < 0 && txPkSel.length >= TX_SH_MAX); });
+      var ok = ov.querySelector("#tx-pk-ok"); ok.disabled = !txPkSel.length; ok.textContent = "Confirm Selection" + (txPkSel.length ? " (" + txPkSel.length + ")" : ""); return; }
+    var okb = t.closest("#tx-pk-ok"); if (okb && txPkSel.length) { e.stopPropagation(); var ms = txPkSel.map(function (id) { return txShareModel(txList.filter(function (x) { return x.id === id; })[0]); });
+      txShareMenu(okb, ms[0]); document.getElementById("tx-share-m")._more = ms.slice(1); }
   }, true);
+  var txPkSel = [];
   /* ---- Export GIF / Export PNG: two buttons, each asks Copy or Download; the old buttons stay hidden and do the work ---- */
   var expCopy = false;
   function expSave(a) { /* a finished GIF: downloaded, or copied when Copy was chosen */
