@@ -1491,7 +1491,7 @@
     "base": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230052FF'/%3E%3Ccircle cx='12' cy='12' r='7' fill='%23fff'/%3E%3Crect x='4' y='10.8' width='9' height='2.4' fill='%230052FF'/%3E%3C/svg%3E",
     "avalanche": "https://assets.coingecko.com/coins/images/12559/large/Avalanche_Circle_RedWhite_Trans.png",
     "tron": "https://assets.coingecko.com/coins/images/1094/large/tron-logo.png",
-    "bitcoin": "https://assets.coingecko.com/coins/images/1/large/bitcoin.png"
+    "bitcoin": "https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/BTC.png"
   };
   
   var NATIVE_MAP = {
@@ -1562,6 +1562,7 @@
 
   function iconChain(c) { /* live logo first, then the PNG the daily snapshot job stored in the repository, then public icon sets */
     var s = encodeURIComponent(c.symbol.toLowerCase()), S = String(c.symbol).toUpperCase(), ch = [];
+    if (S === "BTC") ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/BTC.png"); /* Bitcoin always with its original logo, saved in the repository */
     if (c.image) ch.push(c.image);
     if (/^[A-Z0-9]{1,15}$/.test(S)) ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png");
     if (c.paprika_id) ch.push("https://static.coinpaprika.com/coin/" + encodeURIComponent(c.paprika_id) + "/logo.png");
