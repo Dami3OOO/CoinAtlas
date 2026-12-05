@@ -24,6 +24,7 @@
   label.r b { color: var(--fg); font-weight: 600; }
   .row { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
   input[type=color] { width: 34px; height: 26px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 0; }
+  .num { width: 76px; font: inherit; font-size: 12px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
   .btn { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; background: var(--bg); color: var(--fg); }
   .btn.main { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   main { display: grid; place-items: center; padding: 24px; position: relative; }
@@ -42,7 +43,7 @@
     <div class="grp"><span>Shape</span><div class="seg" data-k="shape"><button data-v="auto" class="on">Auto</button><button data-v="coin">Coin</button><button data-v="square">Square</button><button data-v="logo">Cut-out</button></div><div class="sub" id="det"></div></div>
     <label class="r">Round the corners <b id="vC"></b><input type="range" id="C" min="0" max="100" value="18"></label>
     <div class="grp"><span>Dots</span><div class="seg" data-k="dot"><button data-v="sq" class="on">Squares</button><button data-v="round">Round</button></div></div>
-    <label class="r">Grid <b id="vN"></b><input type="range" id="N" min="16" max="120" value="56"></label>
+    <label class="r">Dots across (resolution) <b id="vN"></b><input type="range" id="N" min="8" max="240" value="56"></label>
     <label class="r">Thickness <b id="vT"></b><input type="range" id="T" min="0" max="60" value="26"></label>
     <label class="r">Turn left / right <b id="vY"></b><input type="range" id="Y" min="-90" max="90" value="32"></label>
     <label class="r">Tip back / forward <b id="vX"></b><input type="range" id="X" min="-90" max="90" value="21"></label>
@@ -51,7 +52,8 @@
     <div class="row"><input type="checkbox" id="auto" checked> <label for="auto">Coin colour from the image</label> <input type="color" id="col" value="#f7931a"></div>
     <div class="row"><input type="checkbox" id="sway" checked> <label for="sway">Gentle sway</label></div>
     <div class="row"><input type="checkbox" id="trans" checked> <label for="trans">Transparent background in PNG</label></div>
-    <div class="grp"><span>Export size</span><div class="seg" data-k="size"><button data-v="512">512</button><button data-v="1024" class="on">1024</button><button data-v="2048">2048</button></div></div>
+    <div class="grp"><span>Export size</span><div class="seg" data-k="size"><button data-v="512">512</button><button data-v="1024" class="on">1024</button><button data-v="2048">2048</button><button data-v="4096">4096</button></div>
+      <div class="row">Custom <input type="number" id="px" min="32" max="8192" step="1" value="1024" class="num"> px</div><div class="sub" id="ppd"></div></div>
     <button class="btn main" id="png">Download PNG</button>
     <button class="btn" id="reset">Back to the resting pose</button>
   </aside>
@@ -134,7 +136,7 @@
 
   /* ---- controls ---- */
   ["N", "T", "Y", "X", "D", "S", "C"].forEach(function (k) { var u = { N: "", T: "%", Y: "°", X: "°", D: "%", S: "%", C: "%" }[k], f = function () { $("v" + k).textContent = $(k).value + u; }; $(k).addEventListener("input", f); f(); });
-  document.querySelectorAll(".seg").forEach(function (sg) { sg.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var k = sg.dataset.k; opt[k] = k === "size" ? +b.dataset.v : b.dataset.v; sg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); }); });
+  document.querySelectorAll(".seg").forEach(function (sg) { sg.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var k = sg.dataset.k; opt[k] = k === "size" ? +b.dataset.v : b.dataset.v; if (k === "size") { $("px").value = opt.size; info(); } sg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); }); });
   $("auto").addEventListener("change", build); $("col").addEventListener("input", function () { $("auto").checked = false; build(); });
   $("reset").addEventListener("click", function () { oy = ox = 0; });
   $("trans").addEventListener("change", function () { $("stage").classList.toggle("check", $("trans").checked); });
@@ -149,6 +151,9 @@
     var k = document.createElement("canvas"); k.width = k.height = opt.size; draw(k.getContext("2d"), opt.size, cur[0], cur[1], $("trans").checked ? null : "#121211");
     var a = document.createElement("a"); a.href = k.toDataURL("image/png"); a.download = "dot-matrix-" + (opt.shape === "auto" ? found : opt.shape) + "-" + opt.size + ".png"; document.body.appendChild(a); a.click(); a.remove();
   });
+  function info() { var n = +$("N").value; $("ppd").textContent = n + " × " + n + " dots, " + (opt.size / n).toFixed(1) + " px each"; }
+  $("px").addEventListener("input", function () { var v = Math.max(32, Math.min(8192, Math.round(+$("px").value || 0))); if (!v) return; opt.size = v; document.querySelectorAll('[data-k="size"] button').forEach(function (x) { x.classList.toggle("on", +x.dataset.v === v); }); info(); });
+  $("N").addEventListener("input", info); info();
   build(); requestAnimationFrame(frame);
 })();
 </script>
