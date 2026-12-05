@@ -679,6 +679,15 @@
   .csn-tt { display: flex; align-items: center; gap: 8px; margin: 2px 0 1px; } .csn-row { justify-content: flex-start; } .csn-rn { flex: 1; min-width: 0; } .csn-rn b, .csn-rn small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .csn-star.on { color: var(--ink2); } .csn-star.on:hover { color: #d9725e; }
   .csn-sub { display: flex; justify-content: center; gap: 4px; margin: -4px 0 12px; } .csn-sub button { font: inherit; font-size: 12px; color: var(--ink2); background: var(--paper2); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 12px; cursor: pointer; } .csn-sub button.on { color: var(--brass); border-color: var(--brass); }
+  .csn-bar { position: relative; display: flex; gap: 8px; max-width: 560px; margin: 0 auto 18px; } .csn-bar .csn-search { flex: 1; max-width: none; margin: 0; }
+  .csn-fbtn { position: relative; flex: none; width: 40px; display: grid; place-items: center; color: var(--ink2); background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; } .csn-fbtn:hover, .csn-fbtn.on { color: var(--brass); border-color: var(--brass); }
+  .csn-fbtn i { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--brass); color: var(--paper); font-style: normal; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; } .csn-fbtn i:empty { display: none; }
+  .csn-fpop { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 240px; padding: 8px 0; background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.5); } .csn-fpop[hidden] { display: none; }
+  .csn-fs { padding: 2px 0 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; } .csn-ft { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); padding: 4px 14px; }
+  .csn-fpop button[data-flt] { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 0; padding: 6px 14px; cursor: pointer; text-align: left; } .csn-fpop button[data-flt]:hover { background: #2b261d; } .csn-fpop button[data-flt].on { color: var(--ink); } .csn-fpop button span { width: 14px; color: var(--brass); }
+  .csn-ff { display: flex; justify-content: flex-end; padding: 4px 10px 0; } .csn-ff button { font: inherit; font-size: 12px; color: var(--ink2); background: transparent; border: 0; cursor: pointer; } .csn-ff button:hover { color: var(--brass); }
+  .csn-cat { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 3px double var(--rule); } .csn-cat span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 19px; letter-spacing: .05em; color: var(--ink); } .csn-cat i { font-style: normal; font-size: 12px; color: var(--ink2); }
+  .csn-res > .csn-cat:first-child { margin-top: 4px; } .csn-cat + .csn-grid { margin-top: 10px; }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
   tr.ago-none td { color: #4b5563 !important; } tr.ago-none img { filter: grayscale(1); opacity: .35; } tr.ago-none td:nth-child(3) { font-size: 11px; white-space: normal; }
   .rt-pyc.ph-btc { background-image: linear-gradient(rgba(59,130,246,.07), rgba(59,130,246,.07)); } .rt-pyc.ph-eth { background-image: linear-gradient(rgba(247,147,26,.07), rgba(247,147,26,.07)); }
@@ -3961,7 +3970,7 @@
   document.getElementById("cs-gear").addEventListener("click", function () { chSettings(chSet.hidden); });
   chEl.asset.addEventListener("click", function () { chPick(chEl.pick.hidden); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chScreen.hidden) { if (!chMenu.hidden) chMenu.hidden = true; else if (!chSet.hidden) chSettings(false); else if (!chEl.pick.hidden && chAsset) chPick(false); else chClose(); } });
-  chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
+  chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search,.csn-bar")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
   chEl.tfs.addEventListener("click", function (e) { var b = e.target.closest("[data-tf]"); if (!b || b.disabled) return; chTf = b.dataset.tf; try { localStorage.setItem(CH_KEY, chTf); } catch (x) {} chShow(); });
   window.addEventListener("resize", function () { if (chChart && !chScreen.hidden) chChart.resize(); });
 
@@ -4387,27 +4396,46 @@
     var B = []; L.forEach(function (x) { var t = x.sub || "Other", b = B.filter(function (y) { return y[0] === t; })[0]; if (!b) B.push(b = [t, [], -1]); b[1].push(x); });
     return B;
   }
+  /* one search over everything, and a filter next to it: which kinds of charts to show, or only the watchlist */
+  var CHN_CATS = [["Crypto", [["spot", "Spot · USD"], ["bperp", "Futures · Binance"], ["perp", "Futures · Bitget"]]], ["Markets", [["stocks", "Stocks"], ["cme", "CME Futures"], ["comm", "Commodities"]]], ["CoinAtlas", [["index", "CoinAtlas"], ["eco", "Economy"]]]];
+  var chnF = { watch: false }; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { chnF[k[0]] = true; }); });
+  try { var f0 = JSON.parse(localStorage.getItem(CHN_SKEY + "-f") || "null"); if (f0) Object.keys(chnF).forEach(function (k) { if (k in f0) chnF[k] = !!f0[k]; }); } catch (e) {}
+  function chnFSave() { try { localStorage.setItem(CHN_SKEY + "-f", JSON.stringify(chnF)); } catch (e) {} }
+  function chnFOff() { var n = 0; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { if (!chnF[k[0]]) n++; }); }); return n; }
+  var CHN_FICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>';
+  function chnFHtml() {
+    var b = function (k, label) { return '<button type="button" data-flt="' + k + '"' + (chnF[k] ? ' class="on"' : '') + '><span>' + (chnF[k] ? "✓" : "") + '</span>' + label + '</button>'; };
+    return '<div class="csn-fs"><div class="csn-ft">Show</div>' + b("watch", "Only my watchlist") + '</div>' + CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
+      '<div class="csn-ff"><button type="button" data-fall="1">Show all</button></div>';
+  }
+  function chnHead() { /* built once, so the search field never moves or loses focus */
+    chEl.pick.innerHTML = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
+      '<div class="csn-bar"><input class="csn-search" type="search" placeholder="Search everything: a coin, a stock, Gold, CPI…  (T)" aria-label="Search">' +
+      '<button type="button" class="csn-fbtn" data-fbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i></i></button><div class="csn-fpop" hidden></div></div><div class="csn-res"></div></div>';
+    chEl.pick.querySelector(".csn-search").value = chnQ;
+  }
   function chnRender() {
     if (chnModeNow !== "new" || !chEl.pick) return;
-    var q = chnQ.trim().toUpperCase(), B = chnBlocks(chnSec, q), n = B.reduce(function (s, b) { return s + b[1].length; }, 0);
-    var head = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
-      '<div class="csn-nav">' + CHN_SECS.map(function (S) { return '<button type="button" data-nsec="' + S[0] + '" class="' + (S[0] === chnSec ? 'on' : '') + (S[0] === "watch" ? ' wl' : '') + '">' + S[1] + (S[0] === "watch" ? ' <i>' + chnWatch.length + '</i>' : '') + '</button>'; }).join("") + '</div>' +
-      (chnSec === "fut" ? '<div class="csn-sub">' + CHN_FUT.map(function (F) { return '<button type="button" data-fex="' + F[0] + '"' + (F[0] === chnFutEx ? ' class="on"' : '') + '>' + F[1] + '</button>'; }).join("") + '</div>' : '') +
-      '<input class="csn-search" type="search" placeholder="Search, e.g. SOL or Gold  (T)" value="' + esc(chnQ) + '" aria-label="Search">';
-    var note = chnSec === "eco" ? '<div class="csn-note">From FRED, the data service of the Federal Reserve Bank of St. Louis, fetched once a day by the snapshot job.</div>'
-      : chnSec === "watch" && !chnWatch.length ? '<div class="csn-note">Your watchlist is empty. Click the + on any tile to add it to a section.</div>'
-      : chnSec === "cme" || chnSec === "comm" || chnSec === "stocks" ? '<div class="csn-note">' + (chnSec === "stocks" ? 'The biggest companies on the US stock exchanges, the crypto stocks and a few ETFs. Daily candles, recorded once a day by the snapshot job.' : chnSec === "comm" ? 'Gold and silver live from Binance. The futures as daily candles, recorded once a day by the snapshot job (front month, continuous).' : 'Daily candles of the front month contracts, recorded once a day by the snapshot job.') + '</div>'
-      : chnSec === "spot" && !(chnListed.bs && chnListed.cb) ? '<div class="csn-note">Checking which coins Bitstamp and Coinbase list in US dollars… until they answer, every coin of the top 200 is shown.</div>'
-      : chnSec === "fut" && !chnListed[chnFutEx] ? '<div class="csn-note">Checking which pairs the exchange lists… until it answers, every coin of the top 200 is shown.</div>' : '';
-    var body = B.map(function (b) {
+    if (!chEl.pick.querySelector(".csn-res")) chnHead();
+    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOff() + (chnF.watch ? 1 : 0), html = "", total = 0;
+    fb.textContent = off ? off : ""; chEl.pick.querySelector(".csn-fbtn").classList.toggle("on", !!off);
+    var pop = chEl.pick.querySelector(".csn-fpop"); if (!pop.hidden) pop.innerHTML = chnFHtml();
+    var blocks = function (B, wl) { return B.map(function (b) {
+      if (!b[1].length && (q || !wl)) return "";
       var tools = b[2] > -1 ? '<span class="csn-gt"><button type="button" data-gren="' + b[2] + '" title="Rename this section">Rename</button>' + (chnGroups.length > 1 ? '<button type="button" data-gdel="' + b[2] + '" title="Delete this section">Delete</button>' : '') + '</span>' : '';
       return (b[0] ? '<div class="csn-gh"><span>' + esc(b[0]) + '</span><i>' + b[1].length + '</i>' + tools + '</div>' : '') + '<div class="csn-grid">' + (b[1].length ? b[1].map(chnTile).join("") : '<div class="csn-empty">Empty</div>') + '</div>';
-    }).join("") + (chnSec === "watch" ? '<button type="button" class="csn-add csn-gnew" data-gnew="1">+ New section</button>' : '');
-    var keepFocus = document.activeElement && document.activeElement.classList.contains("csn-search"), pos = keepFocus ? document.activeElement.selectionStart : 0;
-    chEl.pick.innerHTML = head + note + body + (!n && q ? '<div class="csn-note">Nothing found for "' + esc(chnQ) + '".</div>' : '') + '</div>';
-    if (keepFocus) { var i = chEl.pick.querySelector(".csn-search"); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
+    }).join(""); };
+    if (chnF.watch) {
+      var W = chnBlocks("watch", q); total = W.reduce(function (s, b) { return s + b[1].length; }, 0);
+      html = '<div class="csn-cat"><span>Watchlist</span><i>' + chnWatch.length + '</i></div>' + (chnWatch.length ? '' : '<div class="csn-note">Your watchlist is empty. Click the + on any tile to add it to a section.</div>') + blocks(W, true) + '<button type="button" class="csn-add csn-gnew" data-gnew="1">+ New section</button>';
+    } else CHN_CATS.forEach(function (C) { C[1].forEach(function (k) {
+      if (!chnF[k[0]]) return; var B = chnBlocks(k[0], q), n = B.reduce(function (s, b) { return s + b[1].length; }, 0); total += n; if (!n) return;
+      html += '<div class="csn-cat"><span>' + k[1] + '</span><i>' + n + '</i></div>' + blocks(B, false);
+    }); });
+    res.innerHTML = html + (!total ? '<div class="csn-note">' + (q ? 'Nothing found for "' + esc(chnQ) + '"' + (off ? ' with this filter.' : '.') : 'Nothing to show with this filter.') + '</div>' : '');
     chnSide();
   }
+
   function chnNewGroup(addId) { var n = window.prompt("Name of the new watchlist section:", ""); if (!n || !n.trim()) return; chnGroups.push({ n: n.trim().slice(0, 40), ids: addId ? [addId] : [] }); chnGSave(); chnRender(); }
   /* the small menu of the +: one line per section, a click puts the asset in or takes it out */
   var chnMenu = document.createElement("div"); chnMenu.className = "csn-menu"; chnMenu.hidden = true; chScreen.appendChild(chnMenu);
@@ -4422,18 +4450,20 @@
     if (t) { var g = chnGroups[+t.dataset.gtog], i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); else g.ids.push(id); chnGSave(); chnRender(); var b = chEl.pick.querySelector('[data-star="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (b && !b.classList.contains("on")) chnMenuOpen(id, b); else if (b) { b.textContent = "−"; chnMenuOpen(id, b); } else chnMenu.hidden = true; return; }
     if (e.target.closest("[data-gnew]")) { chnMenu.hidden = true; chnNewGroup(id); }
   });
-  document.addEventListener("mousedown", function (e) { if (!chnMenu.hidden && !e.target.closest(".csn-menu,[data-star]")) chnMenu.hidden = true; });
+  document.addEventListener("mousedown", function (e) { if (!chnMenu.hidden && !e.target.closest(".csn-menu,[data-star]")) chnMenu.hidden = true; var pop = chEl.pick.querySelector(".csn-fpop"); if (pop && !pop.hidden && !e.target.closest(".csn-fpop,[data-fbtn]")) pop.hidden = true; });
   chEl.pick.addEventListener("click", function (e) {
     var st = e.target.closest("[data-star]"), sc = e.target.closest("[data-nsec]"), rn = e.target.closest("[data-gren]"), dl = e.target.closest("[data-gdel]");
     if (st) { e.stopPropagation(); if (st.classList.contains("on")) { chnMenu.hidden = true; chnStar(st.dataset.star); return; } if (!chnMenu.hidden && chnMenu.dataset.id === st.dataset.star) chnMenu.hidden = true; else chnMenuOpen(st.dataset.star, st); return; }
-    if (sc) { if (sc.dataset.nsec !== chnSec) chnQ = ""; chnSec = sc.dataset.nsec; chnSave(); chnMenu.hidden = true; chnRender(); chEl.pick.scrollTop = 0; return; }
-    var fx = e.target.closest("[data-fex]"); if (fx) { chnFutEx = fx.dataset.fex; chnSave(); chnRender(); return; }
+    var fbtn = e.target.closest("[data-fbtn]"), flt = e.target.closest("[data-flt]"), pop = chEl.pick.querySelector(".csn-fpop");
+    if (fbtn) { pop.hidden = !pop.hidden; if (!pop.hidden) pop.innerHTML = chnFHtml(); return; }
+    if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); chnRender(); return; }
+    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { chnF[k] = k !== "watch"; }); chnFSave(); chnRender(); return; }
     if (e.target.closest("[data-gnew]")) { chnNewGroup(null); return; }
     if (rn) { var g = chnGroups[+rn.dataset.gren], n = window.prompt("New name of the section:", g.n); if (n && n.trim()) { g.n = n.trim().slice(0, 40); chnGSave(); chnRender(); } return; }
     if (dl) { var g2 = chnGroups[+dl.dataset.gdel]; if (window.confirm('Delete the section "' + g2.n + '"' + (g2.ids.length ? " and its " + g2.ids.length + " assets" : "") + "?")) { chnGroups.splice(+dl.dataset.gdel, 1); chnGSave(); chnRender(); } }
   });
   chEl.pick.addEventListener("input", function (e) { if (e.target.classList.contains("csn-search")) { chnQ = e.target.value; chnRender(); } });
-  chEl.pick.addEventListener("keydown", function (e) { var t = e.target.closest(".csn-tile"); if (t && (e.key === "Enter" || e.key === " ") && e.target === t) { e.preventDefault(); t.click(); } });
+  chEl.pick.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.classList.contains("csn-search")) { var f = chEl.pick.querySelector(".csn-res .csn-tile"); if (f) { e.preventDefault(); f.click(); } return; } var t = e.target.closest(".csn-tile"); if (t && (e.key === "Enter" || e.key === " ") && e.target === t) { e.preventDefault(); t.click(); } });
   function chnStar(id) { chnGroups.forEach(function (g) { var i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); }); chnGSave(); chnRender(); chnSide(); } /* takes an asset out of every section */
   /* the watchlist on the right, by section: last price and change of the day, a click swaps the asset and keeps the date on screen */
   var chnSideEl = document.getElementById("cs-side"), chnPx = {}, chnPxAt = 0;
@@ -4458,7 +4488,7 @@
   chnSideEl.addEventListener("click", function (e) {
     var u = e.target.closest("[data-unstar]"), r = e.target.closest("[data-wl]");
     if (u) { chnStar(u.dataset.unstar); return; }
-    if (e.target.closest("[data-addwl]")) { if (chnSec === "watch") chnSec = "bperp"; chnRender(); chPick(true); return; }
+    if (e.target.closest("[data-addwl]")) { chnF.watch = false; chnFSave(); chnRender(); chPick(true); var si = chEl.pick.querySelector(".csn-search"); if (si) si.focus(); return; }
     if (r) { var x = chAssetById(r.dataset.wl); if (!x) return; chAsset = x; chPick(false); chShow(); }
   });
   document.getElementById("cs-wl").addEventListener("click", function () { chnSideOn = !chnSideOn; chnSave(); chnSide(); setTimeout(function () { if (chChart) chChart.resize(); }, 0); });
@@ -4482,7 +4512,7 @@
     chnModeNow = m === "legacy" ? "legacy" : "new"; chnSave();
     chScreen.classList.toggle("atlas", chnModeNow === "new");
     Array.prototype.forEach.call(document.querySelectorAll("#cs-mode button"), function (b) { b.classList.toggle("on", b.dataset.mode === chnModeNow); });
-    if (chnModeNow === "legacy") { chEl.pick.innerHTML = chLegacyPick; chnSide(); } else chnRender();
+    if (chnModeNow === "legacy") { chEl.pick.innerHTML = chLegacyPick; chnSide(); } else { chEl.pick.innerHTML = ""; chnRender(); }
     setTimeout(function () { if (chChart) chChart.resize(); }, 0);
   }
   document.getElementById("cs-mode").addEventListener("click", function (e) { var b = e.target.closest("[data-mode]"); if (!b) return; chnMode(b.dataset.mode); if (!chAsset) chPick(true); });
