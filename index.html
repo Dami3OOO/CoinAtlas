@@ -563,7 +563,7 @@
   .sqm-top-in { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .sqm-top-in input { width: 56px; height: 26px; font: inherit; font-size: 12px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; text-align: center; }
   .sqm-x { font: inherit; font-size: 14px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; width: 30px; height: 26px; cursor: pointer; } .sqm-x:hover { color: var(--fg); background: var(--hover); }
-  .sqm-ctrl { position: relative; } .sqm-ctrl .sqm-tfw { margin-left: auto; }
+  .sqm-ctrl { position: relative; } .sqm-mx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; } .sqm-x.sqm-mxb { width: auto; padding: 0 10px; font-size: 12px; } .sqm-mxb.on { color: #111; background: var(--fg); } .sqm-ctrl .sqm-tfw { margin-left: auto; }
   .sqm-cnt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; font-variant-numeric: tabular-nums; } .sqm-cnt span { color: var(--muted); } .sqm-cnt b { pointer-events: auto; }
   .sqm-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 12px; font-variant-numeric: tabular-nums; } .sqm-front-l { font-weight: 700; }
   .sqm-top { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -6040,8 +6040,31 @@
     return '<b style="color:var(--up)">' + up + '</b><span>/</span><b style="color:var(--down)">' + dn + '</b><span>/</span><b style="color:var(--stable-blue)" title="Stablecoins, left out of the squares">' + d.stable + '</b>';
   }
   function sqTfLabel() { var t = SQ_TF.filter(function (t) { return t[0] === sqS.tf; })[0]; return t ? t[1] : "Today"; }
+  var sqMx = false; /* test: the squares drawn as a dot matrix over the map */
+  function sqMxRun() {
+    var m = sqView && sqView.map; if (!m) return; var cv = m.querySelector(".sqm-mx");
+    if (!sqMx) { if (cv) cv.remove(); return; }
+    if (!cv) { cv = document.createElement("canvas"); cv.className = "sqm-mx"; m.appendChild(cv); }
+    (function loop() { if (!sqMx || !cv.isConnected) return;
+      var dpr = window.devicePixelRatio || 1, W = m.clientWidth, H = m.clientHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#121211"; g.fillRect(0, 0, W, H);
+      var P = 6, R = 2.1, mb = m.getBoundingClientRect(), gl = sqView.gl.getBoundingClientRect(), rl = sqView.rl.getBoundingClientRect();
+      [].forEach.call(m.querySelectorAll(".sqm-sq"), function (el) {
+        var b = el.getBoundingClientRect(), side = el.closest(".sqm-gl") ? gl : el.closest(".sqm-rl") ? rl : mb; /* clipped to its window like the real squares */
+        var x0 = Math.max(b.left, side.left) - mb.left, x1 = Math.min(b.right, side.right) - mb.left, y0 = b.top - mb.top, y1 = b.bottom - mb.top; if (x1 - x0 < 2 || y1 - y0 < 2) return;
+        g.fillStyle = el.style.background || "#555";
+        for (var y = Math.ceil(y0 / P) * P + P / 2; y < y1; y += P) for (var x = Math.ceil(x0 / P) * P + P / 2; x < x1; x += P) { g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill(); }
+        var sym = String((coins[+el.dataset.i] || {}).symbol || "").toUpperCase(), cols = Math.floor((x1 - x0) / P), rows = Math.floor((y1 - y0) / P), n = sym.length;
+        if (n && cols >= n * 6 + 1 && rows >= 9) { /* the ticker in white dots, 5x7 font on the same grid */
+          var gx = Math.ceil(x0 / P) + Math.floor((cols - (n * 6 - 1)) / 2), gy = Math.ceil(y0 / P) + Math.floor((rows - 7) / 2); g.fillStyle = "#f4efe8";
+          sym.split("").forEach(function (ch, k) { var f = TX_FONT[ch]; if (!f) return; for (var i = 0; i < 35; i++) if (f[i] === "1") { g.beginPath(); g.arc((gx + k * 6 + i % 5) * P + P / 2, (gy + Math.floor(i / 5)) * P + P / 2, R, 0, 6.2832); g.fill(); } });
+        }
+      });
+      requestAnimationFrame(loop); })();
+  }
   function sqCtrlHtml() { /* Top [1-200] on the left, the same timeframe picker as the Locked Hovercharts on the right */
     return '<div class="sqm-ctrl"><label class="sqm-top-in">Top <input type="number" min="1" max="200" step="1" inputmode="numeric" data-sqtop="1" value="' + sqS.top + '" aria-label="How many coins of the list"></label>' +
+      '<button type="button" class="sqm-x sqm-mxb' + (sqMx ? ' on' : '') + '" data-sqmx="1" title="Test: the squares as a dot matrix">Matrix</button>' +
       (sqSplit != null ? '<button type="button" class="sqm-x sqm-auto" data-sqauto="1" title="Put the Sentiment Front back where the market puts it">Auto</button>' : '') +
       '<span class="sqm-cnt"></span><div class="fg-yr-wrap tf-row sqm-tfw"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + sqTfLabel() + ' ▾</button><div class="fg-tf-menu sqm-tfm"><div class="fg-tf-col">' +
       SQ_TF.map(function (t) { return '<button type="button" data-sqtf="' + t[0] + '"' + (sqS.tf === t[0] ? ' class="active"' : '') + '>' + t[1] + '</button>'; }).join("") + '</div></div></div></div></div>';
@@ -6107,7 +6130,7 @@
     if (sqS.tf === "4h") sqLoad4h(); else if (sqS.tf !== "today") sqLoadPap();
     else { coins.slice(0, sqS.top).forEach(function (c) { if (dayOpenCache[c.symbol] === undefined && !c.__pendingMidnight) { c.__pendingMidnight = true; midnightQueue.push(c); } }); processMidnightQueue(); }
     var d = sqItems(); if (d.pend.length && !sqTickT) sqTickT = setTimeout(sqTick, 220);
-    sqPaint(d);
+    sqPaint(d); if (sqMx && sqView && !sqView.map.querySelector(".sqm-mx")) sqMxRun();
   }
   function sqTick() { /* a handful of squares come in or jump to the new timeframe, the strongest movers first */
     sqTickT = null; if (!sqVisible) return;
@@ -6156,6 +6179,7 @@
   }
   sqBox.addEventListener("click", function (e) {
     if (e.target.closest("[data-sqdl]")) { sqPng(); return; }
+    if (e.target.closest("[data-sqmx]")) { sqMx = !sqMx; e.target.closest("[data-sqmx]").classList.toggle("on", sqMx); sqMxRun(); return; }
     var t = e.target.closest("[data-sqtf],[data-sqauto]");
     if (t) { if (t.dataset.sqtf) { if (sqS.tf !== t.dataset.sqtf) sqSwitchAt = Date.now(); sqS.tf = t.dataset.sqtf; sqSplit = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } else sqSplit = null; sqSave(); sqDraw(); return; }
     var sq = e.target.closest(".sqm-sq"), c = sq && coins[+sq.dataset.i]; if (c) sqFind(c);
