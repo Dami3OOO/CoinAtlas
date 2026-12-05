@@ -400,7 +400,7 @@
   .tx-hint { margin-top: 12px; font-size: 11px; color: #6b655e; text-align: center; }
   .pf-share { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 600; }
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
-  .pf-share-m.tx-share-m { position: fixed; z-index: 9003; } .tx-shbox { width: min(480px, 100%); } .tx-shimg { display: block; padding: 10px 0; overflow: auto; } .tx-shimg .tx-card { width: min(400px, 100%); margin: 0 auto; }
+  .pf-share-m.tx-share-m { position: fixed; z-index: 9003; } .tx-shbox { width: min(480px, 100%); } .tx-shimg { display: block; padding: 10px; overflow: auto; } .tx-cards { display: flex; gap: 16px; justify-content: center; align-items: flex-start; } .tx-shimg .tx-card { width: min(400px, 100%); flex: 0 0 auto; } .pf-sh-box.tx-shmany { width: min(1340px, 100%); } .tx-shmany .tx-cards { justify-content: flex-start; width: max-content; margin: 0 auto; } .pf-sh-foot.tx-shft { justify-content: space-between; } .tx-shr { display: flex; gap: 8px; } .tx-shadd { max-width: 60%; }
   .pf-co-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .pf-co-c { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; } .pf-co-c img.logo { width: 16px; height: 16px; margin: 0; } .pf-co-c.on { color: var(--fg); border-color: var(--fg); }
   .pf-share-m { position: absolute; right: 0; top: 34px; width: 190px; padding: 4px; background: var(--pop); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); } .pf-share-m[hidden] { display: none; }
   .pf-share-m button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 10px; background: transparent; border: 0; border-radius: 7px; color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
@@ -8273,7 +8273,7 @@
   var txShareM = null, txShareCen = false;
   function txShareModel(t) {
     var c = txCoin(t.sym), w = txWhen(t.t), out = txOut(t.type), S = String(t.sym).toUpperCase();
-    return { c: c, big: (out ? "−" : "+") + pfAmt(+t.amt || 0) + " " + S, sub: txTypeName(t.type) + " · " + c.name,
+    return { id: t.id, c: c, big: (out ? "−" : "+") + pfAmt(+t.amt || 0) + " " + S, sub: txTypeName(t.type) + " · " + c.name,
       rows: [["Date", w.d], ["Time of day", w.h], ["Price", t.px ? price5(+t.px) : ""], ["Amount", pfAmt(+t.amt || 0) + " " + S, 1], ["Value", t.usd != null ? price(+t.usd) : "", 1]] };
   }
   function txPlanModel(p) {
@@ -8282,9 +8282,9 @@
       rows: [["Buys", { d: "Daily", w: "Weekly", "2w": "Every 2 Weeks", m: "Monthly" }[p.freq]], ["Started", txWhen(p.t).d], ["Ends", p.until ? txWhen(p.until + "T12:00").d : "Open end", 1], ["Each buy", price(p.usd), 1], ["Buys so far", String(n)]] };
   }
   var TX_CEN = "••••";
-  function txCardHtml() {
-    var m = txShareM, cen = txShareCen, row = function (r) { return r[1] ? '<span>' + esc(r[0]) + '</span><b' + (cen && r[2] ? ' class="cen"' : '') + '>' + esc(cen && r[2] ? TX_CEN : r[1]) + '</b>' : ''; };
-    return '<div class="tx-card"><div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
+  function txCardHtml(m, i, many) {
+    var cen = txShareCen, row = function (r) { return r[1] ? '<span>' + esc(r[0]) + '</span><b' + (cen && r[2] ? ' class="cen"' : '') + '>' + esc(cen && r[2] ? TX_CEN : r[1]) + '</b>' : ''; };
+    return '<div class="tx-card" data-card="' + i + '">' + (many ? '<button class="chart-close-btn" type="button" data-txrm="' + i + '" aria-label="Remove from the image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' : '') + '<div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
       '<div class="tx-big">' + esc(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big) + '<small>' + esc(m.sub) + '</small></div><div class="tx-rows">' + m.rows.map(row).join("") + '</div></div>';
   }
   /* the same flow and look as Share in the Portfolio Manager: a menu first (Uncensored or Censored), then the window with the image, Copy Image and Download PNG */
@@ -8298,23 +8298,37 @@
     if (r.bottom + 120 > window.innerHeight) m.style.top = (r.top - m.offsetHeight - 6) + "px";
   }
   function txShareMenuClose() { var m = document.getElementById("tx-share-m"); if (m && !m.hidden) { m.hidden = true; if (m._btn) m._btn.classList.remove("active"); } }
-  function txShareOpen(model, cen) {
-    txShareMenuClose(); txShareM = model; txShareCen = cen;
+  var txShareMs = [], TX_SH_MAX = 3;
+  function txShareOpen(model, cen) { txShareMenuClose(); txShareMs = [model]; txShareCen = cen; txShareRender(); }
+  function txShareRender(picking) {
+    var model = txShareMs[0]; txShareM = model; var cen = txShareCen;
     var ov = document.getElementById("tx-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-sh"; ov.className = "pf-sh tx-sh"; document.body.appendChild(ov); }
-    var plan = model.cenBig === 0;
-    ov.innerHTML = '<div class="pf-sh-box tx-shbox" role="dialog" aria-label="Share"><div class="pf-sh-head"><b>' + (plan ? "Share Purchasing Plan" : "Share Transaction") + '</b>' +
+    var plan = model.cenBig === 0, many = txShareMs.length > 1, have = {}; txShareMs.forEach(function (m) { have[m.id] = 1; });
+    var others = plan ? [] : txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (t, i) { return [t, i + 1]; }).filter(function (x) { return !have[x[0].id]; });
+    var add = plan || !others.length || txShareMs.length >= TX_SH_MAX ? '<span></span>' : picking
+      ? '<select class="gear tx-shadd" data-tx="shpick"><option value="">Pick a transaction…</option>' + others.map(function (x) { var t = x[0], w = txWhen(t.t); return '<option value="' + esc(t.id) + '">#' + x[1] + ' · ' + esc(w.d) + ' · ' + esc(txTypeName(t.type)) + ' ' + esc(String(t.sym).toUpperCase()) + '</option>'; }).join("") + '</select>'
+      : '<button class="gear" type="button" data-tx="shadd">Add another transaction</button>';
+    ov.innerHTML = '<div class="pf-sh-box tx-shbox' + (many ? ' tx-shmany' : '') + '" role="dialog" aria-label="Share"><div class="pf-sh-head"><b>' + (plan ? "Share Purchasing Plan" : many ? "Share Transactions" : "Share Transaction") + '</b>' +
       '<span class="pf-sh-mode">' + (cen ? "Censored" : "Uncensored") + '</span>' +
       '<button class="chart-close-btn" type="button" data-tx="shclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="pf-sh-note">' + (cen ? (plan ? "Censored: the end date and the amount of each buy are hidden. How often and since when stay." : "Censored: the amount and the value are hidden. Date, time and price stay.") : "Uncensored: shows your amounts and values.") + ' Addresses, hash, wallet and note are never shown.</div>' +
-      '<div class="pf-sh-img tx-shimg">' + txCardHtml() + '</div><div class="pf-sh-foot"><button class="gear" type="button" data-tx="shcp">Copy Image</button><button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button></div></div>';
-    ov.hidden = false; if (txDot) txDot.stop(); txDot = txDotCoin(ov.querySelector(".tx-dots"), model.c);
+      '<div class="pf-sh-img tx-shimg"><div class="tx-cards">' + txShareMs.map(function (m, i) { return txCardHtml(m, i, many); }).join("") + '</div></div><div class="pf-sh-foot tx-shft">' + add + '<span class="tx-shr"><button class="gear" type="button" data-tx="shcp">Copy Image</button><button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button></span></div></div>';
+    ov.hidden = false; if (txDot) txDot.stop();
+    var ds = [].map.call(ov.querySelectorAll(".tx-dots"), function (cv, i) { return txDotCoin(cv, txShareMs[i].c); });
+    txDot = { stop: function () { ds.forEach(function (d) { d.stop(); }); } };
+    var sel = ov.querySelector("select.tx-shadd"); if (sel) { sel.focus(); sel.onchange = function () { var t = txList.filter(function (q) { return q.id === sel.value; })[0]; if (t) { txShareMs.push(txShareModel(t)); txShareRender(); } }; }
   }
   function txLogoImg(col) { var sv = document.getElementById("logo-svg"); if (!sv) return Promise.resolve(null);
     var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="' + col + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv.innerHTML.replace(/var\(--fg\)/g, col).replace(/var\(--bg\)/g, "#121211") + '</svg>';
     return pfImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(src), 2000); }
-  function txShareCanvas() { /* the card as it looks now, the coin as it stands this moment */
-    var card = document.querySelector("#tx-sh .tx-card"), dots = document.querySelector("#tx-sh .tx-dots"); if (!card || !dots) return Promise.resolve(null);
-    var K = 2, W = 400, P = 22, m = txShareM, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
+  function txShareCanvas() { /* every card side by side, each coin as it stands this moment */
+    var dots = document.querySelectorAll("#tx-sh .tx-dots"); if (!dots.length) return Promise.resolve(null);
+    return Promise.all(txShareMs.map(function (m, i) { return txCardCanvas(m, dots[i]); })).then(function (cs) {
+      if (cs.length === 1) return cs[0]; var G = 40, w = cs.reduce(function (s, c) { return s + c.width; }, 0) + G * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; }));
+      var o = document.createElement("canvas"); o.width = w; o.height = h; var g = o.getContext("2d"), x = 0; cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + G; }); return o; });
+  }
+  function txCardCanvas(m, dots) {
+    var K = 2, W = 400, P = 22, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
     var cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K; var g = cv.getContext("2d"); g.scale(K, K);
     var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif", SER = "'Iowan Old Style', Palatino, Georgia, serif";
     return txLogoImg("#e8e2da").then(function (lg) {
@@ -8334,6 +8348,8 @@
     var mi = t.closest("#tx-share-m [data-shm]"); if (mi) { txShareOpen(m._model, mi.dataset.shm === "1"); return; }
     if (!t.closest("#tx-share-m") && !t.closest("[data-txa=share],[data-txp=share]")) txShareMenuClose();
     var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(t)) return;
+    if (t.closest('[data-tx="shadd"]')) { txShareRender(true); return; }
+    var rm = t.closest("[data-txrm]"); if (rm) { txShareMs.splice(+rm.dataset.txrm, 1); txShareRender(); return; }
     var name = "coinatlas-" + String(txShareM.c.symbol).toLowerCase() + (txShareM.cenBig === 0 ? "-plan" : "") + (txShareCen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".png";
     if (t.closest('[data-tx="png"]')) txShareCanvas().then(function (cv) { if (!cv) return; var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = name; document.body.appendChild(a); a.click(); a.remove(); });
     var cp = t.closest('[data-tx="shcp"]');
