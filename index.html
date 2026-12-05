@@ -6448,7 +6448,8 @@
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
       '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases, release notes and the newsletter from GitHub.</div></div>';
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
-    var hit = ch && ch.querySelector(".btc-blk.hit"); if (hit && btcCenter) { btcCenter = false; ch.scrollLeft = hit.offsetLeft - ch.offsetLeft - (ch.clientWidth - hit.offsetWidth) / 2; btcScroll = ch.scrollLeft; }
+    var hit = ch && ch.querySelector(".btc-blk.hit"); if (hit && btcCenter) { btcCenter = false; var to = Math.max(0, Math.min(ch.scrollWidth - ch.clientWidth, hit.offsetLeft - ch.offsetLeft - (ch.clientWidth - hit.offsetWidth) / 2)), from = 0, t0 = performance.now(), me = ch._an = (ch._an || 0) + 1; ch.scrollLeft = from; btcScroll = to; /* the chain slides to the block searched for */
+      (function go(now) { if (ch._an !== me || !ch.isConnected) return; var k = Math.min(1, (now - t0) / 900), ez = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; ch.scrollLeft = from + (to - from) * ez; if (k < 1) requestAnimationFrame(go); })(t0); }
     else if (ch && dv && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = btcScroll != null ? btcScroll : dv.offsetLeft - ch.offsetLeft - ch.clientWidth / 2; /* where you left it after each refresh */
   }
   btcBox.addEventListener("wheel", function (e) { /* over the blocks the wheel moves them sideways, the page stays */
