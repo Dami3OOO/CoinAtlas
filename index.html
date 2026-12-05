@@ -3213,7 +3213,7 @@
   var CH_ASSETS = [
     { g: "Bitget", id: "BTCUSDT.P", name: "Bitcoin Perpetual", d: "Bitcoin against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "BTCUSDT", tf: CH_ALL },
     { g: "Bitget", id: "ETHUSDT.P", name: "Ethereum Perpetual", d: "Ethereum against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "ETHUSDT", tf: CH_ALL },
-    { g: "CoinAtlas", id: "BTCETH", flags: ["btc", "eth"], sub: "Ratios", name: "BTC|ETH Ratio", d: "How many ETH one Bitcoin buys, daily, the same Ratio as the BTC|ETH Ratio tab. Coloured like its Reading: blue where BTC was the overvalued side against the Year Line (the median of the 365 days before), orange where ETH was; deeper the further away. The yellow line is today's Year Line, the pink one the All Time Line.", src: "ratio", tf: ["1D"] },
+    { g: "CoinAtlas", id: "BTCETH", flags: ["btc", "eth"], sub: "Ratios", name: "BTC|ETH Ratio", d: "How many ETH one Bitcoin buys, daily, the same Ratio as the BTC|ETH Ratio tab. Coloured like its Reading: blue where BTC was the overvalued side against its year's Year Line, orange where ETH was; deeper the further away. Like in the Ratio tab, every year has its own Year Line (yellow): the median of that calendar year, this year the last 365 days. The pink line is today's All Time Line.", src: "ratio", tf: ["1D"] },
     { g: "Alts", id: "TRXUSDT.P", name: "Tron Perpetual", d: "Tron against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "TRXUSDT", tf: CH_ALL },
     { g: "Alts", id: "POLUSDT.P", name: "Polygon Perpetual", d: "Polygon (POL) against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "POLUSDT", tf: CH_ALL },
     { g: "Alts", id: "RENDERUSDT.P", name: "Render Perpetual", d: "Render against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "RENDERUSDT", tf: CH_ALL },
@@ -3351,19 +3351,24 @@
   var chRatioOn = false;
   function chRatioInd() {
     if (chRatioInd.done || !window.klinecharts) return; chRatioInd.done = true;
-    klinecharts.registerIndicator({ name: "caRatio", shortName: "", series: "price", figures: [],
-      calc: function (L) { /* every day's distance from the median of the 365 days before it; and the two lines of today */
-        var r = L.map(function (x) { return x.close; }), out = [], win = [], i;
-        for (i = 0; i < r.length; i++) { var m = win.length >= 30 ? median(win) : null; out.push({ c: m ? rtRCol(r[i] / m - 1) : GREY_C }); win.push(r[i]); if (win.length > 365) win.shift(); }
-        if (r.length) { out.yl = median(r.slice(-365)); out.at = rtWMedian({ t: L.map(function (x) { return x.timestamp; }), r: r }); }
-        chRatioInd.lines = out.yl ? [out.yl, out.at] : null; return out; },
+    klinecharts.registerIndicator({ name: "caRatio", shortName: "", series: "price", figures: [{ key: "yl" }, { key: "at" }], /* only so the price scale always takes in both lines; draw below paints everything */
+      calc: function (L) { /* like the Ratio tab: every year has its own Year Line, the median of that calendar year (this year: the last 365 days); each day is coloured by its distance from its year's line */
+        var r = L.map(function (x) { return x.close; }), yr = L.map(function (x) { return new Date(x.timestamp).getUTCFullYear(); }), cy = yr[yr.length - 1], fy = {};
+        yr.forEach(function (y, k) { (fy[y] = fy[y] || []).push(r[k]); });
+        Object.keys(fy).forEach(function (y) { fy[y] = +y === cy ? median(r.slice(-365)) : median(fy[y]); });
+        var out = r.map(function (v, k) { var yl = fy[yr[k]]; return { c: rtRCol(v / yl - 1), yl: yl, y: yr[k] }; });
+        chRatioInd.at = r.length ? rtWMedian({ t: L.map(function (x) { return x.timestamp; }), r: r }) : null; out.forEach(function (o) { o.at = chRatioInd.at; }); return out; },
       draw: function (o) {
         var c = o.ctx, L = o.kLineDataList, R = o.indicator.result, X = o.xAxis, Y = o.yAxis, v = o.visibleRange, b = o.bounding, i;
         if (!R || !R.length) return true; c.save(); c.lineWidth = 2; c.lineJoin = "round";
         for (i = Math.max(1, v.from); i < Math.min(L.length, v.to + 1); i++) { c.strokeStyle = R[i].c; c.beginPath(); c.moveTo(X.convertToPixel(i - 1), Y.convertToPixel(L[i - 1].close)); c.lineTo(X.convertToPixel(i), Y.convertToPixel(L[i].close)); c.stroke(); }
-        (chRatioInd.lines || []).forEach(function (val, k) { var y = Math.round(Y.convertToPixel(val)) + .5, col = k ? "#f472b6" : "#facc15", t = (k ? "All Time Line " : "Year Line ") + val.toFixed(2);
-          c.strokeStyle = col; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(0, y); c.lineTo(b.width, y); c.stroke(); c.setLineDash([]);
-          c.font = "600 11px -apple-system, Segoe UI, sans-serif"; var w = c.measureText(t).width + 10; c.fillStyle = col; c.fillRect(8, y - 9, w, 18); c.fillStyle = "#111"; c.fillText(t, 13, y + 4); });
+        var tag = function (t, col, x, y) { c.font = "600 11px -apple-system, Segoe UI, sans-serif"; var w = c.measureText(t).width + 10; x = Math.max(4, Math.min(x, b.width - w - 4)); c.fillStyle = col; c.fillRect(x, y - 9, w, 18); c.fillStyle = "#111"; c.fillText(t, x + 5, y + 4); };
+        c.strokeStyle = "#facc15"; c.lineWidth = 1.5; c.setLineDash([6, 4]); /* each year's Year Line only over its own year */
+        var s0 = Math.max(0, v.from), e0 = Math.min(L.length, v.to + 1), segs = [];
+        for (i = s0; i < e0; i++) { var g = segs[segs.length - 1]; if (!g || g.y !== R[i].y) segs.push(g = { y: R[i].y, v: R[i].yl, a: i, z: i }); g.z = i; }
+        segs.forEach(function (g) { var y = Math.round(Y.convertToPixel(g.v)) + .5; c.beginPath(); c.moveTo(X.convertToPixel(g.a) - 2, y); c.lineTo(X.convertToPixel(g.z) + 2, y); c.stroke(); });
+        c.setLineDash([]); segs.forEach(function (g) { var x0 = X.convertToPixel(g.a), x1 = X.convertToPixel(g.z); if (x1 - x0 > 90) tag(g.y + " Year Line " + g.v.toFixed(2), "#facc15", x0 + 6, Math.round(Y.convertToPixel(g.v))); });
+        if (chRatioInd.at) { var ya = Math.round(Y.convertToPixel(chRatioInd.at)) + .5; c.strokeStyle = "#f472b6"; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(0, ya); c.lineTo(b.width, ya); c.stroke(); c.setLineDash([]); tag("All Time Line " + chRatioInd.at.toFixed(2), "#f472b6", b.width - 200, ya); }
         c.restore(); return true; } });
   }
   function chRatioSet(a) { /* on for the Ratio, off for every other chart */
