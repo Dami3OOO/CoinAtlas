@@ -686,7 +686,7 @@
   .csn-fpop { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 240px; padding: 8px 0; background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.5); } .csn-fpop[hidden] { display: none; }
   .csn-fs { padding: 2px 0 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; } .csn-ft { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); padding: 4px 14px; }
   .csn-fpop button[data-flt] { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 0; padding: 6px 14px; cursor: pointer; text-align: left; } .csn-fpop button[data-flt]:hover { background: #2b261d; } .csn-fpop button[data-flt].on { color: var(--ink); } .csn-fpop button span { width: 14px; color: var(--brass); }
-  .csn-ff { display: flex; justify-content: flex-end; padding: 4px 10px 0; } .csn-ff button { font: inherit; font-size: 12px; color: var(--ink2); background: transparent; border: 0; cursor: pointer; } .csn-ff button:hover { color: var(--brass); }
+  .csn-ff { display: flex; justify-content: flex-end; padding: 6px 12px 2px; } .csn-fclear { font: inherit; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; } .csn-fclear:hover { color: var(--ink); border-color: var(--brass); } /* the Clear Filters button of the home screen */
   .csn-cat { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 3px double var(--rule); } .csn-cat span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 19px; letter-spacing: .05em; color: var(--ink); } .csn-cat i { font-style: normal; font-size: 12px; color: var(--ink2); }
   .csn-res > .csn-cat:first-child { margin-top: 4px; } .csn-cat + .csn-grid { margin-top: 10px; }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
@@ -4398,15 +4398,17 @@
   }
   /* one search over everything, and a filter next to it: which kinds of charts to show, or only the watchlist */
   var CHN_CATS = [["Crypto", [["spot", "Spot · USD"], ["bperp", "Futures · Binance"], ["perp", "Futures · Bitget"]]], ["Markets", [["stocks", "Stocks"], ["cme", "CME Futures"], ["comm", "Commodities"]]], ["CoinAtlas", [["index", "CoinAtlas"], ["eco", "Economy"]]]];
-  var chnF = { watch: false }; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { chnF[k[0]] = true; }); });
-  try { var f0 = JSON.parse(localStorage.getItem(CHN_SKEY + "-f") || "null"); if (f0) Object.keys(chnF).forEach(function (k) { if (k in f0) chnF[k] = !!f0[k]; }); } catch (e) {}
-  function chnFSave() { try { localStorage.setItem(CHN_SKEY + "-f", JSON.stringify(chnF)); } catch (e) {} }
-  function chnFOff() { var n = 0; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { if (!chnF[k[0]]) n++; }); }); return n; }
+  /* like the filters of the list on the home screen: nothing selected shows everything, a click shows only what is selected */
+  var chnF = { watch: false }; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { chnF[k[0]] = false; }); });
+  try { var f0 = JSON.parse(localStorage.getItem(CHN_SKEY + "-f2") || "null"); if (f0) Object.keys(chnF).forEach(function (k) { if (k in f0) chnF[k] = !!f0[k]; }); } catch (e) {}
+  function chnFSave() { try { localStorage.setItem(CHN_SKEY + "-f2", JSON.stringify(chnF)); } catch (e) {} }
+  function chnFOn() { var n = 0; Object.keys(chnF).forEach(function (k) { if (chnF[k]) n++; }); return n; }
+  function chnFShow(k) { var any = CHN_CATS.some(function (C) { return C[1].some(function (x) { return chnF[x[0]]; }); }); return !any || chnF[k]; }
   var CHN_FICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>';
   function chnFHtml() {
     var b = function (k, label) { return '<button type="button" data-flt="' + k + '"' + (chnF[k] ? ' class="on"' : '') + '><span>' + (chnF[k] ? "✓" : "") + '</span>' + label + '</button>'; };
     return '<div class="csn-fs"><div class="csn-ft">Show</div>' + b("watch", "Only my watchlist") + '</div>' + CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
-      '<div class="csn-ff"><button type="button" data-fall="1">Show all</button></div>';
+      (chnFOn() ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
   }
   function chnHead() { /* built once, so the search field never moves or loses focus */
     chEl.pick.innerHTML = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
@@ -4418,7 +4420,7 @@
   function chnRender() {
     if (chnModeNow !== "new" || !chEl.pick) return;
     if (!chEl.pick.querySelector(".csn-res")) chnHead();
-    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOff() + (chnF.watch ? 1 : 0), html = "", total = 0;
+    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOn(), html = "", total = 0;
     fb.textContent = off ? off : ""; chEl.pick.querySelector(".csn-fbtn").classList.toggle("on", !!off);
     var pop = chEl.pick.querySelector(".csn-fpop"); if (!pop.hidden) pop.innerHTML = chnFHtml();
     var blocks = function (B, wl) { return B.map(function (b) {
@@ -4430,7 +4432,7 @@
       var W = chnBlocks("watch", q); total = W.reduce(function (s, b) { return s + b[1].length; }, 0);
       html = '<div class="csn-cat"><span>Watchlist</span><i>' + chnWatch.length + '</i></div>' + (chnWatch.length ? '' : '<div class="csn-note">Your watchlist is empty. Click the + on any tile to add it to a section.</div>') + blocks(W, true) + '<button type="button" class="csn-add csn-gnew" data-gnew="1">+ New section</button>';
     } else CHN_CATS.forEach(function (C) { C[1].forEach(function (k) {
-      if (!chnF[k[0]]) return; var B = chnBlocks(k[0], q), n = B.reduce(function (s, b) { return s + b[1].length; }, 0); total += n; if (!n) return;
+      if (!chnFShow(k[0])) return; var B = chnBlocks(k[0], q), n = B.reduce(function (s, b) { return s + b[1].length; }, 0); total += n; if (!n) return;
       html += '<div class="csn-cat"><span>' + k[1] + '</span><i>' + n + '</i></div>' + blocks(B, false);
     }); });
     res.innerHTML = html + (!total ? '<div class="csn-note">' + (q ? 'Nothing found for "' + esc(chnQ) + '"' + (off ? ' with this filter.' : '.') : 'Nothing to show with this filter.') + '</div>' : '');
@@ -4459,7 +4461,7 @@
     var fbtn = e.target.closest("[data-fbtn]"), flt = e.target.closest("[data-flt]"), pop = chEl.pick.querySelector(".csn-fpop");
     if (fbtn) { pop.hidden = !pop.hidden; if (!pop.hidden) pop.innerHTML = chnFHtml(); return; }
     if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); chnRender(); return; }
-    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { chnF[k] = k !== "watch"; }); chnFSave(); chnRender(); return; }
+    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { chnF[k] = false; }); chnFSave(); chnRender(); return; }
     if (e.target.closest("[data-gnew]")) { chnNewGroup(null); return; }
     if (rn) { var g = chnGroups[+rn.dataset.gren], n = window.prompt("New name of the section:", g.n); if (n && n.trim()) { g.n = n.trim().slice(0, 40); chnGSave(); chnRender(); } return; }
     if (dl) { var g2 = chnGroups[+dl.dataset.gdel]; if (window.confirm('Delete the section "' + g2.n + '"' + (g2.ids.length ? " and its " + g2.ids.length + " assets" : "") + "?")) { chnGroups.splice(+dl.dataset.gdel, 1); chnGSave(); chnRender(); } }
