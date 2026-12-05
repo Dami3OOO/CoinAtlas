@@ -426,7 +426,7 @@
   .pf-share-m button:hover { background: var(--hover); } .pf-share-m b { font-size: 13px; } .pf-share-m span { font-size: 11px; color: var(--muted); }
   .pf-sh { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); } .pf-sh[hidden] { display: none; }
   .pf-sh-box { width: min(760px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: var(--pop); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); padding: 14px 16px; }
-  .pf-sh-head { position: relative; display: flex; align-items: center; gap: 14px; padding-right: 30px; } .pf-sh-head b { font-size: 15px; } .pf-sh-mode { font-size: 12px; font-weight: 600; color: var(--muted); padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; } .pf-sh-head .chart-close-btn { margin-left: auto; } .pf-share-w[hidden] { display: none; }
+  .pf-sh-head { position: static; display: flex; align-items: center; gap: 14px; padding-right: 30px; } .pf-sh-head b { font-size: 15px; } .pf-sh-mode { font-size: 12px; font-weight: 600; color: var(--muted); padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; } .pf-sh-head .chart-close-btn { position: absolute !important; top: 10px; right: 10px; margin: 0; } .pf-sh-box { position: relative; } .pf-sh-head .sh-back { height: 28px; padding: 0 10px; font-size: 12px; flex: none; } .pf-share-w[hidden] { display: none; }
   .pf-sh-note { font-size: 12px; color: var(--muted); margin: 8px 0 10px; }
   .pf-sh-img { flex: 1; min-height: 160px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); } .pf-sh-img img { display: block; width: 100%; height: auto; }
   .pf-sh-wait { padding: 60px 0; text-align: center; color: var(--muted); font-size: 13px; }
@@ -8791,7 +8791,9 @@
     g.fillStyle = "#171716"; g.beginPath(); g.roundRect ? g.roundRect(cx0, cy, cx1 - cx0, chH + 20, 10) : g.rect(cx0, cy, cx1 - cx0, chH + 20); g.fill();
     if (L.length > 1) {
       var lo = Infinity, hi = -Infinity; L.forEach(function (p) { if (p.v < lo) lo = p.v; if (p.v > hi) hi = p.v; }); var lo0 = lo, hi0 = hi; if (hi === lo) { hi *= 1.01; lo *= 0.99; }
-      var t0 = L[0].t, t1 = L[L.length - 1].t, ix0 = cx0 + 10, ix1 = cx1 - 10, iy0 = cy + 18, iy1 = cy + chH - 4;
+      var t0 = L[0].t, t1 = L[L.length - 1].t, ix0 = cx0 + 10, ix1 = cx1 - (o.axis ? 52 : 10), iy0 = cy + 18, iy1 = cy + chH - 4;
+      if (o.axis) { g.strokeStyle = "#2a2a28"; g.lineWidth = 1; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "left"; /* the values on the right, as in the tab */
+        for (var q = 0; q <= 4; q++) { var vq = lo + (hi - lo) * q / 4, yq = iy1 - q / 4 * (iy1 - iy0); g.beginPath(); g.moveTo(ix0, yq); g.lineTo(ix1, yq); g.stroke(); g.fillText(fmt(vq), ix1 + 6, yq + 3); } }
       var X = function (t) { return ix0 + (t - t0) / (t1 - t0 || 1) * (ix1 - ix0); }, Y = function (v) { return iy1 - (v - lo) / (hi - lo) * (iy1 - iy0); };
       var rgb = col.replace("#", ""), rr = parseInt(rgb.slice(0, 2), 16), gg = parseInt(rgb.slice(2, 4), 16), bb = parseInt(rgb.slice(4, 6), 16), gr = g.createLinearGradient(0, iy0, 0, iy1); gr.addColorStop(0, "rgba(" + rr + "," + gg + "," + bb + ",.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
       g.beginPath(); L.forEach(function (p, i) { if (i) g.lineTo(X(p.t), Y(p.v)); else g.moveTo(X(p.t), Y(p.v)); }); g.lineTo(X(t1), iy1); g.lineTo(X(t0), iy1); g.closePath(); g.fillStyle = gr; g.fill();
@@ -8846,9 +8848,9 @@
   FMT_ON.tk = tkFmt;
   function tkOpen(cfg) { /* cfg: { title, mode, segs: [[key, label]], seg, frame(th, K), name(ext), back: [label, fn] } */
     tkC = cfg; var ov = document.getElementById("tk-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tk-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
-    ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="' + esc(cfg.title) + '"><div class="pf-sh-head"><b>' + esc(cfg.title) + '</b>' + (cfg.mode ? '<span class="pf-sh-mode">' + esc(cfg.mode) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="tk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
+    ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="' + esc(cfg.title) + '"><div class="pf-sh-head">' + (cfg.back ? '<button class="gear sh-back" type="button" id="tk-back">‹ Back</button>' : '') + '<b>' + esc(cfg.title) + '</b>' + (cfg.mode ? '<span class="pf-sh-mode">' + esc(cfg.mode) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="tk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="pf-sh-img" id="tk-img"></div>' + (cfg.segs && cfg.segs.length > 1 ? '<div class="pf-sh-foot as-foot"><div class="as-seg">' + cfg.segs.map(function (r) { return '<button type="button" class="' + (r[0] === cfg.seg ? 'on' : '') + '" data-tks="' + esc(r[0]) + '">' + esc(r[1]) + '</button>'; }).join("") + '</div></div>' : '') +
-      '<div class="pf-sh-foot pf-co-foot">' + (cfg.back ? '<button class="gear" type="button" id="tk-back">' + esc(cfg.back[0]) + '</button>' : '<span></span>') + expBtns('<button class="gear" type="button" id="tk-gif">Export as GIF</button>', '<button class="gear" type="button" id="tk-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button>') + '</div></div>';
+      '<div class="pf-sh-foot pf-co-foot">' +  '<span></span>' + expBtns('<button class="gear" type="button" id="tk-gif">Export as GIF</button>', '<button class="gear" type="button" id="tk-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button>') + '</div></div>';
     ov.hidden = false; var id = ++tkId, pv = ov.querySelector("#tk-img"); tkFmt();
     (asLogo ? Promise.resolve(asLogo) : txLogoImg("#e8e2da")).then(function (lg) { asLogo = lg;
       if (id !== tkId) return; pv.innerHTML = '<canvas class="pf-co-live"></canvas>'; var live = pv.querySelector("canvas"), last = performance.now();
@@ -8875,7 +8877,7 @@
   function t2Opt(y) { /* the card of one year (the latest day of it) */
     var ks = Object.keys(snapDomAll || {}).filter(function (d) { return +(snapDomAll[d] || [])[2] > 0 && (!ttDay || d <= ttDay); }).sort(), k = ks.filter(function (d) { return +d.slice(0, 4) === +y; }).pop() || ks[ks.length - 1];
     if (!k) return null; var P = t200Points(k).map(function (p) { return { t: p[0], v: p[1] }; }), v = +snapDomAll[k][2], v0 = P.length ? P[0].v : null, ch = v0 ? (v / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
-    return { title: "CoinAtlas TOTAL 200", tex: t2Tex(), big: "$" + compact(v).replace(/^\$/, ""), sub: "Market cap of the Top 200 · " + (k === ks[ks.length - 1] ? snapDate(k) : "End of " + y), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: T200_C, fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
+    return { title: "CoinAtlas TOTAL 200", axis: true, tex: t2Tex(), big: "$" + compact(v).replace(/^\$/, ""), sub: "Market cap of the Top 200 · " + (k === ks[ks.length - 1] ? snapDate(k) : "End of " + y), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: T200_C, fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
   }
   function t2Share() {
     return (snapDomAll ? Promise.resolve() : snapLoadDays()).then(function () {
@@ -8889,8 +8891,8 @@
     var ov = document.getElementById("sk-pk"); if (!ov) { ov = document.createElement("div"); ov.id = "sk-pk"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     var head = function (t) { return '<div class="pf-sh-head"><b>' + t + '</b><button class="chart-close-btn" type="button" id="sk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'; };
     var st = sym && stakeData[sym], c = sym && stkCoin(sym);
-    if (st && c) ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking · " + esc(c.name)) + '<div class="pf-sh-note">Pick a provider.</div><div class="tx-pl">' +
-      st.list.filter(function (x) { return x.apy != null; }).map(function (x) { return '<button type="button" class="tx-pr sk-pr" data-skprov="' + esc(x.name) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.kind) + '</span><span>' + esc(stkRateTxt(x)) + '</span></button>'; }).join("") + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="sk-back">‹ All Assets</button><span></span></div></div>';
+    if (st && c) ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking · " + esc(c.name)).replace('<div class="pf-sh-head">', '<div class="pf-sh-head"><button class="gear sh-back" type="button" id="sk-back">‹ Back</button>') + '<div class="pf-sh-note">Pick a provider.</div><div class="tx-pl">' +
+      st.list.filter(function (x) { return x.apy != null; }).map(function (x) { return '<button type="button" class="tx-pr sk-pr" data-skprov="' + esc(x.name) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.kind) + '</span><span>' + esc(stkRateTxt(x)) + '</span></button>'; }).join("") + '</div></div>';
     else { var list = Object.keys(stakeData).filter(function (S) { return stakeData[S] && stakeData[S].list && stakeData[S].list.some(function (x) { return x.apy != null; }); }).map(function (S) { return stkCoin(S); }).filter(Boolean).sort(function (a, b) { return (+b.market_cap || 0) - (+a.market_cap || 0); });
       ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking") + '<div class="pf-sh-note">Pick an asset.</div><div class="as-pick">' +
         (list.length ? assetRowsHtml(list, ["data-sksym", function (c2) { return String(c2.symbol).toUpperCase(); }]) : '<div class="pf-sh-note">No staking data loaded yet.</div>') + '</div></div>'; }
@@ -8958,13 +8960,13 @@
           g.globalAlpha = F && F !== S[2] ? 0.35 : 1;
           var d = document.createElement("canvas"); d.width = d.height = 56 * Math.max(2, Math.ceil(sz * K / 56)); txDrawCoin(d.getContext("2d"), d.width, 56, TX[S[2]], TX_POSE[0] + Math.sin(th + i) * 0.08, TX_POSE[1] + Math.sin(th + i + 1) * 0.05, false, true); g.imageSmoothingQuality = "high"; /* whole cells, then scaled: every size possible */ g.drawImage(d, cx - sz / 2, cy - sz / 2, sz, sz);
           g.textAlign = "center"; g.font = "600 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(S[0], cx, 66 + Math.floor(i / 2) * 150 + 124); g.font = "700 17px " + FF; g.fillStyle = S[1]; g.fillText(v == null ? "–" : v.toFixed(1) + "%", cx, 66 + Math.floor(i / 2) * 150 + 143); g.globalAlpha = 1; });
-        var y0 = wd ? 90 : 66 + 300 + 30, chH = wd ? H - 90 - 70 : 200, ix0 = (wd ? Pd + CW + 40 : Pd) + 30, ix1 = W - Pd, a = Date.UTC(+yr, 0, 1), b = Date.UTC(+yr + 1, 0, 1), vs = [];
-        g.textAlign = "left"; g.font = "700 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText((F ? S4[F - 1][0] + " Dominance · " : "Dominance · ") + yr, ix0 - 30, y0 - 6);
+        var y0 = wd ? 90 : 66 + 300 + 30, chH = wd ? H - 90 - 70 : 200, ix0 = wd ? Pd + CW + 40 : Pd, ix1 = W - Pd - 34, a = Date.UTC(+yr, 0, 1), b = Date.UTC(+yr + 1, 0, 1), vs = [];
+        g.textAlign = "left"; g.font = "700 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText((F ? S4[F - 1][0] + " Dominance · " : "Dominance · ") + yr, ix0, y0 - 6);
         P.forEach(function (p) { for (var q = 1; q < 5; q++) if (p[q] != null && (!F || q === F)) vs.push(p[q]); });
         if (vs.length) { var lo = 0, hi = Math.min(100, Math.max.apply(null, vs) * 1.08); if (F) { var v0 = Math.min.apply(null, vs), v1 = Math.max.apply(null, vs), pd = Math.max(0.2, (v1 - v0) * 0.15); lo = Math.max(0, v0 - pd); hi = Math.min(100, v1 + pd); }
           var X = function (t) { return ix0 + (t - a) / (b - a) * (ix1 - ix0); }, Y = function (v) { return y0 + 10 + chH - (v - lo) / (hi - lo) * chH; };
-          g.strokeStyle = "#2a2a28"; g.lineWidth = 1; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "right";
-          for (var t = 0; t <= 4; t++) { var vv = lo + (hi - lo) * t / 4, yy = Y(vv); g.beginPath(); g.moveTo(ix0, yy); g.lineTo(ix1, yy); g.stroke(); g.fillText(vv.toFixed(hi - lo < 5 ? 1 : 0) + "%", ix0 - 4, yy + 3); }
+          g.strokeStyle = "#2a2a28"; g.lineWidth = 1; g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "left"; /* the values on the right, as in the tab */
+          for (var t = 0; t <= 4; t++) { var vv = lo + (hi - lo) * t / 4, yy = Y(vv); g.beginPath(); g.moveTo(ix0, yy); g.lineTo(ix1, yy); g.stroke(); g.fillText(vv.toFixed(hi - lo < 5 ? 1 : 0) + "%", ix1 + 6, yy + 3); }
           S4.forEach(function (S) { if (F && S[2] !== F) return; g.strokeStyle = S[1]; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath(); var on = false; P.forEach(function (p) { var v = p[S[2]]; if (v == null) { on = false; return; } if (on) g.lineTo(X(p[0]), Y(v)); else { g.moveTo(X(p[0]), Y(v)); on = true; } }); g.stroke(); });
           g.textAlign = "center"; g.fillStyle = "#6b625a"; ["Jan", "Apr", "Jul", "Oct", "Dec"].forEach(function (m, i) { g.fillText(m, ix0 + (ix1 - ix0) * Math.min(i * 0.25, 0.96), y0 + chH + 26); });
         } else { g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText("Nothing recorded in " + yr + " yet.", W / 2, y0 + chH / 2); }
@@ -9034,11 +9036,11 @@
   }
   function asOpen(step) {
     var ov = document.getElementById("as-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "as-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
-    var head = '<div class="pf-sh-head"><b>CoinAtlas Assets</b>' + (step === 2 && asC ? '<span class="pf-sh-mode">' + esc(asC.name) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="as-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>';
+    var head = '<div class="pf-sh-head">' + (step === 2 ? '<button class="gear sh-back" type="button" id="as-back">‹ Back</button>' : '') + '<b>CoinAtlas Assets</b>' + (step === 2 && asC ? '<span class="pf-sh-mode">' + esc(asC.name) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="as-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>';
     var seg = '<div class="as-seg">' + AS_R.map(function (r) { return '<button type="button" class="' + (r[0] === asR ? 'on' : '') + '" data-asr="' + r[0] + '">' + r[1] + '</button>'; }).join("") + '</div>';
     if (step === 2) {
       ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-img" id="as-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>Loading…</div></div>' +
-        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button>' + expBtns('<button class="gear" type="button" id="as-gif">Export as GIF</button>', '<button class="gear" type="button" id="as-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button>') + '</div></div>';
+        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><span></span>' + expBtns('<button class="gear" type="button" id="as-gif">Export as GIF</button>', '<button class="gear" type="button" id="as-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button>') + '</div></div>';
       ov.hidden = false; ov.querySelector(".pf-sh-box").classList.toggle("ex-wide", expWide); asBuild(); return;
     }
     asId++;
