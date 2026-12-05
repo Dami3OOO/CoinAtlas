@@ -15,7 +15,7 @@ for (const [key, sym] of LIST) {
     if (!res || !q || !res.timestamp) throw new Error("no data");
     const rd = v => v == null ? null : +(+v).toPrecision(8), days = [];
     res.timestamp.forEach((t, i) => { if ([q.open[i], q.high[i], q.low[i], q.close[i]].some(v => v == null)) return; const d = new Date((t + off) * 1000).toISOString().slice(0, 10); if (days.length && days[days.length - 1][0] === d) days.pop(); days.push([d, rd(q.open[i]), rd(q.high[i]), rd(q.low[i]), rd(q.close[i]), q.volume[i] || 0]); });
-    if (days.length < 50) throw new Error("too few rows: " + days.length);
+    if (days.length < 5) throw new Error("too few rows: " + days.length);
     writeFileSync(join(DIR, key + ".json"), '{"updated":"' + days[days.length - 1][0] + '","source":"Yahoo Finance, ' + sym + ', daily","days":[\n' + days.map(d => JSON.stringify(d)).join(",\n") + "\n]}\n");
     ok++; console.log(key, sym + ":", days.length, "days, last", days[days.length - 1][0]);
   } catch (e) { console.log(key, sym + ": skipped,", e.message); }

@@ -696,7 +696,7 @@
   #chart-screen.atlas .cs-asset.search { font-family: inherit; font-size: 14px; color: var(--ink); background: var(--paper2); border-color: var(--rule); } #chart-screen.atlas .cs-asset.search:hover { border-color: var(--brass); } #chart-screen.atlas .cs-asset .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); }
   @media (max-width: 900px) { #chart-screen .cs-bar { grid-template-columns: 1fr; } .cs-br { justify-content: flex-start; flex-wrap: wrap; } #chart-screen .cs-asset.search { width: 100%; max-width: none; } }
   .cs-mode[hidden] { display: none !important; }
-  body.no-chart-logos .csn-lg { display: none; } .csn-bd { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 8px/1 system-ui, sans-serif; letter-spacing: -.03em; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg { position: relative; } .csn-fl { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg.pair .csn-fl { position: absolute; width: 15px; height: 15px; } .csn-lg.pair .csn-fl:first-child { left: 0; top: 0; z-index: 1; } .csn-lg.pair .csn-fl:last-child { right: 0; bottom: 0; } .csn-lg.pair .csn-fl:only-child { position: static; } .csn-ca svg { width: 20px; height: 20px; } .csn-lg .logo[src*="image-stock"] { background: #fff; object-fit: contain; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
+  body.no-chart-logos .csn-lg { display: none; } .csn-bd { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 8px/1 system-ui, sans-serif; letter-spacing: -.03em; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg { position: relative; } .csn-fl { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg.pair .csn-fl { position: absolute; width: 15px; height: 15px; } .csn-lg.pair .csn-fl:first-child { left: 0; top: 0; z-index: 1; } .csn-lg.pair .csn-fl:last-child { right: 0; bottom: 0; } .csn-lg.pair .csn-fl:only-child { position: static; } .csn-ca { width: 22px; height: 22px; border-radius: 50%; background: #2a2a28; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-ca { --fg: #fff; --bg: #2a2a28; display: grid !important; place-items: center; } .csn-ca svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .csn-lg .logo[src*="image-stock"] { background: #fff; object-fit: contain; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
   .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
   body.no-chart-logos .cs-side.slim .csn-rn { display: block; } body.no-chart-logos .cs-side.slim .csn-rn small { display: none; }
   .csn-lg .csn-ic { font-size: 7px !important; letter-spacing: -.02em !important; overflow: hidden; }
@@ -3213,7 +3213,7 @@
   var CH_ASSETS = [
     { g: "Bitget", id: "BTCUSDT.P", name: "Bitcoin Perpetual", d: "Bitcoin against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "BTCUSDT", tf: CH_ALL },
     { g: "Bitget", id: "ETHUSDT.P", name: "Ethereum Perpetual", d: "Ethereum against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "ETHUSDT", tf: CH_ALL },
-    { g: "Bitget", id: "BTCETH", sub: "Ratios", name: "Bitcoin vs Ethereum", d: "How many ETH one Bitcoin buys, from Bitget's ETH/BTC market turned around. The same Ratio as the BTC|ETH Ratio tab.", src: "inv", sym: "ETHBTC", tf: CH_ALL },
+    { g: "CoinAtlas", id: "BTCETH", flags: ["btc", "eth"], sub: "Ratios", name: "BTC|ETH Ratio", d: "How many ETH one Bitcoin buys, daily, the same Ratio as the BTC|ETH Ratio tab. Coloured like its Reading: blue where BTC was the overvalued side against the Year Line (the median of the 365 days before), orange where ETH was; deeper the further away. The yellow line is today's Year Line, the pink one the All Time Line.", src: "ratio", tf: ["1D"] },
     { g: "Alts", id: "TRXUSDT.P", name: "Tron Perpetual", d: "Tron against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "TRXUSDT", tf: CH_ALL },
     { g: "Alts", id: "POLUSDT.P", name: "Polygon Perpetual", d: "Polygon (POL) against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "POLUSDT", tf: CH_ALL },
     { g: "Alts", id: "RENDERUSDT.P", name: "Render Perpetual", d: "Render against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "RENDERUSDT", tf: CH_ALL },
@@ -3347,9 +3347,35 @@
     return out;
   }
   function chLoad(a, tf, end) { return chLoadRaw(a, tf, end).then(function (l) { return end ? l.filter(function (x) { return x.timestamp < end; }) : l; }); }
+  /* the BTC|ETH Ratio drawn in the colours of its Reading, with the Year Line and the All Time Line */
+  var chRatioOn = false;
+  function chRatioInd() {
+    if (chRatioInd.done || !window.klinecharts) return; chRatioInd.done = true;
+    klinecharts.registerIndicator({ name: "caRatio", shortName: "", series: "price", figures: [],
+      calc: function (L) { /* every day's distance from the median of the 365 days before it; and the two lines of today */
+        var r = L.map(function (x) { return x.close; }), out = [], win = [], i;
+        for (i = 0; i < r.length; i++) { var m = win.length >= 30 ? median(win) : null; out.push({ c: m ? rtRCol(r[i] / m - 1) : GREY_C }); win.push(r[i]); if (win.length > 365) win.shift(); }
+        if (r.length) { out.yl = median(r.slice(-365)); out.at = rtWMedian({ t: L.map(function (x) { return x.timestamp; }), r: r }); }
+        chRatioInd.lines = out.yl ? [out.yl, out.at] : null; return out; },
+      draw: function (o) {
+        var c = o.ctx, L = o.kLineDataList, R = o.indicator.result, X = o.xAxis, Y = o.yAxis, v = o.visibleRange, b = o.bounding, i;
+        if (!R || !R.length) return true; c.save(); c.lineWidth = 2; c.lineJoin = "round";
+        for (i = Math.max(1, v.from); i < Math.min(L.length, v.to + 1); i++) { c.strokeStyle = R[i].c; c.beginPath(); c.moveTo(X.convertToPixel(i - 1), Y.convertToPixel(L[i - 1].close)); c.lineTo(X.convertToPixel(i), Y.convertToPixel(L[i].close)); c.stroke(); }
+        (chRatioInd.lines || []).forEach(function (val, k) { var y = Math.round(Y.convertToPixel(val)) + .5, col = k ? "#f472b6" : "#facc15", t = (k ? "All Time Line " : "Year Line ") + val.toFixed(2);
+          c.strokeStyle = col; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(0, y); c.lineTo(b.width, y); c.stroke(); c.setLineDash([]);
+          c.font = "600 11px -apple-system, Segoe UI, sans-serif"; var w = c.measureText(t).width + 10; c.fillStyle = col; c.fillRect(8, y - 9, w, 18); c.fillStyle = "#111"; c.fillText(t, 13, y + 4); });
+        c.restore(); return true; } });
+  }
+  function chRatioSet(a) { /* on for the Ratio, off for every other chart */
+    if (!chChart) return; var on = a && a.src === "ratio";
+    if (on) { chRatioInd(); if (!chRatioOn) chChart.createIndicator("caRatio", true, { id: "candle_pane" }); chChart.setStyles({ candle: { area: { lineColor: "rgba(0,0,0,0)", lineSize: 0, backgroundColor: "rgba(0,0,0,0)" } } }); }
+    else if (chRatioOn) chChart.removeIndicator("candle_pane", "caRatio");
+    chRatioOn = on;
+  }
   function chLoadRaw(a, tf, end) { /* resolves to the candles of an asset, the newest last. end: candles before this time, for scrolling back */
     var lim = end ? 200 : 1000, e = end ? "&endTime=" + (end + Math.floor((CH_STEP[tf] || 864e5 * 14) / 2)) : ""; /* Bitget counts endTime against the end of a candle: asking only up to the start left out the candle right before it */
     if (a.src === "perp") return chBitget("https://api.bitget.com/api/v2/mix/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&productType=USDT-FUTURES&granularity=GRAN&limit=" + lim + e, CH_PERP[tf]);
+    if (a.src === "ratio") return rtPrices().then(function (q) { var b = q[0], e = q[1]; return Object.keys(b).map(Number).filter(function (t) { return b[t] > 0 && e[t] > 0; }).sort(function (x, y) { return x - y; }).map(function (t) { var v = b[t] / e[t]; return { timestamp: t, open: v, high: v, low: v, close: v, volume: 0 }; }); });
     if (a.src === "inv") return chBitget("https://api.bitget.com/api/v2/spot/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&granularity=GRAN&limit=" + lim + e, CH_SPOT[tf]).then(function (l) { return l.map(function (x) { return { timestamp: x.timestamp, open: 1 / x.open, high: 1 / x.low, low: 1 / x.high, close: 1 / x.close, volume: x.volume }; }); });
     if (a.src === "binance") return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + a.sym + "&interval=" + CH_BIN[tf] + "&limit=" + lim + e, 12000).then(chRows);
     if (a.src === "bperp") return chBinPerp(a, tf, lim, e);
@@ -3462,7 +3488,7 @@
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
-  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chEff(chAsset).bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred", chAsset)); chFree(true); }
+  function chApply() { chMiniRestyle(); if (!chChart || !chAsset) return; chEl.chart.style.background = chEff(chAsset).bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred" || chAsset.src === "ratio", chAsset)); chRatioSet(chAsset); chFree(true); }
   function chFree(on) { /* no auto-fit of the price axis unless "Auto" is on: the chart can be dragged freely up and down */
     try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setAutoCalcTickFlag(chS.auto || !on); } catch (e) {}
   }
@@ -3580,7 +3606,7 @@
     if (!x || !ax || !mn) { chBadge.hidden = true; return; }
     var y = chChart.convertToPixel({ value: x.close }, { paneId: "candle_pane" }).y;
     if (!(y >= 0 && y <= mn.height)) { chBadge.hidden = true; return; }
-    var line = chAsset.src === "snap" || chAsset.src === "fred", txt = (x.lo != null ? chRange(x) : null) || chVal(x.close) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow }), left = "";
+    var line = chAsset.src === "snap" || chAsset.src === "fred" || chAsset.src === "ratio", txt = (x.lo != null ? chRange(x) : null) || chVal(x.close) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow }), left = "";
     if (!line) {
       var now = Date.now(), end;
       if (CH_MS[chTf]) end = x.timestamp + CH_MS[chTf]; else { var d = new Date(x.timestamp); end = chTf === "1W" ? x.timestamp + 6048e5 : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); }
@@ -3973,7 +3999,7 @@
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
   function chFindAsset(id) { return chAssetById(id); }
-  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred", st = chStyles(line, a); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
+  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred" || a.src === "ratio", st = chStyles(line, a); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
     chMinis = chMinis.filter(function (m) { return chFindAsset(m.id); });
@@ -3982,7 +4008,7 @@
       '<button type="button" data-mopen="' + i + '" title="Open full screen" aria-label="Open full screen">⤢</button><button type="button" data-mdel="' + i + '" title="Remove from the Landing Area" aria-label="Remove">✕</button></div><div class="mini-chart" data-mopen="' + i + '"></div></div>'; }).join("");
     if (!window.klinecharts) return;
     chMinis.forEach(function (m, i) {
-      var a = chFindAsset(m.id), el = chMiniBox.querySelector('.mini-chart[data-mopen="' + i + '"]'), info = chMiniBox.querySelector('[data-mi="' + i + '"]'), line = a.src === "snap" || a.src === "fred";
+      var a = chFindAsset(m.id), el = chMiniBox.querySelector('.mini-chart[data-mopen="' + i + '"]'), info = chMiniBox.querySelector('[data-mi="' + i + '"]'), line = a.src === "snap" || a.src === "fred" || a.src === "ratio";
       el.style.background = chEff(a).bg;
       var c = klinecharts.init(el, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tvm" + (a.unit || "") } } }, { type: "xAxis" }] }), live = { el: el, c: c, a: a };
       chMiniLive.push(live); c.setStyles(chMiniStyles(a)); c.setScrollEnabled(false); c.setZoomEnabled(false); chPatchTime(c, function () { return m.tf; });
@@ -4027,7 +4053,7 @@
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
-    var line = a.src === "snap" || a.src === "fred"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a));
+    var line = a.src === "snap" || a.src === "fred" || a.src === "ratio"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a)); chRatioSet(a);
     chChart.setLoadDataCallback(function (p) {
       if (p.type !== "forward" || line || !p.data) return p.callback([], false);
       var first = p.data;
@@ -4036,7 +4062,7 @@
         if (seq !== chSeq) return; p.callback(l, l.length > 0);
       }, function () { p.callback([], false); });
     });
-    chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); }).then(function (F) {
+    chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); }).then(function (F) {
       var l = F.l;
       if (seq !== chSeq) return;
       if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" || a.src === "mkt" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
@@ -4055,7 +4081,7 @@
         if (n >= 25 || list[0].timestamp <= anchor) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
-      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used || "Spot") + " · US$" : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
+      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used || "Spot") + " · US$" : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
       if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
@@ -4492,7 +4518,7 @@
     GC: ["#D4AF37", "#2a2000"], SI: ["#B8BCC2", "#1b1b1b"], HG: ["#B87333"], PL: ["#8E9AA6"], PA: ["#5F6B73"], CL: ["#1C1C1C"], BZ: ["#3A2F25"], NG: ["#2B6CDF"], RB: ["#D9480F"], HO: ["#8A3B12"],
     ZC: ["#E0B32E", "#2a2000"], ZW: ["#C99A3B", "#2a2000"], KE: ["#B5852F"], ZS: ["#7A9A3A"], ZM: ["#8C7A4A"], ZL: ["#B9A23A", "#2a2000"], ZO: ["#C2B280", "#2a2000"], ZR: ["#E8E2C8", "#2a2000"],
     KC: ["#6F4E37"], CC: ["#4E2A1E"], SB: ["#E9E4DA", "#2a2000"], CT: ["#F2F2F2", "#222"], OJ: ["#F59E0B", "#2a2000"], LBR: ["#9C6B3E"], LE: ["#7B4B2A"], GF: ["#9A6A43"], HE: ["#E08A9B", "#3a0d18"] };
-  function chnFlag(c) { return '<img class="csn-fl" src="' + (c === "btc" ? "data/logos/BTC.png" : "https://flagcdn.com/w40/" + c + ".png") + '" alt="" loading="lazy">'; }
+  function chnFlag(c) { return '<img class="csn-fl" src="' + (c === "btc" || c === "eth" ? "data/logos/" + c.toUpperCase() + ".png" : "https://flagcdn.com/w40/" + c + ".png") + '" alt="" loading="lazy">'; }
   function chnIcon(x) { /* the coin's logo, a stock's logo, a flag, the CoinAtlas logo, or a short sign */
     if (x.coin && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: x.coin, image: x.im }) + '</span>';
     var fl = x.flags || CHN_FLAGS[x.id] || ((x.g === "Economy" || x.id === "DX1!") && ["us"]);
@@ -4651,7 +4677,7 @@
     var t = document.getElementById("logo-charts-toggle"), on = !t || t.getAttribute("aria-checked") === "true";
     chSet.innerHTML = '<div class="cs-set-in"><div class="cs-set-h"><b>Chart list settings</b><button type="button" data-cs-close="1" aria-label="Close">✕</button></div>' +
       '<label><input type="checkbox" data-lst="logo"' + (on ? ' checked' : '') + '><span>Show Asset Logo</span></label>' +
-      '<div class="cs-set-n">The settings of a chart (candles, colours, background) are here once a chart is open.</div></div>';
+      '</div>';
     chSet.hidden = false;
   }
   chSet.addEventListener("change", function (e) { if (e.target.dataset.lst === "logo") { var t = document.getElementById("logo-charts-toggle"); if (t && (t.getAttribute("aria-checked") === "true") !== e.target.checked) t.click(); } });
