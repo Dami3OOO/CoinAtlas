@@ -380,7 +380,7 @@
   .tx-wsel { position: absolute; left: 6px; right: 6px; top: 32px; height: 32px; border-radius: 7px; background: var(--hover); pointer-events: none; }
   .tx-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; } .tx-actions .gear { height: 32px; font-size: 12px; font-weight: 600; } .tx-save { color: var(--bg) !important; background: var(--fg) !important; border-color: var(--fg) !important; }
   #tx-panel:empty { display: none; } #tx-panel { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; } .tx-ph { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .tx-ph b { font-size: 14px; } .tx-ph span { font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
-  .tx-r { border-bottom: 1px solid var(--line); } .tx-rh { display: grid; grid-template-columns: 42px 96px 1fr auto 18px; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: var(--fg); background: none; border: 0; padding: 9px 4px; cursor: pointer; text-align: left; } .tx-rh:hover { background: var(--hover); }
+  .tx-r { border-bottom: 1px solid var(--line); } .tx-rh { display: grid; grid-template-columns: 38px 92px minmax(0, 1fr) minmax(0, 1fr) 30px 22px; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; font-size: 13px; color: var(--fg); padding: 8px 4px; cursor: pointer; } .tx-ru { text-align: center; } .tx-rs { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer; padding: 0; } .tx-rs:hover { color: var(--fg); border-color: var(--line); background: var(--pop); } .tx-rs svg, .tx-da .gear svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .tx-car { display: grid; place-items: center; } .tx-car svg { width: 16px; height: 16px; } .tx-rh:hover { background: var(--hover); }
   .tx-no { font-weight: 700; color: var(--muted); } .tx-rd { color: var(--muted); font-size: 12px; } .tx-ra { display: flex; align-items: center; gap: 7px; min-width: 0; } .tx-ra .logo { width: 20px; height: 20px; margin: 0; } .tx-ra i { font-style: normal; font-size: 11px; color: var(--muted); } .tx-ru { font-weight: 600; } .tx-ru.out { color: var(--down); } .tx-car { color: var(--muted); transition: transform .15s; } .tx-r.open .tx-car { transform: rotate(180deg); }
   .tx-det { padding: 4px 8px 12px 50px; } .tx-dg { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 12.5px; } .tx-dg span { color: var(--muted); } .tx-dg b { font-weight: 600; word-break: break-all; } .tx-dg code { font-size: 11.5px; } .tx-da { display: flex; gap: 6px; margin-top: 10px; } .tx-da .gear { height: 28px; padding: 0 10px; font-size: 11px; display: flex; gap: 5px; align-items: center; } .tx-da .gear svg { width: 13px; height: 13px; }
   .tx-exp { display: flex; gap: 8px; margin-top: 12px; } .tx-exp .gear { height: 30px; font-size: 12px; font-weight: 600; }
@@ -391,6 +391,11 @@
   .tx-logo { width: 22px; height: 22px; fill: none; stroke: #e8e2da; stroke-width: 1.75; --fg: #e8e2da; --bg: #121211; } .tx-dots { display: block; width: 100%; aspect-ratio: 1; cursor: grab; margin: 6px 0; }
   .tx-big { text-align: center; font-size: 24px; font-weight: 700; } .tx-big small { display: block; font-size: 12px; font-weight: 500; color: #9b8f83; margin-top: 3px; }
   .tx-rows { margin-top: 12px; border-top: 1px solid #2a2a28; padding-top: 12px; display: grid; grid-template-columns: 1fr auto; row-gap: 8px; font-size: 13px; } .tx-rows span { color: #9b8f83; } .tx-rows b { font-weight: 600; text-align: right; }
+  .tx-shw { display: grid; gap: 10px; justify-items: center; } .tx-shbar { display: flex; align-items: center; gap: 8px; } .tx-shbar .gear { height: 30px; font-size: 12px; font-weight: 600; } .tx-shbar .chart-close-btn { position: static; }
+  .tx-seg { display: flex; background: var(--pop); border: 1px solid var(--line); border-radius: 8px; padding: 2px; } .tx-seg button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; } .tx-seg button.on { color: var(--bg); background: var(--fg); }
+  .tx-rows b.cen { letter-spacing: .12em; color: #9b8f83; }
+  .tx-cf { z-index: 9002; } .tx-cfb { width: min(420px, 100%); } .tx-cfb p { font-size: 13px; line-height: 1.5; margin: 12px 0; } .tx-cfb .tx-f input { letter-spacing: .08em; } .tx-cfx { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 12px; cursor: pointer; }
+  .tx-del:not(:disabled) { color: #fff !important; background: #dc2626 !important; border-color: #dc2626 !important; } .tx-del:disabled { opacity: .4; cursor: default; }
   .tx-hint { margin-top: 12px; font-size: 11px; color: #6b655e; text-align: center; }
   .pf-share { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 600; }
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
@@ -8055,7 +8060,7 @@
   var txPlanBusy = false;
   function txRunPlans() {
     if (txPlanBusy) return; var jobs = [];
-    txPlans.forEach(function (p) { var have = {}; txList.forEach(function (t) { if (t.plan === p.id) have[t.t] = 1; });
+    txPlans.forEach(function (p) { var have = {}; txList.forEach(function (t) { if (t.plan === p.id) have[t.t] = 1; }); (p.skip || []).forEach(function (k) { have[k] = 1; }); /* buys deleted by hand stay deleted */
       txPlanDates(p).forEach(function (d) { var key = txLocalIso(d); if (!have[key]) jobs.push([p, key]); }); });
     if (!jobs.length) return; txPlanBusy = true; var added = 0;
     (function next(i) {
@@ -8082,30 +8087,61 @@
         row("From", t.from ? '<code>' + esc(t.from) + '</code>' : "") + row("To", t.to ? '<code>' + esc(t.to) + '</code>' : "") + row("Hash", t.hash ? '<code>' + esc(t.hash) + '</code>' : "") +
         row("Fee", t.fee ? pfAmt(+t.fee) + " " + esc(t.fsym || "") : t.fusd ? price(+t.fusd) : "") + row("Note", esc(t.note || "")) + '</div>' +
         '<div class="tx-da"><button class="gear" type="button" data-txa="share">' + PF_SHARE_IC + 'Share</button><button class="gear" type="button" data-txa="edit">Edit</button><button class="gear" type="button" data-txa="del">Delete</button></div></div>';
-      return '<div class="tx-r' + (open ? ' open' : '') + '" data-id="' + esc(t.id) + '"><button type="button" class="tx-rh" data-txa="toggle"><span class="tx-no">#' + no[t.id] + '</span><span class="tx-rd">' + w.d + '</span>' +
-        '<span class="tx-ra">' + logoHtml(c) + '<b>' + esc(String(t.sym).toUpperCase()) + '</b><i>' + esc(txTypeName(t.type)) + '</i></span><span class="tx-ru' + (out ? ' out' : '') + '">' + (t.usd != null ? price(+t.usd) : "–") + '</span><span class="tx-car">▾</span></button>' + det + '</div>'; }).join("");
+      return '<div class="tx-r' + (open ? ' open' : '') + '" data-id="' + esc(t.id) + '"><div class="tx-rh" data-txa="toggle" role="button" tabindex="0" aria-expanded="' + open + '"><span class="tx-no">#' + no[t.id] + '</span><span class="tx-rd">' + w.d + '</span>' +
+        '<span class="tx-ra">' + logoHtml(c) + '<b>' + esc(String(t.sym).toUpperCase()) + '</b><i>' + esc(txTypeName(t.type)) + '</i></span><span class="tx-ru' + (out ? ' out' : '') + '">' + (t.usd != null ? price(+t.usd) : "–") + '</span>' +
+        '<button type="button" class="tx-rs" data-txa="share" title="Share" aria-label="Share">' + PF_SHARE_IC + '</button><span class="tx-car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div>' + det + '</div>'; }).join("");
     var plans = txPlans.map(function (pl) { var n = txList.filter(function (t) { return t.plan === pl.id; }).length;
       return '<div class="tx-plan' + (pl.off ? ' off' : '') + '" data-plan="' + esc(pl.id) + '">' + logoHtml(txCoin(pl.sym)) + '<b>' + price(pl.usd) + ' of ' + esc(pl.sym) + '</b><span>every ' + TXP_F[pl.freq] + ' · ' + n + (n === 1 ? ' buy' : ' buys') + (pl.off ? ' · stopped' : '') + '</span>' +
-        '<span class="tx-pa">' + (pl.off ? '' : '<button type="button" data-txp="stop">Stop</button>') + '<button type="button" data-txp="del">Delete</button></span></div>'; }).join("");
+        '<span class="tx-pa"><button type="button" data-txp="share">Share</button>' + (pl.off ? '' : '<button type="button" data-txp="stop">Stop</button>') + '<button type="button" data-txp="del">Delete</button></span></div>'; }).join("");
     p.innerHTML = '<div class="tx-ph"><b>Transactions</b><span>' + txList.length + '</span></div>' + (plans ? '<div class="tx-plans">' + plans + '</div>' : '') + '<div class="tx-list">' + rows + '</div>' +
       (txList.length ? '<div class="tx-exp"><button class="gear" type="button" data-txa="csv">Export CSV</button><button class="gear" type="button" data-txa="xls">Export Excel</button></div>' : '');
   }
-  var TX_COLS = [["Number", function (t, i) { return i + 1; }], ["Date (UTC)", function (t) { var d = new Date(t.t); return isNaN(d) ? "" : d.toISOString().replace("T", " ").slice(0, 19); }], ["Local date and time", function (t) { return t.t; }], ["Type", function (t) { return txTypeName(t.type) + (t.plan ? " (plan)" : ""); }],
+  var TX_COLS = [["Number", function (t, i) { return i + 1; }], ["Date (UTC)", function (t) { var d = new Date(t.t); return isNaN(d) ? "" : d.toISOString().replace("T", " ").slice(0, 19); }], ["Local date and time", function (t) { return String(t.t || "").replace("T", " "); }], ["Type", function (t) { return txTypeName(t.type) + (t.plan ? " (plan)" : ""); }],
     ["Coin", function (t) { return t.sym; }], ["Amount", function (t) { return t.amt; }], ["Price per coin (USD)", function (t) { return t.px; }], ["Total (USD)", function (t) { return t.usd; }], ["Gave asset", function (t) { return t.psym; }], ["Gave amount", function (t) { return t.pamt; }],
     ["Fee", function (t) { return t.fee; }], ["Fee coin", function (t) { return t.fsym; }], ["Fee (USD)", function (t) { return t.fusd; }], ["Exchange or wallet", function (t) { return t.ex || t.wallet; }], ["From address", function (t) { return t.from; }], ["To address", function (t) { return t.to; }], ["Hash", function (t) { return t.hash; }], ["Note", function (t) { return t.note; }]];
+  function txZip(files) { /* a plain ZIP (stored, no compression): enough for an .xlsx file */
+    var enc = new TextEncoder(), crcT = txZip.t || (txZip.t = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+    var crc = function (d) { var c = -1; for (var i = 0; i < d.length; i++) c = crcT[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+    var parts = [], cen = [], off = 0;
+    var u16 = function (v) { return [v & 255, (v >>> 8) & 255]; }, u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+    files.forEach(function (f) { var nm = enc.encode(f[0]), d = enc.encode(f[1]), c = crc(d);
+      var com = [].concat(u16(20), u16(0x800), u16(0), u16(0), u16(0x21), u32(c), u32(d.length), u32(d.length), u16(nm.length), u16(0));
+      var loc = new Uint8Array([].concat(u32(0x04034b50), com)); parts.push(loc, nm, d);
+      cen.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), com, u16(0), u16(0), u16(0), u32(0), u32(off))), nm); off += loc.length + nm.length + d.length; });
+    var cl = cen.reduce(function (s, x) { return s + x.length; }, 0);
+    return new Blob(parts.concat(cen, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cl), u32(off), u16(0)))]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
   function txExport(kind) {
     var L = txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }), name = "coinatlas-transactions-" + new Date().toISOString().slice(0, 10), blob;
-    if (kind === "csv") { var q = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-      blob = new Blob([TX_COLS.map(function (c) { return c[0]; }).join(",") + "\n" + L.map(function (t, i) { return TX_COLS.map(function (c) { return q(c[1](t, i)); }).join(","); }).join("\n") + "\n"], { type: "text/csv" }); name += ".csv"; }
-    else { var h = function (v) { return esc(v == null ? "" : String(v)); }; /* a table Excel opens directly */
-      blob = new Blob(['<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>' + TX_COLS.map(function (c) { return '<th>' + h(c[0]) + '</th>'; }).join("") + '</tr>' +
-        L.map(function (t, i) { return '<tr>' + TX_COLS.map(function (c) { var v = c[1](t, i); return '<td' + (typeof v === "string" && /^0x|^[13bc]/.test(v) ? ' style="mso-number-format:\'@\'"' : '') + '>' + h(v) + '</td>'; }).join("") + '</tr>'; }).join("") + '</table></body></html>'], { type: "application/vnd.ms-excel" }); name += ".xls"; }
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    var rows = L.map(function (t, i) { return TX_COLS.map(function (c) { return c[1](t, i); }); });
+    if (kind === "csv") { /* Excel reads a CSV with the separators of the computer's language: where the decimal mark is a comma (German), fields are split by ; and numbers written 0,5 */
+      var dc = (1.5).toLocaleString().indexOf(",") >= 0, sep = dc ? ";" : ",";
+      var q = function (v) { if (typeof v === "number" && dc) v = String(v).replace(".", ","); v = v == null ? "" : String(v); return v.indexOf(sep) >= 0 || /["\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      blob = new Blob(["﻿" + [TX_COLS.map(function (c) { return c[0]; })].concat(rows).map(function (r) { return r.map(q).join(sep); }).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }); name += ".csv"; }
+    else { /* a real .xlsx, so Excel opens it without a warning */
+      var x = function (v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+      var col = function (i) { var s = ""; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+      var cell = function (v, r, ci, st) { var ref = col(ci) + r; if (v == null || v === "") return "";
+        if (typeof v === "number" && isFinite(v)) return '<c r="' + ref + '"' + (st ? ' s="1"' : '') + '><v>' + v + '</v></c>';
+        return '<c r="' + ref + '" t="inlineStr"' + (st ? ' s="1"' : '') + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>'; };
+      var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+        TX_COLS.map(function (c, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.max(10, Math.min(48, c[0].length + 4)) + '" customWidth="1"/>'; }).join("") + '</cols><sheetData>' +
+        '<row r="1">' + TX_COLS.map(function (c, i) { return cell(c[0], 1, i, 1); }).join("") + '</row>' +
+        rows.map(function (r, j) { return '<row r="' + (j + 2) + '">' + r.map(function (v, i) { return cell(v, j + 2, i); }).join("") + '</row>'; }).join("") + '</sheetData></worksheet>';
+      blob = txZip([
+        ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+        ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+        ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Transactions" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+        ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+        ["xl/styles.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+        ["xl/worksheets/sheet1.xml", sheet]]);
+      name += ".xlsx"; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
 
   /* ---- the Dot Matrix coin: the coin's own logo, read pixel by pixel, drawn as dots on a turning disc that tilts toward the mouse (or the phone's gyroscope) ---- */
   function txDotCoin(cv, c) {
-    var g = cv.getContext("2d"), TEX = 96, tex = null, base = [160, 160, 160], N = 40, spin = Math.random() * 6, tx = 0, ty = 0, kx = 0, ky = 0, hover = false, last = performance.now(), alive = true;
+    var g = cv.getContext("2d"), TEX = 192, tex = null, base = [160, 160, 160], N = 72, spin = Math.random() * 6, tx = 0, ty = 0, kx = 0, ky = 0, hover = false, last = performance.now(), alive = true;
     var S = String(c.symbol).toUpperCase(), srcs = ["https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png", "data/logos/" + S + ".png"].concat(c.image ? [c.image] : []);
     (function next(i) { if (i >= srcs.length) return; pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1);
       try { var k = document.createElement("canvas"); k.width = k.height = TEX; var x = k.getContext("2d"); x.drawImage(im, 0, 0, TEX, TEX); var d = x.getImageData(0, 0, TEX, TEX).data, r = 0, gg = 0, b = 0, n = 0, j;
@@ -8129,9 +8165,9 @@
     }
     function frame(now) {
       if (!alive || !cv.isConnected) { window.removeEventListener("deviceorientation", gyro); window.removeEventListener("resize", fit); return; }
-      var dt = Math.min(0.05, (now - last) / 1000), W = cv.width; last = now; spin += dt * (hover ? 0.35 : 0.9);
-      kx += ((hover ? ty * 0.55 : 0) - kx) * Math.min(1, dt * 6); ky += ((hover ? tx * 0.7 : 0) - ky) * Math.min(1, dt * 6);
-      var ay = Math.sin(spin) * 0.7 + ky, ax = 0.16 + kx, sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
+      var dt = Math.min(0.05, (now - last) / 1000), W = cv.width; last = now; spin += dt * 0.25; /* slow: a gentle sway, nothing more */
+      kx += ((hover ? ty * 0.16 : 0) - kx) * Math.min(1, dt * 1.6); ky += ((hover ? tx * 0.2 : 0) - ky) * Math.min(1, dt * 1.6);
+      var ay = Math.sin(spin) * 0.13 + ky, ax = 0.08 + Math.sin(spin * 0.7 + 1) * 0.04 + kx, sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
       var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.84, T = 0.1, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
       var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = W / N, rim = base.map(function (v) { return v * 0.5; });
       g.clearRect(0, 0, W, W);
@@ -8164,14 +8200,16 @@
       if (A === "toggle") { txOpenRow = txOpenRow === x.id ? null : x.id; txPanelRender(); return; }
       if (A === "share") { txShare(x); return; }
       if (A === "edit") { txOpen(x.id); return; }
-      if (A === "del" && window.confirm("Delete this transaction?")) { txList = txList.filter(function (q) { return q.id !== x.id; }); txSave(); txPanelRender(); }
+      if (A === "del") txConfirm("Delete Transaction", "Transaction <b>#" + (txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).indexOf(x) + 1) + "</b>, " + esc(txTypeName(x.type)) + " of " + esc(String(x.sym).toUpperCase()) + " on " + txWhen(x.t).d + ", is deleted for good.", "", function () { var P = x.plan && txPlans.filter(function (q) { return q.id === x.plan; })[0]; if (P) { (P.skip = P.skip || []).push(x.t); txPlansSave(); } txList = txList.filter(function (q) { return q.id !== x.id; }); txSave(); txPanelRender(); });
       return; }
     var pp = t.closest("#tx-panel [data-txp]");
     if (pp) { var pid = pp.closest("[data-plan]").dataset.plan, P = txPlans.filter(function (q) { return q.id === pid; })[0]; if (!P) return;
       if (pp.dataset.txp === "stop") { P.off = Date.now(); txPlansSave(); txPanelRender(); return; }
-      if (!window.confirm("Delete this purchasing plan?")) return; var nb = txList.filter(function (q) { return q.plan === pid; }).length;
-      if (nb && window.confirm("Also remove the " + nb + (nb === 1 ? " buy" : " buys") + " it added? Cancel keeps them.")) txList = txList.filter(function (q) { return q.plan !== pid; });
-      txPlans = txPlans.filter(function (q) { return q.id !== pid; }); txPlansSave(); txSave(); txPanelRender(); return; }
+      if (pp.dataset.txp === "share") { txSharePlan(P); return; }
+      var nb = txList.filter(function (q) { return q.plan === pid; }).length;
+      txConfirm("Delete Purchasing Plan", "The plan of " + price(P.usd) + " of " + esc(P.sym) + " every " + TXP_F[P.freq] + " stops and is deleted.", nb ? '<label class="tx-cfx"><input type="checkbox" data-cfx> Also delete the ' + nb + (nb === 1 ? " buy" : " buys") + ' it added</label>' : "", function (all) {
+        if (all) txList = txList.filter(function (q) { return q.plan !== pid; }); txPlans = txPlans.filter(function (q) { return q.id !== pid; }); txPlansSave(); txSave(); txPanelRender(); });
+      return; }
     /* the window */
     var ov = document.getElementById("tx-ov");
     document.querySelectorAll(".tx-cp").forEach(function (cp) { if (!cp.contains(t)) { cp.querySelector(".tx-cpl").hidden = true; cp.querySelector(".tx-cpi").hidden = true; cp.querySelector(".tx-cpv").hidden = false; } });
@@ -8206,16 +8244,70 @@
     if (e.key !== "Escape") return; var sh = document.getElementById("tx-sh"); if (sh && !sh.hidden) { sh.hidden = true; if (txDot) txDot.stop(); return; } var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden) ov.hidden = true; });
   setTimeout(txRunPlans, 4000); /* the plans catch up once the prices can load */
   var txDot = null;
-  function txShare(t) { /* the card to share: CoinAtlas, the coin turning in dots, and the trade. Never the addresses, hash, wallet or note */
+  /* ---- Share: a card with CoinAtlas, the coin in dots and the trade or the plan; Uncensored or Censored; and a PNG of it. Never the addresses, hash, wallet or note ---- */
+  var txShareM = null, txShareCen = false;
+  function txShareModel(t) {
     var c = txCoin(t.sym), w = txWhen(t.t), out = txOut(t.type), S = String(t.sym).toUpperCase();
+    return { c: c, big: (out ? "−" : "+") + pfAmt(+t.amt || 0) + " " + S, sub: txTypeName(t.type) + " · " + c.name,
+      rows: [["Date", w.d], ["Time of day", w.h], ["Price", t.px ? price5(+t.px) : ""], ["Amount", pfAmt(+t.amt || 0) + " " + S, 1], ["Value", t.usd != null ? price(+t.usd) : "", 1]] };
+  }
+  function txPlanModel(p) {
+    var c = txCoin(p.sym), S = String(p.sym).toUpperCase(), n = txList.filter(function (t) { return t.plan === p.id; }).length;
+    return { c: c, big: S + " Purchasing Plan", sub: c.name + " · " + { d: "Daily", w: "Weekly", "2w": "Every 2 Weeks", m: "Monthly" }[p.freq], cenBig: 0,
+      rows: [["Buys", { d: "Daily", w: "Weekly", "2w": "Every 2 Weeks", m: "Monthly" }[p.freq]], ["Started", txWhen(p.t).d], ["Ends", p.until ? txWhen(p.until + "T12:00").d : "Open end", 1], ["Each buy", price(p.usd), 1], ["Buys so far", String(n)]] };
+  }
+  var TX_CEN = "••••";
+  function txShareHtml() {
+    var m = txShareM, cen = txShareCen, row = function (r) { return r[1] ? '<span>' + esc(r[0]) + '</span><b' + (cen && r[2] ? ' class="cen"' : '') + '>' + esc(cen && r[2] ? TX_CEN : r[1]) + '</b>' : ''; };
+    return '<div class="tx-shw"><div class="tx-shbar"><div class="tx-seg"><button type="button" data-shm="0"' + (cen ? '' : ' class="on"') + '>Uncensored</button><button type="button" data-shm="1"' + (cen ? ' class="on"' : '') + '>Censored</button></div>' +
+      '<button class="gear" type="button" data-tx="png">Download PNG</button>' + TX_X.replace('data-tx="close"', 'data-tx="shclose"') + '</div>' +
+      '<div class="tx-card" role="dialog" aria-label="Share"><div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
+      '<div class="tx-big">' + esc(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big) + '<small>' + esc(m.sub) + '</small></div><div class="tx-rows">' + m.rows.map(row).join("") + '</div></div></div>';
+  }
+  function txShareShow() {
     var ov = document.getElementById("tx-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-sh"; ov.className = "pf-sh tx-sh"; document.body.appendChild(ov); }
-    var row = function (k, v) { return v ? '<span>' + k + '</span><b>' + v + '</b>' : ''; };
-    ov.innerHTML = '<div class="tx-card" role="dialog" aria-label="Share transaction">' + TX_X.replace('data-tx="close"', 'data-tx="shclose"') +
-      '<div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
-      '<div class="tx-big">' + (out ? "−" : "+") + pfAmt(+t.amt || 0) + ' ' + esc(S) + '<small>' + esc(txTypeName(t.type)) + ' · ' + esc(c.name) + '</small></div>' +
-      '<div class="tx-rows">' + row("Date", w.d) + row("Time of day", w.h) + row("Price", t.px ? price5(+t.px) : "") + row("Amount", pfAmt(+t.amt || 0) + " " + esc(S)) + row(out ? "Dollars received" : "Dollars spent", t.usd ? price(+t.usd) : "") + '</div>' +
-      '<div class="tx-hint">Move the mouse over the coin. Take a screenshot to share.</div></div>';
-    ov.hidden = false; if (txDot) txDot.stop(); txDot = txDotCoin(ov.querySelector(".tx-dots"), c);
+    ov.innerHTML = txShareHtml(); ov.hidden = false; if (txDot) txDot.stop(); txDot = txDotCoin(ov.querySelector(".tx-dots"), txShareM.c);
+  }
+  function txShare(t) { txShareM = txShareModel(t); txShareShow(); }
+  function txSharePlan(p) { txShareM = txPlanModel(p); txShareShow(); }
+  function txLogoImg(col) { var sv = document.getElementById("logo-svg"); if (!sv) return Promise.resolve(null);
+    var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="' + col + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv.innerHTML.replace(/var\(--fg\)/g, col).replace(/var\(--bg\)/g, "#121211") + '</svg>';
+    return pfImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(src), 2000); }
+  function txSharePng() { /* the card as it looks now, the coin as it stands this moment */
+    var card = document.querySelector("#tx-sh .tx-card"), dots = document.querySelector("#tx-sh .tx-dots"); if (!card || !dots) return;
+    var K = 2, W = 400, P = 22, m = txShareM, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
+    var cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K; var g = cv.getContext("2d"); g.scale(K, K);
+    var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif", SER = "'Iowan Old Style', Palatino, Georgia, serif";
+    txLogoImg("#e8e2da").then(function (lg) {
+      g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
+      g.font = "20px " + SER; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, x0 = (W - tw - 30) / 2;
+      if (lg) g.drawImage(lg, x0, 26, 22, 22); g.fillText("CoinAtlas", x0 + 30, 44);
+      g.drawImage(dots, P, 60, W - 2 * P, W - 2 * P);
+      var y = 60 + W - 2 * P + 20; g.textAlign = "center"; g.font = "700 24px " + FF; g.fillText(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big, W / 2, y + 8);
+      g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(m.sub, W / 2, y + 28);
+      y += 46; g.strokeStyle = "#2a2a28"; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke(); y += 24;
+      rows.forEach(function (r) { g.textAlign = "left"; g.font = "13px " + FF; g.fillStyle = "#9b8f83"; g.fillText(r[0], P, y); g.textAlign = "right"; g.font = "600 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText(cen && r[2] ? TX_CEN : r[1], W - P, y); y += 26; });
+      var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "coinatlas-" + String(m.c.symbol).toLowerCase() + (cen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".png"; a.click();
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(e.target)) return;
+    var b = e.target.closest("[data-shm]"); if (b) { txShareCen = b.dataset.shm === "1"; var keep = sh.querySelector(".tx-dots"); sh.innerHTML = txShareHtml(); var nc = sh.querySelector(".tx-dots"); nc.replaceWith(keep); return; }
+    if (e.target.closest('[data-tx="png"]')) txSharePng();
+  });
+
+  /* ---- our own confirmation: type DELETE to delete ---- */
+  function txConfirm(title, text, extra, ok) {
+    var ov = document.getElementById("tx-cf"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-cf"; ov.className = "pf-sh tx-cf"; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="pf-sh-box tx-cfb" role="alertdialog" aria-label="' + esc(title) + '"><div class="pf-sh-head"><b>' + esc(title) + '</b></div><p>' + text + '</p>' + (extra || "") +
+      '<label class="tx-f"><span>Type DELETE to confirm</span><input id="tx-cf-in" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE"></label>' +
+      '<div class="tx-actions"><button class="gear" type="button" id="tx-cf-no">Cancel</button><button class="gear tx-del" type="button" id="tx-cf-ok" disabled>Delete</button></div></div>';
+    ov.hidden = false; var inp = ov.querySelector("#tx-cf-in"), okb = ov.querySelector("#tx-cf-ok"); setTimeout(function () { inp.focus(); }, 30);
+    var close = function () { ov.hidden = true; ov.innerHTML = ""; };
+    inp.addEventListener("input", function () { okb.disabled = inp.value.trim() !== "DELETE"; });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !okb.disabled) okb.click(); if (e.key === "Escape") { e.stopPropagation(); close(); } });
+    ov.querySelector("#tx-cf-no").onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); };
+    okb.onclick = function () { if (okb.disabled) return; var x = ov.querySelector("[data-cfx]"); var v = x ? x.checked : false; close(); ok(v); };
   }
 
   /* ---- the Total Balance chart opens by itself the first time a portfolio is shown, so nobody misses it ---- */
