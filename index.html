@@ -402,7 +402,7 @@
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
   .pf-share-m.tx-share-m { position: fixed; z-index: 9003; } .tx-shbox { width: min(480px, 100%); } .tx-shimg { display: block; padding: 10px; overflow: auto; } .tx-cards { display: flex; gap: 16px; justify-content: center; align-items: flex-start; } .tx-shimg .tx-card { width: min(400px, 100%); flex: 0 0 auto; } .pf-sh-box.tx-shmany { width: min(1340px, 100%); } .tx-shmany .tx-cards { justify-content: flex-start; width: max-content; margin: 0 auto; } .pf-sh-foot.tx-shft { justify-content: space-between; } .tx-shr { display: flex; gap: 8px; } .tx-shadd { max-width: 60%; }
   .pf-sh-box.pf-co-box { width: min(560px, 100%); } .pf-sh-foot.pf-co-foot { justify-content: space-between; }
-  .pf-co-live { display: block; width: 100%; height: auto; }
+  .pf-co-live { display: block; margin: 0 auto; }
   .pf-co-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .pf-co-c { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; } .pf-co-c img.logo { width: 16px; height: 16px; margin: 0; } .pf-co-c.on { color: var(--fg); border-color: var(--fg); }
   .pf-share-m { position: absolute; right: 0; top: 34px; width: 190px; padding: 4px; background: var(--pop); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); } .pf-share-m[hidden] { display: none; }
   .pf-share-m button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 10px; background: transparent; border: 0; border-radius: 7px; color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
@@ -8202,7 +8202,7 @@
     var glyph = function (p) { return p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 110; };
     var sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
     var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.78, T = 0.26, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
-    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cell * N) / 2), gap = cell >= 4 ? Math.max(1, Math.round(cell * 0.18)) : 0; /* whole pixels for every cell: the same gap everywhere, no grid pattern */
+    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cell * N) / 2), gap = cell >= 3 ? Math.max(1, Math.round(cell * 0.1)) : 0; /* whole pixels for every cell: the same gap everywhere, no grid pattern */
     var mk = T0 && T0.mark, rimA = base.map(function (v, k) { var g0 = v * 0.62 + 255 * 0.38; return mk ? g0 * 0.45 + mk[k] * 0.4 : g0; }), rimB = base.map(function (v, k) { var g0 = v * 0.75 + 255 * 0.25; return mk ? g0 * 0.35 + mk[k] * 0.3 : g0; }), shade = base.map(function (v) { return v * 0.32; });
     if (mk) shade = [8, 8, 10]; /* a black coin: its rim takes a hint of the sign's colour */
     var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return u * u + v * v <= R * R ? [u / R, v / R, u * u + v * v] : null; };
@@ -8495,7 +8495,8 @@
       (function loop(now) { /* the preview sways, as the GIF will */
         if (id !== pfCoinsId || !live.isConnected || document.getElementById("pf-co").hidden) return;
         pfCoinsTh += Math.min(0.05, (now - last) / 1000) * 2 * Math.PI / 3.2; last = now;
-        var f = pfCoinsFrame(pfCoinsTh, Math.min(2, window.devicePixelRatio || 1)); live.width = f.width; live.height = f.height; live.getContext("2d").drawImage(f, 0, 0);
+        var dpr = window.devicePixelRatio || 1, bw = pfCoinsData.bw || (pfCoinsData.bw = pfCoinsFrame(0, 1).width), K = Math.max(1, (pv.clientWidth - 2) * dpr / bw); /* drawn at the size it is shown, pixel for pixel: sharp */
+        var f = pfCoinsFrame(pfCoinsTh, K); if (live.width !== f.width) { live.width = f.width; live.height = f.height; live.style.width = f.width / dpr + "px"; live.style.height = f.height / dpr + "px"; } var lg = live.getContext("2d"); lg.clearRect(0, 0, f.width, f.height); lg.drawImage(f, 0, 0);
         requestAnimationFrame(loop); })(last);
     });
   }
