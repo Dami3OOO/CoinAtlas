@@ -400,7 +400,7 @@
   .tx-hint { margin-top: 12px; font-size: 11px; color: #6b655e; text-align: center; }
   .pf-share { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 600; }
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
-  .tx-shfoot { display: flex; justify-content: center; } .tx-shfoot .pf-share-w { position: relative; top: auto; right: auto; } .pf-share-m.tx-share-m { top: auto; bottom: 36px; left: 50%; right: auto; transform: translateX(-50%); }
+  .pf-share-m.tx-share-m { position: fixed; z-index: 9003; } .tx-shbox { width: min(480px, 100%); } .tx-shimg { display: flex; justify-content: center; padding: 6px 0; overflow: auto; } .tx-shimg .tx-card { width: min(400px, 100%); }
   .pf-share-m { position: absolute; right: 0; top: 34px; width: 190px; padding: 4px; background: var(--pop); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); } .pf-share-m[hidden] { display: none; }
   .pf-share-m button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 10px; background: transparent; border: 0; border-radius: 7px; color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
   .pf-share-m button:hover { background: var(--hover); } .pf-share-m b { font-size: 13px; } .pf-share-m span { font-size: 11px; color: var(--muted); }
@@ -8201,14 +8201,14 @@
       if (A === "csv" || A === "xls") { txExport(A); return; }
       if (!x) return;
       if (A === "toggle") { txOpenRow = txOpenRow === x.id ? null : x.id; txPanelRender(); return; }
-      if (A === "share") { txShare(x); return; }
+      if (A === "share") { txShareMenu(pa, txShareModel(x)); return; }
       if (A === "edit") { txOpen(x.id); return; }
       if (A === "del") txConfirm("Delete Transaction", "Transaction <b>#" + (txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).indexOf(x) + 1) + "</b>, " + esc(txTypeName(x.type)) + " of " + esc(String(x.sym).toUpperCase()) + " on " + txWhen(x.t).d + ", is deleted for good.", "", function () { var P = x.plan && txPlans.filter(function (q) { return q.id === x.plan; })[0]; if (P) { (P.skip = P.skip || []).push(x.t); txPlansSave(); } txList = txList.filter(function (q) { return q.id !== x.id; }); txSave(); txPanelRender(); });
       return; }
     var pp = t.closest("#tx-panel [data-txp]");
     if (pp) { var pid = pp.closest("[data-plan]").dataset.plan, P = txPlans.filter(function (q) { return q.id === pid; })[0]; if (!P) return;
       if (pp.dataset.txp === "stop") { P.off = Date.now(); txPlansSave(); txPanelRender(); return; }
-      if (pp.dataset.txp === "share") { txSharePlan(P); return; }
+      if (pp.dataset.txp === "share") { txShareMenu(pp, txPlanModel(P)); return; }
       var nb = txList.filter(function (q) { return q.plan === pid; }).length;
       txConfirm("Delete Purchasing Plan", "The plan of " + price(P.usd) + " of " + esc(P.sym) + " every " + TXP_F[P.freq] + " stops and is deleted.", nb ? '<label class="tx-cfx"><input type="checkbox" data-cfx> Also delete the ' + nb + (nb === 1 ? " buy" : " buys") + ' it added</label>' : "", function (all) {
         if (all) txList = txList.filter(function (q) { return q.plan !== pid; }); txPlans = txPlans.filter(function (q) { return q.id !== pid; }); txPlansSave(); txSave(); txPanelRender(); });
@@ -8260,29 +8260,42 @@
       rows: [["Buys", { d: "Daily", w: "Weekly", "2w": "Every 2 Weeks", m: "Monthly" }[p.freq]], ["Started", txWhen(p.t).d], ["Ends", p.until ? txWhen(p.until + "T12:00").d : "Open end", 1], ["Each buy", price(p.usd), 1], ["Buys so far", String(n)]] };
   }
   var TX_CEN = "••••";
-  function txShareHtml() {
+  function txCardHtml() {
     var m = txShareM, cen = txShareCen, row = function (r) { return r[1] ? '<span>' + esc(r[0]) + '</span><b' + (cen && r[2] ? ' class="cen"' : '') + '>' + esc(cen && r[2] ? TX_CEN : r[1]) + '</b>' : ''; };
-    return '<div class="tx-shw"><div class="tx-shbar">' + TX_X.replace('data-tx="close"', 'data-tx="shclose"') + '</div>' +
-      '<div class="tx-card" role="dialog" aria-label="Share"><div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
-      '<div class="tx-big">' + esc(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big) + '<small>' + esc(m.sub) + '</small></div><div class="tx-rows">' + m.rows.map(row).join("") + '</div></div>' +
-      '<div class="tx-shfoot"><div class="pf-share-w"><button class="gear pf-share" type="button" data-tx="shmenu" aria-haspopup="menu">' + PF_SHARE_IC + 'Share</button>' +
-      '<div class="pf-share-m tx-share-m" role="menu" hidden><button type="button" role="menuitem" data-shm="0"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-shm="1"><b>Censored</b><span>' + (m.cenBig === 0 ? "End date and amount per buy hidden" : "Amount and value hidden") + '</span></button></div></div></div></div>';
+    return '<div class="tx-card"><div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
+      '<div class="tx-big">' + esc(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big) + '<small>' + esc(m.sub) + '</small></div><div class="tx-rows">' + m.rows.map(row).join("") + '</div></div>';
   }
-  function txShareShow() {
+  /* the same flow and look as Share in the Portfolio Manager: a menu first (Uncensored or Censored), then the window with the image, Copy Image and Download PNG */
+  function txShareMenu(btn, model) {
+    var m = document.getElementById("tx-share-m");
+    if (!m) { m = document.createElement("div"); m.id = "tx-share-m"; m.className = "pf-share-m tx-share-m"; m.setAttribute("role", "menu"); document.body.appendChild(m); }
+    if (!m.hidden && m._btn === btn) { m.hidden = true; btn.classList.remove("active"); return; }
+    m.innerHTML = '<button type="button" role="menuitem" data-shm="0"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-shm="1"><b>Censored</b><span>' + (model.cenBig === 0 ? "End date and amount per buy hidden" : "Amount and value hidden") + '</span></button>';
+    var r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6) + "px"; m.style.left = Math.max(8, r.right - 190) + "px";
+    if (m._btn) m._btn.classList.remove("active"); m._btn = btn; m._model = model; m.hidden = false; btn.classList.add("active");
+    if (r.bottom + 120 > window.innerHeight) m.style.top = (r.top - m.offsetHeight - 6) + "px";
+  }
+  function txShareMenuClose() { var m = document.getElementById("tx-share-m"); if (m && !m.hidden) { m.hidden = true; if (m._btn) m._btn.classList.remove("active"); } }
+  function txShareOpen(model, cen) {
+    txShareMenuClose(); txShareM = model; txShareCen = cen;
     var ov = document.getElementById("tx-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-sh"; ov.className = "pf-sh tx-sh"; document.body.appendChild(ov); }
-    ov.innerHTML = txShareHtml(); ov.hidden = false; if (txDot) txDot.stop(); txDot = txDotCoin(ov.querySelector(".tx-dots"), txShareM.c);
+    var plan = model.cenBig === 0;
+    ov.innerHTML = '<div class="pf-sh-box tx-shbox" role="dialog" aria-label="Share"><div class="pf-sh-head"><b>' + (plan ? "Share Purchasing Plan" : "Share Transaction") + '</b>' +
+      '<span class="pf-sh-mode">' + (cen ? "Censored" : "Uncensored") + '</span>' +
+      '<button class="chart-close-btn" type="button" data-tx="shclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
+      '<div class="pf-sh-note">' + (cen ? (plan ? "Censored: the end date and the amount of each buy are hidden. How often and since when stay." : "Censored: the amount and the value are hidden. Date, time and price stay.") : "Uncensored: shows your amounts and values.") + ' Addresses, hash, wallet and note are never shown.</div>' +
+      '<div class="pf-sh-img tx-shimg">' + txCardHtml() + '</div><div class="pf-sh-foot"><button class="gear" type="button" data-tx="shcp">Copy Image</button><button class="gear pf-sh-dl" type="button" data-tx="png">Download PNG</button></div></div>';
+    ov.hidden = false; if (txDot) txDot.stop(); txDot = txDotCoin(ov.querySelector(".tx-dots"), model.c);
   }
-  function txShare(t) { txShareM = txShareModel(t); txShareShow(); }
-  function txSharePlan(p) { txShareM = txPlanModel(p); txShareShow(); }
   function txLogoImg(col) { var sv = document.getElementById("logo-svg"); if (!sv) return Promise.resolve(null);
     var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="' + col + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv.innerHTML.replace(/var\(--fg\)/g, col).replace(/var\(--bg\)/g, "#121211") + '</svg>';
     return pfImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(src), 2000); }
-  function txSharePng() { /* the card as it looks now, the coin as it stands this moment */
-    var card = document.querySelector("#tx-sh .tx-card"), dots = document.querySelector("#tx-sh .tx-dots"); if (!card || !dots) return;
+  function txShareCanvas() { /* the card as it looks now, the coin as it stands this moment */
+    var card = document.querySelector("#tx-sh .tx-card"), dots = document.querySelector("#tx-sh .tx-dots"); if (!card || !dots) return Promise.resolve(null);
     var K = 2, W = 400, P = 22, m = txShareM, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
     var cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K; var g = cv.getContext("2d"); g.scale(K, K);
     var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif", SER = "'Iowan Old Style', Palatino, Georgia, serif";
-    txLogoImg("#e8e2da").then(function (lg) {
+    return txLogoImg("#e8e2da").then(function (lg) {
       g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
       g.font = "20px " + SER; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, x0 = (W - tw - 30) / 2;
       if (lg) g.drawImage(lg, x0, 26, 22, 22); g.fillText("CoinAtlas", x0 + 30, 44);
@@ -8291,16 +8304,22 @@
       g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(m.sub, W / 2, y + 28);
       y += 46; g.strokeStyle = "#2a2a28"; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke(); y += 24;
       rows.forEach(function (r) { g.textAlign = "left"; g.font = "13px " + FF; g.fillStyle = "#9b8f83"; g.fillText(r[0], P, y); g.textAlign = "right"; g.font = "600 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText(cen && r[2] ? TX_CEN : r[1], W - P, y); y += 26; });
-      var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "coinatlas-" + String(m.c.symbol).toLowerCase() + (cen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".png"; a.click();
+      return cv;
     });
   }
   document.addEventListener("click", function (e) {
-    var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(e.target)) return;
-    var menu = sh.querySelector(".tx-share-m"), mb = e.target.closest('[data-tx="shmenu"]');
-    if (mb) { menu.hidden = !menu.hidden; mb.classList.toggle("active", !menu.hidden); return; } /* the same Share button and menu as the Portfolio Manager */
-    var b = e.target.closest("[data-shm]"); if (b) { txShareCen = b.dataset.shm === "1"; var keep = sh.querySelector(".tx-dots"); sh.innerHTML = txShareHtml(); sh.querySelector(".tx-dots").replaceWith(keep); txSharePng(); return; }
-    if (menu && !menu.hidden && !e.target.closest(".tx-share-m")) { menu.hidden = true; sh.querySelector('[data-tx="shmenu"]').classList.remove("active"); }
+    var t = e.target, m = document.getElementById("tx-share-m");
+    var mi = t.closest("#tx-share-m [data-shm]"); if (mi) { txShareOpen(m._model, mi.dataset.shm === "1"); return; }
+    if (!t.closest("#tx-share-m") && !t.closest("[data-txa=share],[data-txp=share]")) txShareMenuClose();
+    var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(t)) return;
+    var name = "coinatlas-" + String(txShareM.c.symbol).toLowerCase() + (txShareM.cenBig === 0 ? "-plan" : "") + (txShareCen ? "-censored" : "") + "-" + new Date().toISOString().slice(0, 10) + ".png";
+    if (t.closest('[data-tx="png"]')) txShareCanvas().then(function (cv) { if (!cv) return; var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = name; document.body.appendChild(a); a.click(); a.remove(); });
+    var cp = t.closest('[data-tx="shcp"]');
+    if (cp) txShareCanvas().then(function (cv) { return new Promise(function (ok) { cv.toBlob(ok, "image/png"); }); }).then(function (bl) { return navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); })
+      .then(function () { cp.textContent = "Copied"; }, function () { cp.textContent = "Copy not supported here"; }).then(function () { setTimeout(function () { cp.textContent = "Copy Image"; }, 1600); });
   });
+  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; txShareMenuClose(); var sh = document.getElementById("tx-sh"); if (sh && !sh.hidden) { sh.hidden = true; if (txDot) txDot.stop(); } });
+  window.addEventListener("scroll", txShareMenuClose, true);
 
   /* ---- our own confirmation: type DELETE to delete ---- */
   function txConfirm(title, text, extra, ok) {
