@@ -401,6 +401,7 @@
   .pf-share { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 600; }
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
   .pf-share-m.tx-share-m { position: fixed; z-index: 9003; } .tx-shbox { width: min(480px, 100%); } .tx-shimg { display: block; padding: 10px 0; overflow: auto; } .tx-shimg .tx-card { width: min(400px, 100%); margin: 0 auto; }
+  .pf-co-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .pf-co-c { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; } .pf-co-c img.logo { width: 16px; height: 16px; margin: 0; } .pf-co-c.on { color: var(--fg); border-color: var(--fg); }
   .pf-share-m { position: absolute; right: 0; top: 34px; width: 190px; padding: 4px; background: var(--pop); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); } .pf-share-m[hidden] { display: none; }
   .pf-share-m button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 10px; background: transparent; border: 0; border-radius: 7px; color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
   .pf-share-m button:hover { background: var(--hover); } .pf-share-m b { font-size: 13px; } .pf-share-m span { font-size: 11px; color: var(--muted); }
@@ -7863,7 +7864,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (t.closest("#pf-share")) { pfShareMenu(document.getElementById("pf-share-m").hidden); return; }
-    var m = t.closest("[data-share]"); if (m) { pfShareOpen(m.dataset.share); return; }
+    var m = t.closest("[data-share]"); if (m) { if (m.dataset.share === "coins") pfCoinsOpen(); else pfShareOpen(m.dataset.share); return; }
     if (!t.closest("#pf-share-m")) pfShareMenu(false);
     var ov = document.getElementById("pf-sh"); if (!ov || ov.hidden) return;
     if (t === ov || t.closest("#pf-sh-x")) { ov.hidden = true; return; }
@@ -8145,55 +8146,66 @@
   }
 
   /* ---- the Dot Matrix coin: the coin's own logo, read pixel by pixel, drawn as dots on a turning disc that tilts toward the mouse (or the phone's gyroscope) ---- */
-  function txDotCoin(cv, c) {
-    var g = cv.getContext("2d"), TEX = 192, tex = null, base = [160, 160, 160], N = 56, spin = Math.random() * 6, tx = 0, ty = 0, kx = 0, ky = 0, hover = false, last = performance.now(), alive = true;
-    var S = String(c.symbol).toUpperCase(), srcs = ["https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png", "data/logos/" + S + ".png"].concat(c.image ? [c.image] : []);
-    (function next(i) { if (i >= srcs.length) return; pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1);
-      try { var k = document.createElement("canvas"); k.width = k.height = TEX; var x = k.getContext("2d"); x.drawImage(im, 0, 0, TEX, TEX); var d = x.getImageData(0, 0, TEX, TEX).data, r = 0, gg = 0, b = 0, n = 0, j;
+  /* the coin's logo read pixel by pixel; dark logos lifted, colourless ones tinted with their coin's colour */
+  function txCoinTex(im, S) {
+    var TEX = 192, base = [160, 160, 160], d;
+    var k = document.createElement("canvas"); k.width = k.height = TEX; var x = k.getContext("2d"); x.drawImage(im, 0, 0, TEX, TEX); var d = x.getImageData(0, 0, TEX, TEX).data, r = 0, gg = 0, b = 0, n = 0, j;
         var lum = 0, ln = 0; for (j = 0; j < d.length; j += 4) if (d[j + 3] > 200) { lum += (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11); ln++; }
         var gain = ln && lum / ln < 125 ? Math.min(2.6, 125 / Math.max(20, lum / ln)) : 1; /* dark logos (ETH) lifted, so the coin reads on the dark card */
         if (gain > 1) for (j = 0; j < d.length; j += 4) { d[j] = Math.min(255, d[j] * gain + 18); d[j + 1] = Math.min(255, d[j + 1] * gain + 18); d[j + 2] = Math.min(255, d[j + 2] * gain + 26); }
         for (j = 0; j < d.length; j += 4) if (d[j + 3] > 200) { var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); if (mx - mn > 40) { r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; } }
         var TINT = { ETH: [98, 126, 234], XRP: [120, 140, 170], ETC: [80, 160, 90], LTC: [52, 93, 157], XLM: [120, 130, 150] }[S];
         if (TINT && n < ln * 0.15) { for (j = 0; j < d.length; j += 4) { var l = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11) / 255; d[j] = TINT[0] * (0.35 + l); d[j + 1] = TINT[1] * (0.35 + l); d[j + 2] = TINT[2] * (0.35 + l); } base = TINT.slice(); } /* a logo without colour gets its coin's colour */
-        else if (n) base = [r / n, gg / n, b / n]; tex = d; } catch (e) { next(i + 1); } }); })(0);
+        else if (n) base = [r / n, gg / n, b / n];
+    return { tex: d, base: base, T: TEX };
+  }
+  function txCoinLoad(c) { /* the logo, from the repository first (it allows reading the pixels) */
+    var S = String(c.symbol).toUpperCase(), srcs = ["https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png", "data/logos/" + S + ".png"].concat(c.image ? [c.image] : []);
+    return new Promise(function (res) { (function next(i) { if (i >= srcs.length) return res(null); pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1); try { res(txCoinTex(im, S)); } catch (e) { next(i + 1); } }); })(0); });
+  }
+  /* one picture of the coin as square dots: tilted, with its thick banded rim showing down and to the left and the sign casting a shadow */
+  function txDrawCoin(g, W, N, T0, ay, ax, lightBg) {
+    var tex = T0 && T0.tex, TEX = T0 ? T0.T : 1, base = T0 ? T0.base : [160, 160, 160];
+    var px = function (u, v, back) { if (back) u = -u; if (!tex) return null;
+      var X = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), Y = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1)))), o = (Y * TEX + X) * 4;
+      return tex[o + 3] < 90 ? null : [tex[o], tex[o + 1], tex[o + 2]]; };
+    var glyph = function (p) { return p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 150; };
+    var sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
+    var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.78, T = 0.26, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
+    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = W / N;
+    var rimA = base.map(function (v) { return v * 0.62 + 255 * 0.38; }), rimB = base.map(function (v) { return v * 0.75 + 255 * 0.25; }), shade = base.map(function (v) { return v * 0.32; });
+    var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return u * u + v * v <= R * R ? [u / R, v / R, u * u + v * v] : null; };
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var x = ((i + 0.5) / N - 0.5) * 2, y = ((j + 0.5) / N - 0.5) * 2, col = null, f = hit(x, y, side * T / 2);
+      if (f) { var p = px(f[0], f[1], side < 0), sh = 0.72 + 0.28 * lit;
+        if (!p) p = base;
+        else if (!glyph(p) && glyph(px(f[0] + 0.07, f[1] - 0.06, side < 0))) p = shade;
+        if (f[2] > R * R * 0.8 && f[2] < R * R * 0.88 && !glyph(p)) p = p.map(function (v) { return v * 0.78; });
+        col = [p[0] * sh, p[1] * sh, p[2] * sh]; }
+      else for (var s = 8; s >= -8 && !col; s--) { var h = hit(x, y, side * s / 8 * T / 2); if (h) col = (Math.round((s + 8) / 3) % 2 ? rimA : rimB); }
+      if (!col) continue;
+      g.fillStyle = "rgb(" + Math.min(255, col[0] | 0) + "," + Math.min(255, col[1] | 0) + "," + Math.min(255, col[2] | 0) + ")";
+      var q = cell * 0.82; g.fillRect(i * cell + (cell - q) / 2, j * cell + (cell - q) / 2, q, q);
+    }
+  }
+  var TX_POSE = [0.55, 0.36]; /* the resting pose: turned right, tipped back */
+  function txDotCoin(cv, c) {
+    var g = cv.getContext("2d"), T0 = null, N = 56, spin = Math.random() * 6, last = performance.now(), alive = true;
+    txCoinLoad(c).then(function (t) { T0 = t; });
     var fit = function () { var r = cv.getBoundingClientRect(), D = Math.min(2, window.devicePixelRatio || 1); if (r.width) cv.width = cv.height = Math.round(r.width * D); };
     fit(); window.addEventListener("resize", fit);
-    /* turned only while the left button is held (or a finger is down): drag in any direction and it stays where it was let go */
-    var drag = null, oy = 0, ox = 0;
+    /* turned only while the left button is held (or a finger is down), in any direction; let go and it drifts back to its pose, then sways again */
+    var drag = null, oy = 0, ox = 0, idle = 1;
     cv.style.touchAction = "none";
     cv.addEventListener("pointerdown", function (e) { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, oy: oy, ox: ox }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; e.preventDefault(); });
     cv.addEventListener("pointermove", function (e) { if (!drag) return; var r = cv.getBoundingClientRect(); oy = drag.oy + (e.clientX - drag.x) / r.width * 3.2; ox = drag.ox - (e.clientY - drag.y) / r.height * 3.2; });
     var up = function () { drag = null; cv.style.cursor = ""; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-    var gyro = function () {};
-    function px(u, v, back) { /* the logo's colour at u, v (-1..1); the back shows the logo mirrored */
-      if (back) u = -u; if (!tex) return null;
-      var X = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), Y = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1)))), o = (Y * TEX + X) * 4;
-      return tex[o + 3] < 90 ? null : [tex[o], tex[o + 1], tex[o + 2]];
-    }
-    var glyph = function (p) { return p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 150; }; /* the sign on the coin: far from the coin's own colour */
     function frame(now) {
       if (!alive || !cv.isConnected) { window.removeEventListener("resize", fit); return; }
-      var dt = Math.min(0.05, (now - last) / 1000), W = cv.width; last = now; if (!drag) spin += dt * 0.35;
-      /* the resting pose: turned to the right and tipped back, so the thick rim shows down and to the left, with a small sway */
-      var ay = 0.55 + oy + Math.sin(spin) * 0.08, ax = 0.36 + ox + Math.sin(spin * 0.7 + 1) * 0.05, sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
-      var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.78, T = 0.26, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
-      var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = W / N;
-      var rimA = base.map(function (v) { return v * 0.62 + 255 * 0.38; }), rimB = base.map(function (v) { return v * 0.75 + 255 * 0.25; }), shade = base.map(function (v) { return v * 0.32; });
-      g.clearRect(0, 0, W, W);
-      var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return u * u + v * v <= R * R ? [u / R, v / R, u * u + v * v] : null; };
-      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
-        var x = ((i + 0.5) / N - 0.5) * 2, y = ((j + 0.5) / N - 0.5) * 2, col = null, f = hit(x, y, side * T / 2);
-        if (f) { var p = px(f[0], f[1], side < 0), sh = 0.72 + 0.28 * lit;
-          if (!p) p = base;
-          else if (!glyph(p) && glyph(px(f[0] + 0.07, f[1] - 0.06, side < 0))) p = shade; /* the sign casts a shadow down and to the left */
-          if (f[2] > R * R * 0.8 && f[2] < R * R * 0.88 && !glyph(p)) p = p.map(function (v) { return v * 0.78; }); /* the raised edge of the face */
-          col = [p[0] * sh, p[1] * sh, p[2] * sh]; }
-        else for (var s = 8; s >= -8 && !col; s--) { var h = hit(x, y, side * s / 8 * T / 2); if (h) col = (Math.round((s + 8) / 3) % 2 ? rimA : rimB); } /* the side of the coin, in bands */
-        if (!col) continue;
-        g.fillStyle = "rgb(" + Math.min(255, col[0] | 0) + "," + Math.min(255, col[1] | 0) + "," + Math.min(255, col[2] | 0) + ")";
-        var q = cell * 0.82; g.fillRect(i * cell + (cell - q) / 2, j * cell + (cell - q) / 2, q, q);
-      }
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (drag) idle = 0; else { var k = Math.min(1, dt * 1.2); oy -= oy * k; ox -= ox * k; if (Math.abs(oy) + Math.abs(ox) < 0.05) idle = Math.min(1, idle + dt * 0.6); spin += dt * 0.35 * idle; }
+      g.clearRect(0, 0, cv.width, cv.width);
+      txDrawCoin(g, cv.width, N, T0, TX_POSE[0] + oy + Math.sin(spin) * 0.08 * idle, TX_POSE[1] + ox + Math.sin(spin * 0.7 + 1) * 0.05 * idle);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -8331,6 +8343,67 @@
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; txShareMenuClose(); var sh = document.getElementById("tx-sh"); if (sh && !sh.hidden) { sh.hidden = true; if (txDot) txDot.stop(); } });
   window.addEventListener("scroll", txShareMenuClose, true);
 
+
+  /* ---- Share Individual Coins: the coins you pick, each as a small dot coin with its name, amount and value written in dots ---- */
+  var pfCoinsSel = null, pfCoinsUrl = "", pfCoinsId = 0;
+  var TX_FONT = {"0": "01110100011001110101110011000101110", "1": "00100011000010000100001000010001110", "2": "01110100010000100010001000100011111", "3": "11110000010000101110000010000111110", "4": "00010001100101010010111110001000010", "5": "11111100001111000001000011000101110", "6": "00110010001000011110100011000101110", "7": "11111000010001000100010000100001000", "8": "01110100011000101110100011000101110", "9": "01110100011000101111000010001001100", "A": "01110100011000111111100011000110001", "B": "11110100011000111110100011000111110", "C": "01110100011000010000100001000101110", "D": "11100100101000110001100011001011100", "E": "11111100001000011110100001000011111", "F": "11111100001000011110100001000010000", "G": "01110100011000010111100011000101111", "H": "10001100011000111111100011000110001", "I": "01110001000010000100001000010001110", "J": "00111000100001000010000101001001100", "K": "10001100101010011000101001001010001", "L": "10000100001000010000100001000011111", "M": "10001110111010110101100011000110001", "N": "10001100011100110101100111000110001", "O": "01110100011000110001100011000101110", "P": "11110100011000111110100001000010000", "Q": "01110100011000110001101011001001101", "R": "11110100011000111110101001001010001", "S": "01111100001000001110000010000111110", "T": "11111001000010000100001000010000100", "U": "10001100011000110001100011000101110", "V": "10001100011000110001100010101000100", "W": "10001100011000110101101011010101010", "X": "10001100010101000100010101000110001", "Y": "10001100010101000100001000010000100", "Z": "11111000010001000100010001000011111", "$": "00100011111010001110001011111000100", ",": "00000000000000000000001100010001000", ".": "00000000000000000000000000110001100", "-": "00000000000000011111000000000000000", " ": "00000000000000000000000000000000000", "•": "00000000000111001110011100000000000"};
+  function txDotText(g, text, x, y, d, col, bold, align) { /* text in a 5×7 dot font: each lit point one square dot; narrow . and , */
+    text = String(text).toUpperCase(); var adv = function (ch) { return ch === "." || ch === "," ? 3 : ch === " " ? 3 : 6; }, w = 0, i;
+    for (i = 0; i < text.length; i++) w += adv(text[i]); w = (w - 1) * d;
+    var x0 = align === "center" ? x - w / 2 : x; g.fillStyle = col;
+    for (i = 0; i < text.length; i++) { var ch = text[i], f = TX_FONT[ch] || TX_FONT[" "], sh = ch === "." || ch === "," ? -1 : 0;
+      for (var r = 0; r < 7; r++) for (var c = 0; c < 5; c++) if (f[r * 5 + c] === "1") g.fillRect(x0 + (c + sh) * d + d * 0.1, y + r * d + d * 0.1, d * 0.8, d * 0.8);
+      x0 += adv(ch) * d; }
+    return 7 * d;
+  }
+  function pfCoinsBuild() {
+    var id = ++pfCoinsId, pv = document.getElementById("pf-co-img"), dl = document.getElementById("pf-co-dl");
+    var rows = pfRows().filter(function (r) { return pfCoinsSel[r.h.sym]; });
+    if (!rows.length) { pv.innerHTML = '<div class="pf-sh-wait">Pick at least one coin.</div>'; dl.disabled = true; pfCoinsUrl = ""; return; }
+    pv.innerHTML = '<div class="pf-sh-wait">Drawing the image…</div>'; dl.disabled = true;
+    Promise.all([txLogoImg("#e8e2da")].concat(rows.map(function (r) { return txCoinLoad(r.c); }))).then(function (a) {
+      if (id !== pfCoinsId) return;
+      var n = rows.length, cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4, rws = Math.ceil(n / cols), K = 2, P = 28, cw = 150, W = Math.max(360, cols * cw + 2 * P), ch = cw + 56, H = 92 + rws * ch + 10;
+      var cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K; var g = cv.getContext("2d"); g.scale(K, K);
+      g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
+      g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; var tl = "CoinAtlas Portfolio", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2;
+      if (a[0]) g.drawImage(a[0], x0, 28, 22, 22); g.fillText(tl, x0 + 30, 46);
+      var gx = (W - cols * cw) / 2;
+      rows.forEach(function (r, i) {
+        var cx = gx + (i % cols) * cw, cy = 78 + Math.floor(i / cols) * ch, sz = cw - 26;
+        var k = document.createElement("canvas"); k.width = k.height = sz * K; txDrawCoin(k.getContext("2d"), sz * K, 30, a[i + 1], TX_POSE[0], TX_POSE[1]);
+        g.drawImage(k, cx + 13, cy, sz, sz);
+        var y = cy + sz + 6, S = String(r.h.sym).toUpperCase();
+        y += txDotText(g, S, cx + cw / 2, y, 2.4, "#e8e2da", true, "center") + 6;
+        y += txDotText(g, pfAmt(r.amt), cx + cw / 2, y, 1.6, "#cfc6bb", false, "center") + 4;
+        txDotText(g, price(r.val), cx + cw / 2, y, 1.6, "#9b8f83", false, "center");
+      });
+      var url; try { url = cv.toDataURL("image/png"); } catch (e) { pv.innerHTML = '<div class="pf-sh-wait">A logo could not be read, so the image could not be made.</div>'; return; }
+      pfCoinsUrl = url; pv.innerHTML = '<img src="' + url + '" alt="Your picked coins as an image">'; dl.disabled = false;
+    });
+  }
+  function pfCoinsOpen() {
+    pfShareMenu(false); if (!pfShareOk()) return;
+    var rows = pfRows(); if (!pfCoinsSel) { pfCoinsSel = {}; rows.slice(0, 3).forEach(function (r) { pfCoinsSel[r.h.sym] = 1; }); }
+    var ov = document.getElementById("pf-co"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-co"; ov.className = "pf-sh"; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="pf-sh-box" role="dialog" aria-label="Share individual coins"><div class="pf-sh-head"><b>Share Individual Coins</b>' +
+      '<button class="chart-close-btn" type="button" id="pf-co-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
+      '<div class="pf-sh-note">Pick the coins to show. Each shows how much you hold and what it is worth now. Wallet addresses are never shown.</div>' +
+      '<div class="pf-co-pick">' + rows.map(function (r) { var S = String(r.h.sym).toUpperCase(); return '<button type="button" class="pf-co-c' + (pfCoinsSel[r.h.sym] ? ' on' : '') + '" data-co="' + esc(r.h.sym) + '">' + logoHtml(r.c) + esc(S) + '</button>'; }).join("") + '</div>' +
+      '<div class="pf-sh-img" id="pf-co-img"></div><div class="pf-sh-foot"><button class="gear" type="button" id="pf-co-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="pf-co-dl">Download PNG</button></div></div>';
+    ov.hidden = false; pfCoinsBuild();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, ov = document.getElementById("pf-co"); if (!ov || ov.hidden) return;
+    if (t === ov || t.closest("#pf-co-x")) { ov.hidden = true; return; }
+    var c = t.closest("[data-co]"); if (c) { var k = c.dataset.co; if (pfCoinsSel[k]) delete pfCoinsSel[k]; else pfCoinsSel[k] = 1; c.classList.toggle("on", !!pfCoinsSel[k]); pfCoinsBuild(); return; }
+    if (t.closest("#pf-co-dl") && pfCoinsUrl) { var a = document.createElement("a"); a.href = pfCoinsUrl; a.download = "coinatlas-coins-" + new Date().toISOString().slice(0, 10) + ".png"; document.body.appendChild(a); a.click(); a.remove(); return; }
+    var b = t.closest("#pf-co-cp"); if (b && pfCoinsUrl)
+      fetch(pfCoinsUrl).then(function (r) { return r.blob(); }).then(function (bl) { return navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); })
+        .then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Copy not supported here"; }).then(function () { setTimeout(function () { b.textContent = "Copy Image"; }, 1600); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var ov = document.getElementById("pf-co"); if (ov) ov.hidden = true; } });
+
   /* ---- our own confirmation: type DELETE to delete ---- */
   function txConfirm(title, text, extra, ok) {
     var ov = document.getElementById("tx-cf"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-cf"; ov.className = "pf-sh tx-cf"; document.body.appendChild(ov); }
@@ -8359,7 +8432,7 @@
     pfBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Portfolio Manager" data-dev-color="#38bdf8">' +
       '<div class="pf-title">CoinAtlas Portfolio Manager</div>' +
       '<div class="pf-share-w"><button class="gear pf-share" type="button" id="pf-share" aria-haspopup="menu" title="Share your portfolio as an image">' + PF_SHARE_IC + 'Share</button>' +
-      '<div class="pf-share-m" id="pf-share-m" role="menu" hidden><button type="button" role="menuitem" data-share="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-share="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-share="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button></div></div>' +
+      '<div class="pf-share-m" id="pf-share-m" role="menu" hidden><button type="button" role="menuitem" data-share="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-share="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-share="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button><button type="button" role="menuitem" data-share="coins"><b>Share Individual Coins</b><span>Pick coins: amount and value</span></button></div></div>' +
       '<form class="pf-form" id="pf-form" autocomplete="off"><input id="pf-addr" type="text" placeholder="Wallet address (Solana or EVM, 0x…)" spellcheck="false" aria-label="Wallet address"><button class="gear" type="submit">Save</button></form><div class="pf-wl" id="pf-wl" hidden></div>' +
       '<div id="pf-manual-wrap" class="pf-manual-wrap"><div class="pf-or">or</div><button class="gear pf-manual" type="button" id="pf-manual" hidden>Add Manually</button><div class="pf-explain">No wallet address needed. Pick your coins and amounts by hand. If you do enter a wallet address, CoinAtlas only reads the publicly available blockchain data to see what the wallet holds. Nothing is connected or signed.</div></div>' +
       '<div id="pf-body"></div><div id="tx-panel"></div><div id="pf-lock"></div></div>';
