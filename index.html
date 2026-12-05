@@ -8908,7 +8908,7 @@
     return null;
   }
   function tokFrame(o, th, K) { /* o: { title, tex, big, sub, chg: [text, colour], pts: [{t, v}], col, fmt, dfmt, hiLo, empty, foot }; expWide: the Desktop Format, coin left and chart right */
-    var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, sw0 = wd ? W - P - (P + 320) : W - 2 * P, sh = o.html ? tokShot(o, sw0) || (tokLast[sw0] && tokLast[sw0].t === o.title ? tokLast[sw0].cv : null) : null, shH = sh ? sh.height / sh.width * sw0 : 0;
+    var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, sw0 = wd ? W - P - (P + 320) : W - 2 * P, sh = o.html ? tokShot(o, sw0) : null, ls = !sh && o.html && tokLast[sw0] && tokLast[sw0].t === o.title ? tokLast[sw0].cv : null, shH = sh ? sh.height / sh.width * sw0 : ls ? ls.height / ls.width * sw0 : 0; /* while a timeframe renders: the same size, with Loading in it */
     var H = wd ? Math.max(400, 70 + shH + 50) : 66 + CS + (o.big ? 84 : 20) + (o.html ? (sh ? shH : 160) + 10 : 160) + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
@@ -8920,7 +8920,7 @@
     if (o.html) { /* coin, numbers in the tab's style, then the tab's own chart */
       if (o.big) { g.textAlign = "center"; g.fillStyle = o.bigCol || "#e8e2da"; g.font = "700 26px " + FF; g.fillText(o.big, cxm, y + 6); g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.sub || "", cxm, y + 28); }
       var sx0 = wd ? P + 320 : P, sy0 = wd ? 70 : y + (o.big ? 50 : -4);
-      if (sh) g.drawImage(sh, sx0, sy0, sw0, shH); else { g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.empty || "Loading the chart…", sx0 + sw0 / 2, sy0 + 60); }
+      if (sh) g.drawImage(sh, sx0, sy0, sw0, shH); else if (ls) { g.fillStyle = "#1c1c1b"; g.beginPath(); g.roundRect ? g.roundRect(sx0, sy0, sw0, shH, 12) : g.rect(sx0, sy0, sw0, shH); g.fill(); g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText("Loading the chart…", sx0 + sw0 / 2, sy0 + shH / 2); } else { g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.empty || "Loading the chart…", sx0 + sw0 / 2, sy0 + 60); }
       g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "center"; g.fillText(o.foot || (new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · coinatlas"), W / 2, H - 14);
       return cv;
     }
@@ -8964,7 +8964,7 @@
   function dxCombMob(ids) { /* each Mobile Format built as usual but handed over instead of opened, then all of them side by side in one window */
     var got = [], run = function (i) {
       if (i >= ids.length) { var G = 24, P = 0, fr = function (th, K) { var tb = TX_BACK; TX_BACK = "#121211"; /* the corners in card colour too */ var cs; try { cs = got.map(function (c) { return c.frame(th, K * 400 / (c.baseW || 400)); }); } finally { TX_BACK = tb; } var w = cs.reduce(function (a, c) { return a + c.width; }, 0) + Math.round(G * K) * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; })), o = document.createElement("canvas"); o.width = w; o.height = h;
-          var g = o.getContext("2d"), x = 0; g.fillStyle = "#121211"; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + Math.round(G * K); }); return o; };
+          var g = o.getContext("2d"), x = 0; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(x, 0, c.width, h, 18 * K) : g.rect(x, 0, c.width, h); g.fill(); g.save(); g.clip(); g.drawImage(c, x, 0); g.restore(); /* every card as tall as the tallest, small dark gaps between, as with several transactions */ x += c.width + Math.round(G * K); }); return o; };
         expWide = false; tkOpen({ title: "Combined Export", baseW: 400 * got.length + G * (got.length - 1), gifK: 1, frame: fr, name: function (ext) { return "coinatlas-" + ids.join("-") + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } });
         var bx = document.querySelector("#tk-sh .pf-sh-box"); if (bx) bx.classList.add("ex-wide"); return; }
       tkGrab = function (cfg) { got.push(cfg); run(i + 1); }; expWide = false;
