@@ -935,7 +935,9 @@
   .dx-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 92px; gap: 8px; } .dx-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; transition: background .15s ease; } .dx-tile:hover { background: #2a2a28; } .dx-tile b { font-size: 14px; } .dx-tile span { font-size: 11px; color: var(--muted); line-height: 1.4; }
   .dx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; } .dx-tile { position: relative; display: block; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; background: #0b0b0a center top / cover no-repeat; }
   .dx-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.1) 55%, rgba(0,0,0,0)); }
-  .dx-tile b { position: absolute; left: 0; right: 0; bottom: 7px; z-index: 1; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); } .dx-grid .dx-tile, .dx-grid .dx-tile:hover { background-color: #0b0b0a; background-position: center top; background-size: cover; background-repeat: no-repeat; transition: border-color .15s ease; } .dx-grid .dx-tile:hover { border-color: rgba(255,255,255,.38); } .pf-co-box.ex-wide { width: min(980px, 100%); } /* a tile stays still on hover */
+  .dx-tile b { position: absolute; left: 0; right: 0; bottom: 7px; z-index: 1; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); } .dx-grid .dx-tile, .dx-grid .dx-tile:hover { background-color: #0b0b0a; background-position: center top; background-size: cover; background-repeat: no-repeat; transition: border-color .15s ease; } .dx-grid .dx-tile:hover { border-color: rgba(255,255,255,.38); } .pf-co-box.ex-wide { width: min(980px, 100%); } .dxi-btc .btc-chain { overflow: visible !important; justify-content: center; } .btc-hrow > span { font-size: 15px; font-weight: 700; color: #f7931a; opacity: 1; }
+  .fgp-val { margin-top: -96px; position: relative; } .fgp-val .fg-current-val { font-size: 22px !important; font-weight: 700; } .fgp-val > div:not(.fg-current-val) { font-size: 60px !important; font-weight: 700; line-height: 1.05; }
+  .fgx-grid.fgx-4 { grid-template-columns: 1fr 1fr; } .fgx-grp > b.bull { color: var(--up); } .fgx-grp > b.bear { color: var(--down); } .fgx-grp > b.bridge { color: #f97316; } .fgx-grp > b { display: block; font-size: 15px; margin-bottom: 10px; } .fgx-grp .fg-py-list { gap: 8px; } /* a tile stays still on hover */
   .dx-tile .dx-pv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px 8px 24px; } .dx-coin { height: 100%; aspect-ratio: 1; }
   .dx-step { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0 6px; } .dx-what { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; } .dx-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; animation: rtAskIn .45s ease both; }
   .dx-ask div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; } .dx-ask button { font: inherit; font-size: 13px; font-weight: 700; color: var(--fg); background: var(--bg); border: 1px solid #3a3a36; border-radius: 18px; padding: 9px 22px; min-width: 120px; cursor: pointer; transition: transform .15s ease, background .15s ease; } .dx-ask button:hover { transform: translateY(-1px); background: #2a2a28; }
@@ -5462,7 +5464,7 @@
   var dxSilent = false;
   function dxStage(w) { var d = document.createElement("div"); d.className = "dx-stage"; d.style.width = w + "px"; document.body.appendChild(d); return d; }
   function dxDayText() { var when = ttDay ? new Date(ttDay + "T00:00:00Z") : new Date(); return dxWhen || (when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ttDay ? "UTC" : undefined }) + (ttDay ? " · Time Travel" : "")); }
-  var dxGrab = null, expWide = false, FMT_ON = {};
+  var dxFmtPick = null, dxGrab = null, expWide = false, FMT_ON = {};
   function dxFrame(name, W) { /* the image itself: CoinAtlas header, then the body */
     var brand = (document.getElementById("logo-svg") || {}).outerHTML || "", x = document.createElement("div"); x.className = "snx dxi"; x.style.width = W + "px";
     x.innerHTML = '<div class="snx-h"><div class="snx-brand">' + brand + '<b>CoinAtlas</b></div><div class="snx-t"><b>CoinAtlas ' + esc(name) + '</b><span>' + esc(dxDayText()) + '</span></div><div></div></div><div class="dxi-body"></div>';
@@ -5618,14 +5620,16 @@
     if (!dxVisible) { dxBox.hidden = true; dxBox.innerHTML = ""; updatePinnedColVisibility(); return; }
     dxBox.hidden = false; updatePinnedColVisibility();
     if (!snapDays) snapLoadDays().then(renderDX);
-    var d = DX.filter(function (x) { return x[0] === dxPick; })[0], weekly = d && (d[0] === "default" || d[0] === "sq");
+    var DXF = { t200: "TOTAL 200", stake: "Staking", fomc: "FOMC", dom: "Market Cap Dominance", fg: "Fear & Greed Index", coin: "Coin" };
+    var d = dxFmtPick ? [dxFmtPick, DXF[dxFmtPick]] : DX.filter(function (x) { return x[0] === dxPick; })[0], weekly = d && (d[0] === "default" || d[0] === "sq");
     var h = '<div class="pinned-card chart-container pf-card dx-card dev-target" data-dev-name="Data Export" data-dev-color="#a78bfa"><div class="snap-top">' + (d ? '<button type="button" class="gear snap-back" data-dxback="1">‹ Back</button>' : '') + '<div class="pf-title">Data Export</div></div>' +
       (ttDay ? '<div class="dx-tt">You are Time Traveling: Live exports show ' + snapDate(ttDay) + ', drawn from that day\'s Snapshot, not the live data.</div>' : '');
     var ask = function (q, btns) { return '<div class="dx-step"><div class="dx-what">' + esc(d[1]) + '</div><div class="dx-ask"><span>' + q + '</span><div>' + btns.map(function (b) { return '<button type="button" ' + b[0] + '>' + b[1] + '</button>'; }).join("") + '</div></div></div>'; };
-    if (!d) {
+    if (dxFmtPick) h += ask("Please Select A Format", [['data-dxfmt="m"', 'Mobile'], ['data-dxfmt="d"', 'Desktop']]);
+    else if (!d) {
       var cm = dxComb !== null;
       h += '<div class="dx-grid' + (cm ? ' picking' : '') + '">' + DX.map(function (x) { var on = cm && dxComb.indexOf(x[0]) > -1, off = cm && x[0] === "default"; return '<button type="button" class="dx-tile' + (on ? ' on' : '') + (off ? ' off' : '') + '" data-dx="' + x[0] + '"' + (off ? ' disabled title="Already holds every other export"' : '') + ' title="' + esc(x[2]) + '" style="background-image:url(img/dx/' + x[0] + '.webp)"><b>' + x[1] + (on ? ' <i class="dx-n">' + (dxComb.indexOf(x[0]) + 1) + '</i>' : '') + '</b></button>'; }).join("") +
-        (cm ? '' : [["coin", "Coin", "Any coin of the Top 200 as a swaying dot coin, with its chart"], ["portfolio", "Portfolio", "The whole Portfolio or individual tokens"], ["tx", "Transactions", "One or more transactions as cards"]].map(function (x) { return '<button type="button" class="dx-tile" data-dxx="' + x[0] + '" title="' + x[2] + '" style="background-image:url(img/dx/' + x[0] + '.webp)"><b>' + x[1] + '</b></button>'; }).join("")) + '</div>' +
+        (cm ? '' : [["coin", "Coin", "Any coin of the Top 200 as a swaying dot coin, with its chart"], ["portfolio", "Portfolio", "The whole Portfolio or individual tokens"], ["tx", "Transactions", "One or more transactions as cards"], ["btc", "Bitcoin Network", "Blocks, fees, difficulty and the halving"]].map(function (x) { return '<button type="button" class="dx-tile" data-dxx="' + x[0] + '" title="' + x[2] + '" style="background-image:url(img/dx/' + x[0] + '.webp)"><b>' + x[1] + '</b></button>'; }).join("")) + '</div>' +
         (cm ? '<div class="fg-sub t2-note">Mark two exports. They are put into one PNG, the first above the second' + (ttDay ? ', both showing ' + snapDate(ttDay) : ', both live') + '.</div><div class="dx-cb"><button type="button" class="snap-showlist" data-dxcomb="go"' + (dxComb.length === 2 ? '' : ' disabled') + '><b>' + (dxComb.length === 2 ? 'Combine into one PNG' : 'Marked [' + dxComb.length + '/2]') + '</b></button><button type="button" class="gear" data-dxcomb="off">Cancel</button></div>'
           : '<button type="button" class="snap-showlist dx-combb" data-dxcomb="on"><b>Combine Exports</b><span>Two exports in one PNG</span></button><div class="fg-sub t2-note">Every image is made for a desktop screen. Windows are exported the way you have set them.</div>');
     } else if (!dxMode) {
@@ -5663,10 +5667,14 @@
   dxBtn.addEventListener("click", function () { dxVisible = !dxVisible; dxBtn.classList.toggle("active", dxVisible); renderDX(); });
   dxBox.addEventListener("click", function (e) {
     var t = e.target, weekly = dxPick === "default" || dxPick === "sq";
+    if (dxFmtPick && t.closest("[data-dxback]")) { dxFmtPick = null; renderDX(); return; }
+    var fm = t.closest("[data-dxfmt]"); if (fm) { expWide = fm.dataset.dxfmt === "d"; var fid = dxFmtPick; dxFmtPick = null; renderDX();
+      ({ t200: t2Share, stake: function () { stkShareOpen(null); }, fomc: fomcShare, dom: domShare, fg: fgShare, coin: function () { asOpen(1); } })[fid](); return; }
     if (t.closest("[data-dxback]")) { if (dxSpan && weekly) dxSpan = null; else if (dxMode) { dxMode = null; dxSpan = null; } else dxPick = null; renderDX(); return; }
     var cb = t.closest("[data-dxcomb]"); if (cb) { var a = cb.dataset.dxcomb; if (a === "on") dxComb = []; else if (a === "off") dxComb = null; else if (dxComb && dxComb.length === 2) { dxCombine(dxComb.slice()); return; } renderDX(); return; }
     var xx = t.closest("[data-dxx]"); if (xx) { var k0 = xx.dataset.dxx;
-      if (k0 === "coin") { asOpen(1); return; }
+      if (k0 === "coin") { dxFmtPick = "coin"; renderDX(); return; }
+      if (k0 === "btc") { dxPending("Bitcoin Network Image"); dxBtcImg(); return; }
       if (k0 === "tx") { txPickOpen(); return; }
       /* Portfolio: the same four choices as the Portfolio Manager's Share menu, right at the tile; the Portfolio Manager stays closed */
       var m = document.getElementById("dx-pf-m"); if (!m) { m = document.createElement("div"); m.id = "dx-pf-m"; m.className = "pf-share-m tx-share-m"; m.setAttribute("role", "menu"); document.body.appendChild(m); }
@@ -5676,11 +5684,11 @@
       if (rc.top + 8 + m.offsetHeight > window.innerHeight) m.style.top = Math.max(8, rc.bottom - m.offsetHeight - 8) + "px";
       pfMigrate(); if (pfState.status === "idle" && pfWallets.some(function (w) { return w.on !== false; })) pfLoadAll(); /* read the wallets in the background, as Staking does */
       return; }
-    var it = t.closest("[data-dx]"); if (it && dxComb === null && it.dataset.dx === "t200") { t2Share(); return; }
-    if (it && dxComb === null && it.dataset.dx === "stake") { stkShareOpen(null); return; }
-    if (it && dxComb === null && it.dataset.dx === "fomc") { fomcShare(); return; }
-    if (it && dxComb === null && it.dataset.dx === "dom") { domShare(); return; }
-    if (it && dxComb === null && it.dataset.dx === "fg") { fgShare(); return; }
+    var it = t.closest("[data-dx]"); if (it && dxComb === null && it.dataset.dx === "t200") { dxFmtPick = "t200"; renderDX(); return; }
+    if (it && dxComb === null && it.dataset.dx === "stake") { dxFmtPick = "stake"; renderDX(); return; }
+    if (it && dxComb === null && it.dataset.dx === "fomc") { dxFmtPick = "fomc"; renderDX(); return; }
+    if (it && dxComb === null && it.dataset.dx === "dom") { dxFmtPick = "dom"; renderDX(); return; }
+    if (it && dxComb === null && it.dataset.dx === "fg") { dxFmtPick = "fg"; renderDX(); return; }
     if (it) { if (dxComb !== null) { if (it.dataset.dx === "default") return; var q = dxComb.indexOf(it.dataset.dx); if (q > -1) dxComb.splice(q, 1); else if (dxComb.length < 2) dxComb.push(it.dataset.dx); renderDX(); return; } dxPick = it.dataset.dx; dxMode = null; dxSpan = null; renderDX(); return; }
     var m = t.closest("[data-dxmode]"); if (m) { dxMode = m.dataset.dxmode; dxSpan = weekly ? null : "day"; if (dxMode === "live" && !weekly) dxStart(); else renderDX(); return; }
     var sp = t.closest("[data-dxspan]"); if (sp) { dxSpan = sp.dataset.dxspan; if (dxMode === "live") dxStart(); else renderDX(); return; }
@@ -5773,6 +5781,14 @@
   function domDotsStart() { if (domDots) domDots.forEach(function (d) { d && d.stop(); }); domDots = [].map.call(domBox.querySelectorAll("[data-domc]"), function (cv) { return txDotCoin(cv, domCoinOf(+cv.dataset.domc)); }); }
   domBtn.addEventListener("click", function () { domVisible = !domVisible; domBtn.classList.toggle("active", domVisible); renderDom(); });
   domBox.addEventListener("click", function (e) { var b = e.target.closest("[data-domy]"); if (b) { domYear = +b.dataset.domy; renderDom(); return; } var f = e.target.closest("[data-domf]"); if (f) { var v = +f.dataset.domf; domFocus = v && domFocus !== v ? v : null; renderDom(); } });
+  function dxBtcImg() { /* the Bitcoin Network window as it is, every block in a row */
+    var ready = btcD.blocks ? Promise.resolve() : (btcLoad(true), snapWait(function () { return btcD.blocks; }, 15000));
+    return ready.then(function () {
+      var was = btcVisible, sc = btcScroll; btcVisible = true; btcRender(); var src = btcBox.querySelector(".pinned-card"), c = src && src.cloneNode(true); btcVisible = was; btcRender(); btcScroll = sc;
+      var x = dxFrame("Bitcoin Network", 1400), body = x.querySelector(".dxi-body"); if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); body.appendChild(c); }
+      return dxCapture(x, "Bitcoin Network");
+    });
+  }
   function dxDomImg() { /* the four shares big, and all four lines over the year */
     return (snapDomAll ? Promise.resolve() : snapLoadDays()).then(function () {
       var ks = Object.keys(snapDomAll || {}).filter(function (d) { return +(snapDomAll[d] || [])[0] > 0 && (!ttDay || d <= ttDay); }).sort(), k = ks[ks.length - 1]; if (!k) return null;
@@ -6708,8 +6724,11 @@
         var box = document.getElementById("fgx-box"), g = document.createElement("div"), L = document.createElement("div"), R = document.createElement("div"), cr = box.querySelector(".fg-credit");
         g.className = "fgx-grid"; L.className = "snx-card fgx-l"; R.className = "snx-card fgx-r";
         [".fg-header", ".fg-hit-area", ".fg-ax", ".fg-top-row"].forEach(function (q) { var n = box.querySelector(q); if (n) L.appendChild(n); });
-        var yc = box.querySelector(".fg-annual-section"); if (yc) R.appendChild(yc); else R.remove();
-        box.innerHTML = ""; g.appendChild(L); if (yc) g.appendChild(R); box.appendChild(g); if (cr) box.appendChild(cr);
+        var yc = box.querySelector(".fg-annual-section"), G = [];
+        if (yc) { /* Past Years split by the 4 year cycle: Bull top right, Bridge bottom left, Bear bottom right; no upcoming year, no All Years */
+          [["bull", "Bull Years"], ["bridge", "Bridge Years"], ["bear", "Bear Years"]].forEach(function (q) { var ps = yc.querySelectorAll(".fg-py." + q[0] + ":not(.upcoming)"); if (!ps.length) return;
+            var c = document.createElement("div"); c.className = "snx-card fgx-grp"; c.innerHTML = '<b class="' + q[0] + '">' + q[1] + '</b><div class="fg-py-list"></div>'; [].forEach.call(ps, function (p) { c.lastChild.appendChild(p); }); G.push(c); }); }
+        box.innerHTML = ""; g.appendChild(L); G.forEach(function (c) { g.appendChild(c); }); if (!G.length) g.classList.add("one"); box.appendChild(g); if (cr) box.appendChild(cr);
         var sv = L.querySelector(".fg-svg"), vb = sv && (sv.getAttribute("viewBox") || "").split(/\s+/); if (vb && vb.length === 4) sv.style.height = (sv.getBoundingClientRect().width * vb[3] / vb[2]) + "px"; /* the chart keeps its own proportions */
       })();
       Array.prototype.forEach.call(x.querySelectorAll("svg, svg *"), function (n) {
@@ -8386,7 +8405,7 @@
     return new Promise(function (res) { (function next(i) { if (i >= srcs.length) return res(null); pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1); try { res(txCoinTex(im, S)); } catch (e) { next(i + 1); } }); })(0); });
   }
   /* one picture of the coin as square dots: tilted, with its thick banded rim showing down and to the left and the sign casting a shadow */
-  function txDrawCoin(g, W, N, T0, ay, ax, lightBg) {
+  function txDrawCoin(g, W, N, T0, ay, ax, lightBg, noGap) {
     var tex = T0 && T0.tex, TEX = T0 ? T0.T : 1, base = T0 ? T0.base : [160, 160, 160];
     var px = function (u, v, back) { if (back) u = -u; if (!tex) return null;
       var X = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), Y = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1)))), o = (Y * TEX + X) * 4;
@@ -8394,7 +8413,7 @@
     var glyph = function (p) { return p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 110; };
     var sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
     var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.78, T = 0.26, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
-    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cell * N) / 2), gap = cell >= 3 ? Math.max(1, Math.round(cell * 0.1)) : 0; /* whole pixels for every cell: the same gap everywhere, no grid pattern */
+    var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cell * N) / 2), gap = cell >= 3 && !noGap ? Math.max(1, Math.round(cell * 0.1)) : 0; /* whole pixels for every cell: the same gap everywhere, no grid pattern */
     var mk = T0 && T0.mark, rimA = base.map(function (v, k) { var g0 = v * 0.62 + 255 * 0.38; return mk ? g0 * 0.45 + mk[k] * 0.4 : g0; }), rimB = base.map(function (v, k) { var g0 = v * 0.75 + 255 * 0.25; return mk ? g0 * 0.35 + mk[k] * 0.3 : g0; }), shade = base.map(function (v) { return v * 0.32; });
     if (mk) shade = [8, 8, 10]; /* a black coin: its rim takes a hint of the sign's colour */
     var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return u * u + v * v <= R * R ? [u / R, v / R, u * u + v * v] : null; };
@@ -8829,7 +8848,7 @@
     tkC = cfg; var ov = document.getElementById("tk-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tk-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="' + esc(cfg.title) + '"><div class="pf-sh-head"><b>' + esc(cfg.title) + '</b>' + (cfg.mode ? '<span class="pf-sh-mode">' + esc(cfg.mode) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="tk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="pf-sh-img" id="tk-img"></div>' + (cfg.segs && cfg.segs.length > 1 ? '<div class="pf-sh-foot as-foot"><div class="as-seg">' + cfg.segs.map(function (r) { return '<button type="button" class="' + (r[0] === cfg.seg ? 'on' : '') + '" data-tks="' + esc(r[0]) + '">' + esc(r[1]) + '</button>'; }).join("") + '</div></div>' : '') +
-      '<div class="pf-sh-foot pf-co-foot">' + (cfg.back ? '<button class="gear" type="button" id="tk-back">' + esc(cfg.back[0]) + '</button>' : '<span></span>') + '<button class="gear" type="button" data-fmt="tk">' + (expWide ? 'Desktop' : 'Mobile') + ' Format</button>' + expBtns('<button class="gear" type="button" id="tk-gif">Export as GIF</button>', '<button class="gear" type="button" id="tk-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button>') + '</div></div>';
+      '<div class="pf-sh-foot pf-co-foot">' + (cfg.back ? '<button class="gear" type="button" id="tk-back">' + esc(cfg.back[0]) + '</button>' : '<span></span>') + expBtns('<button class="gear" type="button" id="tk-gif">Export as GIF</button>', '<button class="gear" type="button" id="tk-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button>') + '</div></div>';
     ov.hidden = false; var id = ++tkId, pv = ov.querySelector("#tk-img"); tkFmt();
     (asLogo ? Promise.resolve(asLogo) : txLogoImg("#e8e2da")).then(function (lg) { asLogo = lg;
       if (id !== tkId) return; pv.innerHTML = '<canvas class="pf-co-live"></canvas>'; var live = pv.querySelector("canvas"), last = performance.now();
@@ -8935,9 +8954,9 @@
         g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
         g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tl = "CoinAtlas Dominance", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2; if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(tl, x0 + 30, 44);
         var mx = 0; S4.forEach(function (S) { var v = L && L[S[2]]; if (v > mx) mx = v; });
-        S4.forEach(function (S, i) { var v = L && L[S[2]], cx = Pd + CW * (i % 2 ? 0.75 : 0.25), cy = 66 + Math.floor(i / 2) * 150 + 56, sz = v > 0 && mx > 0 ? 80 + 30 * Math.sqrt(v / mx) : 80;
+        S4.forEach(function (S, i) { var v = L && L[S[2]], cx = Pd + CW * (i % 2 ? 0.75 : 0.25), cy = 66 + Math.floor(i / 2) * 150 + 56, sz = v > 0 && mx > 0 ? 44 + 76 * Math.sqrt(v / mx) : 44; /* as in the tab: the bigger the share, the bigger the coin */
           g.globalAlpha = F && F !== S[2] ? 0.35 : 1;
-          var d = document.createElement("canvas"); d.width = d.height = Math.round(sz * K); txDrawCoin(d.getContext("2d"), d.width, 56, TX[S[2]], TX_POSE[0] + Math.sin(th + i) * 0.08, TX_POSE[1] + Math.sin(th + i + 1) * 0.05); g.drawImage(d, cx - sz / 2, cy - sz / 2, sz, sz);
+          var d = document.createElement("canvas"); d.width = d.height = 56 * Math.max(2, Math.ceil(sz * K / 56)); txDrawCoin(d.getContext("2d"), d.width, 56, TX[S[2]], TX_POSE[0] + Math.sin(th + i) * 0.08, TX_POSE[1] + Math.sin(th + i + 1) * 0.05, false, true); g.imageSmoothingQuality = "high"; /* whole cells, then scaled: every size possible */ g.drawImage(d, cx - sz / 2, cy - sz / 2, sz, sz);
           g.textAlign = "center"; g.font = "600 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(S[0], cx, 66 + Math.floor(i / 2) * 150 + 124); g.font = "700 17px " + FF; g.fillStyle = S[1]; g.fillText(v == null ? "–" : v.toFixed(1) + "%", cx, 66 + Math.floor(i / 2) * 150 + 143); g.globalAlpha = 1; });
         var y0 = wd ? 90 : 66 + 300 + 30, chH = wd ? H - 90 - 70 : 200, ix0 = (wd ? Pd + CW + 40 : Pd) + 30, ix1 = W - Pd, a = Date.UTC(+yr, 0, 1), b = Date.UTC(+yr + 1, 0, 1), vs = [];
         g.textAlign = "left"; g.font = "700 13px " + FF; g.fillStyle = "#e8e2da"; g.fillText((F ? S4[F - 1][0] + " Dominance · " : "Dominance · ") + yr, ix0 - 30, y0 - 6);
@@ -9019,7 +9038,7 @@
     var seg = '<div class="as-seg">' + AS_R.map(function (r) { return '<button type="button" class="' + (r[0] === asR ? 'on' : '') + '" data-asr="' + r[0] + '">' + r[1] + '</button>'; }).join("") + '</div>';
     if (step === 2) {
       ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-img" id="as-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>Loading…</div></div>' +
-        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button>' + '<button class="gear" type="button" data-fmt="as">' + (expWide ? 'Desktop' : 'Mobile') + ' Format</button>' + expBtns('<button class="gear" type="button" id="as-gif">Export as GIF</button>', '<button class="gear" type="button" id="as-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button>') + '</div></div>';
+        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button>' + expBtns('<button class="gear" type="button" id="as-gif">Export as GIF</button>', '<button class="gear" type="button" id="as-cp">Copy Image</button>', '<button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button>') + '</div></div>';
       ov.hidden = false; ov.querySelector(".pf-sh-box").classList.toggle("ex-wide", expWide); asBuild(); return;
     }
     asId++;
