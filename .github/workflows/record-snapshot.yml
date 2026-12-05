@@ -92,5 +92,10 @@ jobs:
           git add data
           git diff --cached --quiet && exit 0
           git commit -m "Record snapshot $(node -e 'import("./scripts/snapshot-time.mjs").then(m => console.log(m.snapshotDay()))')"
-          git pull --rebase
-          git push
+          # another job may have saved data at the same moment: take its changes, keep this run's files where both touched the same one, and try again
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          exit 1

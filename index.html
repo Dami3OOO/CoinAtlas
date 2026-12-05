@@ -365,6 +365,24 @@
   .pf-avg.empty { color: var(--muted); }
   .pf-card { position: relative; }
   .pf-share-w { position: absolute; top: 10px; right: 12px; z-index: 3; }
+  .pf-tx-open { position: absolute; top: 10px; left: 12px; z-index: 3; }
+  .tx-box { width: min(1100px, 100%); overflow: auto; } .tx-bar { display: flex; gap: 8px; margin: 12px 0; } .tx-bar .gear { height: 30px; font-size: 12px; font-weight: 600; } .tx-bar .gear:disabled { opacity: .45; cursor: default; }
+  .tx-tw { overflow-x: auto; } .tx-t { width: 100%; border-collapse: collapse; font-size: 12.5px; } .tx-t th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .tx-t td { padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; } .tx-t td i { display: block; font-style: normal; font-size: 11px; color: var(--muted); } .tx-t tr:hover td { background: var(--hover); }
+  .tx-as { display: flex; align-items: center; gap: 8px; } .tx-as .logo { width: 20px; height: 20px; margin: 0; } .tx-w { max-width: 160px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .tx-ty { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: rgba(34,197,94,.12); color: var(--up); } .tx-ty.out { background: rgba(239,68,68,.12); color: var(--down); }
+  .tx-acts { display: flex; gap: 6px; align-items: center; justify-content: flex-end; } .tx-acts .gear { height: 26px; padding: 0 9px; font-size: 11px; display: flex; gap: 5px; align-items: center; } .tx-acts .gear svg { width: 13px; height: 13px; }
+  .tx-acts button:not(.gear) { font: inherit; font-size: 11px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 4px; } .tx-acts button:not(.gear):hover { color: var(--fg); }
+  .tx-form { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; } .tx-sec { font-size: 12px; font-weight: 700; margin: 10px 0 8px; } .tx-sec:first-of-type { margin-top: 0; } .tx-sec i { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  .tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; } .tx-grid label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); }
+  .tx-grid input, .tx-grid select { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; min-width: 0; } .tx-grid input:focus, .tx-grid select:focus { outline: none; border-color: var(--muted); }
+  .tx-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; } .tx-actions .gear { height: 32px; font-size: 12px; font-weight: 600; } .tx-save { color: var(--bg) !important; background: var(--fg) !important; border-color: var(--fg) !important; }
+  .tx-sh { z-index: 9001; } .tx-card { position: relative; width: min(400px, 92vw); background: #121211; color: #e8e2da; border: 1px solid #2a2a28; border-radius: 18px; padding: 20px 22px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .tx-card .chart-close-btn { position: absolute; top: 10px; right: 10px; } .tx-brand { display: flex; align-items: center; justify-content: center; gap: 8px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 20px; letter-spacing: .04em; color: #e8e2da; }
+  .tx-logo { width: 22px; height: 22px; fill: none; stroke: #e8e2da; stroke-width: 1.75; --fg: #e8e2da; --bg: #121211; } .tx-dots { display: block; width: 100%; aspect-ratio: 1; cursor: grab; margin: 6px 0; }
+  .tx-big { text-align: center; font-size: 24px; font-weight: 700; } .tx-big small { display: block; font-size: 12px; font-weight: 500; color: #9b8f83; margin-top: 3px; }
+  .tx-rows { margin-top: 12px; border-top: 1px solid #2a2a28; padding-top: 12px; display: grid; grid-template-columns: 1fr auto; row-gap: 8px; font-size: 13px; } .tx-rows span { color: #9b8f83; } .tx-rows b { font-weight: 600; text-align: right; }
+  .tx-hint { margin-top: 12px; font-size: 11px; color: #6b655e; text-align: center; }
   .pf-share { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 600; }
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
   .pf-share-m { position: absolute; right: 0; top: 34px; width: 190px; padding: 4px; background: var(--pop); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); } .pf-share-m[hidden] { display: none; }
@@ -6177,7 +6195,7 @@
     { title: "X Market Sentiment", notes: ["Not started. Reading posts on X needs the paid X API or a paid social sentiment provider; scraping is against the terms of X and breaks often. The Fear & Greed Index already carries a social component."], desc: "A market sentiment built from what is being posted about Bitcoin and Ethereum on X." },
     { title: "Where can i stake?", st: "done", notes: ["Works: 47 assets with trusted staking: Liquid Staking (Lido, Rocket Pool, Coinbase, Jito, Marinade, Benqi), Lending (Aave) and Native Staking of 37 chains, each with a link straight to its staking page or guide. Real rates from DefiLlama and free official chain data where they exist, else Rate on site.", "Works: lavender Staking tag in the list (\"STAKING APY 7.2%\", the best rate of the top 3) and a Staking filter. Stablecoins on Aave show as Lending.", "Only trusted providers from a hand-picked list (years on the market, audited, never lost user funds), e.g. Lido, Rocket Pool, Coinbase, Jito, Marinade, Benqi, Aave and the chains' own staking pages. Rates from DefiLlama, every night with the snapshot.", "Works: Staking button in the Header. A list of every asset with trusted staking (#, Asset, best rate, Locked or Unlocked) with a search, a calculator per asset (Tokens or $, 1, 3, 6 or 12 months, rewards and holdings at the end for the top 3 providers), a lavender Rate History chart (from 30 recorded days on) and \"Use Portfolio Manager Holdings\": the Staking Potential of your Portfolio. A click on a Staking tag in the list opens the calculator.", "Next: rates for Native Staking (Cosmos chains and Cardano can be read for free), more chains (NEAR, TRX, SUI, APT, TON). With partners: referral links, and the \"not sponsored\" line goes away."], desc: "\"Staking\" Tag like the Highest Loss / Highest Gain Tags and Staking Filter, which displays every assets thats stakeable.\nAdd that into the Description of Tokens. The best Staking rewards and the APY shown on the site. It would in the future also show the Sites or wallets to stake on, and then you could collab with said Staking providers. So, the Goal is to let Users know how much they can get in Staking Rewards from the Top 3 Providers.\nThen theres an easy 3-Click Function where users can just Click on the Link to said Staking Provider, then connect their Wallet, and click Start Stake. Its as easy as that, if implemented Correctly." },
     { title: "More Ways to Customize The Asset List", notes: ["Planned. Settings now have a Customization tab with Sub Tabs: Asset List (empty for now), Sentiment Squares (a skin for coins up 50% or more) and Portfolio Tint. Skins: Gold, Silver, Diamond, Emerald, Ruby, Sapphire.", "Planned: Site Themes in Customization. Default Black (the site as it is now), White, and Atlas: the whole site in the old atlas style of the New Charts screen, with sepia paper and ink, a brass accent, serif titles and fine double rules. Seasonal themes like Christmas and Easter come later."], desc: "Let Users make the Asset List their own: Effects like Gold or Diamond for strong movers, Colours, which Columns to show, Highlights for chosen Coins and more." },
-    { title: "Transactions Tab in the Portfolio Manager", notes: ["Share: every transaction gets a Share button. It opens a card with the coin as a big Dot Matrix (coloured dots or tiny squares forming the logo) that turns and tilts with the mouse, or the gyroscope on a phone, and below it the purchase: date, time of day, amount of tokens and dollars. A first version for BTC is in demos/dot-coin.html.", "Planned. A Transactions button in the Portfolio Manager opens a table like a spreadsheet: one row per transaction, e.g. 4 Nov, bought 300 COIN for USDC. Columns for date and time, type, coin, amount, price, total, fees, exchange or wallet, from and to addresses, transaction hash and a note; sortable, filterable, and exportable as CSV or Excel. Saved in this browser first, later to the Account."], desc: "Write down every transaction you make, so you always have them documented in one place: what, when, where, how much and with which addresses." },
+    { title: "Transactions Tab in the Portfolio Manager", st: "wip", notes: ["Works: a Transactions button in the Portfolio Manager. Add buys, sells, swaps, transfers, staking rewards, airdrops and more with what a tax report asks for: date and time, amount, price, total in USD, what was paid or received, fees, exchange or wallet, addresses, hash and a note. Export as CSV. Share any transaction as a card with its coin as a turning Dot Matrix in the coin's own colours. Saved in this browser.", "Share: every transaction gets a Share button. It opens a card with the coin as a big Dot Matrix (coloured dots or tiny squares forming the logo) that turns and tilts with the mouse, or the gyroscope on a phone, and below it the purchase: date, time of day, amount of tokens and dollars. A first version for BTC is in demos/dot-coin.html.", "Planned. A Transactions button in the Portfolio Manager opens a table like a spreadsheet: one row per transaction, e.g. 4 Nov, bought 300 COIN for USDC. Columns for date and time, type, coin, amount, price, total, fees, exchange or wallet, from and to addresses, transaction hash and a note; sortable, filterable, and exportable as CSV or Excel. Saved in this browser first, later to the Account."], desc: "Write down every transaction you make, so you always have them documented in one place: what, when, where, how much and with which addresses." },
     { title: "Portfolio Manager Network Additions", notes: ["Planned. Now: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche and Solana. Next without the Backend: more EVM chains via public RPCs, plus Bitcoin and Tron addresses. Sites like CoinGecko or CoinMarketCap cover 25+ networks through paid indexer APIs (e.g. Zerion, Moralis, Covalent); that needs the Backend for the API key.", "Once the Backend exists: Swaps on Solana, and on BNB Chain and Avalanche (these need an API key that must not sit in the public Site)."], desc: "More Networks for the Portfolio Manager, so Wallets on every common Chain are read, together with their Swaps." },
     { title: "Charts Additions", st: "done", notes: ["Works: the new Charts screen. One search over everything with a filter: Spot in USD (Bitstamp, Coinbase), Futures (Binance, Bitget), Stocks, CME Futures, Commodities, CoinAtlas (TOTAL200, BTC.D, USDT, USDT.D, STABLECOINS, STABLECOINS.D) and Economy from FRED. Watchlist with own sections, logos, colours for one asset or all, and the date on screen stays when the asset changes.", "Planned: Fiat pairs: EUR/CHF, USD/EUR and USD/CHF.", "Planned: Drawings saved to the Account. Every time a Drawing is added or changed, its type and position are saved. All Drawings together are encrypted into one string of letters and numbers, tied to the Account ID, and turned back into the Drawings when the site opens. Needs the Backend and Accounts.", "Planned: Backtesting. Go back to any day in a chart and play it forward candle by candle, to test a strategy without seeing the future."], desc: "More Assets for the Charts screen, a Backtesting Feature, and Drawings that are saved to your Account, so they are still there on the next visit and on every Device." },
     { title: "Statistics in the Profile Tab", notes: ["Planned, after Accounts. A small extra: your own numbers, like Time Spent in Charts, Drawings Placed, Charts Opened, the Asset you watched most and your longest streak of days."], desc: "Your own stats in the Profile tab: how long you spent in the Charts, how many drawings you placed and more." },
@@ -7842,6 +7860,154 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; var ov = document.getElementById("pf-sh"); if (ov && !ov.hidden) ov.hidden = true; pfShareMenu(false); });
 
+  /* ---------- TRANSACTIONS (Portfolio Manager): every buy, sell, swap and transfer with what a tax report asks for; Share shows one as a card with its coin as a Dot Matrix ---------- */
+  var TX_KEY = "coinatlas-transactions", txList = [];
+  try { txList = JSON.parse(localStorage.getItem(TX_KEY) || "[]") || []; } catch (e) { txList = []; }
+  function txSave() { try { localStorage.setItem(TX_KEY, JSON.stringify(txList)); } catch (e) {} }
+  var TX_TYPES = [["buy", "Buy"], ["sell", "Sell"], ["swap", "Swap"], ["in", "Transfer In"], ["out", "Transfer Out"], ["stake", "Staking Reward"], ["airdrop", "Airdrop"], ["mining", "Mining"], ["income", "Other Income"], ["giftin", "Gift Received"], ["giftout", "Gift Sent"], ["fee", "Fee"]];
+  function txTypeName(k) { var t = TX_TYPES.filter(function (x) { return x[0] === k; })[0]; return t ? t[1] : k; }
+  function txOut(k) { return k === "sell" || k === "out" || k === "giftout" || k === "fee"; } /* the coin leaves you */
+  function txNum(v) { v = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isFinite(v) ? v : null; }
+  function txWhen(t) { var d = new Date(t); return isNaN(d) ? { d: "–", h: "" } : { d: d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), h: d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) }; }
+  function txLocalNow() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+  function txCoin(sym) { return pfCoin(String(sym || "").toUpperCase()) || { symbol: String(sym || "?").toLowerCase(), name: String(sym || "?").toUpperCase(), image: "" }; }
+
+  /* ---- the Dot Matrix coin: the coin's own logo, read pixel by pixel, drawn as dots on a turning disc that tilts toward the mouse (or the phone's gyroscope) ---- */
+  function txDotCoin(cv, c) {
+    var g = cv.getContext("2d"), TEX = 96, tex = null, base = [160, 160, 160], N = 40, spin = Math.random() * 6, tx = 0, ty = 0, kx = 0, ky = 0, hover = false, last = performance.now(), alive = true;
+    var S = String(c.symbol).toUpperCase(), srcs = ["https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png", "data/logos/" + S + ".png"].concat(c.image ? [c.image] : []);
+    (function next(i) { if (i >= srcs.length) return; pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1);
+      try { var k = document.createElement("canvas"); k.width = k.height = TEX; var x = k.getContext("2d"); x.drawImage(im, 0, 0, TEX, TEX); var d = x.getImageData(0, 0, TEX, TEX).data, r = 0, gg = 0, b = 0, n = 0, j;
+        var lum = 0, ln = 0; for (j = 0; j < d.length; j += 4) if (d[j + 3] > 200) { lum += (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11); ln++; }
+        var gain = ln && lum / ln < 125 ? Math.min(2.6, 125 / Math.max(20, lum / ln)) : 1; /* dark logos (ETH) lifted, so the coin reads on the dark card */
+        if (gain > 1) for (j = 0; j < d.length; j += 4) { d[j] = Math.min(255, d[j] * gain + 18); d[j + 1] = Math.min(255, d[j + 1] * gain + 18); d[j + 2] = Math.min(255, d[j + 2] * gain + 26); }
+        for (j = 0; j < d.length; j += 4) if (d[j + 3] > 200) { var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); if (mx - mn > 40) { r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; } }
+        var TINT = { ETH: [98, 126, 234], XRP: [120, 140, 170], ETC: [80, 160, 90], LTC: [52, 93, 157], XLM: [120, 130, 150] }[S];
+        if (TINT && n < ln * 0.15) { for (j = 0; j < d.length; j += 4) { var l = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11) / 255; d[j] = TINT[0] * (0.35 + l); d[j + 1] = TINT[1] * (0.35 + l); d[j + 2] = TINT[2] * (0.35 + l); } base = TINT.slice(); } /* a logo without colour gets its coin's colour */
+        else if (n) base = [r / n, gg / n, b / n]; tex = d; } catch (e) { next(i + 1); } }); })(0);
+    var fit = function () { var r = cv.getBoundingClientRect(), D = Math.min(2, window.devicePixelRatio || 1); if (r.width) cv.width = cv.height = Math.round(r.width * D); };
+    fit(); window.addEventListener("resize", fit);
+    cv.addEventListener("pointermove", function (e) { var r = cv.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - 0.5) * 2; ty = ((e.clientY - r.top) / r.height - 0.5) * 2; hover = true; });
+    cv.addEventListener("pointerleave", function () { hover = false; });
+    var gyro = function (e) { if (e.gamma == null) return; tx = Math.max(-1, Math.min(1, e.gamma / 35)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 35)); hover = true; };
+    window.addEventListener("deviceorientation", gyro);
+    function px(u, v, back) { /* the logo's colour at u, v (-1..1); the back shows the logo mirrored */
+      if (back) u = -u; if (!tex) return null;
+      var X = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), Y = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1)))), o = (Y * TEX + X) * 4;
+      return tex[o + 3] < 90 ? null : [tex[o], tex[o + 1], tex[o + 2]];
+    }
+    function frame(now) {
+      if (!alive || !cv.isConnected) { window.removeEventListener("deviceorientation", gyro); window.removeEventListener("resize", fit); return; }
+      var dt = Math.min(0.05, (now - last) / 1000), W = cv.width; last = now; spin += dt * (hover ? 0.35 : 0.9);
+      kx += ((hover ? ty * 0.55 : 0) - kx) * Math.min(1, dt * 6); ky += ((hover ? tx * 0.7 : 0) - ky) * Math.min(1, dt * 6);
+      var ay = Math.sin(spin) * 0.7 + ky, ax = 0.16 + kx, sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
+      var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.84, T = 0.1, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
+      var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = W / N, rim = base.map(function (v) { return v * 0.5; });
+      g.clearRect(0, 0, W, W);
+      var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return u * u + v * v <= R * R ? [u / R, v / R, u * u + v * v] : null; };
+      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+        var x = ((i + 0.5) / N - 0.5) * 2, y = ((j + 0.5) / N - 0.5) * 2, col = null, f = hit(x, y, side * T / 2), sz = 0.42;
+        if (f) { var p = px(f[0], f[1], side < 0) || base.map(function (v) { return v * 0.35; }), sh = 0.55 + 0.45 * lit, gl = Math.max(0, (-f[0] - f[1]) * 0.18 + lit * 0.12);
+          col = [p[0] * sh + 255 * gl, p[1] * sh + 255 * gl, p[2] * sh + 255 * gl]; sz = 0.3 + 0.14 * (Math.max(p[0], p[1], p[2]) / 255); }
+        else { for (var s = -2; s <= 2 && !col; s++) { var h = hit(x, y, s / 4 * T / 2); if (h && h[2] >= (R * 0.9) * (R * 0.9)) col = rim; } sz = 0.36; } /* the edge between the two faces */
+        if (!col) continue;
+        g.fillStyle = "rgb(" + Math.min(255, col[0] | 0) + "," + Math.min(255, col[1] | 0) + "," + Math.min(255, col[2] | 0) + ")";
+        g.beginPath(); g.arc((i + 0.5) * cell, (j + 0.5) * cell, cell * sz, 0, 6.2832); g.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return { stop: function () { alive = false; } };
+  }
+
+  /* ---- the Transactions window ---- */
+  var txEditId = null, txFormOpen = false;
+  function txOv() { var ov = document.getElementById("tx-ov"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-ov"; ov.className = "pf-sh"; document.body.appendChild(ov); } return ov; }
+  var TX_X = '<button class="chart-close-btn" type="button" data-tx="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
+  function txFormHtml(t) {
+    t = t || { type: "buy", t: txLocalNow() };
+    var f = function (k, label, ph, extra) { return '<label><span>' + label + '</span><input data-tf="' + k + '" value="' + esc(t[k] == null ? "" : t[k]) + '" placeholder="' + esc(ph || "") + '"' + (extra || "") + '></label>'; };
+    var opts = (coins || []).slice(0, 300).map(function (c) { return '<option value="' + esc(String(c.symbol).toUpperCase()) + '">' + esc(c.name) + '</option>'; }).join("");
+    return '<div class="tx-form"><datalist id="tx-coins">' + opts + '</datalist>' +
+      '<div class="tx-sec">Transaction</div><div class="tx-grid">' +
+      '<label><span>Type</span><select data-tf="type">' + TX_TYPES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === t.type ? ' selected' : '') + '>' + x[1] + '</option>'; }).join("") + '</select></label>' +
+      f("t", "Date and time", "", ' type="datetime-local" step="1"') + f("sym", "Coin", "BTC", ' list="tx-coins" autocapitalize="characters"') + f("amt", "Amount of coins", "0.0425", ' inputmode="decimal"') +
+      f("px", "Price per coin (USD)", "96950.12", ' inputmode="decimal"') + f("usd", "Total in USD", "4120.38", ' inputmode="decimal"') + '</div>' +
+      '<div class="tx-sec">Paid with or received for <i>for swaps and sells</i></div><div class="tx-grid">' + f("psym", "Asset", "USDC", ' list="tx-coins" autocapitalize="characters"') + f("pamt", "Amount", "4120.38", ' inputmode="decimal"') + '</div>' +
+      '<div class="tx-sec">Fees</div><div class="tx-grid">' + f("fee", "Fee amount", "0.0001", ' inputmode="decimal"') + f("fsym", "Fee asset", "BTC", ' list="tx-coins" autocapitalize="characters"') + f("fusd", "Fee in USD", "9.70", ' inputmode="decimal"') + '</div>' +
+      '<div class="tx-sec">For your tax report <i>never shown when you share</i></div><div class="tx-grid">' + f("wallet", "Exchange or wallet", "Coinbase, Ledger…") + f("from", "From address", "0x… / bc1…") + f("to", "To address", "0x… / bc1…") + f("hash", "Transaction hash or ID", "") + f("note", "Note", "") + '</div>' +
+      '<div class="tx-actions"><button class="gear" type="button" data-tx="cancel">Cancel</button><button class="gear tx-save" type="button" data-tx="save">' + (txEditId ? "Save Changes" : "Add Transaction") + '</button></div></div>';
+  }
+  function txRender() {
+    var ov = txOv(), L = txList.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+    var rows = L.map(function (t) { var c = txCoin(t.sym), w = txWhen(t.t), out = txOut(t.type);
+      return '<tr data-id="' + esc(t.id) + '"><td>' + w.d + '<i>' + w.h + '</i></td><td><span class="tx-ty' + (out ? ' out' : '') + '">' + esc(txTypeName(t.type)) + '</span></td>' +
+        '<td class="tx-as">' + logoHtml(c) + '<b>' + esc(String(t.sym).toUpperCase()) + '</b></td><td>' + (out ? "−" : "+") + pfAmt(+t.amt || 0) + '</td><td>' + (t.px ? price5(+t.px) : "–") + '</td><td>' + (t.usd ? price(+t.usd) : "–") + '</td>' +
+        '<td>' + (t.fee ? pfAmt(+t.fee) + " " + esc(t.fsym || "") : "–") + '</td><td class="tx-w">' + esc(t.wallet || "–") + '</td>' +
+        '<td class="tx-acts"><button class="gear" type="button" data-tx="share">' + PF_SHARE_IC + 'Share</button><button type="button" data-tx="edit" title="Edit">Edit</button><button type="button" data-tx="del" title="Delete" aria-label="Delete">×</button></td></tr>'; }).join("");
+    ov.innerHTML = '<div class="pf-sh-box tx-box" role="dialog" aria-label="Transactions"><div class="pf-sh-head"><b>Transactions</b><span class="pf-sh-mode">' + txList.length + '</span>' + TX_X + '</div>' +
+      '<div class="tx-bar"><button class="gear" type="button" data-tx="add">+ Add Transaction</button><button class="gear" type="button" data-tx="csv"' + (txList.length ? '' : ' disabled') + '>Export CSV for taxes</button></div>' +
+      (txFormOpen ? txFormHtml(txEditId ? txList.filter(function (x) { return x.id === txEditId; })[0] : null) : '') +
+      (L.length ? '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount</th><th>Price</th><th>Total</th><th>Fee</th><th>Exchange or Wallet</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : (txFormOpen ? '' : '<div class="pf-msg">No transactions yet. Add your buys, sells, swaps and transfers: with date and time, price, fees and the wallet, everything a tax report asks for. Saved in this browser only.</div>')) + '</div>';
+    ov.hidden = false;
+  }
+  function txReadForm() {
+    var o = {}; txOv().querySelectorAll("[data-tf]").forEach(function (e) { o[e.dataset.tf] = e.value.trim(); });
+    ["sym", "psym", "fsym"].forEach(function (k) { o[k] = o[k].toUpperCase(); });
+    ["amt", "px", "usd", "pamt", "fee", "fusd"].forEach(function (k) { o[k] = txNum(o[k]); });
+    if (o.usd == null && o.amt != null && o.px != null) o.usd = +(o.amt * o.px).toFixed(2);
+    if (o.px == null && o.amt && o.usd != null) o.px = o.usd / o.amt;
+    return o;
+  }
+  function txCsv() { /* one row per transaction, the columns tax tools and accountants ask for */
+    var H = ["Date (UTC)", "Local date and time", "Type", "Asset", "Amount", "Price per coin (USD)", "Total (USD)", "Paid with / received for", "Paid / received amount", "Fee", "Fee asset", "Fee (USD)", "Exchange or wallet", "From address", "To address", "Transaction hash", "Note"];
+    var q = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (t) { var d = new Date(t.t);
+      return [isNaN(d) ? "" : d.toISOString().replace("T", " ").slice(0, 19), t.t, txTypeName(t.type), t.sym, t.amt, t.px, t.usd, t.psym, t.pamt, t.fee, t.fsym, t.fusd, t.wallet, t.from, t.to, t.hash, t.note].map(q).join(","); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([H.join(",") + "\n" + rows.join("\n") + "\n"], { type: "text/csv" })); a.download = "coinatlas-transactions-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+  }
+  var txDot = null;
+  function txShare(t) { /* the card to share: CoinAtlas, the coin turning in dots, and the trade. Never the addresses, hash, wallet or note */
+    var c = txCoin(t.sym), w = txWhen(t.t), out = txOut(t.type), S = String(t.sym).toUpperCase();
+    var ov = document.getElementById("tx-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-sh"; ov.className = "pf-sh tx-sh"; document.body.appendChild(ov); }
+    var row = function (k, v) { return v ? '<span>' + k + '</span><b>' + v + '</b>' : ''; };
+    ov.innerHTML = '<div class="tx-card" role="dialog" aria-label="Share transaction">' + TX_X.replace('data-tx="close"', 'data-tx="shclose"') +
+      '<div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
+      '<div class="tx-big">' + (out ? "−" : "+") + pfAmt(+t.amt || 0) + ' ' + esc(S) + '<small>' + esc(txTypeName(t.type)) + ' · ' + esc(c.name) + '</small></div>' +
+      '<div class="tx-rows">' + row("Date", w.d) + row("Time of day", w.h) + row("Price", t.px ? price5(+t.px) : "") + row("Amount", pfAmt(+t.amt || 0) + " " + esc(S)) + row(out ? "Dollars received" : "Dollars spent", t.usd ? price(+t.usd) : "") + '</div>' +
+      '<div class="tx-hint">Move the mouse over the coin. Take a screenshot to share.</div></div>';
+    ov.hidden = false; if (txDot) txDot.stop(); txDot = txDotCoin(ov.querySelector(".tx-dots"), c);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.closest("#pf-tx-open")) { txFormOpen = false; txEditId = null; txRender(); return; }
+    var sh = document.getElementById("tx-sh");
+    if (sh && !sh.hidden && (t === sh || t.closest('[data-tx="shclose"]'))) { sh.hidden = true; if (txDot) txDot.stop(); return; }
+    var ov = document.getElementById("tx-ov"); if (!ov || ov.hidden || !ov.contains(t)) return;
+    if (t === ov) { ov.hidden = true; return; }
+    var b = t.closest("[data-tx]"); if (!b) return; var a = b.dataset.tx, id = (t.closest("tr") || {}).dataset ? t.closest("tr") && t.closest("tr").dataset.id : null, x = txList.filter(function (q) { return q.id === id; })[0];
+    if (a === "close") { ov.hidden = true; return; }
+    if (a === "add") { txFormOpen = true; txEditId = null; txRender(); var s0 = ov.querySelector('[data-tf="sym"]'); if (s0) s0.focus(); return; }
+    if (a === "cancel") { txFormOpen = false; txEditId = null; txRender(); return; }
+    if (a === "csv") { txCsv(); return; }
+    if (a === "save") { var o = txReadForm(); if (!o.sym || !(o.amt > 0) || !o.t) { b.textContent = "Coin, amount and date needed"; setTimeout(function () { b.textContent = txEditId ? "Save Changes" : "Add Transaction"; }, 1800); return; }
+      if (txEditId) { var k = txList.map(function (q) { return q.id; }).indexOf(txEditId); o.id = txEditId; txList[k] = o; } else { o.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); txList.push(o); }
+      txSave(); txFormOpen = false; txEditId = null; txRender(); return; }
+    if (!x) return;
+    if (a === "share") { txShare(x); return; }
+    if (a === "edit") { txEditId = x.id; txFormOpen = true; txRender(); return; }
+    if (a === "del" && window.confirm("Delete this transaction?")) { txList = txList.filter(function (q) { return q.id !== x.id; }); txSave(); txRender(); }
+  });
+  document.addEventListener("input", function (e) { /* price × amount = total, filled in while typing; the current price as a start */
+    var k = e.target.dataset && e.target.dataset.tf; if (!k) return; var ov = txOv(), v = function (n) { var el = ov.querySelector('[data-tf="' + n + '"]'); return el ? txNum(el.value) : null; }, set = function (n, val) { var el = ov.querySelector('[data-tf="' + n + '"]'); if (el) el.value = val; };
+    if (k === "sym") { var c = pfCoin(e.target.value.trim().toUpperCase()); if (c && !v("px")) set("px", c.current_price); }
+    var amt = v("amt"), px = v("px"), usd = v("usd");
+    if ((k === "amt" || k === "px" || k === "sym") && amt != null && px != null) set("usd", (amt * px).toFixed(2));
+    if (k === "usd" && amt && usd != null) set("px", +(usd / amt).toPrecision(8));
+  });
+  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; var sh = document.getElementById("tx-sh"); if (sh && !sh.hidden) { sh.hidden = true; if (txDot) txDot.stop(); return; } var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden) ov.hidden = true; });
+
   /* ---- the Total Balance chart opens by itself the first time a portfolio is shown, so nobody misses it ---- */
   var PF_FIRST_KEY = "top200-pf-total-shown";
   function pfFirstTotal() {
@@ -7854,7 +8020,7 @@
     if (!portfolioVisible) { pfBox.hidden = true; pfBox.innerHTML = ""; updatePinnedColVisibility(); return; }
     pfBox.hidden = false;
     pfBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Portfolio Manager" data-dev-color="#38bdf8">' +
-      '<div class="pf-title">CoinAtlas Portfolio Manager</div>' +
+      '<div class="pf-title">CoinAtlas Portfolio Manager</div><button class="gear pf-share pf-tx-open" type="button" id="pf-tx-open" title="Your transactions, for taxes and to share">Transactions</button>' +
       '<div class="pf-share-w"><button class="gear pf-share" type="button" id="pf-share" aria-haspopup="menu" title="Share your portfolio as an image">' + PF_SHARE_IC + 'Share</button>' +
       '<div class="pf-share-m" id="pf-share-m" role="menu" hidden><button type="button" role="menuitem" data-share="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-share="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-share="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button></div></div>' +
       '<form class="pf-form" id="pf-form" autocomplete="off"><input id="pf-addr" type="text" placeholder="Wallet address (Solana or EVM, 0x…)" spellcheck="false" aria-label="Wallet address"><button class="gear" type="submit">Save</button></form><div class="pf-wl" id="pf-wl" hidden></div>' +
