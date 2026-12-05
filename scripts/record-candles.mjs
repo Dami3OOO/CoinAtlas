@@ -41,12 +41,12 @@ for (const [k, url, f] of lists) { try { f(await get(url)).forEach(s => listed[k
 const fsym = (set, s) => [s + "USDT", "1000" + s + "USDT", "1000000" + s + "USDT"].find(x => set.has(x)); /* very cheap coins are listed as 1000PEPEUSDT */
 
 /* ---------- loaders: each returns [[date, o, h, l, c, v]] from `from` (ms) to now ---------- */
-async function bitstamp(pair, from) {
-  const out = []; let start = Math.floor(from / 1000);
+async function bitstamp(pair, from) { /* newest first: walks back from today with end, as asking from a start before the pair existed answers nothing */
+  const out = []; let end = Math.floor(Date.now() / 1000);
   for (let n = 0; n < 20; n++) {
-    const j = await get(`https://www.bitstamp.net/api/v2/ohlc/${pair}/?step=86400&limit=1000&start=${start}`), d = (j && j.data && j.data.ohlc) || [];
+    const j = await get(`https://www.bitstamp.net/api/v2/ohlc/${pair}/?step=86400&limit=1000&end=${end}`), d = (j && j.data && j.data.ohlc) || [];
     d.forEach(x => out.push([iso(+x.timestamp * 1000), rd(x.open), rd(x.high), rd(x.low), rd(x.close), rd(x.volume)]));
-    if (d.length < 1000) break; start = +d[d.length - 1].timestamp + 86400; await sleep(250);
+    if (d.length < 1000) break; const first = Math.min(...d.map(x => +x.timestamp)); if (first * 1000 <= from) break; end = first - 86400; await sleep(250);
   }
   return out;
 }
