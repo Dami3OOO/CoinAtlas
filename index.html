@@ -9306,6 +9306,7 @@
       m.innerHTML = '<button type="button" role="menuitem" data-fmtdo="d"><b>Desktop Format</b><span>Wide, side by side</span></button><button type="button" role="menuitem" data-fmtdo="m"><b>Mobile Format</b><span>Tall, for phones</span></button>';
       m.hidden = false; var r0 = fb.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r0.left)) + "px"; m.style.top = (r0.top - m.offsetHeight - 6) + "px"; return; }
     var fd = t.closest("[data-fmtdo]"); if (fd && m && !m.hidden) { m.hidden = true; expWide = fd.dataset.fmtdo === "d"; m._b.textContent = (expWide ? "Desktop" : "Mobile") + " Format"; var on = FMT_ON[m._b.dataset.fmt]; if (on) on(); return; }
+    if (b && b.dataset.exp === "gif") { if (m) m.hidden = true; var hg = b.parentNode.querySelector(".exp-h button"); expCopy = false; if (hg) hg.click(); return; } /* a GIF cannot be copied in most browsers: it is always downloaded, no menu */
     if (b) { if (!m) { m = document.createElement("div"); m.id = "exp-m"; m.className = "pf-share-m tx-share-m exp-m"; m.setAttribute("role", "menu"); document.body.appendChild(m); }
       if (!m.hidden && m._b === b) { m.hidden = true; return; } m._b = b;
       m.innerHTML = '<button type="button" role="menuitem" data-expdo="copy"><b>Copy</b><span>To paste it anywhere</span></button><button type="button" role="menuitem" data-expdo="dl"><b>Download</b><span>Save the ' + (b.dataset.exp === "gif" ? "GIF" : "PNG") + ' file</span></button>';
