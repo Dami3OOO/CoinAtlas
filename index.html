@@ -477,6 +477,28 @@
   .badge-stake { background: rgba(196, 181, 253, 0.12); color: #c4b5fd; border: 1px solid rgba(196, 181, 253, 0.35); margin-left: auto; white-space: nowrap; }
   .badge-new ~ .badge-stake, .badge-stake ~ .badge-new { margin-left: 6px; }
   #rows .badge-stake { cursor: pointer; } #rows .badge-stake:hover { background: rgba(196, 181, 253, 0.24); }
+  /* ---- Bitcoin tab ---- */
+  #btc-container { margin-bottom: 20px; } #btc-container[hidden] { display: none !important; }
+  .btc-sec { margin-top: 18px; } .btc-sec > h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .btc-chain { display: flex; align-items: flex-end; justify-content: safe center; scrollbar-width: thin; gap: 10px; overflow-x: auto; padding: 18px 4px 6px; }
+  .btc-div { width: 0; align-self: stretch; border-left: 2px dashed var(--line); margin: 0 6px; position: relative; } .btc-div span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .btc-blk { position: relative; flex: 0 0 auto; width: 92px; height: 92px; margin-top: 10px; border-radius: 3px; padding: 8px 6px; box-sizing: border-box; color: #fff; text-align: center; font-size: 10.5px; line-height: 1.35; display: flex; flex-direction: column; justify-content: center;
+    background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.4px); background-size: 5px 5px; }
+  .btc-blk::before { content: ""; position: absolute; left: 4px; right: -4px; top: -10px; height: 10px; transform: skewX(-40deg); transform-origin: bottom; background: inherit; filter: brightness(1.25); border-radius: 2px 2px 0 0; }
+  .btc-blk::after { content: ""; position: absolute; top: -6px; right: -9px; bottom: 4px; width: 9px; transform: skewY(-50deg); transform-origin: left; background: inherit; filter: brightness(.7); }
+  .btc-blk b { font-size: 13px; } .btc-blk small { opacity: .8; } .btc-blk .h { position: absolute; top: -30px; left: 0; right: 0; font-size: 12px; font-weight: 700; color: #7cb7ff; }
+  .btc-blk.fut { background-color: #6b4fa3; } .btc-blk.past { background-color: #2f6fb3; } .btc-blk.new { animation: btcIn .9s cubic-bezier(.2,.8,.2,1); }
+  .btc-blk.fut.next { animation: btcBreath 3.2s ease-in-out infinite; }
+  @keyframes btcIn { from { transform: translateX(-60px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes btcBreath { 50% { filter: brightness(1.15); } }
+  .btc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+  .btc-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
+  .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); }
+  .btc-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .btc-bar span { display: block; height: 100%; background: #f7931a; }
+  .btc-card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
+  .btc-card .st { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; color: #f5c451; }
+  .btc-list { display: grid; gap: 6px; } .btc-list a, .btc-links a { color: var(--fg); } .btc-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .btc-row span { color: var(--muted); } .btc-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 14px; font-size: 13px; } .btc-links a { text-decoration: none; } .btc-links a b { text-decoration: underline; } .btc-links small { display: block; color: var(--muted); font-size: 11.5px; }
   #stake-container { margin-bottom: 20px; } #stake-container[hidden] { display: none !important; }
   .stk-search { width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; outline: none; } .stk-search:focus { border-color: var(--muted); }
   .stk-pf-btn { width: 100%; height: 36px; margin: 8px 0 12px; font-size: 12px; font-weight: 600; }
@@ -1277,6 +1299,7 @@
       <button class="gear" type="button" id="pf-btn">Portfolio Manager</button>
       <button class="gear" type="button" id="sq-btn">Sentiment Squares</button>
       <button class="gear" type="button" id="stake-btn">Staking</button>
+      <button class="gear" type="button" id="btc-btn">Bitcoin</button>
       <button class="gear" type="button" id="roadmap-btn">Roadmap</button>
       <button class="gear" type="button" id="snap-btn">Snapshots</button>
       <button class="gear" type="button" id="dx-btn">Data Export</button>
@@ -1304,6 +1327,7 @@
               <div class="grp"><span class="lbl">Portfolio Manager</span><button class="toggle" type="button" data-hb="pf-btn" role="switch" aria-checked="true" aria-label="Show Portfolio Manager in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Staking</span><button class="toggle" type="button" data-hb="stake-btn" role="switch" aria-checked="true" aria-label="Show Staking in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Sentiment Squares</span><button class="toggle" type="button" data-hb="sq-btn" role="switch" aria-checked="true" aria-label="Show Sentiment Squares in the header"><span></span></button></div>
+              <div class="grp"><span class="lbl">Bitcoin</span><button class="toggle" type="button" data-hb="btc-btn" role="switch" aria-checked="true" aria-label="Show Bitcoin in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Roadmap</span><button class="toggle" type="button" data-hb="roadmap-btn" role="switch" aria-checked="true" aria-label="Show Roadmap in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Snapshots</span><button class="toggle" type="button" data-hb="snap-btn" role="switch" aria-checked="true" aria-label="Show Snapshots in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Data Export</span><button class="toggle" type="button" data-hb="dx-btn" role="switch" aria-checked="true" aria-label="Show Data Export in the header"><span></span></button></div>
@@ -1435,6 +1459,7 @@
       <div id="dom-container" hidden></div>
       <div id="fomc-container" hidden></div>
       <div id="stake-container" hidden></div>
+      <div id="btc-container" hidden></div>
       <div id="sq-container" hidden></div>
       <div id="roadmap-container" hidden></div>
       <div id="snap-container" hidden></div>
@@ -2659,7 +2684,7 @@
     if (typeof dxSilent !== "undefined" && dxSilent) return; /* an export drawing out of sight changes nothing on the page */
     var col = document.getElementById("pinned-col");
     if (!col) return;
-    if (pinnedCoins.length > 0 || (typeof chMinis !== "undefined" && chMinis.length) || roadmapVisible || portfolioVisible || ratioVisible || uiNoteOn || sqVisible || (typeof stkVisible !== "undefined" && stkVisible) || snapVisible || (typeof t2Visible !== "undefined" && (t2Visible || fomcVisible || dxVisible || domVisible)) || (typeof ttVisible !== "undefined" && ttVisible)) col.classList.add("on");
+    if (pinnedCoins.length > 0 || (typeof chMinis !== "undefined" && chMinis.length) || roadmapVisible || portfolioVisible || ratioVisible || uiNoteOn || sqVisible || (typeof stkVisible !== "undefined" && stkVisible) || (typeof btcVisible !== "undefined" && btcVisible) || snapVisible || (typeof t2Visible !== "undefined" && (t2Visible || fomcVisible || dxVisible || domVisible)) || (typeof ttVisible !== "undefined" && ttVisible)) col.classList.add("on");
     else col.classList.remove("on");
   }
 
@@ -6141,6 +6166,70 @@
     }
     renderStaking();
   }
+  /* ---------- BITCOIN: the network live from mempool.space, the proposal that matters most, Bitcoin Core releases, and where to learn more ---------- */
+  var btcVisible = false, btcBtn = document.getElementById("btc-btn"), btcBox = document.getElementById("btc-container"), btcTimer = 0, btcTip = 0;
+  var btcD = { blocks: null, next: null, fees: null, diff: null, rel: null, bips: {}, err: false };
+  var BTC_BIPS = [[360, "Quantum resistance: a new output type whose coins stay safe even against a future quantum computer, the first step of the migration."]]; /* the proposals shown, most important first */
+  var BTC_LEARN = [["https://bitcoin.org/bitcoin.pdf", "The Bitcoin Whitepaper", "Satoshi Nakamoto, 2008: nine pages, where it all starts."],
+    ["https://github.com/bitcoinbook/bitcoinbook", "Mastering Bitcoin", "Andreas Antonopoulos and David Harding, free to read on GitHub."],
+    ["https://learnmeabitcoin.com/", "Learn Me A Bitcoin", "How transactions, blocks and keys work, with pictures."],
+    ["https://bitcoinops.org/en/topics/", "Bitcoin Optech Topics", "Every technical topic explained, with its history."],
+    ["https://github.com/bitcoin/bips", "BIPs on GitHub", "All Bitcoin Improvement Proposals and their status."],
+    ["https://delvingbitcoin.org/", "Delving Bitcoin", "The forum where developers discuss new ideas first."],
+    ["https://mempool.space/", "mempool.space", "Blocks, fees and transactions live, the source of this tab."],
+    ["https://bitcoincore.org/en/releases/", "Bitcoin Core Releases", "Every version of the reference software with its notes."]];
+  var btcJ = function (u) { return getJson(u, 10000); };
+  function btcLoad(first) {
+    var M = "https://mempool.space/api/";
+    Promise.all([btcJ(M + "v1/blocks").catch(function () { return null; }), btcJ(M + "v1/fees/mempool-blocks").catch(function () { return null; }), btcJ(M + "v1/fees/recommended").catch(function () { return null; }), btcJ(M + "v1/difficulty-adjustment").catch(function () { return null; })]).then(function (a) {
+      if (a[0]) btcD.blocks = a[0]; if (a[1]) btcD.next = a[1]; if (a[2]) btcD.fees = a[2]; if (a[3]) btcD.diff = a[3]; btcD.err = !a[0];
+      if (btcVisible) btcRender();
+    });
+    if (first) {
+      if (!btcD.rel) btcJ("https://api.github.com/repos/bitcoin/bitcoin/releases?per_page=4").then(function (j) { btcD.rel = j; if (btcVisible) btcRender(); }, function () { btcD.rel = []; });
+      BTC_BIPS.forEach(function (b) { if (btcD.bips[b[0]]) return; var n = ("000" + b[0]).slice(-4);
+        fetch("https://raw.githubusercontent.com/bitcoin/bips/master/bip-" + n + ".mediawiki").then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { /* the header of the proposal: title, status, version */
+          var f = function (k) { var m = t.match(new RegExp("^\\s*" + k + ":\\s*(.+)$", "m")); return m ? m[1].trim() : ""; };
+          btcD.bips[b[0]] = { title: f("Title"), status: f("Status"), version: f("Version"), layer: f("Layer"), n: n }; if (btcVisible) btcRender(); }).catch(function () { btcD.bips[b[0]] = { n: n }; }); });
+    }
+  }
+  function btcAgo(ts) { var m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " h " + (m % 60) + " min ago"; }
+  function btcRender() {
+    if (!btcVisible) { btcBox.hidden = true; btcBox.innerHTML = ""; updatePinnedColVisibility(); return; }
+    btcBox.hidden = false; updatePinnedColVisibility();
+    var B = btcD.blocks || [], tip = B[0] ? B[0].height : 0, isNew = tip && btcTip && tip > btcTip, px = (pfCoin("BTC") || {}).current_price || 0;
+    var usd = function (satvb) { return px ? " · " + price(satvb * 140 / 1e8 * px) : ""; }; /* a normal transfer: about 140 vB */
+    var fut = (btcD.next || []).slice(0, 5).reverse().map(function (b, i, arr) { var k = arr.length - 1 - i;
+      return '<div class="btc-blk fut' + (k === 0 ? ' next' : '') + '"><small>~' + Math.round(b.medianFee) + ' sat/vB</small><small>' + (b.feeRange ? Math.round(b.feeRange[0]) + "–" + Math.round(b.feeRange[b.feeRange.length - 1]) + " sat/vB" : "") + '</small><b>' + (b.nTx || 0).toLocaleString("en-US") + '</b><small>transactions</small><small>in ~' + (k + 1) * 10 + ' min</small></div>'; }).join("");
+    var past = B.slice(0, 5).map(function (b, i) { var x = b.extras || {};
+      return '<div class="btc-blk past' + (i === 0 && isNew ? ' new' : '') + '"><span class="h">' + b.height.toLocaleString("en-US") + '</span><small>~' + Math.round(x.medianFee || 0) + ' sat/vB</small><b>' + b.tx_count.toLocaleString("en-US") + '</b><small>transactions</small><small>' + btcAgo(b.timestamp) + '</small><small>' + esc((x.pool && x.pool.name) || "") + '</small></div>'; }).join("");
+    btcTip = tip || btcTip;
+    var F = btcD.fees, D = btcD.diff, nextH = tip ? Math.ceil((tip + 1) / 210000) * 210000 : 0, left = nextH - tip, hp = tip ? (1 - left / 210000) * 100 : 0, hd = new Date(Date.now() + left * 600000);
+    var tiles = '<div class="btc-tiles">' +
+      '<div class="btc-tile">Fee, next block<b>' + (F ? F.fastestFee + ' sat/vB' : '–') + '</b>' + (F ? '~30 min <i>' + F.halfHourFee + '</i> · ~1 h <i>' + F.hourFee + '</i> sat/vB' : '') + (F && px ? '<br>A normal transfer now' + usd(F.fastestFee) : '') + '</div>' +
+      '<div class="btc-tile">Halving<b>' + (tip ? left.toLocaleString("en-US") + ' blocks' : '–') + '</b>' + (tip ? 'At block ' + nextH.toLocaleString("en-US") + ', about ' + hd.toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + '. The reward halves to ' + (50 / Math.pow(2, nextH / 210000)) + ' BTC.<div class="btc-bar"><span style="width:' + hp.toFixed(1) + '%"></span></div>' : '') + '</div>' +
+      '<div class="btc-tile">Difficulty Adjustment<b>' + (D ? (D.difficultyChange >= 0 ? "+" : "") + D.difficultyChange.toFixed(2) + '%' : '–') + '</b>' + (D ? 'Expected in ' + D.remainingBlocks + ' blocks, about ' + new Date(D.estimatedRetargetDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + '<div class="btc-bar"><span style="width:' + D.progressPercent.toFixed(1) + '%"></span></div>' : '') + '</div>' +
+      '<div class="btc-tile">Block height<b>' + (tip ? tip.toLocaleString("en-US") : '–') + '</b>' + (B[0] ? 'Last block ' + btcAgo(B[0].timestamp) : '') + '</div></div>';
+    var bips = BTC_BIPS.map(function (b) { var x = btcD.bips[b[0]] || {}, url = "https://github.com/bitcoin/bips/blob/master/bip-" + (x.n || ("000" + b[0]).slice(-4)) + ".mediawiki";
+      return '<div class="btc-card"><a href="' + url + '" target="_blank" rel="noopener"><b>BIP ' + b[0] + (x.title ? ': ' + esc(x.title) : '') + '</b></a>' + (x.status ? '<span class="st">' + esc(x.status) + '</span>' : '') + '<br>' + esc(b[1]) + (x.layer || x.version ? '<br><small style="color:var(--muted)">' + esc([x.layer, x.version ? "Version " + x.version : ""].filter(Boolean).join(" · ")) + '</small>' : '') + '</div>'; }).join("");
+    var rel = btcD.rel ? (btcD.rel.length ? btcD.rel.slice(0, 4).map(function (r) { return '<div class="btc-row"><a href="' + esc(r.html_url) + '" target="_blank" rel="noopener"><b>' + esc(r.name || r.tag_name) + '</b></a><span>' + new Date(r.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + '</span></div>'; }).join("") : '<div class="btc-row"><a href="https://bitcoincore.org/en/releases/" target="_blank" rel="noopener">See the releases on bitcoincore.org</a></div>') : '<div class="btc-row"><span>Loading…</span></div>';
+    btcBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Bitcoin" data-dev-color="#f7931a"><div class="pf-title">CoinAtlas Bitcoin Network</div>' +
+      (btcD.err && !B.length ? '<div class="pf-explain">mempool.space could not be reached. The blocks and fees come back on their own.</div>' : '') +
+      '<div class="btc-chain">' + fut + '<div class="btc-div"><span>now</span></div>' + past + '</div>' +
+      '<div class="btc-sec">' + tiles + '</div>' +
+      '<div class="btc-sec"><h4>The proposal that matters most</h4>' + bips + '</div>' +
+      '<div class="btc-sec"><h4>Bitcoin Core releases</h4><div class="btc-card btc-list">' + rel + '</div></div>' +
+      '<div class="btc-sec"><h4>What developers work on</h4><div class="btc-card">The weekly <a href="https://bitcoinops.org/en/newsletters/" target="_blank" rel="noopener"><b>Bitcoin Optech Newsletter</b></a> sums up what Bitcoin developers discussed, proposed and released, in plain words.</div></div>' +
+      '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
+      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases from GitHub.</div></div>';
+    var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
+    if (ch && dv && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = dv.offsetLeft - ch.offsetLeft - ch.clientWidth / 2;
+  }
+  btcBtn.addEventListener("click", function () {
+    btcVisible = !btcVisible; btcBtn.classList.toggle("active", btcVisible); clearInterval(btcTimer);
+    if (btcVisible) { btcLoad(true); btcTimer = setInterval(function () { btcLoad(false); }, 60000); }
+    btcRender();
+  });
   stkBtn.addEventListener("click", function () { stkVisible = !stkVisible; stkBtn.classList.toggle("active", stkVisible); if (stkVisible && stk.view === "pf" && pfState.status !== "ok") stk.view = "list"; renderStaking(); });
   stkBox.addEventListener("click", function (e) {
     var t = e.target;
@@ -6220,7 +6309,7 @@
     { title: "Statistics in the Profile Tab", notes: ["Planned, after Accounts. A small extra: your own numbers, like Time Spent in Charts, Drawings Placed, Charts Opened, the Asset you watched most and your longest streak of days."], desc: "Your own stats in the Profile tab: how long you spent in the Charts, how many drawings you placed and more." },
     { title: "Customizable Image Export", notes: ["Planned. Arrange an image before downloading it: move, resize or leave out its parts."], desc: "Every image export arranged the way you want it." },
     { title: "Chart Finalization", notes: ["Planned, next: the framework comes first, then Profiles build on it.", "Time Travel: Charts show only the data up to the day picked in Time Travel, like the rest of CoinAtlas. Later grown into a Replay: step or play the chart forward candle by candle from that day.", "Chart Settings tied to the Profile: your chart settings, colours, drawings and watchlist saved to your Profile, so they follow you to every device."], desc: "The last pieces of Charts: Time Travel, Replay and settings that follow your Profile." },
-    { title: "Bitcoin Network (mempool.space)", notes: ["Planned. A Bitcoin tab with the live network, read straight from the free mempool.space API, no server needed.", "Fees now: sat/vB for the next block, about 30 minutes and about an hour, and what a normal transfer costs in dollars.", "The last and the coming blocks as cubes in the Dot Matrix style: height, median fee, transactions and miner.", "Mempool: how many transactions wait and how many MB, as a small chart.", "Halving countdown to block 1,050,000 and the Difficulty Adjustment: how far through and the change expected.", "Later: hashrate over time, the share of the mining pools, Lightning capacity, nodes and channels; and the status of a BTC transfer in Transactions (confirmed, how many blocks).", "The daily snapshot stores fees, mempool and hashrate, so CoinAtlas keeps its own history."] },
+    { title: "Bitcoin Network (mempool.space)", st: "wip", notes: ["Works: the Bitcoin button (Settings can hide it) with the last 5 and the next 5 blocks, fees, Halving countdown, Difficulty Adjustment, BIP 360, Bitcoin Core releases, the Optech newsletter and sources to learn more.", "The idea: a Bitcoin tab with the live network, read straight from the free mempool.space API, no server needed.", "Fees now: sat/vB for the next block, about 30 minutes and about an hour, and what a normal transfer costs in dollars.", "The last and the coming blocks as cubes in the Dot Matrix style: height, median fee, transactions and miner.", "Mempool: how many transactions wait and how many MB, as a small chart.", "Halving countdown to block 1,050,000 and the Difficulty Adjustment: how far through and the change expected.", "Later: hashrate over time, the share of the mining pools, Lightning capacity, nodes and channels; and the status of a BTC transfer in Transactions (confirmed, how many blocks).", "The daily snapshot stores fees, mempool and hashrate, so CoinAtlas keeps its own history."] },
     { title: "Bitcoin Development Board", notes: ["Idea. What is being worked on for Bitcoin, in one place: open and new BIPs with their status (Draft, Proposed, Final), for example the quantum safe address types; the weekly Bitcoin Optech newsletter headlines; the newest Bitcoin Core release and what is in it; and the most discussed topics of the developer forum Delving Bitcoin.", "Collected once a day by the snapshot job, so the page reads one small file."] },
     { title: "Tab Dragging & Quick Actions", notes: ["Planned. Long press the top of any window, like the top of a browser tab, and drag it: move windows above or below each other in the Landing Area, or drop one onto a header button for a quick action. Example: drop the Portfolio Manager onto Staking, and Staking opens with what share of your Portfolio you could stake.", "Drop any window onto Data Export, and its image export opens right away.", "Charts too: grab a chart window by its top, like the drawing settings window, and drop it onto Data Export to export that chart. Dragging works the same way in Charts and the rest of CoinAtlas, one UI everywhere."], desc: "Workflow shortcuts: windows you can pick up, reorder and combine." },
     { title: "FOMC + News Calendar", st: "wip", notes: ["Works: FOMC button (off by default, Settings) with a live countdown to the next rate decision and the meeting calendar of this and next year.", "Planned: the market's odds for a cut, a hold or a hike at each meeting, and a News Calendar with the dates that move markets (CPI, jobs report, PCE, GDP, Fed speeches)."], desc: "When the big macro events happen, at a glance." },
