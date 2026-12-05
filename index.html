@@ -509,7 +509,10 @@
   .btc-blk::before { left: 0; right: 0; top: calc(-1 * var(--d)); height: var(--d); transform-origin: bottom left; transform: skewX(-45deg); filter: brightness(1.3); }
   .btc-blk::after { top: 0; bottom: 0; right: calc(-1 * var(--d)); width: var(--d); transform-origin: top left; transform: skewY(-45deg); filter: brightness(.68); }
   .btc-blk b { font-size: 13px; } .btc-blk small { opacity: .82; } .btc-blk .h { position: absolute; top: -28px; left: 0; right: 0; font-size: 12px; font-weight: 700; color: #7cb7ff; }
-  .btc-blk.fut { --c: #6b4fa3; } .btc-blk.past { --c: #2f6fb3; } .btc-blk.new { animation: btcIn .9s cubic-bezier(.2,.8,.2,1); }
+  .btc-blk.fut { --c: #6b4fa3; } .btc-blk.past { --c: #2f6fb3; } .btc-gap { flex: 0 0 auto; align-self: center; display: flex; align-items: center; gap: 6px; margin: 0 14px 0 26px; font-size: 22px; color: var(--muted); letter-spacing: 2px; } .btc-gap i { font-style: normal; font-size: 18px; }
+  .btc-blk.past.gen { --c: #c9971c; color: #fff8e1; animation: btcGold 2.6s ease-in-out infinite; } .btc-blk.gen::before { background-color: #f2c94c; } .btc-blk.gen::after { background-color: #8a6410; } .btc-blk.gen .h { color: #f5c842; }
+  @keyframes btcGold { 0%, 100% { box-shadow: 0 0 6px 1px rgba(245,200,66,.35); filter: brightness(1); } 50% { box-shadow: 0 0 26px 6px rgba(245,200,66,.75); filter: brightness(1.22); } } /* the Genesis Block, an easter egg at the end of the chain */
+  .btc-blk.new { animation: btcIn .9s cubic-bezier(.2,.8,.2,1); }
   .btc-blk.fut.next { animation: btcBreath 3.2s ease-in-out infinite; }
   .btc-half { margin-top: 8px; } .btc-half .btc-bar { height: 10px; border-radius: 5px; margin: 10px 0 6px; } .btc-hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .btc-hrow b { font-size: 18px; color: var(--fg); } .btc-hrow b span { color: var(--muted); font-weight: 500; }
   .btc-more { background: transparent; border: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; padding: 4px 0 0; display: block; margin-left: auto; font-weight: 500; } .btc-more:hover { color: var(--fg); }
@@ -5810,7 +5813,7 @@
       var x = dxFrame("Bitcoin Network", 1400), body = x.querySelector(".dxi-body"); var pt = document.createElement("canvas"); pt.width = pt.height = 16; var pg = pt.getContext("2d"); pg.fillStyle = "rgba(255,255,255,.13)"; pg.beginPath(); pg.arc(8, 8, 2.6, 0, 7); pg.fill(); /* the dot texture as an image: html2canvas cannot draw the gradient */
       var st = document.createElement("style"); st.textContent = '.dxi-btc .btc-blk, .dxi-btc .btc-blk::before, .dxi-btc .btc-blk::after { background-image: url(' + pt.toDataURL() + ') !important; background-size: 4px 4px !important; filter: none !important; animation: none !important; }' +
         '.dxi-btc .btc-blk.past::before { background-color: #3d90e9; } .dxi-btc .btc-blk.past::after { background-color: #204b7a; } .dxi-btc .btc-blk.fut::before { background-color: #8b67d4; } .dxi-btc .btc-blk.fut::after { background-color: #48366f; }'; x.appendChild(st);
-      if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); [].forEach.call(c.querySelectorAll("[data-btcmore], .btc-find, .btc-fcard"), function (b) { b.remove(); }); /* nothing more to open or search in an image */
+      if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); [].forEach.call(c.querySelectorAll("[data-btcmore], .btc-find, .btc-fcard, .btc-gap, .btc-blk.gen"), function (b) { b.remove(); }); /* nothing more to open or search in an image */
         [].slice.call(c.querySelectorAll(".btc-blk.past")).slice(5).forEach(function (b) { b.remove(); }); var fb = [].slice.call(c.querySelectorAll(".btc-blk.fut")); fb.slice(0, Math.max(0, fb.length - 5)).forEach(function (b) { b.remove(); }); /* five on each side, as before */ body.appendChild(c); }
       return dxCapture(x, "Bitcoin Network");
     });
@@ -6433,7 +6436,7 @@
       '<div style="margin-top:6px"' + (btcOpen.news ? '' : ' class="btc-clamp"') + '>' + btcMd(NW.intro) + '</div>' + more("news", NW.items.length ? '<div class="btc-sub" style="margin-top:8px">In the news this week</div><ul>' + NW.items.map(function (x) { return '<li>' + btcMd(x) + '</li>'; }).join("") + '</ul>' : '');
     btcBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Bitcoin" data-dev-color="#f7931a"><div class="pf-title">CoinAtlas Bitcoin Network</div>' +
       (btcD.err && !B.length ? '<div class="pf-explain">mempool.space could not be reached. The blocks and fees come back on their own.</div>' : '') +
-      '<div class="btc-chain">' + fut + '<div class="btc-div"><span>now</span></div>' + past + '</div>' +
+      '<div class="btc-chain">' + fut + '<div class="btc-div"><span>now</span></div>' + past + '<div class="btc-gap" aria-hidden="true">…<i>→</i></div><div class="btc-blk past gen" title="The Genesis Block, mined by Satoshi Nakamoto"><span class="h">0</span><small>Genesis</small><b>1</b><small>transaction</small><small>3 Jan 2009</small><small>Satoshi</small></div></div>' +
       '<div class="btc-find"><input type="text" inputmode="numeric" id="btc-q" placeholder="Find a block by its height, e.g. 1" value="' + esc(btcQ) + '" autocomplete="off"><button class="gear" type="button" data-btcfind="1">Show Block</button></div>' + btcFound() +
       '<div class="btc-sec">' + tiles + '</div>' +
       '<div class="btc-sec"><h4>Bitcoin Improvement Proposal</h4>' + bips + '</div>' +
