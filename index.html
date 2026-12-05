@@ -944,7 +944,7 @@
   .dx-rows { width: 100%; display: flex; flex-direction: column; gap: 6px; } .dx-rows .snap-head { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); } .dx-rows .snap-head:hover { background: #2a2a28; }
   .dx-combb { margin-top: 10px; } .dx-grid.picking .dx-tile.off { opacity: .25; cursor: default; }
   body.dx-combining #pf-sh { display: none !important; } body.dx-combining .snx .snx-h { display: flex; justify-content: flex-end; }
-  .dx-wait { display: flex; align-items: center; justify-content: center; gap: 10px; } .dx-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--fg); animation: dxSpin .8s linear infinite; } @keyframes dxSpin { to { transform: rotate(360deg); } }
+  .dx-wait { display: flex; align-items: center; justify-content: center; gap: 10px; } .dx-pw { flex-direction: column; gap: 8px; } .dx-prog { width: min(320px, 80%); height: 6px; border-radius: 3px; background: #2a2a28; overflow: hidden; } .dx-prog i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #93c5fd, #e8e2da); } .dx-stage { font-size: 13px; } .dx-pct { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; } .dx-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--fg); animation: dxSpin .8s linear infinite; } @keyframes dxSpin { to { transform: rotate(360deg); } }
   body.dx-combining .snx .snx-h > .snx-brand, body.dx-combining .snx .snx-h > .snx-t, body.dx-combining .snx .snx-wm, body.dx-combining .snx .snx-f .snx-brand { display: none !important; } body.dx-combining .snx { padding-top: 10px; padding-bottom: 10px; } /* one title and one watermark for the combined image */
   .snx.dxc { padding-top: 40px; padding-bottom: 10px; } .dxc-f { display: flex; justify-content: flex-end; } .snx.dxc:has(.dxc-f) { padding-top: 10px; padding-bottom: 30px; } .dx-grid.picking .dx-tile { opacity: .7; } .dx-grid.picking .dx-tile.on { opacity: 1; border-color: #a78bfa; background: #2a2a28; } .dx-n { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; background: #a78bfa; color: #111; font-size: 11px; vertical-align: 2px; }
   .dx-cb { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; align-items: stretch; } .dx-cb .snap-showlist { margin: 0; } .dx-cb .snap-showlist:disabled { opacity: .5; cursor: default; } .dx-cb .gear { height: auto; padding: 0 16px; }
@@ -5218,7 +5218,7 @@
     snapImgKind = wk ? "W" : "D"; snapImgTitle = wk ? wk.name + " · " + wk.range + (wk.have.length < 7 && !(snapDays && snapDays[wk.days[6]]) && wk.days[6] >= new Date(Date.now() - 864e5).toISOString().slice(0, 10) ? " [Week Still in Progress]" : "") : ""; snapImgLast = k; var wkKeep = null, wkSwapped = false;
     var ov = document.getElementById("pf-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="Snapshot image"><div class="pf-sh-head"><b>' + (LV ? 'Live Image' : 'Snapshot Image') + '</b><span class="pf-sh-mode">' + (LV ? 'Live · ' + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : wk ? wk.name + ' [' + wk.range + ']' : snapDate(k)) + '</span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
-      '<div class="pf-sh-img" id="pf-sh-img"><div class="pf-sh-wait">Building the image…</div></div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
+      '<div class="pf-sh-img" id="pf-sh-img">' + dxWaitHtml() + '</div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
     ov.hidden = false;
     if (!fgData && !fgLoading) loadFGData(); if (!RT.data) rtLoad();
     return Promise.all([loadH2C(), LV ? LV.j : snapFile(k), snapExtras(), LV ? LV.chg : snapDayChanges(k), snapWait(function () { return fgData && RT.data; }, 15000), snapWeekLoad(wk)]).then(function (r) {
@@ -5286,7 +5286,7 @@
         var im = new Image(); im.width = Math.round(b.width); im.height = Math.round(b.height); im.style.display = "block"; im.style.margin = "0 auto"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); sv.parentNode.replaceChild(im, sv);
       });
       snapPngBuild = false; if (wkSwapped) { snapChg[k] = wkKeep; wkSwapped = false; } if (lvStake) { delete snapStakeH[k]; lvStake = false; }
-      return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); return cv; }, function (e) { x.remove(); throw e; });
+      dxStage("Rendering the image…", 70); return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); return cv; }, function (e) { x.remove(); throw e; });
     }).then(function (cv) {
       var url = cv.toDataURL("image/png"), im = document.getElementById("pf-sh-img"), b = document.getElementById("snap-png-dl"); if (!im) return;
       im.innerHTML = '<img src="' + url + '" alt="Snapshot image">'; b.disabled = false;
@@ -5426,7 +5426,7 @@
     var ov = document.getElementById("pf-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     var when = ttDay ? new Date(ttDay + "T00:00:00Z") : new Date(), day = dxWhen || (when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ttDay ? "UTC" : undefined }) + (ttDay ? " · Time Travel" : " · " + when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
     ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="' + esc(name) + ' image"><div class="pf-sh-head"><b>' + esc(name) + ' Image</b><span class="pf-sh-mode">' + esc(day) + '</span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
-      '<div class="pf-sh-img" id="pf-sh-img"><div class="pf-sh-wait">Building the image…</div></div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
+      '<div class="pf-sh-img" id="pf-sh-img">' + dxWaitHtml() + '</div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
     ov.hidden = false;
     return Promise.all([loadH2C(), snapWait(function () { return box.querySelector(".pinned-card") && !/Loading/.test(box.textContent); }, 12000)]).then(function (r) {
       return new Promise(function (res) { setTimeout(res, 400); }).then(function () {
@@ -5473,6 +5473,13 @@
   var dxSilent = false;
   function dxStage(w) { var d = document.createElement("div"); d.className = "dx-stage"; d.style.width = w + "px"; document.body.appendChild(d); return d; }
   function dxDayText() { var when = ttDay ? new Date(ttDay + "T00:00:00Z") : new Date(); return dxWhen || (when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ttDay ? "UTC" : undefined }) + (ttDay ? " · Time Travel" : "")); }
+  /* ---- progress while an image is built: a bar that always moves, the step written under it ---- */
+  var dxProg = { p: 0, to: 0, txt: "" };
+  function dxWaitHtml(note, fresh) { if (fresh || dxProg.to === 0 || dxProg.to >= 100) dxProg = { p: 0, to: 8, txt: note || "Preparing the data…" }; else if (note) dxProg.txt = note; /* a window opened inside a running export keeps its progress */ return '<div class="pf-sh-wait dx-wait dx-pw"><div class="dx-prog"><i></i></div><span class="dx-stage">' + esc(dxProg.txt) + '</span><span class="dx-pct">0%</span></div>'; }
+  function dxStage(txt, to) { dxProg.txt = txt; dxProg.to = Math.max(dxProg.to, to); }
+  (function tick() { var el = document.querySelectorAll(".dx-pw"); if (el.length || dxProg.to) { var cap = Math.min(97, dxProg.to + 12); dxProg.p += (cap - dxProg.p) * (dxProg.p < dxProg.to ? 0.08 : 0.006); /* fast up to the step reached, then slowly on: never stands still */
+      [].forEach.call(el, function (w) { w.querySelector(".dx-prog i").style.width = dxProg.p.toFixed(1) + "%"; w.querySelector(".dx-stage").textContent = dxProg.txt; w.querySelector(".dx-pct").textContent = Math.round(dxProg.p) + "%"; }); }
+    requestAnimationFrame(tick); })();
   var dxFmtPick = null, dxGrab = null, expWide = false, FMT_ON = {};
   function dxFrame(name, W) { /* the image itself: CoinAtlas header, then the body */
     var brand = (document.getElementById("logo-svg") || {}).outerHTML || "", x = document.createElement("div"); x.className = "snx dxi"; x.style.width = W + "px";
@@ -5482,15 +5489,16 @@
   function dxCapture(x, name) { /* preview first, then Download PNG */
     var ov = document.getElementById("pf-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="' + esc(name) + ' image"><div class="pf-sh-head"><b>' + esc(name) + ' Image</b><span class="pf-sh-mode">' + esc(dxDayText()) + '</span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
-      '<div class="pf-sh-img" id="pf-sh-img"><div class="pf-sh-wait">Building the image…</div></div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
+      '<div class="pf-sh-img" id="pf-sh-img">' + dxWaitHtml() + '</div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
     var grab = dxGrab; dxGrab = null; if (!grab) ov.hidden = false; /* the Desktop Format of an export window takes the image itself */
     Array.prototype.forEach.call(x.querySelectorAll("svg, svg *"), function (n) {
       ["fill", "stroke", "stop-color", "color"].forEach(function (at) { var v = n.getAttribute && n.getAttribute(at); if (v && v.indexOf("var(") > -1) n.setAttribute(at, v.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); });
       if (n.getAttribute && n.getAttribute("style") && n.getAttribute("style").indexOf("var(") > -1) n.setAttribute("style", n.getAttribute("style").replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); }));
     });
     var file = "coinatlas-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + (ttDay || new Date().toISOString().slice(0, 10)) + ".png";
-    return loadH2C().then(function (h2c) { return new Promise(function (r) { setTimeout(r, 500); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }); }).then(function (cv) {
-      x.remove(); if (grab) return grab(cv); var url = cv.toDataURL("image/png"), im = document.getElementById("pf-sh-img"), b = document.getElementById("snap-png-dl"); if (!im) return;
+    dxStage("Loading the drawing tool…", 45);
+    return loadH2C().then(function (h2c) { dxStage("Rendering the image…", 70); return new Promise(function (r) { setTimeout(r, 500); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }); }).then(function (cv) {
+      dxStage("Done", 100); x.remove(); if (grab) return grab(cv); var url = cv.toDataURL("image/png"), im = document.getElementById("pf-sh-img"), b = document.getElementById("snap-png-dl"); if (!im) return;
       im.innerHTML = '<img src="' + url + '" alt="' + esc(name) + ' image">'; b.disabled = false;
       b.onclick = function () { var a = document.createElement("a"); a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove(); };
     }, function () { x.remove(); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; });
@@ -5656,7 +5664,7 @@
   var dxBusy = false;
   function dxPending(title, note) { /* the preview opens at once, so a click never looks like it did nothing */
     var ov = document.getElementById("pf-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
-    ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="' + esc(title) + '"><div class="pf-sh-head"><b>' + esc(title) + '</b><span class="pf-sh-mode"></span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="pf-sh-img" id="pf-sh-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>' + esc(note || "Building the image…") + '</div></div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
+    ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="' + esc(title) + '"><div class="pf-sh-head"><b>' + esc(title) + '</b><span class="pf-sh-mode"></span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="pf-sh-img" id="pf-sh-img">' + dxWaitHtml(note, true) + '</div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
     ov.hidden = false;
   }
   function dxStart(key) { /* runs the chosen export, then the window starts over */
@@ -5683,7 +5691,7 @@
     var cb = t.closest("[data-dxcomb]"); if (cb) { var a = cb.dataset.dxcomb; if (a === "on") dxComb = []; else if (a === "off") dxComb = null; else if (dxComb && dxComb.length >= 2) { var ci = dxComb.slice(); dxComb = null; renderDX(); dxCombMob(ci); return; } renderDX(); return; }
     var xx = t.closest("[data-dxx]"); if (xx) { var k0 = xx.dataset.dxx;
       if (k0 === "coin") { dxFmtPick = "coin"; renderDX(); return; }
-      if (k0 === "btc") { dxPending("Bitcoin Network Image"); dxBtcImg(); return; }
+      if (k0 === "btc") { dxPending("Bitcoin Network Image", "Loading blocks, release and newsletter…"); dxBtcImg(); return; }
       if (k0 === "tx") { txPickOpen(); return; }
       /* Portfolio: the same four choices as the Portfolio Manager's Share menu, right at the tile; the Portfolio Manager stays closed */
       var m = document.getElementById("dx-pf-m"); if (!m) { m = document.createElement("div"); m.id = "dx-pf-m"; m.className = "pf-share-m tx-share-m"; m.setAttribute("role", "menu"); document.body.appendChild(m); }
@@ -5793,12 +5801,12 @@
   function dxBtcImg() { /* the Bitcoin Network window as it is, every block in a row */
     if (!btcD.blocks || !btcD.rel || !btcD.news) btcLoad(true);
     var ready = snapWait(function () { var r = btcD.rel && btcD.rel[0]; return btcD.blocks && btcD.rel && btcD.news && (!r || btcD.notes); }, 20000).catch(function () {}); /* the image only once every part has loaded */
-    return ready.then(function () {
+    return ready.then(function () { dxStage("Drawing the blocks…", 40);
       var was = btcVisible, sc = btcScroll; btcVisible = true; btcRender(); var src = btcBox.querySelector(".pinned-card"), c = src && src.cloneNode(true); btcVisible = was; btcRender(); btcScroll = sc;
       var x = dxFrame("Bitcoin Network", 1400), body = x.querySelector(".dxi-body"); var pt = document.createElement("canvas"); pt.width = pt.height = 16; var pg = pt.getContext("2d"); pg.fillStyle = "rgba(255,255,255,.13)"; pg.beginPath(); pg.arc(8, 8, 2.6, 0, 7); pg.fill(); /* the dot texture as an image: html2canvas cannot draw the gradient */
       var st = document.createElement("style"); st.textContent = '.dxi-btc .btc-blk, .dxi-btc .btc-blk::before, .dxi-btc .btc-blk::after { background-image: url(' + pt.toDataURL() + ') !important; background-size: 4px 4px !important; filter: none !important; animation: none !important; }' +
         '.dxi-btc .btc-blk.past::before { background-color: #3d90e9; } .dxi-btc .btc-blk.past::after { background-color: #204b7a; } .dxi-btc .btc-blk.fut::before { background-color: #8b67d4; } .dxi-btc .btc-blk.fut::after { background-color: #48366f; }'; x.appendChild(st);
-      if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); body.appendChild(c); }
+      if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); [].forEach.call(c.querySelectorAll("[data-btcmore]"), function (b) { b.remove(); }); /* nothing more to open in an image */ body.appendChild(c); }
       return dxCapture(x, "Bitcoin Network");
     });
   }
@@ -6127,7 +6135,7 @@
     var day = dxWhen || (when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ttDay ? "UTC" : undefined }) + (ttDay ? " · Time Travel" : " · " + when.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })));
     var ov = document.getElementById("pf-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="Sentiment Squares image"><div class="pf-sh-head"><b>Sentiment Squares Image</b><span class="pf-sh-mode">[Top ' + sqS.top + '] [' + esc(tf) + ']</span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
-      '<div class="pf-sh-img" id="pf-sh-img"><div class="pf-sh-wait">Building the image…</div></div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
+      '<div class="pf-sh-img" id="pf-sh-img">' + dxWaitHtml() + '</div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
     ov.hidden = false;
     return loadH2C().then(function (h2c) {
       var brand = (document.getElementById("logo-svg") || {}).outerHTML || "", x = document.createElement("div"); x.className = "snx sqx"; snapChg[K] = ch;
@@ -6138,7 +6146,7 @@
       var map = document.getElementById("sqx-map");
       try { snapSqFill(map, K, j, j.coins.length, sqSplit, map.clientWidth, map.clientHeight); } finally { delete snapChg[K]; }
       Array.prototype.forEach.call(x.querySelectorAll(".fx"), function (q) { q.style.setProperty("background-position", Math.round(Math.random() * 300) + "% 50%", "important"); });
-      return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); return cv; }, function (e) { x.remove(); throw e; });
+      dxStage("Rendering the image…", 70); return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); return cv; }, function (e) { x.remove(); throw e; });
     }).then(function (cv) {
       var url = cv.toDataURL("image/png"), im = document.getElementById("pf-sh-img"), b = document.getElementById("snap-png-dl"); if (!im) return;
       im.innerHTML = '<img src="' + url + '" alt="Sentiment Squares image">'; b.disabled = false;
@@ -6768,7 +6776,7 @@
     var when = ttDay ? new Date(ttDay + "T00:00:00Z") : new Date(), day = dxWhen || (when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ttDay ? "UTC" : undefined }) + (ttDay ? " · Time Travel" : ""));
     var ov = document.getElementById("pf-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "pf-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pf-sh-box snx-box" role="dialog" aria-label="Fear and Greed image"><div class="pf-sh-head"><b>Fear & Greed Image</b><span class="pf-sh-mode">[' + esc(tfName) + ']' + (yearlyOn ? ' [' + flt + ']' : '') + '</span><button class="chart-close-btn" type="button" id="pf-sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
-      '<div class="pf-sh-img" id="pf-sh-img"><div class="pf-sh-wait">Building the image…</div></div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
+      '<div class="pf-sh-img" id="pf-sh-img">' + dxWaitHtml() + '</div><div class="pf-sh-foot"><button class="gear pf-sh-dl" type="button" id="snap-png-dl" disabled>Download PNG</button></div></div>';
     var grab = dxGrab; dxGrab = null; if (!grab) ov.hidden = false;
     return loadH2C().then(function (h2c) {
       var brand = (document.getElementById("logo-svg") || {}).outerHTML || "", x = document.createElement("div"); x.className = "snx fgx";
@@ -6797,7 +6805,7 @@
         var b = sv.getBoundingClientRect(), c = sv.cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", Math.round(b.width)); c.setAttribute("height", Math.round(b.height)); c.removeAttribute("style");
         var im = new Image(); im.width = Math.round(b.width); im.height = Math.round(b.height); im.style.display = "block"; im.style.margin = "0 auto"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); sv.parentNode.replaceChild(im, sv);
       });
-      return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); return cv; }, function (e) { x.remove(); throw e; });
+      dxStage("Rendering the image…", 70); return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); return cv; }, function (e) { x.remove(); throw e; });
     }).then(function (cv) {
       if (grab) return grab(cv); var url = cv.toDataURL("image/png"), im = document.getElementById("pf-sh-img"), b = document.getElementById("snap-png-dl"); if (!im) return;
       im.innerHTML = '<img src="' + url + '" alt="Fear and Greed image">'; b.disabled = false;
@@ -8897,11 +8905,11 @@
   function tkDesk() { return expWide && tkC && tkC.deskId; } /* an export whose Desktop Format is the earlier wide image, built once */
   function tkBase() { return tkDesk() ? (tkC._dc ? tkC._dc.width / 2 : 600) : expWide ? (tkC.deskW || 820) : (tkC.baseW || 400); }
   function tkFr() { if (!tkDesk()) return tkC.frame; var dc = tkC._dc; return function (th, K) { var W = dc ? dc.width / 2 : 600, H = dc ? dc.height / 2 : 200, c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(H * K); var g = c.getContext("2d");
-      if (dc) g.drawImage(dc, 0, 0, c.width, c.height); else { g.scale(K, K); g.fillStyle = "#121211"; g.fillRect(0, 0, W, H); g.fillStyle = "#9b8f83"; g.font = "500 14px -apple-system, 'Segoe UI', Roboto, sans-serif"; g.textAlign = "center"; g.fillText("Building the Desktop Format…", W / 2, H / 2); } return c; }; }
+      if (dc) g.drawImage(dc, 0, 0, c.width, c.height); else { g.scale(K, K); g.fillStyle = "#121211"; g.fillRect(0, 0, W, H); g.fillStyle = "#9b8f83"; g.font = "500 14px -apple-system, 'Segoe UI', Roboto, sans-serif"; g.textAlign = "center"; g.fillText(dxProg.txt || "Building the Desktop Format…", W / 2, H / 2 - 14); g.fillStyle = "#2a2a28"; g.fillRect(W / 2 - 160, H / 2, 320, 6); g.fillStyle = "#93c5fd"; g.fillRect(W / 2 - 160, H / 2, 320 * dxProg.p / 100, 6); g.fillStyle = "#9b8f83"; g.font = "500 11px -apple-system, 'Segoe UI', Roboto, sans-serif"; g.fillText(Math.round(dxProg.p) + "%", W / 2, H / 2 + 24); } return c; }; }
   function tkFmt() { /* after the format changed: wide box, GIF only where something moves, the wide image built if needed */
     var ov = document.getElementById("tk-sh"); if (!ov || !tkC) return; var bx = ov.querySelector(".pf-sh-box"); bx.classList.toggle("ex-wide", expWide);
     var gb = ov.querySelector('[data-exp="gif"]'); if (gb) gb.hidden = !!tkDesk() || !!tkC.still;
-    if (tkDesk() && !tkC._dc && !tkC._busy) { var c0 = tkC; c0._busy = true; dxGrab = function (cv) { c0._dc = cv; c0._busy = false; }; Promise.resolve(dxGo(c0.deskId, "live", "day")).catch(function () { c0._busy = false; dxGrab = null; }); }
+    if (tkDesk() && !tkC._dc && !tkC._busy) { var c0 = tkC; c0._busy = true; dxProg = { p: 0, to: 15, txt: "Building the Desktop Format…" }; dxGrab = function (cv) { c0._dc = cv; c0._busy = false; }; Promise.resolve(dxGo(c0.deskId, "live", "day")).catch(function () { c0._busy = false; dxGrab = null; }); }
   }
   FMT_ON.tk = tkFmt;
   var tkGrab = null, DX_MOB = ["t200", "dom", "fomc", "fg"];
@@ -9089,8 +9097,8 @@
   /* ---- Fear & Greed export: the tab itself, drawn as it is set (chart, Past Years, open years), with the wheel as a swaying dot slab on top ---- */
   function fgShare() {
     var ready = fgData && fgData.length ? Promise.resolve() : (fgLoading || loadFGData(), snapWait(function () { return fgData && fgData.length; }, 15000));
-    dxPending("Fear & Greed Image");
-    ready.then(loadH2C).then(function (h2c) {
+    dxPending("Fear & Greed Image", "Loading the Fear & Greed data…");
+    ready.then(function () { dxStage("Loading the drawing tool…", 35); return loadH2C(); }).then(function (h2c) { dxStage("Drawing the chart and the years…", 50);
       var x = document.createElement("div"); x.className = "snx fgx fgp";
       x.innerHTML = '<div class="fgp-h"><div class="fgp-t">' + (function () { var sv = document.getElementById("logo-svg"); return sv ? '<img alt="" width="26" height="26" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#e8e2da" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv.innerHTML.replace(/var\(--fg\)/g, "#e8e2da").replace(/var\(--bg\)/g, "#121211") + '</svg>') + '">' : ""; })() + '<b>CoinAtlas Fear &amp; Greed Index</b></div><span>Data provided by Alternative.me</span></div><div class="fgp-wheel" id="fgp-wheel"></div><div class="fgp-val" id="fgp-val"></div><div class="pinned-card chart-container fgx-box" id="fgx-box"></div>';
       document.body.appendChild(x);
@@ -9109,7 +9117,7 @@
         var b = sv.getBoundingClientRect(), c = sv.cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", Math.round(b.width)); c.setAttribute("height", Math.round(b.height)); c.removeAttribute("style");
         var im = new Image(); im.width = Math.round(b.width); im.height = Math.round(b.height); im.style.display = "block"; im.style.margin = "0 auto"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); sv.parentNode.replaceChild(im, sv); });
       var W = x.offsetWidth;
-      return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (shot) {
+      dxStage("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: pfCss("--pop"), scale: 2, useCORS: true, logging: false }); }).then(function (shot) { dxStage("Done", 100);
         x.remove(); var Hh = shot.height / 2, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
         tkOpen({ title: "Fear & Greed Index", deskId: "fg", baseW: W, gifK: 1, frame: function (th, K) {
           var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); c.getContext("2d").drawImage(shot, 0, 0, c.width, c.height); return c; },
