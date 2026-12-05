@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CoinAtlas · Dot Coin (still)</title>
+<style>html,body{margin:0;background:#0b0b0a;display:grid;place-items:center;min-height:100%}canvas{width:420px;height:420px}</style></head>
+<body><canvas id="c" width="840" height="840"></canvas>
+<script>
+/* A still of the dot coin: drawn once as a solid tilted coin (rim, face, the ₿ with its shadow), then read cell by cell and drawn as square dots. */
+function drawCoin(cv, o) {
+  o = Object.assign({ N: 46, yaw: 0.78, roll: -0.3, depth: 0.2,
+    face: ["#f7931a", "#e8850f", "#b86204"], rim: ["#ffc46b", "#ffb04a"], glyph: "#fff4e2", shadow: "#6b3300" }, o);
+  var S = 512, k = document.createElement("canvas"); k.width = k.height = S; var g = k.getContext("2d");
+  var R = S * 0.36, cx = S * 0.53, cy = S * 0.47, sx = Math.cos(o.yaw); /* the face circle squashed by the turn, then rolled */
+  var at = function (dx, dy) { g.setTransform(1, 0, 0, 1, cx + dx, cy + dy); g.rotate(o.roll); g.scale(sx, 1); };
+  var dv = [-R * o.depth * 1.5, R * o.depth * 0.7]; /* the thickness shows down and to the left */
+  for (var i = 24; i >= 1; i--) { var t = i / 24; at(dv[0] * t, dv[1] * t); /* the rim: the disc stacked back */
+    g.fillStyle = i === 24 ? o.rim[1] : (i % 6 < 3 ? o.rim[0] : o.rim[1]); g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); }
+  at(0, 0); var gr = g.createLinearGradient(-R, -R, R, R); gr.addColorStop(0, o.face[0]); gr.addColorStop(0.55, o.face[1]); gr.addColorStop(1, o.face[2]);
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+  g.strokeStyle = "rgba(120,55,0,.55)"; g.lineWidth = R * 0.07; g.beginPath(); g.arc(0, 0, R * 0.86, 0, 7); g.stroke(); /* the raised edge of the face */
+  g.font = "bold " + Math.round(R * 1.35) + "px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  var B = function (dx, dy, col) { at(0, 0); g.translate(dx, dy); g.rotate(0.24); g.fillStyle = col; g.fillText("₿", 0, R * 0.04); };
+  for (var j = 1; j <= 6; j++) B(-j * R * 0.014, j * R * 0.012, o.shadow); /* the shadow of the ₿, cast down-left */
+  B(0, 0, o.glyph);
+  var d = g.getImageData(0, 0, S, S).data, G = cv.getContext("2d"), W = cv.width, cell = W / o.N;
+  G.clearRect(0, 0, W, W);
+  for (var y = 0; y < o.N; y++) for (var x = 0; x < o.N; x++) {
+    var px = Math.floor((x + 0.5) / o.N * S), py = Math.floor((y + 0.5) / o.N * S), q = (py * S + px) * 4;
+    if (d[q + 3] < 128) continue;
+    G.fillStyle = "rgb(" + d[q] + "," + d[q + 1] + "," + d[q + 2] + ")"; var s = cell * 0.82;
+    G.fillRect(x * cell + (cell - s) / 2, y * cell + (cell - s) / 2, s, s);
+  }
+}
+drawCoin(document.getElementById("c"));
+</script></body></html>
