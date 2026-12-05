@@ -392,7 +392,7 @@
   .tx-logo { width: 22px; height: 22px; fill: none; stroke: #e8e2da; stroke-width: 1.75; --fg: #e8e2da; --bg: #121211; } .tx-dots { display: block; width: 100%; aspect-ratio: 1; cursor: grab; margin: 6px 0; }
   .tx-big { text-align: center; font-size: 24px; font-weight: 700; } .tx-big small { display: block; font-size: 12px; font-weight: 500; color: #9b8f83; margin-top: 3px; }
   .tx-rows { margin-top: 12px; border-top: 1px solid #2a2a28; padding-top: 12px; display: grid; grid-template-columns: 1fr auto; row-gap: 8px; font-size: 13px; } .tx-rows span { color: #9b8f83; } .tx-rows b { font-weight: 600; text-align: right; }
-  .tx-shw { display: grid; gap: 10px; justify-items: center; } .tx-shbar { display: flex; align-items: center; gap: 8px; } .tx-shbar .gear { height: 30px; font-size: 12px; font-weight: 600; } .tx-shbar .chart-close-btn { position: static; }
+  .tx-shw { display: grid; gap: 10px; justify-items: center; } .tx-shbar { display: flex; align-items: center; gap: 8px; justify-self: end; } .tx-shbar .gear { height: 30px; font-size: 12px; font-weight: 600; } .tx-shbar .chart-close-btn { position: static; }
   .tx-seg { display: flex; background: var(--pop); border: 1px solid var(--line); border-radius: 8px; padding: 2px; } .tx-seg button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; } .tx-seg button.on { color: var(--bg); background: var(--fg); }
   .tx-rows b.cen { letter-spacing: .12em; color: #9b8f83; }
   .tx-cf { z-index: 9002; } .tx-cfb { width: min(420px, 100%); } .tx-cfb p { font-size: 13px; line-height: 1.5; margin: 12px 0; } .tx-cfb .tx-f input { letter-spacing: .08em; } .tx-cfx { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 12px; cursor: pointer; }
@@ -400,6 +400,7 @@
   .tx-hint { margin-top: 12px; font-size: 11px; color: #6b655e; text-align: center; }
   .pf-share { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 600; }
   .pf-share svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } 
+  .tx-shfoot { display: flex; justify-content: center; } .tx-shfoot .pf-share-w { position: relative; top: auto; right: auto; } .pf-share-m.tx-share-m { top: auto; bottom: 36px; left: 50%; right: auto; transform: translateX(-50%); }
   .pf-share-m { position: absolute; right: 0; top: 34px; width: 190px; padding: 4px; background: var(--pop); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); } .pf-share-m[hidden] { display: none; }
   .pf-share-m button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 10px; background: transparent; border: 0; border-radius: 7px; color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
   .pf-share-m button:hover { background: var(--hover); } .pf-share-m b { font-size: 13px; } .pf-share-m span { font-size: 11px; color: var(--muted); }
@@ -8166,9 +8167,10 @@
     }
     function frame(now) {
       if (!alive || !cv.isConnected) { window.removeEventListener("deviceorientation", gyro); window.removeEventListener("resize", fit); return; }
-      var dt = Math.min(0.05, (now - last) / 1000), W = cv.width; last = now; spin += dt * 0.25; /* slow: a gentle sway, nothing more */
+      var TX_YAW = 0.45; /* turned a little, so the rim shows on the left like a coin lying in the light */
+      var dt = Math.min(0.05, (now - last) / 1000), W = cv.width; last = now; spin += dt * 0.4; /* a calm sway */
       kx += ((hover ? ty * 0.16 : 0) - kx) * Math.min(1, dt * 1.6); ky += ((hover ? tx * 0.2 : 0) - ky) * Math.min(1, dt * 1.6);
-      var ay = Math.sin(spin) * 0.13 + ky, ax = 0.08 + Math.sin(spin * 0.7 + 1) * 0.04 + kx, sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
+      var ay = TX_YAW + Math.sin(spin) * 0.24 + ky, ax = 0.1 + Math.sin(spin * 0.7 + 1) * 0.08 + kx, sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
       var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], R = 0.84, T = 0.1, L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
       var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1, cell = W / N, rim = base.map(function (v) { return v * 0.5; });
       g.clearRect(0, 0, W, W);
@@ -8260,10 +8262,11 @@
   var TX_CEN = "••••";
   function txShareHtml() {
     var m = txShareM, cen = txShareCen, row = function (r) { return r[1] ? '<span>' + esc(r[0]) + '</span><b' + (cen && r[2] ? ' class="cen"' : '') + '>' + esc(cen && r[2] ? TX_CEN : r[1]) + '</b>' : ''; };
-    return '<div class="tx-shw"><div class="tx-shbar"><div class="tx-seg"><button type="button" data-shm="0"' + (cen ? '' : ' class="on"') + '>Uncensored</button><button type="button" data-shm="1"' + (cen ? ' class="on"' : '') + '>Censored</button></div>' +
-      '<button class="gear" type="button" data-tx="png">Download PNG</button>' + TX_X.replace('data-tx="close"', 'data-tx="shclose"') + '</div>' +
+    return '<div class="tx-shw"><div class="tx-shbar">' + TX_X.replace('data-tx="close"', 'data-tx="shclose"') + '</div>' +
       '<div class="tx-card" role="dialog" aria-label="Share"><div class="tx-brand">' + ((document.getElementById("logo-svg") || {}).outerHTML || "").replace('id="logo-svg"', 'class="tx-logo"') + 'CoinAtlas</div><canvas class="tx-dots"></canvas>' +
-      '<div class="tx-big">' + esc(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big) + '<small>' + esc(m.sub) + '</small></div><div class="tx-rows">' + m.rows.map(row).join("") + '</div></div></div>';
+      '<div class="tx-big">' + esc(cen && m.cenBig !== 0 ? m.big.replace(/^([+−]?)[\d.,]+/, "$1" + TX_CEN) : m.big) + '<small>' + esc(m.sub) + '</small></div><div class="tx-rows">' + m.rows.map(row).join("") + '</div></div>' +
+      '<div class="tx-shfoot"><div class="pf-share-w"><button class="gear pf-share" type="button" data-tx="shmenu" aria-haspopup="menu">' + PF_SHARE_IC + 'Share</button>' +
+      '<div class="pf-share-m tx-share-m" role="menu" hidden><button type="button" role="menuitem" data-shm="0"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-shm="1"><b>Censored</b><span>' + (m.cenBig === 0 ? "End date and amount per buy hidden" : "Amount and value hidden") + '</span></button></div></div></div></div>';
   }
   function txShareShow() {
     var ov = document.getElementById("tx-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-sh"; ov.className = "pf-sh tx-sh"; document.body.appendChild(ov); }
@@ -8293,8 +8296,10 @@
   }
   document.addEventListener("click", function (e) {
     var sh = document.getElementById("tx-sh"); if (!sh || sh.hidden || !sh.contains(e.target)) return;
-    var b = e.target.closest("[data-shm]"); if (b) { txShareCen = b.dataset.shm === "1"; var keep = sh.querySelector(".tx-dots"); sh.innerHTML = txShareHtml(); var nc = sh.querySelector(".tx-dots"); nc.replaceWith(keep); return; }
-    if (e.target.closest('[data-tx="png"]')) txSharePng();
+    var menu = sh.querySelector(".tx-share-m"), mb = e.target.closest('[data-tx="shmenu"]');
+    if (mb) { menu.hidden = !menu.hidden; mb.classList.toggle("active", !menu.hidden); return; } /* the same Share button and menu as the Portfolio Manager */
+    var b = e.target.closest("[data-shm]"); if (b) { txShareCen = b.dataset.shm === "1"; var keep = sh.querySelector(".tx-dots"); sh.innerHTML = txShareHtml(); sh.querySelector(".tx-dots").replaceWith(keep); txSharePng(); return; }
+    if (menu && !menu.hidden && !e.target.closest(".tx-share-m")) { menu.hidden = true; sh.querySelector('[data-tx="shmenu"]').classList.remove("active"); }
   });
 
   /* ---- our own confirmation: type DELETE to delete ---- */
