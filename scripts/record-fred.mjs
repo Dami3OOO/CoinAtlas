@@ -18,7 +18,7 @@ console.log("WALCL:", days.length, "weeks, last", days[days.length - 1][0]);
 import { mkdirSync } from "node:fs";
 const DIR = join(dirname(OUT), "fred"); mkdirSync(DIR, { recursive: true });
 const IDS = ["DTWEXBGS", "NASDAQ100", "NASDAQCOM", "SP500", "DJIA", "VIXCLS", "DGS10", "DGS2", "DGS3MO", "T10Y2Y", "DFF", "MORTGAGE30US", "BAMLH0A0HYM2", "T10YIE",
-  "CPIAUCSL", "PCEPILFE", "UNRATE", "PAYEMS", "ICSA", "UMCSENT", "M2SL", "WTREGEN", "RRPONTSYD", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DCOILWTICO", "DCOILBRENTEU", "DHHNGSP"];
+  "CPIAUCSL", "PCEPILFE", "CPILFESL", "PCEPI", "PPIACO", "CES0500000003", "JTSJOL", "CCSA", "A191RL1Q225SBEA", "RSAFS", "INDPRO", "HOUST", "BOPGSTB", "UNRATE", "PAYEMS", "ICSA", "UMCSENT", "M2SL", "WTREGEN", "RRPONTSYD", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DCOILWTICO", "DCOILBRENTEU", "DHHNGSP"];
 const got = { WALCL: days };
 const save = (name, list, what) => writeFileSync(join(DIR, name + ".json"), '{"updated":"' + list[list.length - 1][0] + '","source":"FRED, ' + what + '","days":[\n' + list.map(d => JSON.stringify(d)).join(",\n") + "\n]}\n");
 const yoy = rows => rows.slice(12).map((x, i) => [x[0], Math.round((x[1] / rows[i][1] - 1) * 10000) / 100]);
@@ -31,6 +31,12 @@ for (const id of IDS) {
     got[id] = rows;
     if (id === "CPIAUCSL") save("CPIYOY", yoy(rows), "CPIAUCSL, change against the same month a year before, %");
     else if (id === "PCEPILFE") save("COREPCEYOY", yoy(rows), "PCEPILFE, change against the same month a year before, %");
+    else if (id === "CPILFESL") save("CORECPIYOY", yoy(rows), "CPILFESL, change against the same month a year before, %");
+    else if (id === "PCEPI") save("PCEYOY", yoy(rows), "PCEPI, change against the same month a year before, %");
+    else if (id === "PPIACO") save("PPIYOY", yoy(rows), "PPIACO, change against the same month a year before, %");
+    else if (id === "CES0500000003") save("WAGESYOY", yoy(rows), "CES0500000003, change against the same month a year before, %");
+    else if (id === "RSAFS") save("RETAILYOY", yoy(rows), "RSAFS, change against the same month a year before, %");
+    else if (id === "INDPRO") save("INDPROYOY", yoy(rows), "INDPRO, change against the same month a year before, %");
     else if (id === "PAYEMS") save("PAYROLLSCHG", rows.slice(1).map((x, i) => [x[0], Math.round((x[1] - rows[i][1]) * 10) / 10]), "PAYEMS, change against the month before, thousands");
     else save(id, rows, "series " + id);
     console.log(id + ":", rows.length, "rows, last", rows[rows.length - 1][0]);
