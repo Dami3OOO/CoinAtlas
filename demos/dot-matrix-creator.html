@@ -38,8 +38,9 @@
 <div class="app">
   <aside>
     <div><h1>Dot-Matrix Creator</h1><p class="sub">Upload a logo (PNG, SVG, JPG). It becomes a tilted 3D coin or tile made of dots. Drag it to turn it.</p></div>
-    <div class="drop" id="drop">Drop an image here or click to pick one<input type="file" id="file" accept="image/*" hidden></div>
-    <div class="grp"><span>Shape</span><div class="seg" data-k="shape"><button data-v="coin" class="on">Coin</button><button data-v="square">Square</button></div></div>
+    <div class="drop" id="drop">Drop an image here or click to pick one<br><small>PNG, JPG, WebP, SVG, GIF, AVIF, BMP, ICO</small><input type="file" id="file" accept="image/*,.png,.jpg,.jpeg,.webp,.svg,.gif,.avif,.bmp,.ico,.tif,.tiff" hidden></div>
+    <div class="grp"><span>Shape</span><div class="seg" data-k="shape"><button data-v="auto" class="on">Auto</button><button data-v="coin">Coin</button><button data-v="square">Square</button><button data-v="logo">Cut-out</button></div><div class="sub" id="det"></div></div>
+    <label class="r">Round the corners <b id="vC"></b><input type="range" id="C" min="0" max="100" value="18"></label>
     <div class="grp"><span>Dots</span><div class="seg" data-k="dot"><button data-v="sq" class="on">Squares</button><button data-v="round">Round</button></div></div>
     <label class="r">Grid <b id="vN"></b><input type="range" id="N" min="16" max="120" value="56"></label>
     <label class="r">Thickness <b id="vT"></b><input type="range" id="T" min="0" max="60" value="26"></label>
@@ -61,7 +62,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("c"), g = cv.getContext("2d"), TEX = 256, tex = null, base = [247, 147, 26], img = null;
-  var opt = { shape: "coin", dot: "sq", size: 1024 };
+  var opt = { shape: "auto", dot: "sq", size: 1024 }, found = "coin", aw = 1, ah = 1, DARK = [32, 32, 35]; /* found: the shape the image has by itself */
 
   /* ---- the image, read pixel by pixel ---- */
   function load(src) { var im = new Image(); im.onload = function () { img = im; build(); }; im.src = src; }
@@ -70,8 +71,15 @@
     if (img) { var s = Math.min(TEX / img.width, TEX / img.height); x.drawImage(img, (TEX - img.width * s) / 2, (TEX - img.height * s) / 2, img.width * s, img.height * s); }
     else { x.fillStyle = "#f7931a"; x.beginPath(); x.arc(TEX / 2, TEX / 2, TEX / 2, 0, 7); x.fill(); x.fillStyle = "#fff"; x.font = "bold " + TEX * 0.62 + "px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.translate(TEX / 2, TEX / 2); x.rotate(0.24); x.fillText("₿", 0, TEX * 0.03); }
     var d = x.getImageData(0, 0, TEX, TEX).data, r = 0, gg = 0, b = 0, n = 0, j;
+    aw = img ? Math.min(1, img.width / img.height) : 1; ah = img ? Math.min(1, img.height / img.width) : 1;
+    var A = function (i, j) { return d[(Math.round(j) * TEX + Math.round(i)) * 4 + 3] > 200; }, H0 = TEX / 2, cx0 = H0 * aw * 0.97, cy0 = H0 * ah * 0.97;
+    var corners = [A(H0 - cx0, H0 - cy0), A(H0 + cx0 - 1, H0 - cy0), A(H0 - cx0, H0 + cy0 - 1), A(H0 + cx0 - 1, H0 + cy0 - 1)].filter(Boolean).length;
+    var ring = 0, on = 0; for (var q = 0; q < 360; q += 3) { ring++; if (A(H0 + Math.cos(q / 57.3) * H0 * 0.86, H0 + Math.sin(q / 57.3) * H0 * 0.86)) on++; }
+    found = corners >= 3 ? "square" : on / ring > 0.8 ? "coin" : "logo"; /* full corners: a square image; a full ring: a coin; else only a sign */
+    $("det").textContent = img ? "Auto found: " + { square: "Square", coin: "Coin", logo: "Cut-out (follows the sign)" }[found] : "";
     for (j = 0; j < d.length; j += 4) if (d[j + 3] > 200) { var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); if (mx - mn > 40) { r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; } }
     var auto = n ? [r / n, gg / n, b / n] : [150, 150, 150];
+    if (found === "logo" && img) auto = DARK.slice(); /* only a sign: it sits on a black coin or tile, as on CoinAtlas */
     if ($("auto").checked) { base = auto; $("col").value = "#" + base.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); }
     else { var h = $("col").value; base = [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
     if (!$("auto").checked || !n) for (j = 0; j < d.length; j += 4) { var a = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]); if (a < 40 && d[j + 3] > 90) { var l = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11) / 255; if (l < 0.9) { d[j] = base[0] * (0.35 + l); d[j + 1] = base[1] * (0.35 + l); d[j + 2] = base[2] * (0.35 + l); } } } /* a logo without colour takes the coin colour; white stays white */
@@ -80,16 +88,16 @@
 
   /* ---- one picture: the shape turned in space, every cell of the grid asks what it sees ---- */
   function draw(G, W, ay, ax, bg) {
-    var N = +$("N").value, T = +$("T").value / 100, DS = +$("D").value / 100, SH = +$("S").value / 100, sq = opt.shape === "square";
-    var R = sq ? 0.66 : 0.78, cell = W / N;
+    var N = +$("N").value, T = +$("T").value / 100, DS = +$("D").value / 100, SH = +$("S").value / 100, shape = opt.shape === "auto" ? found : opt.shape, sq = shape === "square", lg = shape === "logo";
+    var R = sq ? 0.7 : 0.78, cell = W / N, RC = +$("C").value / 100, bu = sq ? aw : 1, bv = sq ? ah : 1; /* a square keeps the image's sides */
     var px = function (u, v, back) { if (back) u = -u; var X = Math.min(TEX - 1, Math.max(0, Math.round((u * 0.5 + 0.5) * (TEX - 1)))), Y = Math.min(TEX - 1, Math.max(0, Math.round((v * 0.5 + 0.5) * (TEX - 1)))), o = (Y * TEX + X) * 4; return tex[o + 3] < 90 ? null : [tex[o], tex[o + 1], tex[o + 2]]; };
     var glyph = function (p) { return p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 150; };
     var sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
     var e1 = [cy, sx * sy, -cx * sy], e2 = [0, cx, sx], n = [sy, -sx * cy, cx * cy], L = [-0.45, -0.55, 0.7], ll = Math.hypot(L[0], L[1], L[2]);
     var lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), side = n[2] >= 0 ? 1 : -1;
     var rimA = base.map(function (v) { return v * 0.62 + 255 * 0.38; }), rimB = base.map(function (v) { return v * 0.75 + 255 * 0.25; }), shade = base.map(function (v) { return v * 0.32; });
-    var inside = sq ? function (u, v) { var a = Math.abs(u), b = Math.abs(v), c = R * 0.82; if (a > R || b > R) return false; if (a > c && b > c) return Math.hypot(a - c, b - c) <= R - c; return true; } : function (u, v) { return u * u + v * v <= R * R; };
-    var edge = sq ? function (u, v) { return Math.max(Math.abs(u), Math.abs(v)) / R; } : function (u, v) { return Math.hypot(u, v) / R; };
+    var inside = lg ? function (u, v) { if (!tex || Math.abs(u) > R || Math.abs(v) > R) return false; var X = Math.round((u / R * 0.5 + 0.5) * (TEX - 1)), Y = Math.round((v / R * 0.5 + 0.5) * (TEX - 1)); return tex[(Y * TEX + X) * 4 + 3] > 110; } : sq ? function (u, v) { var a = Math.abs(u), b = Math.abs(v), ru = R * bu, rv = R * bv, rr = Math.min(ru, rv) * RC, cu = ru - rr, cv2 = rv - rr; if (a > ru || b > rv) return false; if (a > cu && b > cv2) return Math.hypot(a - cu, b - cv2) <= rr; return true; } : function (u, v) { return u * u + v * v <= R * R; };
+    var edge = sq || lg ? function (u, v) { return Math.max(Math.abs(u) / bu, Math.abs(v) / bv) / R; } : function (u, v) { return Math.hypot(u, v) / R; };
     var hit = function (x, y, off) { if (Math.abs(n[2]) < 1e-3) return null; var z = (off - n[0] * x - n[1] * y) / n[2], u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2]; return inside(u, v) ? [u / R, v / R, edge(u, v)] : null; };
     G.clearRect(0, 0, W, W); if (bg) { G.fillStyle = bg; G.fillRect(0, 0, W, W); }
     for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
@@ -97,7 +105,7 @@
       if (f) { var p = tex ? px(f[0], f[1], side < 0) : null, sh = 0.72 + 0.28 * lit;
         if (!p) p = base;
         else if (SH > 0 && !glyph(p) && glyph(px(f[0] + 0.07, f[1] - 0.06, side < 0))) p = p.map(function (v, k) { return v + (shade[k] - v) * SH; }); /* the sign casts a shadow down and to the left */
-        if (!sq && f[2] > 0.89 && f[2] < 0.94 && !glyph(p)) p = p.map(function (v) { return v * 0.78; }); /* the raised edge of a coin */
+        if (!sq && !lg && f[2] > 0.89 && f[2] < 0.94 && !glyph(p)) p = p.map(function (v) { return v * 0.78; }); /* the raised edge of a coin */
         col = [p[0] * sh, p[1] * sh, p[2] * sh]; }
       else if (T > 0) for (var s = 8; s >= -8 && !col; s--) { var h = hit(x, y, side * s / 8 * T / 2); if (h) col = (Math.round((s + 8) / 3) % 2 ? rimA : rimB); } /* the side, in bands */
       if (!col) continue;
@@ -125,7 +133,7 @@
   }
 
   /* ---- controls ---- */
-  ["N", "T", "Y", "X", "D", "S"].forEach(function (k) { var u = { N: "", T: "%", Y: "°", X: "°", D: "%", S: "%" }[k], f = function () { $("v" + k).textContent = $(k).value + u; }; $(k).addEventListener("input", f); f(); });
+  ["N", "T", "Y", "X", "D", "S", "C"].forEach(function (k) { var u = { N: "", T: "%", Y: "°", X: "°", D: "%", S: "%", C: "%" }[k], f = function () { $("v" + k).textContent = $(k).value + u; }; $(k).addEventListener("input", f); f(); });
   document.querySelectorAll(".seg").forEach(function (sg) { sg.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var k = sg.dataset.k; opt[k] = k === "size" ? +b.dataset.v : b.dataset.v; sg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); }); });
   $("auto").addEventListener("change", build); $("col").addEventListener("input", function () { $("auto").checked = false; build(); });
   $("reset").addEventListener("click", function () { oy = ox = 0; });
@@ -136,10 +144,10 @@
   ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
   ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
   drop.addEventListener("drop", function (e) { var f = e.dataTransfer.files[0]; if (f) read(f); });
-  function read(f) { var r = new FileReader(); r.onload = function () { $("auto").checked = true; load(r.result); drop.firstChild.textContent = f.name + " · click to change"; }; r.readAsDataURL(f); }
+  function read(f) { var r = new FileReader(); r.onload = function () { $("auto").checked = true; load(r.result); drop.firstChild.textContent = f.name + " · click to change "; }; r.readAsDataURL(f); }
   $("png").addEventListener("click", function () { /* the picture as it stands now, in the size picked */
     var k = document.createElement("canvas"); k.width = k.height = opt.size; draw(k.getContext("2d"), opt.size, cur[0], cur[1], $("trans").checked ? null : "#121211");
-    var a = document.createElement("a"); a.href = k.toDataURL("image/png"); a.download = "dot-matrix-" + opt.shape + "-" + opt.size + ".png"; document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement("a"); a.href = k.toDataURL("image/png"); a.download = "dot-matrix-" + (opt.shape === "auto" ? found : opt.shape) + "-" + opt.size + ".png"; document.body.appendChild(a); a.click(); a.remove();
   });
   build(); requestAnimationFrame(frame);
 })();
