@@ -403,7 +403,7 @@
   .pf-share-m.tx-share-m { position: fixed; z-index: 9003; } .tx-shbox { width: min(480px, 100%); } .tx-shimg { display: block; padding: 10px; overflow: auto; } .tx-cards { display: flex; gap: 16px; justify-content: center; align-items: flex-start; } .tx-shimg .tx-card { width: min(400px, 100%); flex: 0 0 auto; } .pf-sh-box.tx-shmany { width: min(1340px, 100%); } .tx-shmany .tx-cards { justify-content: flex-start; width: max-content; margin: 0 auto; } .pf-sh-foot.tx-shft { justify-content: space-between; } .tx-shr { display: flex; gap: 8px; } .tx-shadd { max-width: 60%; }
   .pf-sh-box.pf-co-box { width: min(560px, 100%); } .pf-sh-foot.pf-co-foot { justify-content: space-between; }
   .pf-co-live { display: block; margin: 0 auto; }
-  .as-seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; } .as-seg button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; } .as-seg button.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+  .as-seg { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; width: 100%; } .pf-sh-foot.as-foot { justify-content: center; } .as-seg button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; } .as-seg button.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
   .as-q { width: 100%; box-sizing: border-box; height: 32px; margin: 0 0 10px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; } .as-pick { max-height: 50vh; overflow: auto; }
   .tx-pl { display: flex; flex-direction: column; gap: 4px; max-height: 56vh; overflow: auto; } .tx-pr { display: grid; grid-template-columns: 34px 18px 1fr auto auto 90px; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .tx-pr:hover { background: #2a2a28; color: var(--fg); } .tx-pr b { color: var(--fg); font-weight: 600; } .tx-pr img.logo { width: 18px; height: 18px; margin: 0; } .tx-pr span:last-child { text-align: right; } .tx-pn { font-variant-numeric: tabular-nums; }
@@ -484,18 +484,23 @@
   /* ---- Bitcoin tab ---- */
   #btc-container { margin-bottom: 20px; } #btc-container[hidden] { display: none !important; }
   .btc-sec { margin-top: 18px; } .btc-sec > h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .btc-chain { display: flex; align-items: flex-end; justify-content: safe center; scrollbar-width: thin; gap: 10px; overflow-x: auto; padding: 18px 4px 6px; }
-  .btc-div { width: 0; align-self: stretch; border-left: 2px dashed var(--line); margin: 0 6px; position: relative; } .btc-div span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
-  .btc-blk { position: relative; flex: 0 0 auto; width: 92px; height: 92px; margin-top: 10px; border-radius: 3px; padding: 8px 6px; box-sizing: border-box; color: #fff; text-align: center; font-size: 10.5px; line-height: 1.35; display: flex; flex-direction: column; justify-content: center;
-    background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.4px); background-size: 5px 5px; }
-  .btc-blk::before { content: ""; position: absolute; left: 4px; right: -4px; top: -10px; height: 10px; transform: skewX(-40deg); transform-origin: bottom; background: inherit; filter: brightness(1.25); border-radius: 2px 2px 0 0; }
-  .btc-blk::after { content: ""; position: absolute; top: -6px; right: -9px; bottom: 4px; width: 9px; transform: skewY(-50deg); transform-origin: left; background: inherit; filter: brightness(.7); }
-  .btc-blk b { font-size: 13px; } .btc-blk small { opacity: .8; } .btc-blk .h { position: absolute; top: -30px; left: 0; right: 0; font-size: 12px; font-weight: 700; color: #7cb7ff; }
-  .btc-blk.fut { background-color: #6b4fa3; } .btc-blk.past { background-color: #2f6fb3; } .btc-blk.new { animation: btcIn .9s cubic-bezier(.2,.8,.2,1); }
+  .btc-chain { display: flex; align-items: flex-end; justify-content: safe center; gap: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 30px 14px 8px 4px; } .btc-chain::-webkit-scrollbar { display: none; }
+  .btc-div { flex: 0 0 auto; width: 0; align-self: stretch; border-left: 2px dashed var(--line); margin: 0 4px; position: relative; } .btc-div span { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  /* a block: a cube seen from the front right, all three faces the same dot grid, the top lighter and the side darker */
+  .btc-blk { --c: #2f6fb3; --d: 9px; position: relative; flex: 0 0 auto; width: 92px; height: 92px; margin: var(--d) var(--d) 0 0; padding: 8px 6px; box-sizing: border-box; color: #fff; text-align: center; font-size: 10.5px; line-height: 1.35; display: flex; flex-direction: column; justify-content: center;
+    background-color: var(--c); background-image: radial-gradient(circle, rgba(255,255,255,.13) 0.9px, transparent 1.2px); background-size: 4px 4px; background-position: 2px 2px; }
+  .btc-blk::before, .btc-blk::after { content: ""; position: absolute; background-color: var(--c); background-image: radial-gradient(circle, rgba(255,255,255,.13) 0.9px, transparent 1.2px); background-size: 4px 4px; }
+  .btc-blk::before { left: 0; right: 0; top: calc(-1 * var(--d)); height: var(--d); transform-origin: bottom left; transform: skewX(-45deg); filter: brightness(1.3); }
+  .btc-blk::after { top: 0; bottom: 0; right: calc(-1 * var(--d)); width: var(--d); transform-origin: top left; transform: skewY(-45deg); filter: brightness(.68); }
+  .btc-blk b { font-size: 13px; } .btc-blk small { opacity: .82; } .btc-blk .h { position: absolute; top: -28px; left: 0; right: 0; font-size: 12px; font-weight: 700; color: #7cb7ff; }
+  .btc-blk.fut { --c: #6b4fa3; } .btc-blk.past { --c: #2f6fb3; } .btc-blk.new { animation: btcIn .9s cubic-bezier(.2,.8,.2,1); }
   .btc-blk.fut.next { animation: btcBreath 3.2s ease-in-out infinite; }
+  .btc-half { margin-top: 8px; } .btc-half .btc-bar { height: 10px; border-radius: 5px; margin: 10px 0 6px; } .btc-hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .btc-hrow b { font-size: 18px; color: var(--fg); } .btc-hrow b span { color: var(--muted); font-weight: 500; }
+  .btc-more { background: transparent; border: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; padding: 4px 0 0; display: block; margin-left: auto; font-weight: 500; } .btc-more:hover { color: var(--fg); }
+  .btc-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .btc-x ul { margin: 8px 0 0; padding-left: 18px; } .btc-x li { margin: 3px 0; } .btc-sub { color: var(--muted); font-size: 12px; }
   @keyframes btcIn { from { transform: translateX(-60px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes btcBreath { 50% { filter: brightness(1.15); } }
-  .btc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+  .btc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btc-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
   .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); }
   .btc-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .btc-bar span { display: block; height: 100%; background: #f7931a; }
@@ -916,8 +921,8 @@
   .dx-list { display: flex; flex-direction: column; gap: 6px; } .dx-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; } .dx-item:hover { background: #2a2a28; } .dx-item b { font-size: 13px; } .dx-item span { grid-column: 1; font-size: 11px; color: var(--muted); } .dx-item i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
   .dx-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 92px; gap: 8px; } .dx-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; transition: background .15s ease; } .dx-tile:hover { background: #2a2a28; } .dx-tile b { font-size: 14px; } .dx-tile span { font-size: 11px; color: var(--muted); line-height: 1.4; }
   .dx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; } .dx-tile { position: relative; display: block; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; background: #0b0b0a center top / cover no-repeat; }
-  .dx-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.1) 55%, rgba(0,0,0,0)); transition: opacity .15s ease; }
-  .dx-tile b { position: absolute; left: 0; right: 0; bottom: 7px; z-index: 1; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); } .dx-tile:hover { background-color: #0b0b0a; border-color: #4a4a46; } .dx-tile:hover::after { opacity: .6; }
+  .dx-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.1) 55%, rgba(0,0,0,0)); }
+  .dx-tile b { position: absolute; left: 0; right: 0; bottom: 7px; z-index: 1; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); } .dx-grid .dx-tile, .dx-grid .dx-tile:hover { background-color: #0b0b0a; transition: none; } /* a tile stays still on hover */
   .dx-tile .dx-pv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px 8px 24px; } .dx-coin { height: 100%; aspect-ratio: 1; }
   .dx-step { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0 6px; } .dx-what { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; } .dx-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; animation: rtAskIn .45s ease both; }
   .dx-ask div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; } .dx-ask button { font: inherit; font-size: 13px; font-weight: 700; color: var(--fg); background: var(--bg); border: 1px solid #3a3a36; border-radius: 18px; padding: 9px 22px; min-width: 120px; cursor: pointer; transition: transform .15s ease, background .15s ease; } .dx-ask button:hover { transform: translateY(-1px); background: #2a2a28; }
@@ -1307,7 +1312,7 @@
       <button class="gear" type="button" id="pf-btn">Portfolio Manager</button>
       <button class="gear" type="button" id="sq-btn">Sentiment Squares</button>
       <button class="gear" type="button" id="stake-btn">Staking</button>
-      <button class="gear" type="button" id="btc-btn">Bitcoin</button>
+      <button class="gear" type="button" id="btc-btn">Bitcoin Network</button>
       <button class="gear" type="button" id="roadmap-btn">Roadmap</button>
       <button class="gear" type="button" id="snap-btn">Snapshots</button>
       <button class="gear" type="button" id="dx-btn">Data Export</button>
@@ -1335,7 +1340,7 @@
               <div class="grp"><span class="lbl">Portfolio Manager</span><button class="toggle" type="button" data-hb="pf-btn" role="switch" aria-checked="true" aria-label="Show Portfolio Manager in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Staking</span><button class="toggle" type="button" data-hb="stake-btn" role="switch" aria-checked="true" aria-label="Show Staking in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Sentiment Squares</span><button class="toggle" type="button" data-hb="sq-btn" role="switch" aria-checked="true" aria-label="Show Sentiment Squares in the header"><span></span></button></div>
-              <div class="grp"><span class="lbl">Bitcoin</span><button class="toggle" type="button" data-hb="btc-btn" role="switch" aria-checked="true" aria-label="Show Bitcoin in the header"><span></span></button></div>
+              <div class="grp"><span class="lbl">Bitcoin Network</span><button class="toggle" type="button" data-hb="btc-btn" role="switch" aria-checked="true" aria-label="Show Bitcoin in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Roadmap</span><button class="toggle" type="button" data-hb="roadmap-btn" role="switch" aria-checked="true" aria-label="Show Roadmap in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Snapshots</span><button class="toggle" type="button" data-hb="snap-btn" role="switch" aria-checked="true" aria-label="Show Snapshots in the header"><span></span></button></div>
               <div class="grp"><span class="lbl">Data Export</span><button class="toggle" type="button" data-hb="dx-btn" role="switch" aria-checked="true" aria-label="Show Data Export in the header"><span></span></button></div>
@@ -5633,6 +5638,14 @@
     dxPending(((DX.filter(function (d) { return d[0] === id; })[0] || [])[1] || "Export") + " Image");
     Promise.resolve(dxGo(id, mode, span, key)).catch(function () {}).then(function () { dxBusy = false; dxPick = null; dxMode = null; dxSpan = null; renderDX(); });
   }
+  document.addEventListener("click", function (e) {
+    var m = document.getElementById("dx-pf-m"); if (!m || m.hidden) return; var it = e.target.closest("#dx-pf-m [data-dxpf]");
+    if (!it) { if (!e.target.closest('[data-dxx="portfolio"]')) m.hidden = true; return; }
+    m.hidden = true; var mode = it.dataset.dxpf, go = function () { if (mode === "coins") { pfCoinsSel = null; pfCoinsOpen(1); } else pfShareOpen(mode); };
+    if (pfShareOk()) { go(); return; }
+    pfMigrate(); if (pfState.status === "idle") pfLoadAll(); dxPending("Portfolio Image", "Reading your wallets…");
+    var n = 0, w = setInterval(function () { if (pfShareOk()) { clearInterval(w); var o = document.getElementById("pf-sh"); if (o) o.hidden = true; go(); } else if (pfState.status !== "loading" && ++n > 20) { clearInterval(w); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">No coins yet. Add a wallet or coins in the Portfolio Manager first.</div>'; } }, 250);
+  });
   dxBtn.addEventListener("click", function () { dxVisible = !dxVisible; dxBtn.classList.toggle("active", dxVisible); renderDX(); });
   dxBox.addEventListener("click", function (e) {
     var t = e.target, weekly = dxPick === "default" || dxPick === "sq";
@@ -5641,11 +5654,14 @@
     var xx = t.closest("[data-dxx]"); if (xx) { var k0 = xx.dataset.dxx;
       if (k0 === "coin") { asOpen(1); return; }
       if (k0 === "tx") { txPickOpen(); return; }
-      /* Portfolio: the Portfolio Manager's own share menu (whole Portfolio Uncensored or Censored, or individual tokens) */
-      if (!portfolioVisible) document.getElementById("pf-btn").click();
-      var tries = 0, wait = setInterval(function () { var sb = document.getElementById("pf-share");
-        if (pfShareOk() && sb) { clearInterval(wait); sb.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function () { pfShareMenu(true); }, 350); }
-        else if (++tries > 40) { clearInterval(wait); dxPending("Portfolio Image", "Add coins in the Portfolio Manager first."); } }, 250); return; }
+      /* Portfolio: the same four choices as the Portfolio Manager's Share menu, right at the tile; the Portfolio Manager stays closed */
+      var m = document.getElementById("dx-pf-m"); if (!m) { m = document.createElement("div"); m.id = "dx-pf-m"; m.className = "pf-share-m tx-share-m"; m.setAttribute("role", "menu"); document.body.appendChild(m); }
+      if (!m.hidden && m.innerHTML) { m.hidden = true; return; }
+      m.innerHTML = '<button type="button" role="menuitem" data-dxpf="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-dxpf="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-dxpf="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button><button type="button" role="menuitem" data-dxpf="coins"><b>Share Individual Coins</b><span>Pick coins: amount and value</span></button>';
+      var rc = xx.getBoundingClientRect(); m.hidden = false; m.style.top = (rc.top + 8) + "px"; m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, rc.left + rc.width / 2 - m.offsetWidth / 2)) + "px";
+      if (rc.top + 8 + m.offsetHeight > window.innerHeight) m.style.top = Math.max(8, rc.bottom - m.offsetHeight - 8) + "px";
+      pfMigrate(); if (pfState.status === "idle" && pfWallets.some(function (w) { return w.on !== false; })) pfLoadAll(); /* read the wallets in the background, as Staking does */
+      return; }
     var it = t.closest("[data-dx]"); if (it) { if (dxComb !== null) { if (it.dataset.dx === "default") return; var q = dxComb.indexOf(it.dataset.dx); if (q > -1) dxComb.splice(q, 1); else if (dxComb.length < 2) dxComb.push(it.dataset.dx); renderDX(); return; } dxPick = it.dataset.dx; dxMode = null; dxSpan = null; renderDX(); return; }
     var m = t.closest("[data-dxmode]"); if (m) { dxMode = m.dataset.dxmode; dxSpan = weekly ? null : "day"; if (dxMode === "live" && !weekly) dxStart(); else renderDX(); return; }
     var sp = t.closest("[data-dxspan]"); if (sp) { dxSpan = sp.dataset.dxspan; if (dxMode === "live") dxStart(); else renderDX(); return; }
@@ -6184,8 +6200,8 @@
     renderStaking();
   }
   /* ---------- BITCOIN: the network live from mempool.space, the proposal that matters most, Bitcoin Core releases, and where to learn more ---------- */
-  var btcVisible = false, btcBtn = document.getElementById("btc-btn"), btcBox = document.getElementById("btc-container"), btcTimer = 0, btcTip = 0;
-  var btcD = { blocks: null, next: null, fees: null, diff: null, rel: null, bips: {}, err: false };
+  var btcScroll = null, btcVisible = false, btcBtn = document.getElementById("btc-btn"), btcBox = document.getElementById("btc-container"), btcTimer = 0, btcTip = 0;
+  var btcD = { blocks: null, next: null, fees: null, diff: null, rel: null, notes: null, news: null, bips: {}, err: false }, btcOpen = {};
   var BTC_BIPS = [[360, "Quantum resistance: a new output type whose coins stay safe even against a future quantum computer, the first step of the migration."]]; /* the proposals shown, most important first */
   var BTC_LEARN = [["https://bitcoin.org/bitcoin.pdf", "The Bitcoin Whitepaper", "Satoshi Nakamoto, 2008: nine pages, where it all starts."],
     ["https://github.com/bitcoinbook/bitcoinbook", "Mastering Bitcoin", "Andreas Antonopoulos and David Harding, free to read on GitHub."],
@@ -6203,12 +6219,35 @@
       if (btcVisible) btcRender();
     });
     if (first) {
-      if (!btcD.rel) btcJ("https://api.github.com/repos/bitcoin/bitcoin/releases?per_page=4").then(function (j) { btcD.rel = j; if (btcVisible) btcRender(); }, function () { btcD.rel = []; });
+      if (!btcD.rel) btcJ("https://api.github.com/repos/bitcoin/bitcoin/releases?per_page=1").then(function (j) { btcD.rel = j; if (btcVisible) btcRender(); var r = j && j[0]; if (r) btcNotes(String(r.tag_name).replace(/^v/, "")); }, function () { btcD.rel = []; if (btcVisible) btcRender(); });
+      if (!btcD.news) btcNews();
       BTC_BIPS.forEach(function (b) { if (btcD.bips[b[0]]) return; var n = ("000" + b[0]).slice(-4);
         fetch("https://raw.githubusercontent.com/bitcoin/bips/master/bip-" + n + ".mediawiki").then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { /* the header of the proposal: title, status, version */
           var f = function (k) { var m = t.match(new RegExp("^\\s*" + k + ":\\s*(.+)$", "m")); return m ? m[1].trim() : ""; };
           btcD.bips[b[0]] = { title: f("Title"), status: f("Status"), version: f("Version"), layer: f("Layer"), n: n }; if (btcVisible) btcRender(); }).catch(function () { btcD.bips[b[0]] = { n: n }; }); });
     }
+  }
+  var btcRaw = function (u) { return fetch("https://raw.githubusercontent.com/" + u).then(function (r) { if (!r.ok) throw 0; return r.text(); }); };
+  var btcMd = function (t) { return esc(String(t).replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\{%[^%]*%\}/g, "").replace(/\s+/g, " ").trim()).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>"); };
+  function btcNotes(v) { /* the release notes of the newest release: its first lines and the areas it changed */
+    btcRaw("bitcoin/bitcoin/master/doc/release-notes/release-notes-" + v + ".md").then(function (t) {
+      var L = t.split("\n"), heads = [], i, nb = -1, first = [];
+      for (i = 0; i < L.length; i++) if (/^Notable changes/i.test(L[i]) || /^#+\s*Notable changes/i.test(L[i])) { nb = i; break; }
+      if (nb > -1) for (i = nb + 2; i < L.length; i++) { var h = null; if (/^-{3,}\s*$/.test(L[i + 1] || "") && L[i].trim()) h = L[i].trim(); else { var m = L[i].match(/^#{2,4}\s+(.+)/); if (m) h = m[1].trim(); }
+        if (/^={3,}/.test(L[i + 1] || "") && i > nb + 2) break; if (h && !/^(Credits|Notable changes)$/i.test(h)) { heads.push(h.replace(/`/g, "")); if (first.length < 3) { for (var k = i + 1; k < L.length && k < i + 40; k++) { if (/^\s*[-*]\s+/.test(L[k])) { var x = L[k].replace(/^\s*[-*]\s+/, ""); while (L[k + 1] && /^\s{2,}\S/.test(L[k + 1]) && !/^\s*[-*]\s/.test(L[k + 1])) x += " " + L[++k].trim(); x = x.replace(/\s*\(#\d+\)\s*$/, "").replace(/^#\d+\s*/, ""); var sm = x.match(/^.*?[.!?](?=\s+[A-Z]|$)/); first.push([h, sm ? sm[0] : x]); /* the first sentence is enough */ break; } if (/^#|^-{3,}|^={3,}/.test(L[k + 1] || "")) break; } } } }
+      var intro = (t.match(/This (?:release|is a new minor version release)[^]*?\.(?=\s*\n\s*\n)/) || [""])[0];
+      btcD.notes = { v: v, intro: intro, heads: heads, first: first }; if (btcVisible) btcRender();
+    }).catch(function () { btcD.notes = { v: v, fail: 1 }; });
+  }
+  function btcNews() { /* the newest Optech newsletter: its first paragraph is the sum up, the News items its headlines */
+    var tries = [], d = new Date(); for (var i = 0; i < 16; i++) { tries.push(new Date(d.getTime() - i * 864e5).toISOString().slice(0, 10)); }
+    var step = function (k) { if (k >= tries.length) { btcD.news = { fail: 1 }; if (btcVisible) btcRender(); return; }
+      btcRaw("bitcoinops/bitcoinops.github.io/master/_posts/en/newsletters/" + tries[k] + "-newsletter.md").then(function (t) {
+        var body = t.replace(/^---[^]*?---\s*/, ""), intro = (body.split(/\n\s*\n/)[0] || ""), title = (t.match(/^title:\s*'?([^'\n]+)'?/m) || [, "Bitcoin Optech Newsletter"])[1], perm = (t.match(/^permalink:\s*(\S+)/m) || [, "/en/newsletters/"])[1];
+        var news = [], m, re = /^- \*\*([^*]+?):?\*\*/gm, ns = body.split(/^## /m).filter(function (x) { return /^News/.test(x); })[0] || ""; while ((m = re.exec(ns))) news.push(m[1].replace(/:$/, ""));
+        btcD.news = { title: title, day: tries[k], intro: intro, items: news, url: "https://bitcoinops.org" + perm }; if (btcVisible) btcRender();
+      }).catch(function () { step(k + 1); }); };
+    step(0);
   }
   function btcAgo(ts) { var m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " h " + (m % 60) + " min ago"; }
   function btcRender() {
@@ -6224,24 +6263,34 @@
     var F = btcD.fees, D = btcD.diff, nextH = tip ? Math.ceil((tip + 1) / 210000) * 210000 : 0, left = nextH - tip, hp = tip ? (1 - left / 210000) * 100 : 0, hd = new Date(Date.now() + left * 600000);
     var tiles = '<div class="btc-tiles">' +
       '<div class="btc-tile">Fee, next block<b>' + (F ? F.fastestFee + ' sat/vB' : '–') + '</b>' + (F ? '~30 min <i>' + F.halfHourFee + '</i> · ~1 h <i>' + F.hourFee + '</i> sat/vB' : '') + (F && px ? '<br>A normal transfer now' + usd(F.fastestFee) : '') + '</div>' +
-      '<div class="btc-tile">Halving<b>' + (tip ? left.toLocaleString("en-US") + ' blocks' : '–') + '</b>' + (tip ? 'At block ' + nextH.toLocaleString("en-US") + ', about ' + hd.toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + '. The reward halves to ' + (50 / Math.pow(2, nextH / 210000)) + ' BTC.<div class="btc-bar"><span style="width:' + hp.toFixed(1) + '%"></span></div>' : '') + '</div>' +
-      '<div class="btc-tile">Difficulty Adjustment<b>' + (D ? (D.difficultyChange >= 0 ? "+" : "") + D.difficultyChange.toFixed(2) + '%' : '–') + '</b>' + (D ? 'Expected in ' + D.remainingBlocks + ' blocks, about ' + new Date(D.estimatedRetargetDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + '<div class="btc-bar"><span style="width:' + D.progressPercent.toFixed(1) + '%"></span></div>' : '') + '</div>' +
-      '<div class="btc-tile">Block height<b>' + (tip ? tip.toLocaleString("en-US") : '–') + '</b>' + (B[0] ? 'Last block ' + btcAgo(B[0].timestamp) : '') + '</div></div>';
+      '<div class="btc-tile">Difficulty Adjustment<b>' + (D ? (D.difficultyChange >= 0 ? "+" : "") + D.difficultyChange.toFixed(2) + '%' : '–') + '</b>' + (D ? 'Expected in ' + D.remainingBlocks + ' blocks, about ' + new Date(D.estimatedRetargetDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + '<div class="btc-bar"><span style="width:' + D.progressPercent.toFixed(1) + '%"></span></div>' : '') + '</div></div>' +
+      '<div class="btc-tile btc-half">Halving' + (tip ? '<div class="btc-hrow"><b>' + tip.toLocaleString("en-US") + ' <span>/ ' + nextH.toLocaleString("en-US") + ' blocks</span></b><span>Expected about ' + hd.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</span></div><div class="btc-bar"><span style="width:' + hp.toFixed(1) + '%"></span></div><div class="btc-hrow"><span>' + left.toLocaleString("en-US") + ' blocks to go · ' + hp.toFixed(1) + '% of this era</span><span>Reward ' + (50 / Math.pow(2, nextH / 210000 - 1)) + ' → ' + (50 / Math.pow(2, nextH / 210000)) + ' BTC</span></div>' : '<b>–</b>') + '</div>';
     var bips = BTC_BIPS.map(function (b) { var x = btcD.bips[b[0]] || {}, url = "https://github.com/bitcoin/bips/blob/master/bip-" + (x.n || ("000" + b[0]).slice(-4)) + ".mediawiki";
       return '<div class="btc-card"><a href="' + url + '" target="_blank" rel="noopener"><b>BIP ' + b[0] + (x.title ? ': ' + esc(x.title) : '') + '</b></a>' + (x.status ? '<span class="st">' + esc(x.status) + '</span>' : '') + '<br>' + esc(b[1]) + (x.layer || x.version ? '<br><small style="color:var(--muted)">' + esc([x.layer, x.version ? "Version " + x.version : ""].filter(Boolean).join(" · ")) + '</small>' : '') + '</div>'; }).join("");
-    var rel = btcD.rel ? (btcD.rel.length ? btcD.rel.slice(0, 4).map(function (r) { return '<div class="btc-row"><a href="' + esc(r.html_url) + '" target="_blank" rel="noopener"><b>' + esc(r.name || r.tag_name) + '</b></a><span>' + new Date(r.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + '</span></div>'; }).join("") : '<div class="btc-row"><a href="https://bitcoincore.org/en/releases/" target="_blank" rel="noopener">See the releases on bitcoincore.org</a></div>') : '<div class="btc-row"><span>Loading…</span></div>';
+    var R = btcD.rel && btcD.rel[0], N = btcD.notes, more = function (k, inner) { return '<div class="btc-x"' + (btcOpen[k] ? '' : ' hidden') + '>' + inner + '</div><button type="button" class="btc-more" data-btcmore="' + k + '">' + (btcOpen[k] ? 'Less' : 'More') + '</button>'; };
+    var rel = !btcD.rel ? '<div class="btc-row"><span>Loading…</span></div>' : !R ? '<div class="btc-row"><a href="https://bitcoincore.org/en/releases/" target="_blank" rel="noopener">See the releases on bitcoincore.org</a></div>' :
+      '<div class="btc-row"><a href="' + esc(R.html_url) + '" target="_blank" rel="noopener"><b>' + esc(R.name || R.tag_name) + '</b></a><span>' + new Date(R.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + '</span></div>' +
+      (N && !N.fail && (N.heads.length || N.intro) ? '<div class="btc-sub" style="margin-top:6px">' + (N.intro ? btcMd(N.intro) + ' ' : '') + (N.heads.length ? 'Changes in: ' + N.heads.slice(0, 8).map(esc).join(", ") + (N.heads.length > 8 ? ' and more.' : '.') : '') + '</div>' +
+        (N.first.length ? more("rel", '<ul>' + N.first.map(function (f) { return '<li><b>' + esc(f[0]) + ':</b> ' + btcMd(f[1]) + '</li>'; }).join("") + '</ul><div class="btc-sub" style="margin-top:6px"><a href="https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-' + esc(N.v) + '.md" target="_blank" rel="noopener">All release notes</a></div>') : '') : '');
+    var NW = btcD.news, news = !NW ? '<span class="btc-sub">Loading the newest newsletter…</span>' : NW.fail ? 'The weekly <a href="https://bitcoinops.org/en/newsletters/" target="_blank" rel="noopener"><b>Bitcoin Optech Newsletter</b></a> sums up what Bitcoin developers discussed, proposed and released, in plain words.' :
+      '<div class="btc-row"><a href="' + esc(NW.url) + '" target="_blank" rel="noopener"><b>' + esc(NW.title) + '</b></a><span>' + new Date(NW.day + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + '</span></div>' +
+      '<div style="margin-top:6px"' + (btcOpen.news ? '' : ' class="btc-clamp"') + '>' + btcMd(NW.intro) + '</div>' + more("news", NW.items.length ? '<div class="btc-sub" style="margin-top:8px">In the news this week</div><ul>' + NW.items.map(function (x) { return '<li>' + btcMd(x) + '</li>'; }).join("") + '</ul>' : '');
     btcBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Bitcoin" data-dev-color="#f7931a"><div class="pf-title">CoinAtlas Bitcoin Network</div>' +
       (btcD.err && !B.length ? '<div class="pf-explain">mempool.space could not be reached. The blocks and fees come back on their own.</div>' : '') +
       '<div class="btc-chain">' + fut + '<div class="btc-div"><span>now</span></div>' + past + '</div>' +
       '<div class="btc-sec">' + tiles + '</div>' +
       '<div class="btc-sec"><h4>The proposal that matters most</h4>' + bips + '</div>' +
-      '<div class="btc-sec"><h4>Bitcoin Core releases</h4><div class="btc-card btc-list">' + rel + '</div></div>' +
-      '<div class="btc-sec"><h4>What developers work on</h4><div class="btc-card">The weekly <a href="https://bitcoinops.org/en/newsletters/" target="_blank" rel="noopener"><b>Bitcoin Optech Newsletter</b></a> sums up what Bitcoin developers discussed, proposed and released, in plain words.</div></div>' +
+      '<div class="btc-sec"><h4>Latest Bitcoin Core release</h4><div class="btc-card">' + rel + '</div></div>' +
+      '<div class="btc-sec"><h4>What developers work on · Optech Newsletter</h4><div class="btc-card">' + news + '</div></div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
-      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases from GitHub.</div></div>';
+      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases, release notes and the newsletter from GitHub.</div></div>';
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
-    if (ch && dv && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = dv.offsetLeft - ch.offsetLeft - ch.clientWidth / 2;
+    if (ch && dv && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = btcScroll != null ? btcScroll : dv.offsetLeft - ch.offsetLeft - ch.clientWidth / 2; /* where you left it after each refresh */
   }
+  btcBox.addEventListener("wheel", function (e) { /* over the blocks the wheel moves them sideways, the page stays */
+    var ch = e.target.closest(".btc-chain"); if (!ch || ch.scrollWidth <= ch.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    var max = ch.scrollWidth - ch.clientWidth; e.preventDefault(); ch.scrollLeft = Math.max(0, Math.min(max, ch.scrollLeft + e.deltaY)); btcScroll = ch.scrollLeft; }, { passive: false });
+  btcBox.addEventListener("click", function (e) { var m = e.target.closest("[data-btcmore]"); if (m) { btcOpen[m.dataset.btcmore] = !btcOpen[m.dataset.btcmore]; btcRender(); } });
   btcBtn.addEventListener("click", function () {
     btcVisible = !btcVisible; btcBtn.classList.toggle("active", btcVisible); clearInterval(btcTimer);
     if (btcVisible) { btcLoad(true); btcTimer = setInterval(function () { btcLoad(false); }, 60000); }
@@ -7826,7 +7875,7 @@
   var PF_SHARE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
   var pfShareMode = "uncensored", pfShareUrl = "", pfShareId = 0;
   function pfShareMenu(open) { var m = document.getElementById("pf-share-m"), b = document.getElementById("pf-share"); if (!m) return; m.hidden = !open; if (b) b.classList.toggle("active", open); }
-  function pfShareOk() { return portfolioVisible && pfState.status === "ok" && pfRows().length > 0; }
+  function pfShareOk() { return pfState.status === "ok" && pfRows().length > 0; } /* works with the Portfolio Manager closed too: Data Export shares from here */
   function pfCss(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888"; }
   function pfImg(src, ms) { /* an image the canvas may read: needs CORS, otherwise the letter stands in */
     return new Promise(function (res) {
@@ -8714,12 +8763,12 @@
     var head = '<div class="pf-sh-head"><b>CoinAtlas Assets</b>' + (step === 2 && asC ? '<span class="pf-sh-mode">' + esc(asC.name) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="as-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>';
     var seg = '<div class="as-seg">' + AS_R.map(function (r) { return '<button type="button" class="' + (r[0] === asR ? 'on' : '') + '" data-asr="' + r[0] + '">' + r[1] + '</button>'; }).join("") + '</div>';
     if (step === 2) {
-      ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + seg + '<div class="pf-sh-img" id="as-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>Loading…</div></div>' +
-        '<div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button><span class="tx-shr"><button class="gear" type="button" id="as-gif">Export as GIF</button><button class="gear" type="button" id="as-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button></span></div></div>';
+      ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-img" id="as-img"><div class="pf-sh-wait dx-wait"><i class="dx-spin"></i>Loading…</div></div>' +
+        '<div class="pf-sh-foot as-foot">' + seg + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="as-back">Change coin</button><span class="tx-shr"><button class="gear" type="button" id="as-gif">Export as GIF</button><button class="gear" type="button" id="as-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="as-dl">Download PNG</button></span></div></div>';
       ov.hidden = false; asBuild(); return;
     }
     asId++;
-    ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-note">Pick any coin of the Top 200. The chart below it shows the range you choose.</div>' + seg +
+    ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-note">Pick any coin of the Top 200.</div>' +
       '<input class="as-q" id="as-q" type="search" placeholder="Search a coin" autocomplete="off" value="' + esc(asQ) + '"><div class="pf-co-pick as-pick" id="as-pick"></div></div>';
     ov.hidden = false; asList(); var q = ov.querySelector("#as-q"); q.focus(); q.oninput = function () { asQ = q.value; asList(); };
   }
