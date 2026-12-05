@@ -665,6 +665,15 @@
   .csn-tile { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 9px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; transition: border-color .12s, transform .12s; } .csn-tile:hover { border-color: var(--brass); transform: translateY(-1px); } .csn-tile.live { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
   .csn-tile b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; letter-spacing: .02em; } .csn-nm { font-size: 11px; color: var(--ink); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .csn-ex, .csn-rk { font-size: 10px; color: var(--ink2); letter-spacing: .04em; } .csn-rk { text-transform: uppercase; }
   .csn-star { position: absolute; top: 5px; right: 6px; font-size: 15px; line-height: 1; color: var(--ink2); background: transparent; border: 0; cursor: pointer; padding: 2px; } .csn-star:hover, .csn-star.on { color: var(--brass); }
+  .csn-nav button.wl { margin: 0 10px; border-color: var(--rule); } .csn-nav button.wl.on { border-color: var(--brass); }
+  .csn-gh { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--rule); } .csn-gh span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; letter-spacing: .06em; color: var(--brass); } .csn-gh i { font-style: normal; font-size: 11px; color: var(--ink2); }
+  .csn-gt { margin-left: auto; display: flex; gap: 6px; } .csn-gt button { font: inherit; font-size: 11px; color: var(--ink2); background: transparent; border: 0; cursor: pointer; padding: 0; } .csn-gt button:hover { color: var(--brass); }
+  .csn-empty { font-size: 12px; font-style: italic; color: var(--ink2); padding: 6px 2px; } .csn-gnew { margin-top: 16px; }
+  .csn-star { font-size: 16px; font-weight: 600; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; padding: 0; } .csn-star:hover { background: #2f291e; }
+  .csn-menu { position: fixed; z-index: 230; width: 220px; padding: 6px 0; background: #231f18; border: 1px solid #3b3326; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.5); color: #e9dfc8; } .csn-menu[hidden] { display: none; }
+  .csn-mh { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #a8987a; padding: 4px 12px 6px; } .csn-menu hr { border: 0; border-top: 1px solid #3b3326; margin: 5px 0; }
+  .csn-menu button { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: inherit; background: transparent; border: 0; padding: 7px 12px; cursor: pointer; text-align: left; } .csn-menu button:hover { background: #302a1f; } .csn-menu button span { width: 14px; color: #c9a45c; }
+  .csn-sg { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); padding: 10px 8px 3px; }
   .rank-arrow { font-size: 9px; margin-left: 4px; vertical-align: 1px; } .rank-arrow.up { color: var(--up); } .rank-arrow.down { color: var(--down); }
   tr.ago-none td { color: #4b5563 !important; } tr.ago-none img { filter: grayscale(1); opacity: .35; } tr.ago-none td:nth-child(3) { font-size: 11px; white-space: normal; }
   .rt-pyc.ph-btc { background-image: linear-gradient(rgba(59,130,246,.07), rgba(59,130,246,.07)); } .rt-pyc.ph-eth { background-image: linear-gradient(rgba(247,147,26,.07), rgba(247,147,26,.07)); }
@@ -3173,29 +3182,51 @@
   var CH_ASSETS = [
     { g: "Bitget", id: "BTCUSDT.P", name: "Bitcoin Perpetual", d: "Bitcoin against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "BTCUSDT", tf: CH_ALL },
     { g: "Bitget", id: "ETHUSDT.P", name: "Ethereum Perpetual", d: "Ethereum against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "ETHUSDT", tf: CH_ALL },
-    { g: "Bitget", id: "BTCETH", name: "Bitcoin vs Ethereum", d: "How many ETH one Bitcoin buys, from Bitget's ETH/BTC market turned around. The same Ratio as the BTC|ETH Ratio tab.", src: "inv", sym: "ETHBTC", tf: CH_ALL },
+    { g: "Bitget", id: "BTCETH", sub: "Ratios", name: "Bitcoin vs Ethereum", d: "How many ETH one Bitcoin buys, from Bitget's ETH/BTC market turned around. The same Ratio as the BTC|ETH Ratio tab.", src: "inv", sym: "ETHBTC", tf: CH_ALL },
     { g: "Alts", id: "TRXUSDT.P", name: "Tron Perpetual", d: "Tron against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "TRXUSDT", tf: CH_ALL },
     { g: "Alts", id: "POLUSDT.P", name: "Polygon Perpetual", d: "Polygon (POL) against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "POLUSDT", tf: CH_ALL },
     { g: "Alts", id: "RENDERUSDT.P", name: "Render Perpetual", d: "Render against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "RENDERUSDT", tf: CH_ALL },
     { g: "Alts", id: "SANDUSDT.P", name: "The Sandbox Perpetual", d: "The Sandbox (SAND) against USDT, the perpetual futures contract on Bitget.", src: "perp", sym: "SANDUSDT", tf: CH_ALL },
-    { g: "CoinAtlas Currency Pairs", id: "BTCUSD", name: "Bitcoin / U.S. Dollar", d: "Bitcoin in US dollars from Bitstamp, since 2018 (Binance BTC/USDT if Bitstamp does not answer). The base of the two pairs next to it.", src: "fiat", cur: "USD", tf: CH_ALL },
-    { g: "CoinAtlas Currency Pairs", id: "BTCEUR", name: "Bitcoin / Euro", d: "Calculated by CoinAtlas: BTCUSD times the euro rate of the European Central Bank of the same day.", src: "fiat", cur: "EUR", tf: CH_ALL },
-    { g: "CoinAtlas Currency Pairs", id: "BTCCHF", name: "Bitcoin / Swiss Franc", d: "Calculated by CoinAtlas: BTCUSD times the Swiss franc rate of the European Central Bank of the same day.", src: "fiat", cur: "CHF", tf: CH_ALL },
-    { g: "CoinAtlas", id: "TOTAL200", name: "Top 200 Market Cap", d: "House-made: the market cap of the top 200 coins added up, in US dollars, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[2]; }, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "BTC.D", name: "Bitcoin Dominance", d: "House-made: Bitcoin's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[0]; }, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "CoinAtlas", id: "USDT", name: "Tether Market Cap", d: "House-made: the market cap of Tether (USDT), in US dollars: its share of the top 200 times TOTAL200. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5] == null ? null : r[2] * r[5] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "USDT.D", name: "Tether Dominance", d: "House-made: Tether's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5]; }, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "CoinAtlas", id: "STABLECOINS", name: "Stablecoins Market Cap", d: "House-made: the market caps of every stablecoin in the top 200 added up, in US dollars. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6] == null ? null : r[2] * r[6] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
-    { g: "CoinAtlas", id: "STABLECOINS.D", name: "Stablecoin Dominance", d: "House-made: the share of all stablecoins in the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6]; }, scale: 1, unit: "%", tf: CH_DAY },
-    { g: "Economy", id: "WALCL", name: "Fed Balance Sheet", d: "Total assets of the US Federal Reserve, in US dollars. The Fed publishes it once a week (FRED, series WALCL).", src: "fred", series: "WALCL", weekly: true, scale: 1e6, unit: "$", tf: CH_WEEK },
-    { g: "Economy", id: "DOLLAR", name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: CH_DAY },
-    { g: "Economy", id: "NASDAQ100", name: "Nasdaq 100", d: "The Nasdaq 100 index, daily closes (FRED, NASDAQ100). The index itself, not the NQ1! futures contract.", src: "fred", series: "NASDAQ100", scale: 1, unit: null, tf: CH_DAY },
-    { g: "Economy", id: "SP500", name: "S&P 500", d: "The S&P 500 index, daily closes of the last ten years (FRED, SP500).", src: "fred", series: "SP500", scale: 1, unit: null, tf: CH_DAY },
-    { g: "Economy", id: "US10Y", name: "US 10 Year Yield", d: "The yield of 10 year US government bonds, in %, daily (FRED, DGS10).", src: "fred", series: "DGS10", scale: 1, unit: "%", tf: CH_DAY },
-    { g: "Economy", id: "FEDFUNDS", name: "Fed Funds Rate", d: "The interest rate banks lend to each other overnight, steered by the Fed, in %, daily (FRED, DFF).", src: "fred", series: "DFF", scale: 1, unit: "%", tf: CH_DAY },
-    { g: "Economy", id: "CPI", name: "US Inflation (CPI)", d: "US consumer prices against the same month a year before, in %, monthly (FRED, CPIAUCSL, turned into the yearly change by CoinAtlas).", src: "fred", series: "CPIYOY", scale: 1, unit: "%", tf: ["1M"] },
-    { g: "Economy", id: "UNRATE", name: "US Unemployment", d: "The US unemployment rate, in %, monthly (FRED, UNRATE).", src: "fred", series: "UNRATE", scale: 1, unit: "%", tf: ["1M"] },
-    { g: "Economy", id: "M2", name: "US Money Supply (M2)", d: "The amount of US dollars in cash, accounts and savings, monthly (FRED, M2SL, billions turned into dollars).", src: "fred", series: "M2SL", scale: 1000000000.0, unit: "$", tf: ["1M"] }
+    { g: "CoinAtlas Currency Pairs", id: "BTCUSD", sub: "Bitcoin in Currencies", name: "Bitcoin / U.S. Dollar", d: "Bitcoin in US dollars from Bitstamp, since 2018 (Binance BTC/USDT if Bitstamp does not answer). The base of the two pairs next to it.", src: "fiat", cur: "USD", tf: CH_ALL },
+    { g: "CoinAtlas Currency Pairs", id: "BTCEUR", sub: "Bitcoin in Currencies", name: "Bitcoin / Euro", d: "Calculated by CoinAtlas: BTCUSD times the euro rate of the European Central Bank of the same day.", src: "fiat", cur: "EUR", tf: CH_ALL },
+    { g: "CoinAtlas Currency Pairs", id: "BTCCHF", sub: "Bitcoin in Currencies", name: "Bitcoin / Swiss Franc", d: "Calculated by CoinAtlas: BTCUSD times the Swiss franc rate of the European Central Bank of the same day.", src: "fiat", cur: "CHF", tf: CH_ALL },
+    { g: "CoinAtlas", id: "TOTAL200", sub: "Market Cap & Dominance", name: "Top 200 Market Cap", d: "House-made: the market cap of the top 200 coins added up, in US dollars, recorded once a day. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[2]; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "BTC.D", sub: "Market Cap & Dominance", name: "Bitcoin Dominance", d: "House-made: Bitcoin's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[0]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "USDT", sub: "Stablecoins", name: "Tether Market Cap", d: "House-made: the market cap of Tether (USDT), in US dollars: its share of the top 200 times TOTAL200. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5] == null ? null : r[2] * r[5] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "USDT.D", sub: "Stablecoins", name: "Tether Dominance", d: "House-made: Tether's share of the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026; the year before that is filled from CoinGecko's daily market caps, which count a little differently (a step of a few % on 12 Nov 2026).", src: "snap", f: function (r) { return r[5]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "CoinAtlas", id: "STABLECOINS", sub: "Stablecoins", name: "Stablecoins Market Cap", d: "House-made: the market caps of every stablecoin in the top 200 added up, in US dollars. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6] == null ? null : r[2] * r[6] / 100; }, scale: 1, unit: "$", tf: CH_DAY },
+    { g: "CoinAtlas", id: "STABLECOINS.D", sub: "Stablecoins", name: "Stablecoin Dominance", d: "House-made: the share of all stablecoins in the top 200 market cap, in %. Recorded by CoinAtlas since 12 Nov 2026.", src: "snap", f: function (r) { return r[6]; }, scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "WALCL", sub: "Fed & Liquidity", name: "Fed Balance Sheet", d: "Total assets of the US Federal Reserve, in US dollars. The Fed publishes it once a week (FRED, series WALCL).", src: "fred", series: "WALCL", weekly: true, scale: 1e6, unit: "$", tf: CH_WEEK },
+    { g: "Economy", id: "DOLLAR", sub: "Currencies", name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "NASDAQ100", sub: "Stock Markets", name: "Nasdaq 100", d: "The Nasdaq 100 index, daily closes (FRED, NASDAQ100). The index itself, not the NQ1! futures contract.", src: "fred", series: "NASDAQ100", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "SP500", sub: "Stock Markets", name: "S&P 500", d: "The S&P 500 index, daily closes of the last ten years (FRED, SP500).", src: "fred", series: "SP500", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "US10Y", sub: "Interest Rates", name: "US 10 Year Yield", d: "The yield of 10 year US government bonds, in %, daily (FRED, DGS10).", src: "fred", series: "DGS10", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "FEDFUNDS", sub: "Interest Rates", name: "Fed Funds Rate", d: "The interest rate banks lend to each other overnight, steered by the Fed, in %, daily (FRED, DFF).", src: "fred", series: "DFF", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "CPI", sub: "Inflation", name: "US Inflation (CPI)", d: "US consumer prices against the same month a year before, in %, monthly (FRED, CPIAUCSL, turned into the yearly change by CoinAtlas).", src: "fred", series: "CPIYOY", scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "UNRATE", sub: "Jobs", name: "US Unemployment", d: "The US unemployment rate, in %, monthly (FRED, UNRATE).", src: "fred", series: "UNRATE", scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "M2", sub: "Fed & Liquidity", name: "US Money Supply (M2)", d: "The amount of US dollars in cash, accounts and savings, monthly (FRED, M2SL, billions turned into dollars).", src: "fred", series: "M2SL", scale: 1000000000.0, unit: "$", tf: ["1M"] },
+    { g: "Economy", id: "NETLIQ", sub: "Fed & Liquidity", name: "Net Liquidity", d: "Calculated by CoinAtlas: the Fed balance sheet minus the Treasury General Account minus the Reverse Repo, the money the Fed really leaves in the markets. Weekly.", src: "fred", series: "NETLIQ", weekly: true, scale: 1000000.0, unit: "$", tf: CH_WEEK },
+    { g: "Economy", id: "TGA", sub: "Fed & Liquidity", name: "Treasury General Account", d: "The US government's account at the Fed. When it fills up, it takes money out of the markets. Weekly (FRED, WTREGEN).", src: "fred", series: "WTREGEN", weekly: true, scale: 1000000.0, unit: "$", tf: CH_WEEK },
+    { g: "Economy", id: "RRP", sub: "Fed & Liquidity", name: "Reverse Repo", d: "Money that funds park at the Fed overnight instead of in the markets, daily (FRED, RRPONTSYD).", src: "fred", series: "RRPONTSYD", scale: 1000000000.0, unit: "$", tf: CH_DAY },
+    { g: "Economy", id: "US2Y", sub: "Interest Rates", name: "US 2 Year Yield", d: "The yield of 2 year US government bonds, in %, daily (FRED, DGS2). Follows where the market expects the Fed rate.", src: "fred", series: "DGS2", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "US3M", sub: "Interest Rates", name: "US 3 Month Yield", d: "The yield of 3 month US Treasury bills, in %, daily (FRED, DGS3MO).", src: "fred", series: "DGS3MO", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "CURVE", sub: "Interest Rates", name: "Yield Curve 10Y–2Y", d: "The 10 year yield minus the 2 year yield, in % points, daily (FRED, T10Y2Y). Below zero, the curve is inverted.", src: "fred", series: "T10Y2Y", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "MORTGAGE", sub: "Interest Rates", name: "30 Year Mortgage Rate", d: "The average 30 year fixed mortgage rate in the US, in %, weekly (FRED, MORTGAGE30US).", src: "fred", series: "MORTGAGE30US", weekly: true, scale: 1, unit: "%", tf: CH_WEEK },
+    { g: "Economy", id: "HYSPREAD", sub: "Interest Rates", name: "High Yield Spread", d: "How much more risky company bonds pay than government bonds, in % points, daily (FRED, BAMLH0A0HYM2). Rises when markets get afraid.", src: "fred", series: "BAMLH0A0HYM2", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "BREAKEVEN", sub: "Inflation", name: "10 Year Inflation Expectation", d: "The inflation the bond market expects over the next 10 years, in %, daily (FRED, T10YIE).", src: "fred", series: "T10YIE", scale: 1, unit: "%", tf: CH_DAY },
+    { g: "Economy", id: "COREPCE", sub: "Inflation", name: "Core PCE Inflation", d: "The Fed's favourite inflation measure, without food and energy, against the same month a year before, in %, monthly (FRED, PCEPILFE, turned into the yearly change by CoinAtlas).", src: "fred", series: "COREPCEYOY", scale: 1, unit: "%", tf: ["1M"] },
+    { g: "Economy", id: "PAYROLLS", sub: "Jobs", name: "Nonfarm Payrolls", d: "How many jobs the US economy added or lost in the month, in thousands (FRED, PAYEMS, turned into the monthly change by CoinAtlas).", src: "fred", series: "PAYROLLSCHG", scale: 1, unit: null, tf: ["1M"] },
+    { g: "Economy", id: "CLAIMS", sub: "Jobs", name: "Initial Jobless Claims", d: "New claims for unemployment benefits in the US, weekly (FRED, ICSA).", src: "fred", series: "ICSA", weekly: true, scale: 1, unit: null, tf: CH_WEEK },
+    { g: "Economy", id: "SENTIMENT", sub: "Economy", name: "Consumer Sentiment", d: "How the US consumers feel about the economy, University of Michigan, monthly (FRED, UMCSENT).", src: "fred", series: "UMCSENT", scale: 1, unit: null, tf: ["1M"] },
+    { g: "Economy", id: "DJIA", sub: "Stock Markets", name: "Dow Jones", d: "The Dow Jones Industrial Average, daily closes of the last ten years (FRED, DJIA).", src: "fred", series: "DJIA", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "NASDAQ", sub: "Stock Markets", name: "Nasdaq Composite", d: "The Nasdaq Composite index, daily closes (FRED, NASDAQCOM).", src: "fred", series: "NASDAQCOM", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "VIX", sub: "Stock Markets", name: "VIX", d: "The fear index of the stock market: how much the S&P 500 is expected to swing over the next 30 days, daily (FRED, VIXCLS).", src: "fred", series: "VIXCLS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "EURUSD", sub: "Currencies", name: "EUR / USD", d: "The euro in US dollars, daily (FRED, DEXUSEU).", src: "fred", series: "DEXUSEU", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "USDJPY", sub: "Currencies", name: "USD / JPY", d: "The US dollar in Japanese yen, daily (FRED, DEXJPUS).", src: "fred", series: "DEXJPUS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "USDCNY", sub: "Currencies", name: "USD / CNY", d: "The US dollar in Chinese yuan, daily (FRED, DEXCHUS).", src: "fred", series: "DEXCHUS", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "OIL", sub: "Commodities", name: "Crude Oil (WTI)", d: "The price of a barrel of West Texas crude oil, in US dollars, daily (FRED, DCOILWTICO).", src: "fred", series: "DCOILWTICO", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "BRENT", sub: "Commodities", name: "Crude Oil (Brent)", d: "The price of a barrel of Brent crude oil, in US dollars, daily (FRED, DCOILBRENTEU).", src: "fred", series: "DCOILBRENTEU", scale: 1, unit: null, tf: CH_DAY },
+    { g: "Economy", id: "NATGAS", sub: "Commodities", name: "Natural Gas", d: "The Henry Hub natural gas price, US dollars per million BTU, daily (FRED, DHHNGSP).", src: "fred", series: "DHHNGSP", scale: 1, unit: null, tf: CH_DAY }
   ];
   var CH_KEY = "coinatlas-chart-tf", chTf = "15m", chAsset = null, chChart = null, chPoll = null, chSeq = 0;
   try { chTf = localStorage.getItem(CH_KEY) || "15m"; } catch (e) {}
@@ -3933,7 +3964,7 @@
   var CHN_MKEY = "coinatlas-chart-mode", CHN_WKEY = "coinatlas-watchlist", CHN_SKEY = "coinatlas-chart-section", CHN_SIDE = "coinatlas-watchlist-open";
   var chnModeNow = "new", chnWatch = ["BINANCE:BTCUSDT.P", "BINANCE:ETHUSDT.P", "BINANCE:SOLUSDT.P", "BTCUSDT.P", "TOTAL200", "STABLECOINS.D"], chnSec = "bperp", chnQ = "", chnSideOn = true, chnCache = {};
   try { chnModeNow = localStorage.getItem(CHN_MKEY) || "new"; var w0 = JSON.parse(localStorage.getItem(CHN_WKEY) || "null"); if (Array.isArray(w0)) chnWatch = w0; chnSec = localStorage.getItem(CHN_SKEY) || "bperp"; chnSideOn = localStorage.getItem(CHN_SIDE) !== "0"; } catch (e) {}
-  var CHN_SECS = [["watch", "★ Watchlist"], ["bperp", "Binance Futures"], ["perp", "Bitget Futures"], ["binance", "Binance Spot"], ["index", "CoinAtlas"], ["eco", "Economy"]];
+  var CHN_SECS = [["bperp", "Binance Futures"], ["perp", "Bitget Futures"], ["binance", "Binance Spot"], ["watch", "Watchlist"], ["index", "CoinAtlas"], ["eco", "Economy"]]; /* the watchlist in the middle, between the asset classes */
   var CHN_ATLAS_TF = ["5m", "15m", "1h", "4h", "1D", "1W", "1M"];
   var chnListed = { bperp: null, perp: null, binance: null }; /* the symbols each exchange really lists, once it answered */
   function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
@@ -3998,51 +4029,87 @@
   getJson("https://data-api.binance.vision/api/v3/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.binance = {}; j.forEach(function (x) { chnListed.binance[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
 
   var chLegacyPick = chEl.pick.innerHTML;
+  /* the watchlist has sections of its own, e.g. "Majors" or "Memes": the + on a tile adds it to one or more of them */
+  var CHN_GKEY = "coinatlas-watchlist-groups", chnGroups = null;
+  try { chnGroups = JSON.parse(localStorage.getItem(CHN_GKEY) || "null"); } catch (e) {}
+  if (!Array.isArray(chnGroups)) chnGroups = [{ n: "Main", ids: chnWatch.slice() }];
+  function chnAll() { var s = []; chnGroups.forEach(function (g) { g.ids.forEach(function (id) { if (s.indexOf(id) < 0) s.push(id); }); }); return s; }
+  function chnGSave() { chnWatch = chnAll(); try { localStorage.setItem(CHN_GKEY, JSON.stringify(chnGroups)); } catch (e) {} chnSave(); }
+  chnWatch = chnAll();
   function chnTile(x) {
     var on = chnWatch.indexOf(x.id) > -1, live = chAsset && chAsset.id === x.id;
     return '<div class="csn-tile' + (live ? ' live' : '') + '" data-ch="' + esc(x.id) + '" role="button" tabindex="0">' +
-      '<span class="csn-rk">' + (x.rank ? "No. " + x.rank : esc(x.g || x.ex || "")) + '</span>' +
-      '<button type="button" class="csn-star' + (on ? ' on' : '') + '" data-star="' + esc(x.id) + '" aria-label="' + (on ? "Remove from" : "Add to") + ' the watchlist" title="' + (on ? "Remove from" : "Add to") + ' the watchlist">' + (on ? "★" : "☆") + '</button>' +
-      '<b>' + esc(x.label || x.id) + '</b><span class="csn-nm">' + esc(x.name) + '</span><span class="csn-ex">' + esc(x.ex || x.g || "") + ' · ' + x.tf[0] + '–' + x.tf[x.tf.length - 1] + '</span></div>';
+      '<span class="csn-rk">' + (x.rank ? "No. " + x.rank : esc(x.ex || x.g || "")) + '</span>' +
+      '<button type="button" class="csn-star' + (on ? ' on' : '') + '" data-star="' + esc(x.id) + '" aria-label="Add to a watchlist section" title="' + (on ? "In your watchlist · change sections" : "Add to the watchlist") + '">' + (on ? "✓" : "+") + '</button>' +
+      '<b>' + esc(x.label || x.id) + '</b><span class="csn-nm">' + esc(x.name) + '</span><span class="csn-ex">' + esc(x.ex || x.g || "") + ' · ' + x.tf[0] + (x.tf.length > 1 ? '–' + x.tf[x.tf.length - 1] : '') + '</span></div>';
   }
   function chnItems(sec) {
-    if (sec === "watch") return chnWatch.map(chAssetById).filter(Boolean);
     if (sec === "index" || sec === "eco") return CH_ASSETS.filter(function (a) { return sec === "eco" ? a.g === "Economy" : a.src !== "perp" && a.g !== "Economy"; }).map(function (a) { a.label = a.label || a.id; a.ex = a.ex || a.g; return a; });
     return chnCoins().map(function (c) { return chnMake(sec, c); }).filter(Boolean);
   }
+  function chnBlocks(sec, q) { /* [[section title, assets, group index or -1]]: the watchlist by its own sections, CoinAtlas and Economy by their fixed ones */
+    var hit = function (x) { return !q || ((x.label || x.id) + " " + x.name + " " + (x.coin || "") + " " + (x.sub || "")).toUpperCase().indexOf(q) > -1; };
+    if (sec === "watch") return chnGroups.map(function (g, gi) { return [g.n, g.ids.map(chAssetById).filter(Boolean).filter(hit), gi]; });
+    var L = chnItems(sec).filter(hit); if (sec !== "index" && sec !== "eco") return [["", L, -1]];
+    var B = []; L.forEach(function (x) { var t = x.sub || "Other", b = B.filter(function (y) { return y[0] === t; })[0]; if (!b) B.push(b = [t, [], -1]); b[1].push(x); });
+    return B;
+  }
   function chnRender() {
     if (chnModeNow !== "new" || !chEl.pick) return;
-    var q = chnQ.trim().toUpperCase(), items = chnItems(chnSec).filter(function (x) { return !q || (x.label + " " + x.name + " " + (x.coin || "")).toUpperCase().indexOf(q) > -1; });
-    var head = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>The Atlas of Charts</b><span class="csn-rule"></span></div>' +
-      '<div class="csn-nav">' + CHN_SECS.map(function (S) { return '<button type="button" data-nsec="' + S[0] + '"' + (S[0] === chnSec ? ' class="on"' : '') + '>' + S[1] + (S[0] === "watch" ? ' <i>' + chnWatch.length + '</i>' : '') + '</button>'; }).join("") + '</div>' +
+    var q = chnQ.trim().toUpperCase(), B = chnBlocks(chnSec, q), n = B.reduce(function (s, b) { return s + b[1].length; }, 0);
+    var head = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
+      '<div class="csn-nav">' + CHN_SECS.map(function (S) { return '<button type="button" data-nsec="' + S[0] + '" class="' + (S[0] === chnSec ? 'on' : '') + (S[0] === "watch" ? ' wl' : '') + '">' + S[1] + (S[0] === "watch" ? ' <i>' + chnWatch.length + '</i>' : '') + '</button>'; }).join("") + '</div>' +
       '<input class="csn-search" type="search" placeholder="Search a coin, e.g. SOL or Solana" value="' + esc(chnQ) + '" aria-label="Search">';
     var note = chnSec === "eco" ? '<div class="csn-note">From FRED, the data service of the Federal Reserve Bank of St. Louis, fetched once a day by the snapshot job.</div>'
-      : chnSec === "watch" && !items.length ? '<div class="csn-note">Your watchlist is empty. Click the ☆ on any tile to add it.</div>'
+      : chnSec === "watch" && !chnWatch.length ? '<div class="csn-note">Your watchlist is empty. Click the + on any tile to add it to a section.</div>'
       : (chnSec === "bperp" || chnSec === "perp" || chnSec === "binance") && !chnListed[chnSec] ? '<div class="csn-note">Checking which pairs the exchange lists… until it answers, every coin of the top 200 is shown.</div>' : '';
+    var body = B.map(function (b) {
+      var tools = b[2] > -1 ? '<span class="csn-gt"><button type="button" data-gren="' + b[2] + '" title="Rename this section">Rename</button>' + (chnGroups.length > 1 ? '<button type="button" data-gdel="' + b[2] + '" title="Delete this section">Delete</button>' : '') + '</span>' : '';
+      return (b[0] ? '<div class="csn-gh"><span>' + esc(b[0]) + '</span><i>' + b[1].length + '</i>' + tools + '</div>' : '') + '<div class="csn-grid">' + (b[1].length ? b[1].map(chnTile).join("") : '<div class="csn-empty">Empty</div>') + '</div>';
+    }).join("") + (chnSec === "watch" ? '<button type="button" class="csn-add csn-gnew" data-gnew="1">+ New section</button>' : '');
     var keepFocus = document.activeElement && document.activeElement.classList.contains("csn-search"), pos = keepFocus ? document.activeElement.selectionStart : 0;
-    chEl.pick.innerHTML = head + note + '<div class="csn-grid">' + (items.length ? items.map(chnTile).join("") : (q ? '<div class="csn-note">Nothing found for "' + esc(chnQ) + '".</div>' : '')) + '</div></div>';
+    chEl.pick.innerHTML = head + note + body + (!n && q ? '<div class="csn-note">Nothing found for "' + esc(chnQ) + '".</div>' : '') + '</div>';
     if (keepFocus) { var i = chEl.pick.querySelector(".csn-search"); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
     chnSide();
   }
+  function chnNewGroup(addId) { var n = window.prompt("Name of the new watchlist section:", ""); if (!n || !n.trim()) return; chnGroups.push({ n: n.trim().slice(0, 40), ids: addId ? [addId] : [] }); chnGSave(); chnRender(); }
+  /* the small menu of the +: one line per section, a click puts the asset in or takes it out */
+  var chnMenu = document.createElement("div"); chnMenu.className = "csn-menu"; chnMenu.hidden = true; chScreen.appendChild(chnMenu);
+  function chnMenuOpen(id, btn) {
+    chnMenu.dataset.id = id;
+    chnMenu.innerHTML = '<div class="csn-mh">Add to watchlist</div>' + chnGroups.map(function (g, gi) { var on = g.ids.indexOf(id) > -1; return '<button type="button" data-gtog="' + gi + '"><span>' + (on ? "✓" : "") + '</span>' + esc(g.n) + '</button>'; }).join("") + '<hr><button type="button" data-gnew="1"><span>+</span>New section…</button>';
+    chnMenu.hidden = false; var r = btn.getBoundingClientRect(), w = 220;
+    chnMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px"; chnMenu.style.top = Math.min(r.bottom + 4, innerHeight - chnMenu.offsetHeight - 8) + "px";
+  }
+  chnMenu.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-gtog]"), id = chnMenu.dataset.id;
+    if (t) { var g = chnGroups[+t.dataset.gtog], i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); else g.ids.push(id); chnGSave(); chnRender(); var b = chEl.pick.querySelector('[data-star="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (b) chnMenuOpen(id, b); else chnMenu.hidden = true; return; }
+    if (e.target.closest("[data-gnew]")) { chnMenu.hidden = true; chnNewGroup(id); }
+  });
+  document.addEventListener("mousedown", function (e) { if (!chnMenu.hidden && !e.target.closest(".csn-menu,[data-star]")) chnMenu.hidden = true; });
   chEl.pick.addEventListener("click", function (e) {
-    var st = e.target.closest("[data-star]"), sc = e.target.closest("[data-nsec]");
-    if (st) { e.stopPropagation(); chnStar(st.dataset.star); return; }
-    if (sc) { chnSec = sc.dataset.nsec; chnSave(); chnRender(); chEl.pick.scrollTop = 0; }
+    var st = e.target.closest("[data-star]"), sc = e.target.closest("[data-nsec]"), rn = e.target.closest("[data-gren]"), dl = e.target.closest("[data-gdel]");
+    if (st) { e.stopPropagation(); if (!chnMenu.hidden && chnMenu.dataset.id === st.dataset.star) chnMenu.hidden = true; else chnMenuOpen(st.dataset.star, st); return; }
+    if (sc) { chnSec = sc.dataset.nsec; chnSave(); chnMenu.hidden = true; chnRender(); chEl.pick.scrollTop = 0; return; }
+    if (e.target.closest("[data-gnew]")) { chnNewGroup(null); return; }
+    if (rn) { var g = chnGroups[+rn.dataset.gren], n = window.prompt("New name of the section:", g.n); if (n && n.trim()) { g.n = n.trim().slice(0, 40); chnGSave(); chnRender(); } return; }
+    if (dl) { var g2 = chnGroups[+dl.dataset.gdel]; if (window.confirm('Delete the section "' + g2.n + '"' + (g2.ids.length ? " and its " + g2.ids.length + " assets" : "") + "?")) { chnGroups.splice(+dl.dataset.gdel, 1); chnGSave(); chnRender(); } }
   });
   chEl.pick.addEventListener("input", function (e) { if (e.target.classList.contains("csn-search")) { chnQ = e.target.value; chnRender(); } });
   chEl.pick.addEventListener("keydown", function (e) { var t = e.target.closest(".csn-tile"); if (t && (e.key === "Enter" || e.key === " ") && e.target === t) { e.preventDefault(); t.click(); } });
-  function chnStar(id) { var i = chnWatch.indexOf(id); if (i > -1) chnWatch.splice(i, 1); else chnWatch.push(id); chnSave(); chnRender(); chnSide(); }
-  /* the watchlist on the right: last price and change of the day, a click swaps the asset and keeps the date on screen */
+  function chnStar(id) { chnGroups.forEach(function (g) { var i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); }); chnGSave(); chnRender(); chnSide(); } /* takes an asset out of every section */
+  /* the watchlist on the right, by section: last price and change of the day, a click swaps the asset and keeps the date on screen */
   var chnSideEl = document.getElementById("cs-side"), chnPx = {}, chnPxAt = 0;
   function chnSide() {
     var on = chnModeNow === "new" && chnSideOn; chnSideEl.hidden = !on; chScreen.classList.toggle("side", on); document.getElementById("cs-wl").classList.toggle("on", on);
     if (!on) return;
-    var L = chnWatch.map(chAssetById).filter(Boolean);
-    chnSideEl.innerHTML = '<div class="csn-sh">Watchlist <span>' + L.length + '</span></div>' + (L.length ? L.map(function (x) {
+    var row = function (x) {
       var p = chnPx[x.id], ch = p && p.o ? (p.c / p.o - 1) * 100 : null;
       return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '"><div><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c)) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div><button type="button" data-unstar="' + esc(x.id) + '" aria-label="Remove" title="Remove from the watchlist">✕</button></div>';
-    }).join("") : '<div class="csn-note">Star tiles with ☆ to add them here.</div>') + '<button type="button" class="csn-add" data-addwl="1">+ Add assets</button>';
-    if (!chScreen.hidden && Date.now() - chnPxAt > 20000) chnPrices(L);
+    };
+    chnSideEl.innerHTML = '<div class="csn-sh">Watchlist <span>' + chnWatch.length + '</span></div>' + (chnWatch.length ? chnGroups.map(function (g) {
+      var L = g.ids.map(chAssetById).filter(Boolean); return L.length ? '<div class="csn-sg">' + esc(g.n) + '</div>' + L.map(row).join("") : ''; }).join("") : '<div class="csn-note">Click the + on a tile to add it here.</div>') + '<button type="button" class="csn-add" data-addwl="1">+ Add assets</button>';
+    if (!chScreen.hidden && Date.now() - chnPxAt > 20000) chnPrices(chnWatch.map(chAssetById).filter(Boolean));
   }
   function chnPrices(L) {
     chnPxAt = Date.now();

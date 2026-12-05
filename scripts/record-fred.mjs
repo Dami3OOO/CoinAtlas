@@ -13,20 +13,31 @@ writeFileSync(OUT, '{"updated":"' + days[days.length - 1][0] + '","source":"FRED
 console.log("WALCL:", days.length, "weeks, last", days[days.length - 1][0]);
 
 // More economy charts for the Charts screen (Economy): one file per series in data/fred/, [date, value] per row.
-// CPIYOY is not a FRED series: it is CPIAUCSL turned into the change against the same month a year before, in %.
+// Made by CoinAtlas from FRED series: CPIYOY and COREPCEYOY (change against the same month a year before, %), PAYROLLSCHG (jobs added in the month, thousands)
+// and NETLIQ (WALCL minus WTREGEN minus RRPONTSYD, millions of US dollars, on the WALCL weeks).
 import { mkdirSync } from "node:fs";
 const DIR = join(dirname(OUT), "fred"); mkdirSync(DIR, { recursive: true });
-for (const id of ["DTWEXBGS", "NASDAQ100", "SP500", "DGS10", "DFF", "CPIAUCSL", "UNRATE", "M2SL"]) {
+const IDS = ["DTWEXBGS", "NASDAQ100", "NASDAQCOM", "SP500", "DJIA", "VIXCLS", "DGS10", "DGS2", "DGS3MO", "T10Y2Y", "DFF", "MORTGAGE30US", "BAMLH0A0HYM2", "T10YIE",
+  "CPIAUCSL", "PCEPILFE", "UNRATE", "PAYEMS", "ICSA", "UMCSENT", "M2SL", "WTREGEN", "RRPONTSYD", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DCOILWTICO", "DCOILBRENTEU", "DHHNGSP"];
+const got = { WALCL: days };
+const save = (name, list, what) => writeFileSync(join(DIR, name + ".json"), '{"updated":"' + list[list.length - 1][0] + '","source":"FRED, ' + what + '","days":[\n' + list.map(d => JSON.stringify(d)).join(",\n") + "\n]}\n");
+const yoy = rows => rows.slice(12).map((x, i) => [x[0], Math.round((x[1] / rows[i][1] - 1) * 10000) / 100]);
+for (const id of IDS) {
   try {
     const r = await fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id, { headers: { "User-Agent": "CoinAtlas data job" } });
     if (!r.ok) throw new Error("FRED answered " + r.status);
     const rows = (await r.text()).trim().split(/\r?\n/).slice(1).map(l => l.split(",")).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] !== "" && x[1] !== "." && isFinite(+x[1])).map(x => [x[0], +x[1]]);
     if (rows.length < 50) throw new Error("too few rows: " + rows.length);
-    const save = (name, list, what) => writeFileSync(join(DIR, name + ".json"), '{"updated":"' + list[list.length - 1][0] + '","source":"FRED, ' + what + '","days":[\n' + list.map(d => JSON.stringify(d)).join(",\n") + "\n]}\n");
-    if (id === "CPIAUCSL") {
-      const yoy = rows.slice(12).map((x, i) => [x[0], Math.round((x[1] / rows[i][1] - 1) * 10000) / 100]);
-      save("CPIYOY", yoy, "CPIAUCSL, change against the same month a year before, %");
-    } else save(id, rows, "series " + id);
+    got[id] = rows;
+    if (id === "CPIAUCSL") save("CPIYOY", yoy(rows), "CPIAUCSL, change against the same month a year before, %");
+    else if (id === "PCEPILFE") save("COREPCEYOY", yoy(rows), "PCEPILFE, change against the same month a year before, %");
+    else if (id === "PAYEMS") save("PAYROLLSCHG", rows.slice(1).map((x, i) => [x[0], Math.round((x[1] - rows[i][1]) * 10) / 10]), "PAYEMS, change against the month before, thousands");
+    else save(id, rows, "series " + id);
     console.log(id + ":", rows.length, "rows, last", rows[rows.length - 1][0]);
   } catch (e) { console.log(id + ": skipped,", e.message); } /* one series failing does not stop the others or WALCL */
+}
+if (got.WTREGEN && got.RRPONTSYD) { /* Net Liquidity on every Fed week that has all three */
+  const tga = new Map(got.WTREGEN), rrp = got.RRPONTSYD; let k = 0;
+  const net = got.WALCL.filter(w => w[0] >= "2015-01-01").map(w => { while (k + 1 < rrp.length && rrp[k + 1][0] <= w[0]) k++; const t = tga.get(w[0]); return t == null || !rrp[k] || rrp[k][0] > w[0] ? null : [w[0], Math.round(w[1] - t - rrp[k][1] * 1000)]; }).filter(Boolean);
+  if (net.length) { save("NETLIQ", net, "WALCL - WTREGEN - RRPONTSYD, millions of US dollars"); console.log("NETLIQ:", net.length, "weeks"); }
 }
