@@ -548,7 +548,7 @@
   .stk-res-v { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; margin-top: 8px; font-size: 12px; } .stk-res-v span { color: var(--muted); } .stk-res-v b { color: #c4b5fd; font-variant-numeric: tabular-nums; } .stk-res-v em { font-style: normal; color: var(--muted); min-width: 90px; text-align: right; font-variant-numeric: tabular-nums; } .stk-res-v + .stk-res-v b { color: var(--fg); } .stk-res-v.na { display: block; color: var(--muted); }
   .stk-pot { text-align: center; padding: 14px 12px; background: rgba(196, 181, 253, 0.07); border: 1px solid rgba(196, 181, 253, 0.3); border-radius: 12px; font-size: 13px; line-height: 1.5; } .stk-pot b { color: #c4b5fd; }
   .stk-pot-big { font-size: 28px; font-weight: 800; color: #c4b5fd; letter-spacing: -0.02em; margin: 6px 0 2px; } .stk-pot-l b { color: #c4b5fd; } .stk-pot-s { margin-top: 4px; font-size: 11px; color: var(--muted); }
-  .stk-ch { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .stk-ch-h { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; } .stk-ch-s { font-size: 12px; color: #c4b5fd; }
+  .stk-ch { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .stk-ch + .stk-in { margin-top: 18px; } .stk-ch-h { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; } .stk-ch-s { font-size: 12px; color: #c4b5fd; }
   .stk-ch-empty { padding: 34px 12px; text-align: center; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
   .stk-svg { width: 100%; height: 150px; display: block; } .stk-ch-ax { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
   body.tags-off #rows .badge, body.tag-off-stake #rows .badge-stake, body.tag-off-gain #rows .badge-gain, body.tag-off-loss #rows .badge-loss, body.tag-off-new #rows .badge-new { display: none; }
@@ -5873,7 +5873,7 @@
     clearInterval(fomcTimer);
     if (!fomcVisible) { fomcBox.hidden = true; fomcBox.innerHTML = ""; updatePinnedColVisibility(); return; }
     fomcBox.hidden = false; updatePinnedColVisibility();
-    var now = calNow(), today = calKey(now - 5 * 36e5), m = calEv(), nx = calNext(now, 2); if (!calMonth) calMonth = today.slice(0, 7); if (!calSel) calSel = today;
+    var now = calNow(), today = calKey(now - 5 * 36e5), m = calEv(), nx = calNext(now, 2); if (!calMonth) calMonth = today.slice(0, 7); if (calSel == null) calSel = today;
     var Y = +calMonth.slice(0, 4), M = +calMonth.slice(5) - 1, first = new Date(Date.UTC(Y, M, 1, 12)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(Y, M + 1, 0, 12)).getUTCDate();
     var h = '<div class="pinned-card chart-container pf-card fomc-card dev-target" data-dev-name="Calendar" data-dev-color="#93c5fd"><div class="pf-title">Calendar</div>';
     if (nx) h += '<div class="fomc-next"><span class="fg-sub">Next Important Event</span><span class="cal-nx"><i class="cal-dot l2"></i>' + esc(nx[1][1]) + '</span><b id="fomc-cd">' + calCd(etAt(nx[0], nx[1][3]) - now) + '</b><span class="fg-sub">' + new Date(nx[0] + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + ' · ' + etTxt(nx[1][3]) + '</span></div>';
@@ -5883,14 +5883,14 @@
     for (var d = 1; d <= days; d++) { var k = calMonth + "-" + ("0" + d).slice(-2), ev = m[k] || [], e = ev[0];
       h += '<button type="button" class="cal-day' + (k < today ? ' past' : '') + (k === today ? ' today' : '') + (k === calSel ? ' sel' : '') + (e ? ' l' + e[2] : '') + '" data-cald="' + k + '"><span class="cal-n">' + d + '</span>' + (e ? '<span class="cal-e"><i class="cal-dot l' + e[2] + '"></i>' + esc(e[1]) + '</span>' + (ev.length > 1 ? '<span class="cal-more">+' + (ev.length - 1) + '</span>' : '') : '') + '</button>'; }
     h += '</div>';
-    var se = m[calSel] || []; h += '<div class="rt-val-title snap-sec">' + new Date(calSel + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + '</div><div class="fomc-list">' +
-      (se.length ? se.map(function (e) { return '<div class="cal-row"><i class="cal-dot l' + e[2] + '"></i><b>' + esc(e[1]) + '</b><span>' + etTxt(e[3]) + ' · ' + new Date(etAt(calSel, e[3])).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ' your time</span><small>' + esc(e[4]) + '</small></div>'; }).join("") : '<div class="fg-sub">No important US event on this day.</div>') +
-      '</div><div class="cal-key"><span><i class="cal-dot l2"></i>Important</span><span><i class="cal-dot l1"></i>Medium</span></div><div class="fg-sub t2-note">US only. Release days from the <a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noopener noreferrer">BEA</a> and <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a>; expiries by the CME and Deribit rules.</div></div>';
+    var se = m[calSel] || []; h += (calSel ? '<div class="rt-val-title snap-sec">' + new Date(calSel + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + '</div><div class="fomc-list">' +
+      (se.length ? se.map(function (e) { return '<div class="cal-row"><i class="cal-dot l' + e[2] + '"></i><b>' + esc(e[1]) + '</b><span>' + etTxt(e[3]) + ' · ' + new Date(etAt(calSel, e[3])).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ' your time</span><small>' + esc(e[4]) + '</small></div>'; }).join("") : '<div class="fg-sub">No important US event on this day.</div>') + '</div>' : '') +
+      '<div class="cal-key"><span><i class="cal-dot l2"></i>Important</span><span><i class="cal-dot l1"></i>Medium</span></div><div class="fg-sub t2-note">US only. Release days from the <a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noopener noreferrer">BEA</a> and <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a>; expiries by the CME and Deribit rules.</div></div>';
     fomcBox.innerHTML = h;
     if (nx && !ttDay) fomcTimer = setInterval(function () { var el = document.getElementById("fomc-cd"); if (!el) return clearInterval(fomcTimer); var left = etAt(nx[0], nx[1][3]) - Date.now(); if (left <= 0) renderFOMC(); else el.textContent = calCd(left); }, 1000);
   }
   fomcBox.addEventListener("click", function (e) { var a = e.target.closest("[data-calm]"); if (a) { var Y = +calMonth.slice(0, 4), M = +calMonth.slice(5) - 1 + +a.dataset.calm, d = new Date(Date.UTC(Y, M, 1)); calMonth = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2); renderFOMC(); return; }
-    var c = e.target.closest("[data-cald]"); if (c) { calSel = c.dataset.cald; renderFOMC(); } });
+    var c = e.target.closest("[data-cald]"); if (c) { calSel = calSel === c.dataset.cald ? "" : c.dataset.cald; renderFOMC(); } }); /* a second click on the same day closes it */
   fomcBtn.addEventListener("click", function () { fomcVisible = !fomcVisible; fomcBtn.classList.toggle("active", fomcVisible); renderFOMC(); });
 
   function ttSwitch(k, r, chg) { /* the page's data becomes day k (r = its files; chg = other moves, e.g. a week's), or live again for k null */
@@ -8869,8 +8869,18 @@
       g.font = "500 10px " + FF; g.textAlign = "left"; g.fillText(fd(t0), ix0, cy + chH + 13); g.textAlign = "right"; g.fillText(fd(t1), ix1, cy + chH + 13);
     } else { g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "center"; g.fillText(o.empty || "Loading the chart…", W / 2, cy + chH / 2 + 10); }
   }
+  var tokShots = {};
+  function tokShot(o, w) { /* the tab's chart block (o.html) drawn once by html2canvas at width w: the export shows the same UI as the tab */
+    var key = o.shotKey + "|" + w, s0 = tokShots[key]; if (s0) return s0.cv || null; tokShots[key] = {};
+    var x = document.createElement("div"); x.className = "pinned-card chart-container tok-shot " + (o.shotCls || ""); x.style.cssText = "position:fixed;left:-10000px;top:0;width:" + w + "px;margin:0;box-sizing:border-box"; x.innerHTML = o.html; document.body.appendChild(x);
+    [].forEach.call(x.querySelectorAll(".chart-close-btn, .price-tooltip, .crosshair-line, .hover-dot, .gear, .fg-yr-wrap"), function (n) { if (n.closest(".stk-yrs") || !n.classList.contains("gear")) n.remove(); });
+    [].forEach.call(x.querySelectorAll("svg, svg *"), function (n) { ["fill", "stroke", "stop-color", "color"].forEach(function (at) { var v = n.getAttribute && n.getAttribute(at); if (v && v.indexOf("var(") > -1) n.setAttribute(at, v.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); }); });
+    loadH2C().then(function (h2c) { return h2c(x, { backgroundColor: null, scale: 3, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); tokShots[key].cv = cv; }, function () { x.remove(); delete tokShots[key]; });
+    return null;
+  }
   function tokFrame(o, th, K) { /* o: { title, tex, big, sub, chg: [text, colour], pts: [{t, v}], col, fmt, dfmt, hiLo, empty, foot }; expWide: the Desktop Format, coin left and chart right */
-    var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, H = wd ? 400 : 66 + CS + 84 + 160 + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+    var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, sw0 = wd ? W - P - (P + 320) : W - 2 * P, sh = o.html ? tokShot(o, sw0) : null, shH = sh ? sh.height / sh.width * sw0 : 0;
+    var H = wd ? Math.max(400, 70 + shH + 50) : 66 + CS + (o.big ? 84 : 20) + (o.html ? (sh ? shH : 160) + 10 : 160) + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
     g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText(o.title).width, x0 = (W - tw - 30) / 2;
@@ -8878,6 +8888,13 @@
     var cxm = wd ? P + 150 : W / 2, d = document.createElement("canvas"); d.width = d.height = Math.round(CS * K); txDrawCoin(d.getContext("2d"), d.width, 56, o.tex, TX_POSE[0] + Math.sin(th) * 0.08, TX_POSE[1] + Math.sin(th + 1) * 0.05);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(d, Math.round((cxm - CS / 2) * K), Math.round(62 * K)); g.restore();
     var y = 66 + CS + 24;
+    if (o.html) { /* coin, numbers in the tab's style, then the tab's own chart */
+      if (o.big) { g.textAlign = "center"; g.fillStyle = o.bigCol || "#e8e2da"; g.font = "700 26px " + FF; g.fillText(o.big, cxm, y + 6); g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.sub || "", cxm, y + 28); }
+      var sx0 = wd ? P + 320 : P, sy0 = wd ? 70 : y + (o.big ? 50 : -4);
+      if (sh) g.drawImage(sh, sx0, sy0, sw0, shH); else { g.textAlign = "center"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.empty || "Loading the chart…", sx0 + sw0 / 2, sy0 + 60); }
+      g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "center"; g.fillText(o.foot || (new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · coinatlas"), W / 2, H - 14);
+      return cv;
+    }
     g.textAlign = "center"; g.fillStyle = "#e8e2da"; g.font = "700 26px " + FF; g.fillText(o.big, cxm, y + 6);
     if (wd) { g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.sub, cxm, y + 28); if (o.chg && o.chg[0]) { g.font = "700 13px " + FF; g.fillStyle = o.chg[1]; g.fillText(o.chg[0], cxm, y + 48); } tokChart(g, o, P + 320, 70, W - P, H - 70 - 58, FF); }
     else { g.font = "500 12px " + FF; var sub = o.sub + (o.chg && o.chg[0] ? "  ·  " : ""), sw = g.measureText(sub).width; g.font = "700 12px " + FF; var cs = o.chg ? o.chg[0] : "", cw = g.measureText(cs).width, sx = (W - sw - cw) / 2;
@@ -8897,6 +8914,8 @@
   function asFrame(th, K) {
     var c = asC, L = asPts || [], v0 = L.length ? L[0].v : null, v1 = c.current_price || (L.length ? L[L.length - 1].v : null), ch = v0 ? (v1 / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
     var rn = (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1];
+    var html = null; if (L.length > 1) { var d = { v: L.map(function (p) { return p.v; }), times: L.map(function (p) { return p.t; }), label: rn, frac: 1 }; d.hi = d.v; d.lo = d.v; html = chart(c, d, null, false, null, asR === "today" ? undefined : "ALL"); } /* the locked chart of the list, as it is in the tab */
+    if (html) return tokFrame({ title: "CoinAtlas Assets", tex: asTex, html: html, shotKey: "as|" + c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t }, th, K);
     return tokFrame({ title: "CoinAtlas Assets", tex: asTex, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "%", up ? "#22c55e" : "#ef4444"], pts: L, col: up ? "#22c55e" : "#ef4444",
       empty: asPts ? "No price history for this range" : "Loading the chart…", dfmt: function (t) { var dd = new Date(t); return asR === "today" ? dd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : dd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: asR === "all" || asR === "year" ? "numeric" : undefined }); } }, th, K);
   }
@@ -8954,7 +8973,7 @@
   function t2Opt(y) { /* the card of one year (the latest day of it) */
     var ks = Object.keys(snapDomAll || {}).filter(function (d) { return +(snapDomAll[d] || [])[2] > 0 && (!ttDay || d <= ttDay); }).sort(), k = ks.filter(function (d) { return +d.slice(0, 4) === +y; }).pop() || ks[ks.length - 1];
     if (!k) return null; var P = t200Points(k).map(function (p) { return { t: p[0], v: p[1] }; }), v = +snapDomAll[k][2], v0 = P.length ? P[0].v : null, ch = v0 ? (v / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
-    return { title: "CoinAtlas TOTAL 200", axis: true, tex: t2Tex(), big: "$" + compact(v).replace(/^\$/, ""), sub: "Market cap of the Top 200 · " + (k === ks[ks.length - 1] ? snapDate(k) : "End of " + y), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: T200_C, fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
+    return { title: "CoinAtlas TOTAL 200", html: snapYearChart(t200Points(k), +y, T200_C, "cap", 520, 170, false), shotKey: "t2|" + k, shotCls: "t2-card", bigCol: T200_C, axis: true, tex: t2Tex(), big: "[" + compact(v) + "]", sub: (k === ks[ks.length - 1] ? "Latest" : "End of " + y) + " · " + snapDate(k), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: T200_C, fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
   }
   function t2Share() {
     return (snapDomAll ? Promise.resolve() : snapLoadDays()).then(function () {
@@ -8979,7 +8998,7 @@
     var c = stkCoin(sym), st = stakeData[sym], x = st && st.list.filter(function (y) { return y.name === prov; })[0]; if (!c || !x) return;
     var cy = +(ttDay || dxToday()).slice(0, 4), tex = null, o = null;
     var mk = function () { var pts = [], end = ttDay || "9999"; if (stkHist) Object.keys(stkHist).sort().forEach(function (d) { var v = stkHist[d][sym] && stkHist[d][sym][x.name]; if (v > 0 && +d.slice(0, 4) === cy && d <= end) pts.push({ t: Date.parse(d + "T00:00:00Z"), v: +v }); });
-      o = { title: "CoinAtlas Staking", tex: tex, big: x.apy == null ? "Rate on site" : x.apy.toFixed(2) + "% " + stakeRate(x), sub: x.name + " · " + x.kind + " · " + c.name, pts: pts, col: "#a78bfa", fmt: function (v) { return v.toFixed(2) + "%"; }, empty: stkHist ? "No rate history in " + cy + " yet" : "Loading the rate history…" }; };
+      o = { title: "CoinAtlas Staking", tex: tex, html: stkChartHtml(sym, st, x.name), shotKey: "sk|" + sym + "|" + x.name + "|" + (stkHist ? Object.keys(stkHist).length : 0) + "|" + stkChY, big: x.apy == null ? "Rate on site" : x.apy.toFixed(2) + "% " + stakeRate(x), sub: x.name + " · " + x.kind + " · " + c.name, pts: pts, col: "#a78bfa", fmt: function (v) { return v.toFixed(2) + "%"; }, empty: stkHist ? "No rate history in " + cy + " yet" : "Loading the rate history…" }; };
     mk(); (stkHist ? Promise.resolve() : repoJson("data/staking-history.json").then(function (j) { stkHist = j || {}; }, function () { stkHist = {}; })).then(mk);
     txCoinLoad(c).then(function (t) { tex = t; mk(); });
     tkOpen({ title: "Staking", mode: x.name, frame: function (th, K) { return tokFrame(o, th, K); }, name: function (ext) { return "coinatlas-staking-" + sym.toLowerCase() + "-" + x.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "." + ext; }, back: ["‹ Providers", function () { stkShareOpen(sym); }] });
