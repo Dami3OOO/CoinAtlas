@@ -405,6 +405,9 @@
   .pf-co-live { display: block; margin: 0 auto; }
   .as-seg { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; width: 100%; } .pf-sh-foot.as-foot { justify-content: center; } .as-seg button { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; } .as-seg button.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
   .as-q { width: 100%; box-sizing: border-box; height: 32px; margin: 0 0 10px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; } .as-pick { max-height: 50vh; overflow: auto; }
+  .t2-coin { display: flex; justify-content: center; margin: 4px 0 6px; } .t2-dots { width: 200px; height: 200px; cursor: grab; }
+  .stk-dotw { display: flex; justify-content: center; margin: 6px 0 4px; } .stk-dots { width: 180px; height: 180px; cursor: grab; }
+  .tx-pr.sk-pr { grid-template-columns: 1fr auto auto; }
   .tx-pl { display: flex; flex-direction: column; gap: 4px; max-height: 56vh; overflow: auto; } .tx-pr { display: grid; grid-template-columns: 34px 18px 1fr auto auto 90px; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .tx-pr:hover { background: #2a2a28; color: var(--fg); } .tx-pr b { color: var(--fg); font-weight: 600; } .tx-pr img.logo { width: 18px; height: 18px; margin: 0; } .tx-pr span:last-child { text-align: right; } .tx-pn { font-variant-numeric: tabular-nums; }
   .pf-co-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .pf-co-c { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; } .pf-co-c img.logo { width: 16px; height: 16px; margin: 0; } .pf-co-c.on { color: var(--fg); border-color: var(--fg); }
@@ -5508,7 +5511,7 @@
       if (t2Year && t2Year !== +k.slice(0, 4)) { var kY = ks.filter(function (d) { return +d.slice(0, 4) === t2Year; }).pop(); if (kY) k = kY; } /* the year chosen in the window */
       var y = +k.slice(0, 4), x = dxFrame("TOTAL 200", 2480), body = x.querySelector(".dxi-body");
       body.innerHTML = '<div class="dxi-t2"><div class="snx-card"><div class="snx-ch"><b style="color:' + T200_C + '">TOTAL 200 · ' + y + '</b><span>Market cap of the 200 largest coins</span></div>' + snapYearChart(t200Points(k), y, T200_C, "cap", 1500, 520, false) + '</div>' +
-        '<div class="snx-card dxi-t2r"><div class="t2-top"><b style="color:' + T200_C + '">[' + compact(+snapDomAll[k][2]) + ']</b><span class="fg-sub">' + snapDate(k) + '</span></div>' + t2BreakHtml(k) + '<div class="t2-src">Before 12 Nov 2026: Created using Data from coingecko.com</div></div></div>';
+        '<div class="snx-card dxi-t2r"><div class="t2-top"><b style="color:' + T200_C + '">[' + compact(+snapDomAll[k][2]) + ']</b><span class="fg-sub">' + snapDate(k) + '</span></div><div class="t2-src">Before 12 Nov 2026: Created using Data from coingecko.com</div></div></div>';
       return dxCapture(x, "TOTAL 200");
     });
   }
@@ -5662,14 +5665,16 @@
       if (rc.top + 8 + m.offsetHeight > window.innerHeight) m.style.top = Math.max(8, rc.bottom - m.offsetHeight - 8) + "px";
       pfMigrate(); if (pfState.status === "idle" && pfWallets.some(function (w) { return w.on !== false; })) pfLoadAll(); /* read the wallets in the background, as Staking does */
       return; }
-    var it = t.closest("[data-dx]"); if (it) { if (dxComb !== null) { if (it.dataset.dx === "default") return; var q = dxComb.indexOf(it.dataset.dx); if (q > -1) dxComb.splice(q, 1); else if (dxComb.length < 2) dxComb.push(it.dataset.dx); renderDX(); return; } dxPick = it.dataset.dx; dxMode = null; dxSpan = null; renderDX(); return; }
+    var it = t.closest("[data-dx]"); if (it && dxComb === null && it.dataset.dx === "t200") { t2Share(); return; }
+    if (it && dxComb === null && it.dataset.dx === "stake") { stkShareOpen(null); return; }
+    if (it) { if (dxComb !== null) { if (it.dataset.dx === "default") return; var q = dxComb.indexOf(it.dataset.dx); if (q > -1) dxComb.splice(q, 1); else if (dxComb.length < 2) dxComb.push(it.dataset.dx); renderDX(); return; } dxPick = it.dataset.dx; dxMode = null; dxSpan = null; renderDX(); return; }
     var m = t.closest("[data-dxmode]"); if (m) { dxMode = m.dataset.dxmode; dxSpan = weekly ? null : "day"; if (dxMode === "live" && !weekly) dxStart(); else renderDX(); return; }
     var sp = t.closest("[data-dxspan]"); if (sp) { dxSpan = sp.dataset.dxspan; if (dxMode === "live") dxStart(); else renderDX(); return; }
     var k = t.closest("[data-dxkey]"); if (k) dxStart(k.dataset.dxkey);
   });
 
   /* ---------- TOTAL 200: the combined market cap of the 200 largest coins, its year as a chart and in numbers ---------- */
-  var t2Visible = false, t2Brk = false, t2Year = null, t2Btn = document.getElementById("t200-btn"), t2Box = document.getElementById("t200-container");
+  var t2Dot = null, t2Visible = false, t2Brk = false, t2Year = null, t2Btn = document.getElementById("t200-btn"), t2Box = document.getElementById("t200-container");
   function renderT200() {
     if (!t2Visible) { t2Box.hidden = true; t2Box.innerHTML = ""; updatePinnedColVisibility(); return; }
     t2Box.hidden = false; updatePinnedColVisibility();
@@ -5678,11 +5683,11 @@
     var ks = Object.keys(snapDomAll).filter(function (d) { return +(snapDomAll[d] || [])[2] > 0 && (!ttDay || d <= ttDay); }).sort(); if (!ks.length) { t2Box.innerHTML = head + '<div class="rt-empty">Nothing recorded yet.</div></div>'; return; }
     var last = ks[ks.length - 1], ys = []; ks.forEach(function (d) { var y = +d.slice(0, 4); if (ys.indexOf(y) < 0) ys.unshift(y); });
     var y = ys.indexOf(t2Year) > -1 ? t2Year : ys[0], k = ks.filter(function (d) { return +d.slice(0, 4) === y; }).pop(), v = +snapDomAll[k][2];
-    t2Box.innerHTML = head + '<div class="t2-top"><b style="color:' + T200_C + '">[' + compact(v) + ']</b><span class="fg-sub">' + (k === last ? 'Latest' : 'End of ' + y) + ' · ' + snapDate(k) + '</span></div>' +
+    if (t2Dot) t2Dot.stop(); t2Box.innerHTML = head + '<div class="t2-coin"><canvas class="t2-dots" aria-label="TOTAL 200"></canvas></div><div class="t2-top"><b style="color:' + T200_C + '">[' + compact(v) + ']</b><span class="fg-sub">' + (k === last ? 'Latest' : 'End of ' + y) + ' · ' + snapDate(k) + '</span></div>' +
       (ys.length > 1 ? '<div class="snap-ym">' + ys.map(function (x) { return '<button type="button" class="gear' + (x === y ? ' active' : '') + '" data-t2y="' + x + '">' + x + '</button>'; }).join("") + '</div>' : '') +
       snapYearChart(t200Points(k), y, T200_C, "cap", 520, 170, false) +
-      '<button type="button" class="snap-showlist t2-brkb' + (t2Brk ? ' open' : '') + '" data-t2brk="1"><b>Marketcap Breakdown</b><span>[' + (ttDay ? snapDate(ttDay) : k === last ? 'Live' : snapDate(k)) + ']</span></button>' + (t2Brk ? t2BreakHtml(k) : '') +
       '<div class="t2-src">Before 12 Nov 2026: Created using Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></div></div>';
+    t2Dot = txDotCoin(t2Box.querySelector(".t2-dots"), { tex: t2Tex });
   }
   t2Btn.addEventListener("click", function () { t2Visible = !t2Visible; t2Btn.classList.toggle("active", t2Visible); renderT200(); });
   t2Box.addEventListener("click", function (e) { var b = e.target.closest("[data-t2y]"); if (b) { t2Year = +b.dataset.t2y; renderT200(); return; } if (e.target.closest("[data-t2brk]")) { t2Brk = !t2Brk; renderT200(); } });
@@ -6125,8 +6130,8 @@
         (g != null ? '<div class="stk-res-v"><span>In 365 days</span><b>+' + stkNum(g) + ' ' + esc(sym) + '</b></div>' : '') + '</button>';
     }).join("");
     var inner = '<div class="stk-bar"><button type="button" class="gear stk-back" data-stkback="1">‹ ' + (stk.fromPf ? 'Portfolio' : 'All Assets') + '</button><span class="stk-asset">' + logoHtml(c) + '<b>' + esc(c.name) + '</b><i>' + esc(sym) + '</i></span><span></span></div>' +
-      stkAmtField(sym) + '<div class="stk-eq" id="stk-eq">' + (tokens > 0 ? '≈ ' + price(tokens * px) : 'Pick a provider to see what you would have after 365 days') + '</div>' +
-      '<div class="stk-list">' + res + '</div>' + STK_NOTE; /* each provider's own rate history sits in its view */
+      '<div class="stk-dotw" data-stkdot="1"></div><div class="stk-eq">Pick a provider</div>' +
+      '<div class="stk-list">' + res + '</div>' + STK_NOTE; /* the coin first, then its providers; the amount goes in a provider's view */
     return inner;
   }
   function stkProvHtml() { /* one provider: what the amount becomes in 365 days, the gain, and this provider's own rate history */
@@ -6137,8 +6142,8 @@
     var out = x.apy == null ? '' : !(tokens > 0) ? '<div class="stk-eq">Enter an amount to see what you would have after 365 days</div>' :
       '<div class="stk-proj"><div><span>Now</span><b>' + stkNum(tokens) + ' ' + esc(sym) + '</b><em>' + price(tokens * px) + '</em></div><div><span>After 365 Days</span><b>' + stkNum(tokens + g) + ' ' + esc(sym) + '</b><em>' + price((tokens + g) * px) + '</em></div><div class="gain"><span>Gain</span><b>+' + stkNum(g) + ' ' + esc(sym) + '</b><em>+' + stkPc(g / tokens * 100) + ' · ' + price(g * px) + '</em></div></div>';
     return '<div class="stk-bar"><button type="button" class="gear stk-back" data-stkback="1">‹ ' + esc(sym) + '</button><span class="stk-asset">' + logoHtml(c) + '<b>' + esc(x.name) + '</b><i>' + esc(x.kind) + '</i></span><span></span></div>' +
-      '<div class="stk-pv"><span class="stk-r' + (x.apy == null ? ' na' : '') + '">' + stkRateTxt(x) + '</span>' + stkLock(x) + '</div><div class="stk-plw">' + lk + '</div>' + /* the way to the provider: always here, centred */
-      (x.apy == null ? out : stkAmtField(sym) + out + stkChartHtml(sym, st, x.name)) + STK_NOTE; /* no rate: nothing to calculate, no history, just the way to the provider */ /* no rate, no history to show */
+      '<div class="stk-dotw" data-stkdot="1"></div><div class="stk-pv"><span class="stk-r' + (x.apy == null ? ' na' : '') + '">' + stkRateTxt(x) + '</span>' + stkLock(x) + '</div><div class="stk-plw">' + lk + '</div>' + /* the way to the provider: always here, centred */
+      (x.apy == null ? out : stkChartHtml(sym, st, x.name) + stkAmtField(sym) + out) + STK_NOTE; /* coin, rate, its history, then your amount */ /* no rate: nothing to calculate, no history, just the way to the provider */ /* no rate, no history to show */
   }
 
   var stkChY = null;
@@ -6184,9 +6189,13 @@
     var body = stk.view === "prov" ? stkProvHtml() : stk.view === "asset" ? stkAssetHtml() : stk.view === "pf" ? stkPfHtml() : stkListHtml();
     var keepQ = document.activeElement && document.activeElement.id === "stk-q", keepA = document.activeElement && document.activeElement.id === "stk-amt";
     stkBox.innerHTML = '<div class="pinned-card chart-container pf-card stk-card dev-target" data-dev-name="Staking" data-dev-color="#c4b5fd"><div class="pf-title">CoinAtlas Staking</div>' + body + '</div>';
+    var dw = stkBox.querySelector("[data-stkdot]"); /* one coin canvas that lives on across re-renders, so typing an amount does not restart it */
+    if (dw) { var cc = stkCoin(stk.sym); if (!stkDotCv || stkDotSym !== stk.sym) { if (stkDot) stkDot.stop(); stkDotCv = document.createElement("canvas"); stkDotCv.className = "stk-dots"; dw.appendChild(stkDotCv); stkDotSym = stk.sym; stkDot = cc ? txDotCoin(stkDotCv, cc) : null; } else dw.appendChild(stkDotCv); }
+    else if (stkDot) { stkDot.stop(); stkDot = null; stkDotCv = null; stkDotSym = null; }
     var f = keepQ ? document.getElementById("stk-q") : keepA ? document.getElementById("stk-amt") : null; if (f) { f.focus(); var L = f.value.length; try { f.setSelectionRange(L, L); } catch (e) {} }
     if (!stkHist && !stkHistBusy) { stkHistBusy = true; repoJson("data/staking-history.json").then(function (j) { stkHist = j || {}; }, function () { stkHist = {}; }).then(function () { stkHistBusy = false; if (stkVisible && (stk.view === "asset" || stk.view === "prov")) renderStaking(); }); }
   }
+  var stkDot = null, stkDotCv = null, stkDotSym = null;
   function stkOpen(sym, amt) { /* from a Staking badge in the list, or a row of the Portfolio view */
     stk.view = "asset"; stk.sym = sym; stk.asked = amt != null ? sym : null; if (amt != null) { stk.amt = String(+(+amt).toPrecision(8)); stk.unit = "token"; }
     if (!stkVisible) { stkVisible = true; stkBtn.classList.add("active"); }
@@ -8378,7 +8387,7 @@
   var TX_POSE = [0.55, 0.36]; /* the resting pose: turned right, tipped back */
   function txDotCoin(cv, c) {
     var g = cv.getContext("2d"), T0 = null, N = 56, spin = Math.random() * 6, last = performance.now(), alive = true;
-    txCoinLoad(c).then(function (t) { T0 = t; });
+    if (c.tex) T0 = c.tex(); else txCoinLoad(c).then(function (t) { T0 = t; });
     var fit = function () { var r = cv.getBoundingClientRect(), D = Math.min(2, window.devicePixelRatio || 1); if (r.width) cv.width = cv.height = Math.round(r.width * D); };
     fit(); window.addEventListener("resize", fit);
     /* turned only while the left button is held (or a finger is down), in any direction; let go and it drifts back to its pose, then sways again */
@@ -8729,35 +8738,118 @@
           var l = (j.prices || []).filter(function (x) { return x[0] >= cfg[2]; }).map(function (x) { return { t: x[0], v: x[1] }; }); if (!ok(l)) throw 0; return l; }); })
       .then(function (l) { if (c.current_price > 0 && r !== "all") l.push({ t: now, v: +c.current_price }); return l; });
   }
-  function asFrame(th, K) {
-    var c = asC, W = 400, P = 22, CS = 236, H = 66 + CS + 84 + 160 + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+  /* ---- one card for every coin-like export: a title, a swaying dot coin, the big number, and a chart below. Assets, TOTAL 200 and Staking use it ---- */
+  function tokFrame(o, th, K) { /* o: { title, tex, big, sub, chg: [text, colour], pts: [{t, v}], col, fmt, dfmt, hiLo, empty, foot } */
+    var W = 400, P = 22, CS = 236, H = 66 + CS + 84 + 160 + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
-    g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tl = "CoinAtlas Assets", tw = g.measureText(tl).width, x0 = (W - tw - 30) / 2;
-    if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(tl, x0 + 30, 44);
-    var d = document.createElement("canvas"); d.width = d.height = Math.round(CS * K); txDrawCoin(d.getContext("2d"), d.width, 56, asTex, TX_POSE[0] + Math.sin(th) * 0.08, TX_POSE[1] + Math.sin(th + 1) * 0.05);
+    g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText(o.title).width, x0 = (W - tw - 30) / 2;
+    if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(o.title, x0 + 30, 44);
+    var d = document.createElement("canvas"); d.width = d.height = Math.round(CS * K); txDrawCoin(d.getContext("2d"), d.width, 56, o.tex, TX_POSE[0] + Math.sin(th) * 0.08, TX_POSE[1] + Math.sin(th + 1) * 0.05);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(d, Math.round((W - CS) / 2 * K), Math.round(62 * K)); g.restore();
-    var y = 66 + CS + 24, L = asPts || [], v0 = L.length ? L[0].v : null, v1 = c.current_price || (L.length ? L[L.length - 1].v : null), ch = v0 ? (v1 / v0 - 1) * 100 : null, up = ch == null || ch >= 0, col = up ? "#22c55e" : "#ef4444";
-    g.textAlign = "center"; g.fillStyle = "#e8e2da"; g.font = "700 26px " + FF; g.fillText(price(v1), W / 2, y + 6);
-    g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; var rn = (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1], sub = c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn + " ";
-    var cs = ch == null ? "" : (up ? "+" : "") + ch.toFixed(2) + "%", sw = g.measureText(sub).width; g.font = "700 12px " + FF; var cw = g.measureText(cs).width, sx = (W - sw - cw) / 2;
-    g.textAlign = "left"; g.font = "500 12px " + FF; g.fillText(sub, sx, y + 28); g.font = "700 12px " + FF; g.fillStyle = col; g.fillText(cs, sx + sw, y + 28);
+    var y = 66 + CS + 24, L = o.pts || [], col = o.col || "#22c55e", fmt = o.fmt || price;
+    g.textAlign = "center"; g.fillStyle = "#e8e2da"; g.font = "700 26px " + FF; g.fillText(o.big, W / 2, y + 6);
+    g.font = "500 12px " + FF; var sub = o.sub + (o.chg && o.chg[0] ? "  ·  " : ""), sw = g.measureText(sub).width; g.font = "700 12px " + FF; var cs = o.chg ? o.chg[0] : "", cw = g.measureText(cs).width, sx = (W - sw - cw) / 2;
+    g.textAlign = "left"; g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(sub, sx, y + 28); if (cs) { g.font = "700 12px " + FF; g.fillStyle = o.chg[1]; g.fillText(cs, sx + sw, y + 28); }
     var cy = y + 50, chH = 130, cx0 = P, cx1 = W - P;
     g.fillStyle = "#171716"; g.beginPath(); g.roundRect ? g.roundRect(cx0, cy, cx1 - cx0, chH + 20, 10) : g.rect(cx0, cy, cx1 - cx0, chH + 20); g.fill();
     if (L.length > 1) {
-      var lo = Infinity, hi = -Infinity; L.forEach(function (p) { if (p.v < lo) lo = p.v; if (p.v > hi) hi = p.v; }); if (hi === lo) { hi *= 1.01; lo *= 0.99; }
+      var lo = Infinity, hi = -Infinity; L.forEach(function (p) { if (p.v < lo) lo = p.v; if (p.v > hi) hi = p.v; }); var lo0 = lo, hi0 = hi; if (hi === lo) { hi *= 1.01; lo *= 0.99; }
       var t0 = L[0].t, t1 = L[L.length - 1].t, ix0 = cx0 + 10, ix1 = cx1 - 10, iy0 = cy + 18, iy1 = cy + chH - 4;
       var X = function (t) { return ix0 + (t - t0) / (t1 - t0 || 1) * (ix1 - ix0); }, Y = function (v) { return iy1 - (v - lo) / (hi - lo) * (iy1 - iy0); };
-      var gr = g.createLinearGradient(0, iy0, 0, iy1); gr.addColorStop(0, up ? "rgba(34,197,94,.28)" : "rgba(239,68,68,.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      var rgb = col.replace("#", ""), rr = parseInt(rgb.slice(0, 2), 16), gg = parseInt(rgb.slice(2, 4), 16), bb = parseInt(rgb.slice(4, 6), 16), gr = g.createLinearGradient(0, iy0, 0, iy1); gr.addColorStop(0, "rgba(" + rr + "," + gg + "," + bb + ",.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
       g.beginPath(); L.forEach(function (p, i) { if (i) g.lineTo(X(p.t), Y(p.v)); else g.moveTo(X(p.t), Y(p.v)); }); g.lineTo(X(t1), iy1); g.lineTo(X(t0), iy1); g.closePath(); g.fillStyle = gr; g.fill();
       g.beginPath(); L.forEach(function (p, i) { if (i) g.lineTo(X(p.t), Y(p.v)); else g.moveTo(X(p.t), Y(p.v)); }); g.strokeStyle = col; g.lineWidth = 1.8; g.lineJoin = "round"; g.stroke();
-      g.font = "600 10px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "left"; g.fillText("High " + price(hi), ix0, cy + 12); g.textAlign = "right"; g.fillText("Low " + price(lo), ix1, cy + 12);
-      var fd = function (t) { var dd = new Date(t); return asR === "today" ? dd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : dd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: asR === "all" || asR === "year" ? "numeric" : undefined }); };
+      g.font = "600 10px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "left"; g.fillText("High " + fmt(hi0), ix0, cy + 12); g.textAlign = "right"; g.fillText("Low " + fmt(lo0), ix1, cy + 12);
+      var fd = o.dfmt || function (t) { return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
       g.font = "500 10px " + FF; g.textAlign = "left"; g.fillText(fd(t0), ix0, cy + chH + 13); g.textAlign = "right"; g.fillText(fd(t1), ix1, cy + chH + 13);
-    } else { g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "center"; g.fillText(asPts ? "No price history for this range" : "Loading the chart…", W / 2, cy + chH / 2 + 10); }
-    g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "center"; g.fillText(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · coinatlas", W / 2, H - 14);
+    } else { g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.textAlign = "center"; g.fillText(o.empty || "Loading the chart…", W / 2, cy + chH / 2 + 10); }
+    g.font = "500 10px " + FF; g.fillStyle = "#6b625a"; g.textAlign = "center"; g.fillText(o.foot || (new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · coinatlas"), W / 2, H - 14);
     return cv;
   }
+  function tokTexOf(label, bg, fg) { /* a coin of our own: a disc in bg with label in fg, as dot texture */
+    var k = "tt_" + label + bg; if (tokTexOf[k]) return tokTexOf[k]; var c = document.createElement("canvas"); c.width = c.height = 256; var g = c.getContext("2d");
+    g.fillStyle = bg; g.beginPath(); g.arc(128, 128, 126, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "800 " + (label.length > 3 ? 70 : 96) + "px -apple-system, 'Segoe UI', Roboto, sans-serif"; g.fillText(label, 128, 134);
+    return (tokTexOf[k] = txCoinTex(c, "T" + label));
+  }
+  function asFrame(th, K) {
+    var c = asC, L = asPts || [], v0 = L.length ? L[0].v : null, v1 = c.current_price || (L.length ? L[L.length - 1].v : null), ch = v0 ? (v1 / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
+    var rn = (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1];
+    return tokFrame({ title: "CoinAtlas Assets", tex: asTex, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "%", up ? "#22c55e" : "#ef4444"], pts: L, col: up ? "#22c55e" : "#ef4444",
+      empty: asPts ? "No price history for this range" : "Loading the chart…", dfmt: function (t) { var dd = new Date(t); return asR === "today" ? dd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : dd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: asR === "all" || asR === "year" ? "numeric" : undefined }); } }, th, K);
+  }
+  /* ---- a share window for a tok card: live swaying preview, ranges at the bottom, then GIF, Copy and PNG like every other share ---- */
+  var tkC = null, tkId = 0, tkTh = 0;
+  function tkOpen(cfg) { /* cfg: { title, mode, segs: [[key, label]], seg, frame(th, K), name(ext), back: [label, fn] } */
+    tkC = cfg; var ov = document.getElementById("tk-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "tk-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="' + esc(cfg.title) + '"><div class="pf-sh-head"><b>' + esc(cfg.title) + '</b>' + (cfg.mode ? '<span class="pf-sh-mode">' + esc(cfg.mode) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="tk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
+      '<div class="pf-sh-img" id="tk-img"></div>' + (cfg.segs && cfg.segs.length > 1 ? '<div class="pf-sh-foot as-foot"><div class="as-seg">' + cfg.segs.map(function (r) { return '<button type="button" class="' + (r[0] === cfg.seg ? 'on' : '') + '" data-tks="' + esc(r[0]) + '">' + esc(r[1]) + '</button>'; }).join("") + '</div></div>' : '') +
+      '<div class="pf-sh-foot pf-co-foot">' + (cfg.back ? '<button class="gear" type="button" id="tk-back">' + esc(cfg.back[0]) + '</button>' : '<span></span>') + '<span class="tx-shr"><button class="gear" type="button" id="tk-gif">Export as GIF</button><button class="gear" type="button" id="tk-cp">Copy Image</button><button class="gear pf-sh-dl" type="button" id="tk-dl">Download PNG</button></span></div></div>';
+    ov.hidden = false; var id = ++tkId, pv = ov.querySelector("#tk-img");
+    (asLogo ? Promise.resolve(asLogo) : txLogoImg("#e8e2da")).then(function (lg) { asLogo = lg;
+      if (id !== tkId) return; pv.innerHTML = '<canvas class="pf-co-live"></canvas>'; var live = pv.querySelector("canvas"), last = performance.now();
+      (function loop(now) { if (id !== tkId || !live.isConnected || ov.hidden) return; tkTh += Math.min(0.05, (now - last) / 1000) * 2 * Math.PI / 3.2; last = now;
+        var dpr = window.devicePixelRatio || 1, K = Math.max(1, (pv.clientWidth - 2) * dpr / 400), f = cfg.frame(tkTh, K);
+        if (live.width !== f.width || live.height !== f.height) { live.width = f.width; live.height = f.height; live.style.width = f.width / dpr + "px"; live.style.height = f.height / dpr + "px"; }
+        var lg2 = live.getContext("2d"); lg2.clearRect(0, 0, live.width, live.height); lg2.drawImage(f, 0, 0); requestAnimationFrame(loop); })(last); });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, ov = document.getElementById("tk-sh"); if (!ov || ov.hidden || !tkC) return;
+    if (t === ov || t.closest("#tk-x")) { ov.hidden = true; tkId++; return; }
+    var s = t.closest("[data-tks]"); if (s) { tkC.seg = s.dataset.tks; if (tkC.onSeg) tkC.onSeg(tkC.seg); [].forEach.call(ov.querySelectorAll("[data-tks]"), function (b) { b.classList.toggle("on", b === s); }); return; }
+    if (t.closest("#tk-back")) { ov.hidden = true; tkId++; tkC.back[1](); return; }
+    var gb = t.closest("#tk-gif"); if (gb && !gb.disabled) { gb.disabled = true; var label = gb.textContent, frames = [], N = 40, W = 0, H = 0, cfg = tkC;
+      (function step(i) { if (i >= N) { var a = document.createElement("a"); a.href = URL.createObjectURL(txGifEncode(frames, W, H, 8)); a.download = cfg.name("gif"); document.body.appendChild(a); a.click(); a.remove(); gb.disabled = false; gb.textContent = label; return; }
+        var f = cfg.frame(i / N * Math.PI * 2, 1.5); W = f.width; H = f.height; frames.push(f.getContext("2d").getImageData(0, 0, W, H).data); gb.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0); })(0); return; }
+    if (t.closest("#tk-dl")) { var a2 = document.createElement("a"); a2.href = tkC.frame(tkTh, 4).toDataURL("image/png"); a2.download = tkC.name("png"); document.body.appendChild(a2); a2.click(); a2.remove(); return; }
+    var b = t.closest("#tk-cp"); if (b) new Promise(function (ok) { tkC.frame(tkTh, 4).toBlob(ok, "image/png"); }).then(function (bl) { return navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); })
+      .then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Copy not supported here"; }).then(function () { setTimeout(function () { b.textContent = "Copy Image"; }, 1600); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var ov = document.getElementById("tk-sh"); if (ov && !ov.hidden) { ov.hidden = true; tkId++; } } });
+  /* TOTAL 200 as a coin: dark green with a white 200 */
+  function t2Tex() { return tokTexOf("200", "#0b5d3b", "#ffffff"); }
+  function t2Opt(y) { /* the card of one year (the latest day of it) */
+    var ks = Object.keys(snapDomAll || {}).filter(function (d) { return +(snapDomAll[d] || [])[2] > 0 && (!ttDay || d <= ttDay); }).sort(), k = ks.filter(function (d) { return +d.slice(0, 4) === +y; }).pop() || ks[ks.length - 1];
+    if (!k) return null; var P = t200Points(k).map(function (p) { return { t: p[0], v: p[1] }; }), v = +snapDomAll[k][2], v0 = P.length ? P[0].v : null, ch = v0 ? (v / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
+    return { title: "CoinAtlas TOTAL 200", tex: t2Tex(), big: "$" + compact(v).replace(/^\$/, ""), sub: "Market cap of the Top 200 · " + (k === ks[ks.length - 1] ? snapDate(k) : "End of " + y), chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "% in " + y, up ? "#22c55e" : "#ef4444"], pts: P, col: "#16a34a", fmt: function (x) { return "$" + compact(x).replace(/^\$/, ""); }, empty: "Nothing recorded in " + y + " yet", key: k };
+  }
+  function t2Share() {
+    return (snapDomAll ? Promise.resolve() : snapLoadDays()).then(function () {
+      var ys = []; Object.keys(snapDomAll || {}).sort().forEach(function (d) { var y = d.slice(0, 4); if (ys.indexOf(y) < 0) ys.unshift(y); });
+      var cur = String(t2Year || ys[0]), o = t2Opt(cur);
+      tkOpen({ title: "TOTAL 200", segs: ys.map(function (y) { return [y, y]; }), seg: cur, onSeg: function (y) { o = t2Opt(y); }, frame: function (th, K) { return tokFrame(o, th, K); }, name: function (ext) { return "coinatlas-total200-" + (o ? o.key : "") + "." + ext; } });
+    });
+  }
+  /* ---- Staking from Data Export: pick an asset, then one of its providers; the card shows the coin, the rate and its history ---- */
+  function stkShareOpen(sym) {
+    var ov = document.getElementById("sk-pk"); if (!ov) { ov = document.createElement("div"); ov.id = "sk-pk"; ov.className = "pf-sh"; document.body.appendChild(ov); }
+    var head = function (t) { return '<div class="pf-sh-head"><b>' + t + '</b><button class="chart-close-btn" type="button" id="sk-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'; };
+    var st = sym && stakeData[sym], c = sym && stkCoin(sym);
+    if (st && c) ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking · " + esc(c.name)) + '<div class="pf-sh-note">Pick a provider.</div><div class="tx-pl">' +
+      st.list.map(function (x) { return '<button type="button" class="tx-pr sk-pr" data-skprov="' + esc(x.name) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.kind) + '</span><span>' + esc(stkRateTxt(x)) + '</span></button>'; }).join("") + '</div><div class="pf-sh-foot pf-co-foot"><button class="gear" type="button" id="sk-back">‹ All Assets</button><span></span></div></div>';
+    else { var list = Object.keys(stakeData).map(function (S) { return stkCoin(S); }).filter(Boolean).sort(function (a, b) { return (+b.market_cap || 0) - (+a.market_cap || 0); });
+      ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="Staking">' + head("Staking") + '<div class="pf-sh-note">Pick an asset.</div><div class="pf-co-pick as-pick">' +
+        (list.length ? list.map(function (c2) { return '<button type="button" class="pf-co-c" data-sksym="' + esc(String(c2.symbol).toUpperCase()) + '">' + logoHtml(c2) + esc(String(c2.symbol).toUpperCase()) + '</button>'; }).join("") : '<div class="pf-sh-note">No staking data loaded yet.</div>') + '</div></div>'; }
+    ov.dataset.sym = sym || ""; ov.hidden = false;
+  }
+  function stkShareCard(sym, prov) {
+    var c = stkCoin(sym), st = stakeData[sym], x = st && st.list.filter(function (y) { return y.name === prov; })[0]; if (!c || !x) return;
+    var cy = +(ttDay || dxToday()).slice(0, 4), tex = null, o = null;
+    var mk = function () { var pts = [], end = ttDay || "9999"; if (stkHist) Object.keys(stkHist).sort().forEach(function (d) { var v = stkHist[d][sym] && stkHist[d][sym][x.name]; if (v > 0 && +d.slice(0, 4) === cy && d <= end) pts.push({ t: Date.parse(d + "T00:00:00Z"), v: +v }); });
+      o = { title: "CoinAtlas Staking", tex: tex, big: x.apy == null ? "Rate on site" : x.apy.toFixed(2) + "% " + stakeRate(x), sub: x.name + " · " + x.kind + " · " + c.name, pts: pts, col: "#a78bfa", fmt: function (v) { return v.toFixed(2) + "%"; }, empty: stkHist ? "No rate history in " + cy + " yet" : "Loading the rate history…" }; };
+    mk(); (stkHist ? Promise.resolve() : repoJson("data/staking-history.json").then(function (j) { stkHist = j || {}; }, function () { stkHist = {}; })).then(mk);
+    txCoinLoad(c).then(function (t) { tex = t; mk(); });
+    tkOpen({ title: "Staking", mode: x.name, frame: function (th, K) { return tokFrame(o, th, K); }, name: function (ext) { return "coinatlas-staking-" + sym.toLowerCase() + "-" + x.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "." + ext; }, back: ["‹ Providers", function () { stkShareOpen(sym); }] });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, ov = document.getElementById("sk-pk"); if (!ov || ov.hidden) return;
+    if (t === ov || t.closest("#sk-x")) { ov.hidden = true; return; }
+    if (t.closest("#sk-back")) { stkShareOpen(null); return; }
+    var a = t.closest("[data-sksym]"); if (a) { stkShareOpen(a.dataset.sksym); return; }
+    var p = t.closest("[data-skprov]"); if (p) { ov.hidden = true; stkShareCard(ov.dataset.sym, p.dataset.skprov); }
+  });
   function asOpen(step) {
     var ov = document.getElementById("as-sh"); if (!ov) { ov = document.createElement("div"); ov.id = "as-sh"; ov.className = "pf-sh"; document.body.appendChild(ov); }
     var head = '<div class="pf-sh-head"><b>CoinAtlas Assets</b>' + (step === 2 && asC ? '<span class="pf-sh-mode">' + esc(asC.name) + '</span>' : '') + '<button class="chart-close-btn" type="button" id="as-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>';
