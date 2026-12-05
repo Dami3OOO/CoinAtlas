@@ -7955,6 +7955,9 @@
     if (ms > Date.now() - 6e4) return Promise.resolve(c ? { px: c.current_price, src: "Live price" } : null);
     return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + sym + "USDT&interval=1m&limit=1&startTime=" + ms, 8000).then(function (k) {
       if (k && k[0] && Math.abs(k[0][0] - ms) < 18e4) return { px: +k[0][1], src: "Binance, that minute" }; throw 0;
+    }).catch(function () { var h = ms - ms % 36e5; /* no candle for that minute: the candle of that hour, the middle of its open and close */
+      return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=1&startTime=" + h, 8000).then(function (k) {
+        if (k && k[0] && Math.abs(k[0][0] - h) < 36e5) return { px: (+k[0][1] + +k[0][4]) / 2, src: "Binance, that hour" }; throw 0; });
     }).catch(function () { return txDayPx(sym).then(function (M) { var day = new Date(ms).toISOString().slice(0, 10); if (M[day]) return { px: M[day], src: "Daily close of that day" }; return c && Date.now() - ms < 2 * 864e5 ? { px: c.current_price, src: "Today's price" } : null; }); });
   }
 
