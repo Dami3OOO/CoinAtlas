@@ -8864,12 +8864,17 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var ov = document.getElementById("pf-co"); if (ov) ov.hidden = true; } });
 
   /* ---- CoinAtlas Assets: any coin of the Top 200 as a dot coin, with its price chart over the range you pick ---- */
-  var AS_R = [["today", "Today"], ["7d", "7D"], ["30d", "30D"], ["year", "Current Year"], ["all", "All Time"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
+  var AS_R = [["today", "Today"], ["7d", "7D"], ["30d", "30D"], ["year", String(new Date().getFullYear())], ["all", "All Time"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
   function asLoad(c, r) { /* closes over the range: Binance first, CoinGecko if Binance has no pair */
     var now = Date.now(), y0 = Date.UTC(new Date().getUTCFullYear(), 0, 1), d0 = nyDay(now).start;
     var cfg = { today: ["15m", 96, d0, 1], "7d": ["1h", 168, now - 7 * 864e5, 7], "30d": ["4h", 180, now - 30 * 864e5, 30], year: ["1d", 366, y0, Math.ceil((now - y0) / 864e5) + 1], all: ["1w", 1000, 0, "max"] }[r];
     var pair = (c.pairs && c.pairs.binance) || String(c.symbol).toUpperCase().replace(/[^A-Z0-9]/g, "") + "USDT";
     var ok = function (l) { var rf = c.current_price; return l.length > 1 && !(rf > 0 && Math.abs(l[l.length - 1].v - rf) / rf > 0.25); };
+    if (r === "all") { /* every day, as in the locked chart: Binance gives 1000 days per call, so page through */
+      var acc = [], page = function (st) { return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + pair + "&interval=1d&limit=1000&startTime=" + st, 12000).then(function (rows) { rows = rows || []; rows.forEach(function (x) { acc.push({ t: x[0], v: +x[4] }); }); return rows.length === 1000 && acc.length < 6000 ? page(rows[rows.length - 1][0] + 864e5) : acc; }); };
+      return page(0).then(function (l) { if (!ok(l)) throw 0; return l; }).catch(function () { var id = c.gecko_id || c.id || String(c.name).toLowerCase().replace(/ /g, "-");
+        return getJson("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=max&interval=daily", 12000).then(function (j) { var l = (j.prices || []).map(function (x) { return { t: x[0], v: x[1] }; }); if (!ok(l)) throw 0; return l; }); });
+    }
     return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + pair + "&interval=" + cfg[0] + "&limit=" + cfg[1] + (cfg[2] ? "&startTime=" + cfg[2] : ""), 12000)
       .then(function (rows) { var l = (rows || []).map(function (x) { return { t: x[0], v: +x[4] }; }); if (!ok(l)) throw 0; return l; })
       .catch(function () { var id = c.gecko_id || c.id || String(c.name).toLowerCase().replace(/ /g, "-");
@@ -8905,7 +8910,7 @@
     [].forEach.call(x.querySelectorAll("svg[viewBox]"), function (sv) { /* html2canvas ignores non-scaling strokes: give the lines the width they have on screen */
       var vb = sv.viewBox.baseVal, rc = sv.getBoundingClientRect(); if (!vb || !vb.width || !rc.width) return; var sc = (rc.width / vb.width + rc.height / vb.height) / 2;
       [].forEach.call(sv.querySelectorAll("*"), function (n) { if (n.getAttribute("vector-effect") !== "non-scaling-stroke" && getComputedStyle(n).vectorEffect !== "non-scaling-stroke") return; var w = parseFloat(getComputedStyle(n).strokeWidth) || 1; n.setAttribute("stroke-width", w / sc); n.style.strokeWidth = (w / sc) + "px"; n.removeAttribute("vector-effect"); n.style.vectorEffect = "none"; }); });
-    loadH2C().then(function (h2c) { return h2c(x, { backgroundColor: null, scale: 3, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); tokShots[key].cv = cv; tokLast[w] = { cv: cv, t: o.title }; }, function () { x.remove(); delete tokShots[key]; });
+    new Promise(function (r) { setTimeout(r, 60); }).then(loadH2C).then(function (h2c) { return h2c(x, { backgroundColor: null, scale: 3, useCORS: true, logging: false }); }).then(function (cv) { x.remove(); tokShots[key].cv = cv; tokLast[w] = { cv: cv, t: o.title }; }, function () { x.remove(); delete tokShots[key]; });
     return null;
   }
   function tokFrame(o, th, K) { /* o: { title, tex, big, sub, chg: [text, colour], pts: [{t, v}], col, fmt, dfmt, hiLo, empty, foot }; expWide: the Desktop Format, coin left and chart right */
@@ -8944,8 +8949,8 @@
   function asFrame(th, K) {
     var c = asC, L = asPts || [], v0 = L.length ? L[0].v : null, v1 = c.current_price || (L.length ? L[L.length - 1].v : null), ch = v0 ? (v1 / v0 - 1) * 100 : null, up = ch == null || ch >= 0;
     var rn = (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1];
-    var html = null; if (L.length > 1) { var d = { v: L.map(function (p) { return p.v; }), times: L.map(function (p) { return p.t; }), label: rn, frac: 1 }; d.hi = d.v; d.lo = d.v; html = chart(c, d, null, false, null, asR === "today" ? undefined : "ALL"); } /* the locked chart of the list, as it is in the tab */
-    if (html) html = html.replace(/<div class="mid">[\s\S]*?<\/div>/, "<div></div>"); /* the price stands under the coin: only Low and High below the chart */
+    var html = null, hk = L.length > 1 ? c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t : ""; if (hk && asFrame.k === hk) html = asFrame.h; /* built once per timeframe, not every frame: that was the lag */ else if (L.length > 1) { var d = { v: L.map(function (p) { return p.v; }), times: L.map(function (p) { return p.t; }), label: rn, frac: 1 }; if (asR === "year") { var yE = Date.UTC(new Date().getUTCFullYear() + 1, 0, 1), t0 = L[0].t; d.frac = Math.max(0.03, Math.min(1, (L[L.length - 1].t - t0) / (yE - t0))); } /* the rest of the year stays open on the right */ d.hi = d.v; d.lo = d.v; html = chart(c, d, null, false, null, asR === "today" ? undefined : "ALL"); } /* the locked chart of the list, as it is in the tab */
+    if (html && asFrame.k !== hk) { asFrame.k = hk; asFrame.h = html = html.replace(/<div class="mid">[\s\S]*?<\/div>/, "<div></div>"); } /* the price stands under the coin: only Low and High below the chart */
     if (html) return tokFrame({ title: "CoinAtlas Assets", tex: asTex, html: html, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, shotKey: "as|" + c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t }, th, K);
     return tokFrame({ title: "CoinAtlas Assets", tex: asTex, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "%", up ? "#22c55e" : "#ef4444"], pts: L, col: up ? "#22c55e" : "#ef4444",
       empty: asPts ? "No price history for this range" : "Loading the chart…", dfmt: function (t) { var dd = new Date(t); return asR === "today" ? dd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : dd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: asR === "all" || asR === "year" ? "numeric" : undefined }); } }, th, K);
@@ -9214,7 +9219,7 @@
     asId++;
     ov.innerHTML = '<div class="pf-sh-box pf-co-box" role="dialog" aria-label="CoinAtlas Assets">' + head + '<div class="pf-sh-note">Pick any coin of the Top 200.</div>' +
       '<input class="as-q" id="as-q" type="search" placeholder="Search a coin" autocomplete="off" value="' + esc(asQ) + '"><div class="as-pick" id="as-pick"></div></div>';
-    ov.hidden = false; asList(); var q = ov.querySelector("#as-q"); q.focus(); q.oninput = function () { asQ = q.value; asList(); };
+    ov.hidden = false; asList(); var q = ov.querySelector("#as-q"); q.focus(); q.oninput = function () { asQ = q.value; asList(); }; q.onkeydown = function (e) { if (e.key !== "Enter") return; var f = ov.querySelector("#as-pick [data-as]"); if (f) { e.preventDefault(); f.click(); } }; /* Enter takes the top suggestion, as in the list search */
   }
   function asList() {
     var box = document.getElementById("as-pick"); if (!box) return; var q = asQ.trim().toLowerCase();
