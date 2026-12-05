@@ -8661,7 +8661,8 @@
     var dots = document.querySelectorAll("#tx-sh .tx-dots"); if (!dots.length) return Promise.resolve(null);
     return Promise.all(txShareMs.map(function (m, i) { return txCardCanvas(m, dots[i]); })).then(function (cs) {
       var G = cs.length > 1 ? 40 : 0, w = cs.reduce(function (s, c) { return s + c.width; }, 0) + G * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; }));
-      var o = document.createElement("canvas"); o.width = w; o.height = h; var g = o.getContext("2d"), x = 0; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + G; }); return o; });
+      var B = G; w += 2 * B; h += 2 * B; /* several cards: the dark gap also runs around them all */
+      var o = document.createElement("canvas"); o.width = w; o.height = h; var g = o.getContext("2d"), x = B; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, B); x += c.width + G; }); return o; });
   }
   function txCardCanvas(m, dots, K) {
     K = K || 2; var W = 400, P = 22, cen = txShareCen, rows = m.rows.filter(function (r) { return r[1]; }), H = 70 + (W - 2 * P) + 70 + 24 + rows.length * 26 + 24;
@@ -8752,8 +8753,8 @@
           if (i >= N) return done();
           var th = i / N * Math.PI * 2, ay = TX_POSE[0] + Math.sin(th) * 0.08, ax = TX_POSE[1] + Math.sin(th + 1) * 0.05; /* one full sway: the last frame meets the first */
           Promise.all(ms.map(function (m, k) { var d = document.createElement("canvas"); d.width = d.height = Math.round(356 * K); txDrawCoin(d.getContext("2d"), d.width, 56, texs[k], ay, ax); return txCardCanvas(m, d, K); })).then(function (cs) {
-            var G = Math.round(24 * K), w = cs.reduce(function (s, c) { return s + c.width; }, 0) + G * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; }));
-            var o = document.createElement("canvas"); o.width = W = w; o.height = H = h; var g = o.getContext("2d"), x = 0; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, 0); x += c.width + G; });
+            var G = Math.round(24 * K), B = cs.length > 1 ? G : 0, w = cs.reduce(function (s, c) { return s + c.width; }, 0) + G * (cs.length - 1) + 2 * B, h = Math.max.apply(null, cs.map(function (c) { return c.height; })) + 2 * B;
+            var o = document.createElement("canvas"); o.width = W = w; o.height = H = h; var g = o.getContext("2d"), x = B; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.drawImage(c, x, B); x += c.width + G; });
             frames.push(g.getImageData(0, 0, w, h).data); btn.textContent = "Making GIF… " + Math.round((i + 1) / N * 100) + "%"; setTimeout(function () { step(i + 1); }, 0);
           });
         })(0);
@@ -8964,9 +8965,9 @@
   var tkGrab = null, DX_MOB = ["t200", "dom", "fomc", "fg"];
   function dxCombMob(ids) { /* each Mobile Format built as usual but handed over instead of opened, then all of them side by side in one window */
     var got = [], run = function (i) {
-      if (i >= ids.length) { var G = 24, P = 0, fr = function (th, K) { var tb = TX_BACK; TX_BACK = "#121211"; /* the corners in card colour too */ var cs; try { cs = got.map(function (c) { return c.frame(th, K * 400 / (c.baseW || 400)); }); } finally { TX_BACK = tb; } var w = cs.reduce(function (a, c) { return a + c.width; }, 0) + Math.round(G * K) * (cs.length - 1), h = Math.max.apply(null, cs.map(function (c) { return c.height; })), o = document.createElement("canvas"); o.width = w; o.height = h;
-          var g = o.getContext("2d"), x = 0; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(x, 0, c.width, h, 18 * K) : g.rect(x, 0, c.width, h); g.fill(); g.save(); g.clip(); g.drawImage(c, x, 0); g.restore(); /* every card as tall as the tallest, small dark gaps between, as with several transactions */ x += c.width + Math.round(G * K); }); return o; };
-        expWide = false; tkOpen({ title: "Combined Export", baseW: 400 * got.length + G * (got.length - 1), gifK: 1, frame: fr, name: function (ext) { return "coinatlas-" + ids.join("-") + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } });
+      if (i >= ids.length) { var G = 24, P = 0, fr = function (th, K) { var tb = TX_BACK; TX_BACK = "#121211"; /* the corners in card colour too */ var cs; try { cs = got.map(function (c) { return c.frame(th, K * 400 / (c.baseW || 400)); }); } finally { TX_BACK = tb; } var w = cs.reduce(function (a, c) { return a + c.width; }, 0) + Math.round(G * K) * (cs.length + 1), B = Math.round(G * K), h0 = Math.max.apply(null, cs.map(function (c) { return c.height; })), h = h0 + 2 * B, o = document.createElement("canvas"); o.width = w; o.height = h; /* the dark gap also as a border around all cards */
+          var g = o.getContext("2d"), x = B; g.fillStyle = TX_BACK; g.fillRect(0, 0, w, h); cs.forEach(function (c) { g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(x, B, c.width, h0, 18 * K) : g.rect(x, B, c.width, h0); g.fill(); g.save(); g.clip(); g.drawImage(c, x, B); g.restore(); /* every card as tall as the tallest, small dark gaps between, as with several transactions */ x += c.width + Math.round(G * K); }); return o; };
+        expWide = false; tkOpen({ title: "Combined Export", baseW: 400 * got.length + G * (got.length + 1), gifK: 1, frame: fr, name: function (ext) { return "coinatlas-" + ids.join("-") + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } });
         var bx = document.querySelector("#tk-sh .pf-sh-box"); if (bx) bx.classList.add("ex-wide"); return; }
       tkGrab = function (cfg) { got.push(cfg); run(i + 1); }; expWide = false;
       ({ t200: t2Share, dom: domShare, fomc: fomcShare, fg: fgShare })[ids[i]]();
