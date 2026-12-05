@@ -4027,7 +4027,7 @@
   function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SKEY + "-ex", chnFutEx); localStorage.setItem(CHN_SIDE + "-w", String(chnSideW)); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
   function chnCoins() { /* the top 200 of the main list without stablecoins; the newest snapshot until the list has loaded */
     var src = coins && coins.length ? coins.map(function (c, i) { return { s: String(c.symbol).toUpperCase(), n: c.name, r: c.market_cap_rank || i + 1, im: c.image }; }) : (chnSnapCoins || []);
-    var seen = {}; return src.filter(function (c) { if (!c.s || seen[c.s] || STABLECOINS.indexOf(c.s) > -1) return false; seen[c.s] = 1; return true; }).slice(0, 200);
+    var seen = {}; return src.filter(function (c) { if (!c.s || seen[c.s] || STABLECOINS.indexOf(c.s) > -1) return false; seen[c.s] = 1; return c.r <= 200; }); /* only the top 200 by rank: the stablecoins left out do not pull in coins from below 200 */
   }
   var chnSnapCoins = null; (function () { var d = new Date(Date.now() - 864e5).toISOString().slice(0, 10); repoJson("data/snapshots/" + d + ".json").then(function (j) { if (j && j.coins) chnSnapCoins = j.coins.map(function (c, i) { return { s: String(c[0]).toUpperCase(), n: c[1], r: i + 1 }; }); }).catch(function () {}); })();
   function chnSym(src, s) { /* the exchange symbol of a coin: Binance and Bitget list very cheap coins as 1000PEPE and the like */
