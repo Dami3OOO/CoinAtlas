@@ -132,6 +132,69 @@
     var NON_USD = /^(EURC|EUROC|EURS|EURT|EURE|EUROE|AEUR|EURI|EURCV|XSGD|GYEN|JPYC|TRYB|BRZ|BRLA|CADC|XCHF|ZCHF|IDRT|BIDR|MXNT|GBPT|XIDR|ZARP|NZDS|AUDD|XAUT|PAXG)$/;
     function usdStable(c) { var S = String(c && c.symbol || "").toUpperCase(); return STABLECOINS.indexOf(S) > -1 && !NON_USD.test(S) && !/(EUR|CHF|GBP|JPY|SGD|TRY|BRL|CAD|MXN|IDR|AUD|XAU)/.test(S); }
 
+    /* ==== Data Export on the phone ==== */
+    /* the format: always the Mobile Format; only the windows you scroll through on a phone (Fear & Greed, BTC|ETH Ratio, Bitcoin Network, the list) come as the wide image */
+    var dxB = document.getElementById("dx-container");
+    if (dxB) {
+      dxB.addEventListener("click", function (e) { if (dxComb !== null) return; var it = e.target.closest("[data-dx], [data-dxx='coin']"); if (!it) return;
+        var id = it.dataset.dx || "coin", fn = { t200: t2Share, stake: function () { stkShareOpen(null); }, fomc: fomcShare, dom: domShare, fg: fgShare, coin: function () { asOpen(1); } }[id]; if (!fn) return;
+        e.stopImmediatePropagation(); e.preventDefault(); expWide = id === "fg"; fn(); }, true);
+      new MutationObserver(function () { $$(".dx-combb + .t2-note", dxB).forEach(function (n) { if (n._mb) return; n._mb = 1; n.textContent = "Every image is made for a phone screen. Fear & Greed, BTC|ETH Ratio, Bitcoin Network and CoinAtlas Default come as wide images: on a phone you scroll through them."; }); })
+        .observe(dxB, { childList: true, subtree: true }); }
+    /* the Portfolio without any coin: the note at once, no loading */
+    document.addEventListener("click", function (e) { var t = e.target.closest("[data-dxx='portfolio'], [data-dxpf]"); if (!t) return; try { pfMigrate(); } catch (er) {}
+      var any = pfWallets.some(function (w) { return w.on !== false && (!w.manual || (w.holdings || []).some(function (h) { return +h.amount > 0; })); }); if (any) return;
+      e.stopImmediatePropagation(); e.preventDefault(); var m = document.getElementById("dx-pf-m"); if (m) m.hidden = true; dxPending("Portfolio Image");
+      var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">No Coins yet, add a wallet or coins in the Portfolio Manager.</div>'; $$("#pf-sh .pf-sh-foot").forEach(function (f) { f.style.display = "none"; }); }, true);
+    document.addEventListener("click", function (e) { if (e.target.closest("#pf-sh-x")) $$("#pf-sh .pf-sh-foot").forEach(function (f) { f.style.display = ""; }); }, true);
+    /* the loading bar keeps moving: a big step is spread out, and between steps it always creeps on */
+    (function () { var v = 0, ref = null; (function bar() { var el = $$(".dx-pw"); if (el.length) { if (dxProg !== ref) { ref = dxProg; v = Math.min(v, dxProg.p || 0); if (!dxProg.p) v = 0; }
+        var goal = dxProg.to >= 100 ? 100 : Math.min(96, dxProg.to); if (dxProg.to >= 100) v += Math.max(0.8, (100 - v) * 0.2); else if (v < goal) v += Math.max(0.12, (goal - v) * 0.018); else v += (97 - v) * 0.0012 + 0.006;
+        v = Math.min(dxProg.to >= 100 ? 100 : 97, v); el.forEach(function (w) { var i = $(".dx-prog i", w), pc = $(".dx-pct", w); if (i) i.style.width = v.toFixed(2) + "%"; if (pc) pc.textContent = Math.round(v) + "%"; }); } else v = 0;
+      requestAnimationFrame(bar); })(); })();
+
+    /* ---- the coin export: Price or Market Cap on the left, the timeframe on the right, both as pickers; the picture keeps its size while a timeframe loads, and the chart draws itself in ---- */
+    var AS_MC = false, asLoad0 = asLoad, asFrame0 = asFrame, tokShot0 = tokShot, tokFrame0 = tokFrame, shotLast = {}, shotAnim = {}, shotPlot = {}, animOff = 0;
+    function geckoId(c) { return c.gecko_id || c.id || String(c.name).toLowerCase().replace(/ /g, "-"); }
+    var mcCache = {};
+    function geckoMC(c, r) { /* the real market caps from CoinGecko: 5 minutes for a day, hourly up to 90 days, daily before */
+      var now = Date.now(), y0 = Date.UTC(new Date().getUTCFullYear(), 0, 1), d0 = nyDay(now).start, days = { today: 1, "7d": 7, "30d": 30, year: Math.ceil((now - y0) / 864e5) + 1, all: "max", "1D": 1, "7D": 7, "1M": 30, "3M": 90, "1Y": 365, YTD: Math.ceil((now - y0) / 864e5) + 1, ALL: "max" }[r] || 1;
+      var k = geckoId(c) + "|" + days, h = mcCache[k]; if (h && (h.p || now - h.at < 5 * 60000)) return h.p || Promise.resolve(h.l);
+      var p = getJson("https://api.coingecko.com/api/v3/coins/" + geckoId(c) + "/market_chart?vs_currency=usd&days=" + days + (days === "max" ? "&interval=daily" : ""), 12000).then(function (j) {
+        var l = (j && j.market_caps || []).filter(function (x) { return x[1] > 0; }).map(function (x) { return { t: x[0], v: x[1] }; }); if (l.length < 2) throw 0; mcCache[k] = { l: l, at: Date.now() }; return l; }, function (er) { delete mcCache[k]; throw er; });
+      mcCache[k] = { p: p, at: now }; return p.then(function (l) { return (r === "today" || r === "1D") ? l.filter(function (x) { return x.t >= d0 - 36e5; }) : l; }); }
+    asLoad = function (c, r) { if (!AS_MC) return asLoad0.apply(this, arguments); return geckoMC(c, r).catch(function () { return asLoad0(c, r).then(function (l) { var k = c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 1; return l.map(function (x) { return { t: x.t, v: x.v * k }; }); }); }); };
+    asFrame = function (th, K) { if (!AS_MC || !asC) return asFrame0.apply(this, arguments); var keep = asC; asC = Object.assign({}, keep, { current_price: keep.market_cap || keep.current_price });
+      try { return mcSwap(function () { return asFrame0(th, K); }); } finally { asC = keep; } };
+    tokFrame = function (o, th, K) { if (AS_MC && o && o.title === "CoinAtlas Assets") { o.shotCls = (o.shotCls || "") + " mb-mc"; if (o.shotKey) o.shotKey += "|mc"; } return tokFrame0.apply(this, arguments); };
+    tokShot = function (o, w) { var r = tokShot0(o, w), key = o.shotKey + "|" + w, x = document.body.lastElementChild;
+      if (!r && x && x.classList.contains("tok-shot") && !shotPlot[key]) { var hs = x.querySelector(".chart-hit-area svg, .chart-hit-area"), xr = x.getBoundingClientRect(); if (hs) { var rr = hs.getBoundingClientRect(); shotPlot[key] = { l: (rr.left - xr.left) / xr.width, t: (rr.top - xr.top) / xr.height, w: rr.width / xr.width, h: rr.height / xr.height, bg: getComputedStyle(x).backgroundColor }; } }
+      var lk = (o.title || "") + "|" + w;
+      if (r) { if (shotLast[lk] !== r) { shotLast[lk] = r; shotAnim[lk] = { t0: performance.now(), key: key }; } }
+      else r = shotLast[lk] || null; /* a new timeframe still rendering: the last chart stays, same size, no jump */
+      var an = shotAnim[lk], pl = an && shotPlot[an.key]; if (!r || !an || !pl || animOff > Date.now()) return r;
+      var q = Math.min(1, (performance.now() - an.t0) / 1500); if (q >= 1) { shotAnim[lk] = null; return r; }
+      var e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, c = document.createElement("canvas"); c.width = r.width; c.height = r.height; var g = c.getContext("2d"); g.drawImage(r, 0, 0);
+      var x0 = (pl.l + pl.w * e) * r.width; g.fillStyle = pl.bg && pl.bg !== "rgba(0, 0, 0, 0)" ? pl.bg : "#1c1c1b"; g.fillRect(x0, pl.t * r.height - 2, (pl.l + pl.w) * r.width - x0 + 2, pl.h * r.height + 4); return c; };
+    document.addEventListener("click", function (e) { if (e.target.closest("#as-dl, #as-cp, #as-gif, [data-exp]")) { animOff = Date.now() + 90000; setTimeout(function () { animOff = 0; }, 400); } }, true); /* a saved picture always has the whole chart */
+    function asPick() { var ov = document.getElementById("as-sh"), ft = ov && $(".as-foot", ov); if (!ft || $(".mb-asp", ft)) return;
+      var rn = function () { return (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1]; };
+      ft.insertAdjacentHTML("afterbegin", '<div class="mb-asp"><div class="fg-yr-wrap tf-row"><div class="fg-yr-pick mb-asl"><button type="button" class="fg-yr-btn">' + (AS_MC ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' +
+        '<button type="button" data-mbas="p"' + (AS_MC ? '' : ' class="active"') + '>Price</button><button type="button" data-mbas="m"' + (AS_MC ? ' class="active"' : '') + '>Market Cap</button></div></div></div></div>' +
+        '<div class="fg-yr-wrap tf-row"><div class="fg-yr-pick mb-asr"><button type="button" class="fg-yr-btn">' + esc(rn()) + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' +
+        AS_R.map(function (r) { return '<button type="button" data-mbasr="' + r[0] + '"' + (r[0] === asR ? ' class="active"' : '') + '>' + r[1] + '</button>'; }).join("") + '</div></div></div></div></div>'); }
+    new MutationObserver(function () { asPick(); var pv = document.getElementById("as-img"); if (pv && !pv._mb) { pv._mb = 1; (function keep() { if (!pv.isConnected) return; var h = pv.offsetHeight; if (h > (pv._mh || 0)) { pv._mh = h; pv.style.minHeight = h + "px"; } requestAnimationFrame(keep); })(); } })
+      .observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("click", function (e) { var a = e.target.closest("[data-mbas], [data-mbasr]"); if (!a) return; e.stopPropagation(); var ov = document.getElementById("as-sh"); if (!ov) return;
+      if (a.dataset.mbasr) { var b = ov.querySelector('.as-seg [data-asr="' + a.dataset.mbasr + '"]'); if (b) b.click(); }
+      else { AS_MC = a.dataset.mbas === "m"; asFrame.k = asFrame0.k = null; var id0 = asId; if (asC) asLoad(asC, asR).then(function (l) { if (id0 === asId) asPts = l; }, function () { if (id0 === asId) asPts = []; }); }
+      $$(".mb-asp", ov).forEach(function (x) { x.remove(); }); asPick(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); hovOff(); }, true);
+
+    /* ---- a stablecoin of another currency (EURC and the like) is worth more or fewer dollars every day: its real price history, not a flat line ---- */
+    function ownCur(fn) { return function (c) { var S = c && String(c.symbol || "").toUpperCase(), i = S ? STABLECOINS.indexOf(S) : -1; if (i < 0 || usdStable(c)) return fn.apply(this, arguments);
+      STABLECOINS.splice(i, 1); try { return fn.apply(this, arguments); } finally { STABLECOINS.splice(i, 0, S); } }; }
+    fetchChart = ownCur(fetchChart); fetchAll = ownCur(fetchAll); fetchRange = ownCur(fetchRange);
+
     /* ---- numbers that turn like a combination lock ---- */
     function roll(el, from, to, dur) {
       from = String(from || ""); to = String(to); if (from === to) { el.textContent = to; return; }
@@ -152,11 +215,20 @@
     var MC = false, MCF = function (n) { return n == null ? "–" : compact(n); }, MCS = function (n) { return (n >= 0 ? "+" : "−") + compact(Math.abs(n)).slice(1) + "$"; };
     function mcSwap(fn) { var a = price, b = priceSigned, c5 = price5; price = MCF; priceSigned = MCS; price5 = MCF; try { return fn(); } finally { price = a; priceSigned = b; price5 = c5; } }
     var chart0 = chart; chart = function (c, d, tag, showClose, refKey) { var k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0, args = [].slice.call(arguments);
-      if (d && usdStable(c) && !(MC && k)) { var one = function (a) { return a && a.map(function () { return 1; }); }; args[1] = d = Object.assign({}, d, { v: one(d.v), hi: one(d.hi), lo: one(d.lo) }); args[0] = Object.assign({}, c, { current_price: 1 }); }
+      if (d && usdStable(c) && !(MC && k) && !AS_MC) { var one = function (a) { return a && a.map(function () { return 1; }); }; args[1] = d = Object.assign({}, d, { v: one(d.v), hi: one(d.hi), lo: one(d.lo) }); args[0] = Object.assign({}, c, { current_price: 1 }); }
       if (!MC || !k || !d || !/^pinned:/.test(refKey || "")) return chart0.apply(this, args);
-      var m = function (a) { return a && a.map(function (x) { return x * k; }); };
-      args[0] = Object.assign({}, c, { current_price: c.current_price * k }); args[1] = Object.assign({}, d, { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
+      var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d.times) : null; /* the real market caps of CoinGecko, on the chart's own times; times the supply only until they are there */
+      args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k }); args[1] = Object.assign({}, d, real ? { v: real, hi: real.slice(), lo: real.slice() } : { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
       return mcSwap(function () { return chart0.apply(null, args); }); };
+    var rmc = {}; /* "id|days": { l: [[t, cap]], at } or { p } */
+    function realMC(c, times) { var span = (times[times.length - 1] - times[0]) / 864e5, days = span <= 1.05 ? 1 : span <= 89 ? Math.ceil(span) + 1 : "max", k = geckoId(c) + "|" + days, h = rmc[k];
+      if (!h || (!h.p && !h.l && Date.now() - h.at > 120000) || (h.l && Date.now() - h.at > 10 * 60000)) { var sym = c.symbol; rmc[k] = { p: 1, at: Date.now(), l: h && h.l };
+        geckoSlot(c.market_cap_rank, function () { return getJson("https://api.coingecko.com/api/v3/coins/" + geckoId(c) + "/market_chart?vs_currency=usd&days=" + days + (days === "max" ? "&interval=daily" : ""), 12000); })
+          .then(function (j) { var l = (j && j.market_caps || []).filter(function (x) { return x[1] > 0; }); rmc[k] = { l: l.length > 1 ? l : null, at: Date.now() }; if (l.length > 1 && MC && CLs()[idx] && CLs()[idx].symbol === sym) updatePinnedChart(sym); },
+            function () { rmc[k] = { l: null, at: Date.now() }; }); h = rmc[k]; }
+      var L = h && h.l; if (!L) return null; var out = [], j = 0;
+      for (var i = 0; i < times.length; i++) { var t = times[i]; while (j < L.length - 2 && L[j + 1][0] < t) j++; var a = L[j], b = L[Math.min(j + 1, L.length - 1)], f = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0; out.push(a[1] + (b[1] - a[1]) * f); }
+      return out; }
     var surg0 = surgicalChartUpdate; surgicalChartUpdate = function (box, c) { var k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0; /* the live tick: in Market Cap the new value too, or the line jumps to the bottom */
       if (usdStable(c) && !(MC && k)) return true; /* a dollar stays a dollar on the live tick too */
       if (!MC || !k || !box || !box.closest || !box.closest("#pinned-container")) return surg0.apply(this, arguments);
@@ -181,8 +253,10 @@
       card.classList.toggle("mb-mc", MC);
       if (!$(".mb-detb", card)) card.insertAdjacentHTML("beforeend", '<button class="gear mb-detb" type="button">Details ' + IC.up + '</button>');
       var hit = $(".chart-hit-area", card); if (hit && !H.classList.contains("mb-det")) { hit.style.height = ""; var room = col.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom - 10; hit.style.height = Math.max(110, Math.min(300, hit.offsetHeight + room)) + "px"; }
-      if (drawNext) { drawNext = false; var sv = hit && $("svg", hit), pl = sv && $("polyline, path", sv), n = pl ? ((pl.getAttribute("points") || pl.getAttribute("d") || "").match(/[\d.]+[ ,][\d.]+/g) || []).length : 100;
-        card.style.setProperty("--dd", (1.5 + 0.7 * Math.min(1, n / 800)).toFixed(2) + "s"); card.classList.add("mb-draw"); } /* a longer graph: a little longer, so the fast middle runs faster */
+      var sv0 = hit && $("svg", hit);
+      if (drawNext && sv0) { drawNext = false; var sv = sv0, pl = sv && $("polyline, path", sv), n = pl ? ((pl.getAttribute("points") || pl.getAttribute("d") || "").match(/[\d.]+[ ,][\d.]+/g) || []).length : 100, dd = 1.5 + 0.7 * Math.min(1, n / 800);
+        card.style.setProperty("--dd", dd.toFixed(2) + "s"); card.classList.add("mb-draw"); card._mbDraw = { t0: performance.now(), dd: dd, sv: sv }; clearTimeout(card._mbDt); card._mbDt = setTimeout(function () { card.classList.remove("mb-draw"); card._mbDraw = null; }, dd * 1000 + 100); }
+      else if (card._mbDraw && sv0 && sv0 !== card._mbDraw.sv) { card._mbDraw.sv = sv0; sv0.style.animationDelay = (-(performance.now() - card._mbDraw.t0) / 1000).toFixed(3) + "s"; } /* new data while it draws (a price tick, the full chart): it goes on where it was, it does not start again */ /* a longer graph: a little longer, so the fast middle runs faster */
       if (rollNext) { var old = rollNext; rollNext = null; numTexts(card).forEach(function (t, k) { var sp = document.createElement("span"); t.parentNode.replaceChild(sp, t); roll(sp, old[k] || "", t.nodeValue, 0.8); }); }
       setWords(false);
     }

@@ -1,0 +1,41 @@
+name: Collect market caps
+
+# Every hour: the market caps of CoinGecko's top 250 (scripts/collect-mcap.mjs), kept in the Actions cache until the nightly
+# snapshot (record-snapshot.yml) writes the finished New York day into data/mcap together with everything else. Nothing is committed here.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: collect-mcap
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Which New York day?
+        id: day
+        run: node -e 'import("./scripts/snapshot-time.mjs").then(m => console.log("day=" + m.nyParts().day))' >> "$GITHUB_OUTPUT"
+      - name: The hours collected so far
+        uses: actions/cache/restore@v4
+        with:
+          path: .mcap-hours
+          key: mcap-hours-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: mcap-hours-${{ steps.day.outputs.day }}-
+      - name: Collect this hour
+        env:
+          COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
+          MCAP_DAY: ${{ steps.day.outputs.day }}
+        run: node scripts/collect-mcap.mjs
+      - name: Keep them for the next hour and the snapshot
+        uses: actions/cache/save@v4
+        with:
+          path: .mcap-hours
+          key: mcap-hours-${{ steps.day.outputs.day }}-${{ github.run_id }}

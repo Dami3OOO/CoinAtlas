@@ -133,7 +133,7 @@
   /* one title only: the top bar with the logo names the tab, so the tab's own title goes */
   html.mob.mb-tab #pinned-col [id$="-container"] > .pinned-card:first-child > .pf-title:first-child, html.mob.mb-tab #pinned-col .snap-top > .pf-title,
   html.mob.mb-tab #pinned-col .rt-title-row .pf-title, html.mob.mb-tab #pinned-col .fg-header-left h3 { display: none !important; }
-  html.mob .pf-co-box .pf-sh-head > b { display: none !important; } /* the export preview: Back alone, no second title */
+  html.mob #as-sh .pf-co-box .pf-sh-head > b { display: none !important; } html.mob .pf-sh { align-items: flex-start; padding-top: max(24px, env(safe-area-inset-top)); overflow-y: auto; } /* the export preview: Back alone, no second title */
   /* Time Travel: the tone of the past day on the coin view and in every tab too, and on the boards */
   body.tt-sepia #pinned-col > :not(#mb-top), body.tt-sepia .mb-face { filter: sepia(.55) saturate(.85) contrast(.98); }
   body.tt-gold #pinned-col > :not(#mb-top), body.tt-gold .mb-face { filter: sepia(.35) saturate(1.7) hue-rotate(-6deg) brightness(1.04); }
@@ -145,3 +145,13 @@
   .mb-bsh.on { transform: none; } .mb-bsh-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--grid); margin: 4px auto 8px; }
   .mb-bsh #tt-container { margin: 0; } .mb-bsh .tt-card { padding: 10px 12px; margin: 0; border: 0; background: transparent; } .mb-bsh .tt-card > .pf-title { font-size: 14px; margin-bottom: 6px; }
   .mb-bsh .tt-note { display: none; } .mb-bsh .tt-quick { gap: 4px; margin-bottom: 8px; } .mb-bsh .tt-quick .gear { font-size: 10.5px; padding: 0 2px; } .mb-bsh .tt-cal-g span, .mb-bsh .tt-cal-g button { height: 28px; }
+  /* Data Export on the phone: no format choice (the Mobile Format is set), the coin export with two pickers instead of the row of ranges */
+  html.mob [data-fmt] { display: none !important; }
+  html.mob #as-sh .as-seg { display: none !important; } html.mob #as-sh .as-foot { display: block; }
+  .mb-asp { display: flex; justify-content: space-between; align-items: center; width: 100%; } .mb-asp .fg-yr-wrap { margin: 0 !important; } .mb-asp .fg-yr-btn { padding: 6px 14px; font-size: 12px; }
+  .mb-asp .fg-tf-menu { top: auto !important; bottom: calc(100% + 6px) !important; grid-template-columns: max-content !important; min-width: 120px; } .mb-asp .mb-asl .fg-tf-menu { left: 0 !important; right: auto !important; } .mb-asp .mb-asr .fg-tf-menu { right: 0 !important; left: auto !important; }
+  html.mob #as-img { display: flex; align-items: flex-start; justify-content: center; }
+  /* Sentiment Squares: a tall Mobile Format */
+  html.mob .snx.sqx { width: 540px; padding: 26px 20px 18px; gap: 14px; } html.mob .snx.sqx .snx-h { display: flex; flex-direction: column; gap: 10px; } html.mob .snx.sqx .snx-t b { font-size: 25px; } html.mob .snx.sqx .snx-t span { font-size: 13px; }
+  html.mob .snx.sqx #sqx-map { height: 780px; } html.mob .snx.sqx .sqx-cnt { text-align: center; font-size: 16px; } html.mob .snx.sqx .snx-f { flex-direction: column; gap: 8px; text-align: center; font-size: 11px; }
+  .mb-asp .fg-yr-wrap { flex: 0 0 auto !important; width: auto !important; } .mb-asp .fg-yr-pick { width: auto !important; } .mb-asp .fg-yr-btn { width: auto !important; min-width: 0; background: var(--fg); }
