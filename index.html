@@ -514,6 +514,7 @@
   @keyframes btcGold { 0%, 100% { box-shadow: 0 0 6px 1px rgba(245,200,66,.35); filter: brightness(1); } 50% { box-shadow: 0 0 26px 6px rgba(245,200,66,.75); filter: brightness(1.22); } } /* the Genesis Block, an easter egg at the end of the chain */
   .btc-blk.past[data-btch] { cursor: pointer; } .btc-msg { margin: 4px 0 10px; padding: 10px 12px; border-left: 3px solid #f7931a; background: var(--bg); border-radius: 6px; display: grid; gap: 4px; } .btc-msg span { font-size: 11px; color: var(--muted); } .btc-msg q { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--fg); word-break: break-word; quotes: none; } .btc-msg small { font-size: 11px; color: var(--muted); }
   .btc-fnote { margin-left: auto; font-size: 12px; color: var(--muted); } .btc-lat { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 6px; } .btc-x { margin-left: 10px; font: inherit; font-size: 12px; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .btc-find.on [data-btcfind] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
   .btc-blk.hit { outline: 2px solid #f7931a; outline-offset: 6px; } .btc-back { flex: 0 0 auto; align-self: center; font: inherit; font-size: 12px; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
   .btc-blk.new { animation: btcIn .9s cubic-bezier(.2,.8,.2,1); }
   .btc-blk.fut.next { animation: btcBreath 3.2s ease-in-out infinite; }
@@ -6416,8 +6417,9 @@
   function btcAnchor() { var ch = btcBox.querySelector(".btc-chain"); if (!ch) return null; var mid = ch.scrollLeft + ch.clientWidth / 2, best = null;
     [].forEach.call(ch.querySelectorAll("[data-btch]"), function (el) { var d = Math.abs(el.offsetLeft - ch.offsetLeft + el.offsetWidth / 2 - mid); if (!best || d < best.d) best = { d: d, h: +el.dataset.btch, x: el.offsetLeft - ch.scrollLeft }; }); return best; }
   var btcQ = "", btcF = null, btcFocus = null, btcCenter = false; /* a block searched for: the chain shows it in the middle */ /* the block searched for */
-  function btcFound() { /* always there: the chosen block, else the newest; only its contents change, so nothing jumps */
-    var f = btcF || {}, b = f.b || btcShown || (btcD.blocks || [])[0]; if (!b) return ""; if (f.b) btcShown = f.b; var latest = !btcSel && !f.b;
+  var btcCard = false; /* the block data below the search: opened and closed with its button */
+  function btcFound() { if (!btcCard) return ""; /* always there: the chosen block, else the newest; only its contents change, so nothing jumps */
+    var f = btcF || {}, b = f.b || btcShown || (btcD.blocks || [])[0]; if (!b) return ""; if (f.b) btcShown = f.b; var latest = !f.b;
     var note = f.load ? '<span class="btc-fnote">Looking up block ' + esc(Number(f.h).toLocaleString("en-US")) + '…</span>' : f.err ? '<span class="btc-fnote">' + esc(f.err) + '</span>' : '';
     var x = b.extras || {}, d = new Date(b.timestamp * 1000), row = function (k, v) { return v == null || v === "" ? "" : '<span>' + k + '</span><b>' + v + '</b>'; };
     return '<div class="btc-card btc-fcard"><div class="btc-row"><b>Block ' + b.height.toLocaleString("en-US") + (latest ? ' <small class="btc-lat">Latest block</small>' : '') + '</b>' + note + (latest ? '' : '<button type="button" class="btc-x" data-btcfx="1">Back to latest</button>') + '</div><div class="btc-fg">' +
@@ -6432,6 +6434,12 @@
     return runs.map(function (x) { return x.trim(); }).filter(function (x) { return /[A-Za-z]{3}/.test(x); }).join(" · "); }
   var btcShown = null;
   function btcData(h) { var all = (btcFocus && btcFocus.list || []).concat(btcD.blocks || [], btcD.older || []); for (var i = 0; i < all.length; i++) if (all[i].height === h) return all[i]; return null; }
+  function btcGo() { /* to the block typed in, or with nothing typed to the newest one */
+    if (String(btcQ).trim()) { btcFind(); return; } var top = (btcD.blocks || [])[0]; btcF = null; btcShown = null; btcFocus = null; if (top) { btcAnc = btcAnchor(); btcSel = top.height; btcCenter = true; } btcRender(); }
+  function btcShowData() { /* the button: shows the data and goes there; pressed again on the same block it closes the data */
+    var h = String(btcQ).trim() ? parseInt(String(btcQ).replace(/[^0-9]/g, ""), 10) : null, cur = btcF && btcF.b ? btcF.b.height : null;
+    if (btcCard && (h === null ? !btcSel || btcSel === ((btcD.blocks || [])[0] || {}).height : h === cur)) { btcCard = false; btcRender(); return; }
+    btcCard = true; btcGo(); }
   function btcFind(stay) { /* stay: a click on a block shows its details, the chain stays where it is */ var h = parseInt(String(btcQ).replace(/[^0-9]/g, ""), 10); if (!(h >= 0)) { btcF = { err: "Type a block height, a number like 1 or 840000.", b: btcShown }; btcRender(); return; }
     var M = "https://mempool.space/api/", known = btcData(h), here = !!btcBox.querySelector('.btc-chain [data-btch="' + h + '"]');
     if (known && known.id && (stay || here)) { btcF = { b: known }; btcSel = h; if (!stay) { btcAnc = btcAnchor(); btcCenter = true; } btcRender(); return; } /* on screen: no lookup, the card just changes; a click never scrolls */
@@ -6471,7 +6479,7 @@
     btcBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target" data-dev-name="Bitcoin" data-dev-color="#f7931a"><div class="pf-title">CoinAtlas Bitcoin Network</div>' +
       (btcD.err && !B.length ? '<div class="pf-explain">mempool.space could not be reached. The blocks and fees come back on their own.</div>' : '') +
       '<div class="btc-chain">' + (FB ? '<button type="button" class="btc-back" data-btcnow="1">‹ Back to now</button><div class="btc-gap" aria-hidden="true"><i>←</i>…</div>' : fut + '<div class="btc-div"><span>now</span></div>') + past + (/data-btch="0"/.test(past) ? '' : '<div class="btc-gap" aria-hidden="true">…<i>→</i></div><div class="btc-blk past gen" title="The Genesis Block, mined by Satoshi Nakamoto · click for more" style="cursor:pointer"><span class="h">0</span><small>Genesis</small><b>1</b><small>transaction</small><small>3 Jan 2009</small><small>Satoshi</small></div>') + '</div>' +
-      '<div class="btc-find"><input type="text" inputmode="numeric" id="btc-q" placeholder="Find a block by its height, e.g. 1" value="' + esc(btcQ) + '" autocomplete="off"><button class="gear" type="button" data-btcfind="1">Show Block</button></div>' + btcFound() +
+      '<div class="btc-find' + (btcCard ? ' on' : '') + '"><input type="text" inputmode="numeric" id="btc-q" placeholder="Find a block by its height, e.g. 1" value="' + esc(btcQ) + '" autocomplete="off"><button class="gear" type="button" data-btcfind="1">Show Block Data</button></div>' + btcFound() +
       '<div class="btc-sec">' + tiles + '</div>' +
       '<div class="btc-sec"><h4>Bitcoin Improvement Proposal</h4>' + bips + '</div>' +
       '<div class="btc-sec"><h4>Latest Bitcoin Core Release</h4><div class="btc-card">' + rel + '</div></div>' +
@@ -6495,8 +6503,8 @@
   }, { passive: false });
   btcBox.addEventListener("scroll", function (e) { var ch = e.target; if (ch.classList && ch.classList.contains("btc-chain") && !ch._an_on) btcScroll = ch.scrollLeft; /* a refresh keeps where you are */ if (!btcFocus && ch.classList && ch.classList.contains("btc-chain") && ch.scrollLeft + ch.clientWidth > ch.scrollWidth - 60) btcMore(); }, true);
   btcBox.addEventListener("input", function (e) { if (e.target.id === "btc-q") btcQ = e.target.value; });
-  btcBox.addEventListener("keydown", function (e) { if (e.target.id === "btc-q" && e.key === "Enter") { e.preventDefault(); btcFind(); } });
-  btcBox.addEventListener("click", function (e) { if (e.target.closest("[data-btcfind]")) { btcFind(); return; } if (e.target.closest(".btc-blk.gen")) { btcQ = "0"; btcFind(); return; } var bk = e.target.closest("[data-btch]"); if (bk) { btcQ = bk.dataset.btch; btcFind(true); return; } if (e.target.closest("[data-btcfx]")) { btcF = null; btcSel = null; btcShown = null; btcRender(); return; } if (e.target.closest("[data-btcnow]")) { btcF = null; btcFocus = null; btcSel = null; btcShown = null; btcScroll = null; btcRender(); return; } var m = e.target.closest("[data-btcmore]"); if (m) { btcOpen[m.dataset.btcmore] = !btcOpen[m.dataset.btcmore]; btcRender(); } });
+  btcBox.addEventListener("keydown", function (e) { if (e.target.id === "btc-q" && e.key === "Enter") { e.preventDefault(); btcCard = true; btcGo(); } });
+  btcBox.addEventListener("click", function (e) { if (e.target.closest("[data-btcfind]")) { btcShowData(); return; } if (e.target.closest(".btc-blk.gen")) { btcQ = "0"; btcFind(); return; } var bk = e.target.closest("[data-btch]"); if (bk) { btcCard = true; btcQ = bk.dataset.btch; btcFind(true); return; } if (e.target.closest("[data-btcfx]")) { btcF = null; btcSel = null; btcShown = null; btcRender(); return; } if (e.target.closest("[data-btcnow]")) { btcF = null; btcFocus = null; btcSel = null; btcShown = null; btcScroll = null; btcRender(); return; } var m = e.target.closest("[data-btcmore]"); if (m) { btcOpen[m.dataset.btcmore] = !btcOpen[m.dataset.btcmore]; btcRender(); } });
   btcBtn.addEventListener("click", function () {
     btcVisible = !btcVisible; btcBtn.classList.toggle("active", btcVisible); clearInterval(btcTimer);
     if (btcVisible) { btcLoad(true); btcTimer = setInterval(function () { btcLoad(false); }, 60000); }
