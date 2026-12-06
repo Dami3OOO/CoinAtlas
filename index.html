@@ -6424,7 +6424,8 @@
     var x = b.extras || {}, d = new Date(b.timestamp * 1000), row = function (k, v) { return v == null || v === "" ? "" : '<span>' + k + '</span><b>' + v + '</b>'; };
     return '<div class="btc-card btc-fcard"><div class="btc-row"><b>Block ' + b.height.toLocaleString("en-US") + (latest ? ' <small class="btc-lat">Latest block</small>' : '') + '</b>' + note + (latest ? '' : '<button type="button" class="btc-x" data-btcfx="1">Back to latest</button>') + '</div><div class="btc-fg">' +
       row("Mined", d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })) + row("Transactions", b.tx_count.toLocaleString("en-US")) + row("Size", b.size >= 1e6 ? (b.size / 1e6).toFixed(2) + " MB" : b.size >= 1e3 ? (b.size / 1e3).toFixed(1) + " kB" : b.size + " bytes") +
-      row("Median fee", x.medianFee != null ? Math.round(x.medianFee) + " sat/vB" : "") + row("Reward", x.reward != null ? (x.reward / 1e8).toLocaleString("en-US", { maximumFractionDigits: 8 }) + " BTC" : "") + row("Mined by", b.height === 0 ? "Satoshi Nakamoto" : x.pool && x.pool.name && x.pool.name !== "Unknown" ? esc(x.pool.name) : b.height < 210000 ? "Unknown, a solo miner of the early days" : "Unknown") +
+      row("Median fee", x.medianFee != null ? Math.round(x.medianFee) + " sat/vB" : "") + row("Fee range", x.feeRange && x.feeRange.length ? btcFr(x.feeRange[0]) + " – " + btcFr(x.feeRange[x.feeRange.length - 1]) + " sat/vB" : "") +
+      row("Weight", b.weight ? (b.weight / 1e6).toFixed(2) + " MWU" : "") + row("Health", x.matchRate != null ? Math.round(x.matchRate) + "%" : "") + row("Features", btcFeats(b)) + row("Reward", x.reward != null ? (x.reward / 1e8).toLocaleString("en-US", { maximumFractionDigits: 8 }) + " BTC" : "") + row("Mined by", b.height === 0 ? "Satoshi Nakamoto" : x.pool && x.pool.name && x.pool.name !== "Unknown" ? esc(x.pool.name) : b.height < 210000 ? "Unknown, a solo miner of the early days" : "Unknown") +
       row("Hash", '<code>' + esc(b.id) + '</code>') + '</div>' + (btcMsg(x.coinbaseRaw) ? '<div class="btc-msg"><span>Message in the block</span><q>' + esc(btcMsg(x.coinbaseRaw)) + '</q><small>Written by the miner into the first transaction of the block.</small></div>' : '') + '<a href="https://mempool.space/block/' + esc(b.id) + '" target="_blank" rel="noopener">Open on mempool.space</a></div>'; }
   function btcMsg(hex) { /* the readable text a miner left in the coinbase: runs of printable letters, the rest is numbers for the machine */
     if (!hex) return ""; var by = [], i; for (i = 0; i + 1 < hex.length; i += 2) by.push(parseInt(hex.substr(i, 2), 16));
@@ -6434,6 +6435,14 @@
     return runs.map(function (x) { return x.trim(); }).filter(function (x) { return /[A-Za-z]{3}/.test(x); }).join(" · "); }
   var btcShown = null;
   function btcData(h) { var all = (btcFocus && btcFocus.list || []).concat(btcD.blocks || [], btcD.older || []); for (var i = 0; i < all.length; i++) if (all[i].height === h) return all[i]; return null; }
+  var btcFr = function (v) { v = +v; return v < 10 ? (Math.round(v * 100) / 100).toString() : Math.round(v).toString(); };
+  var btcCb = {}; /* the coinbase of a block, read once: its lock time tells if it follows BIP-54 */
+  function btcFeats(b) { var x = b.extras || {}, f = [];
+    if (x.segwitTotalTxs != null && b.tx_count) f.push("SegWit " + Math.round(x.segwitTotalTxs / b.tx_count * 100) + "% of transactions");
+    var c = btcCb[b.id]; if (c === undefined && b.id) { btcCb[b.id] = null; var M = "https://mempool.space/api/";
+      fetch(M + "block/" + b.id + "/txid/0").then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return btcJ(M + "tx/" + t.trim()); })
+        .then(function (tx) { var sq = tx.vin && tx.vin[0] ? tx.vin[0].sequence : null; btcCb[b.id] = { bip54: tx.locktime === b.height - 1 && sq !== 4294967295 }; if (btcVisible && btcCard) btcRender(); }, function () { btcCb[b.id] = { fail: 1 }; }); }
+    if (c && c.bip54) f.push("BIP-54 coinbase"); return f.join(" · "); }
   function btcGo() { /* to the block typed in, or with nothing typed to the newest one */
     if (String(btcQ).trim()) { btcFind(); return; } var top = (btcD.blocks || [])[0]; btcF = null; btcShown = null; btcFocus = null; if (top) { btcAnc = btcAnchor(); btcSel = top.height; btcCenter = true; } btcRender(); }
   function btcShowData() { /* the button: shows the data and goes there; pressed again on the same block it closes the data */
