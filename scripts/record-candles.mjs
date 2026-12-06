@@ -1,6 +1,7 @@
 // Records the daily candles of every crypto chart the Charts screen shows, into data/candles/<venue>/<SYMBOL>.json: [date, open, high, low, close, volume].
 // For each coin of the newest snapshot (without stablecoins, the top 250 so a coin entering the top 200 already has its history):
-//   spot     the same source the Charts screen uses: Bitstamp USD, else Coinbase USD, else Binance USDT, else Bitget USDT
+//   spot     the same source the Charts screen uses: Bitstamp USD, else Coinbase USD, else Binance USDT, else Bitget USDT,
+//            else KuCoin USDT (KCS and others: KuCoin sends no CORS headers, so the browser only gets these from here)
 //   binance  Binance USDT perpetual (its servers refuse some regions; then this part is skipped and logged)
 //   bitget   Bitget USDT perpetual
 // The first run loads the whole history; every run after that only the last days, merged into the file. Weekly and monthly candles are built from these.
@@ -29,12 +30,13 @@ const coins = []; for (const c of snap.coins) { const s = String(c[0]).toUpperCa
 console.log(coins.length + " coins from snapshot " + snap.date);
 
 /* ---------- what each venue lists ---------- */
-const listed = { bs: new Set(), cb: new Set(), bn: new Set(), bgs: new Set(), bnf: new Set(), bgf: new Set() };
+const listed = { bs: new Set(), cb: new Set(), bn: new Set(), bgs: new Set(), ku: new Set(), bnf: new Set(), bgf: new Set() };
 const lists = [
   ["bs", "https://www.bitstamp.net/api/v2/trading-pairs-info/", j => j.filter(x => x.trading !== "Disabled").map(x => x.url_symbol)],
   ["cb", "https://api.exchange.coinbase.com/products", j => j.filter(x => x.status === "online" && x.quote_currency === "USD").map(x => x.id)],
   ["bn", "https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT", j => j.symbols.filter(x => x.status === "TRADING").map(x => x.symbol)],
   ["bgs", "https://api.bitget.com/api/v2/spot/public/symbols", j => j.data.filter(x => x.status === "online").map(x => x.symbol)],
+  ["ku", "https://api.kucoin.com/api/v2/symbols", j => j.data.filter(x => x.enableTrading).map(x => x.symbol)],
   ["bnf", "https://fapi.binance.com/fapi/v1/exchangeInfo", j => j.symbols.filter(x => x.status === "TRADING" && x.contractType === "PERPETUAL").map(x => x.symbol)],
   ["bgf", "https://api.bitget.com/api/v2/mix/market/contracts?productType=USDT-FUTURES", j => j.data.map(x => x.symbol)]];
 for (const [k, url, f] of lists) { try { f(await get(url)).forEach(s => listed[k].add(s)); console.log("list " + k + ": " + listed[k].size); } catch (e) { console.log("list " + k + ": not reachable (" + e.message + "), skipped"); } }
@@ -77,6 +79,16 @@ async function bitget(url, from) { /* newest first, 200 per answer, walking back
   return out;
 }
 
+async function kucoin(sym, from) { /* newest first, 1500 per answer, walking back with endAt */
+  const out = []; let end = Math.floor(Date.now() / 1000) + 86400;
+  for (let n = 0; n < 20; n++) {
+    const j = await get(`https://api.kucoin.com/api/v1/market/candles?type=1day&symbol=${sym}&startAt=${Math.max(Math.floor(from / 1000), end - 1500 * 86400)}&endAt=${end}`), d = (j && j.data) || [];
+    d.forEach(x => out.push([iso(+x[0] * 1000), rd(x[1]), rd(x[3]), rd(x[4]), rd(x[2]), rd(x[5])])); /* [time, open, close, high, low, volume] */
+    if (d.length < 1500) break; const first = Math.min(...d.map(x => +x[0])); if (first * 1000 <= from) break; end = first - 1; await sleep(250);
+  }
+  return out;
+}
+
 /* ---------- one file ---------- */
 let saved = 0, failed = 0;
 async function record(venue, sym, source, load) {
@@ -100,6 +112,7 @@ for (const s of coins) {
   else if (listed.cb.has(s + "-USD")) await record("spot", s + "USD", "Coinbase " + s + "-USD", f => coinbase(s + "-USD", f));
   else if (listed.bn.has(s + "USDT")) await record("spot", s + "USDT", "Binance " + s + "/USDT", f => binanceLike("https://data-api.binance.vision/api/v3/klines", s + "USDT", f, 1000));
   else if (listed.bgs.has(s + "USDT")) await record("spot", s + "USDT", "Bitget " + s + "/USDT", f => bitget(`https://api.bitget.com/api/v2/spot/market/history-candles?symbol=${s}USDT&granularity=1day`, f));
+  else if (listed.ku.has(s + "-USDT")) await record("spot", s + "USDT", "KuCoin " + s + "/USDT", f => kucoin(s + "-USDT", f));
   const bf = fsym(listed.bnf, s); if (bf) await record("binance", bf, "Binance Futures " + bf, f => binanceLike("https://fapi.binance.com/fapi/v1/klines", bf, f, 1500));
   const gf = fsym(listed.bgf, s); if (gf) await record("bitget", gf, "Bitget Futures " + gf, f => bitget(`https://api.bitget.com/api/v2/mix/market/history-candles?symbol=${gf}&productType=USDT-FUTURES&granularity=1D`, f));
 }

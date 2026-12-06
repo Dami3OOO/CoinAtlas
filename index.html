@@ -4226,7 +4226,7 @@
         if (n >= 25 || list[0].timestamp <= anchor) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
-      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
+      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
       if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
@@ -4634,12 +4634,21 @@
       Bitget: function () { return chBitget("https://api.bitget.com/api/v2/spot/market/" + (end ? "history-candles" : "candles") + "?symbol=" + u + "&granularity=GRAN&limit=" + (end ? 200 : 1000) + e, CH_SPOT[tf]); },
       KuCoin: function () { return chKu(b, tf, end); }
     };
+    S.CoinAtlas = function () { /* last resort: the daily candles the data job records every night (data/candles/spot); it reaches KuCoin, the browser does not */
+      if (end) return Promise.resolve([]);
+      var tryF = function (L) { return L.length ? repoJson("data/candles/spot/" + L[0] + ".json").then(function (j) { if (!j || !j.days || !j.days.length) throw 0; a.rec = String(j.source || "").replace(/, daily$/, ""); return j.days; }).catch(function () { return tryF(L.slice(1)); }) : Promise.reject(new Error("none")); };
+      return (a.recDays && Date.now() - a.recDays.at < 36e5 ? Promise.resolve(a.recDays) : tryF([b + "USD", u])).then(function (d) { d.at = d.at || Date.now(); a.recDays = d;
+        if (!/^1[DWM]$/.test(tf)) throw new Error(b + " has daily candles only (1D, 1W, 1M): " + a.rec + " is recorded once a day by CoinAtlas, as the exchange does not answer browsers directly");
+        var l = d.map(function (r) { return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] || 0 }; });
+        return tf === "1D" ? l : chMerge(l, tf, false);
+      });
+    };
     if (end && a.used) return S[a.used]().catch(function () { return []; });
-    var order = (a.via === "Coinbase" ? ["Coinbase", "Bitstamp"] : ["Bitstamp", "Coinbase"]).concat(CH_USDT_SRC);
-    if (a.used) order = [a.used].concat(order.filter(function (k) { return k !== a.used; }));
+    var order = (a.via === "Coinbase" ? ["Coinbase", "Bitstamp"] : ["Bitstamp", "Coinbase"]).concat(CH_USDT_SRC, ["CoinAtlas"]), last = null;
+    if (a.used && a.used !== "CoinAtlas") order = [a.used].concat(order.filter(function (k) { return k !== a.used; }));
     var tryAt = function (i) {
-      if (i >= order.length) return Promise.reject(new Error("no exchange answered with " + b + " in US$ or USDT (Bitstamp, Coinbase, Binance, Bitget, KuCoin)"));
-      return S[order[i]]().then(function (l) { if (!l.length && !end) throw new Error("empty"); a.used = order[i]; return l; }).catch(function () { return tryAt(i + 1); });
+      if (i >= order.length) return Promise.reject(last && / daily candles only/.test(last.message) ? last : new Error("no exchange answered with " + b + " in US$ or USDT (Bitstamp, Coinbase, Binance, Bitget, KuCoin), and CoinAtlas has no recorded candles of it yet"));
+      return S[order[i]]().then(function (l) { if (!l.length && !end) throw new Error("empty"); a.used = order[i]; return l; }).catch(function (e) { last = e; return tryAt(i + 1); });
     };
     return tryAt(0);
   }
