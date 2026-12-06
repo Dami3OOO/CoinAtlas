@@ -103,9 +103,6 @@
   .mb-chcard { margin: 0 !important; padding: 12px 14px 14px !important; background: #1b1813 !important; border-color: #3b3326 !important; } .mb-chcard svg { display: block; width: 100%; height: 170px; }
   .mb-chttl { font: 600 17px "Iowan Old Style", Palatino, Georgia, serif; color: #c9a45c; text-align: center; letter-spacing: .04em; margin-bottom: 8px; }
   /* Charts on the phone: one row of timeframes, the watchlist slides over the chart instead of beside it */
-  html.mob #chart-screen .cs-bar { padding: calc(var(--sat) + 6px) 12px 8px !important; gap: 8px; }
-  html.mob #chart-screen .cs-bl { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; } html.mob #chart-screen .cs-tfs { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  html.mob #chart-screen .cs-br { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; } html.mob #cs-land { display: none !important; }
   html.mob #chart-screen.side .cs-chart { right: 0 !important; } html.mob #chart-screen .cs-side { width: 80% !important; z-index: 6; box-shadow: -14px 0 34px rgba(0,0,0,.55); padding-bottom: calc(var(--sab) + 10px); }
   #mb-hold { font-size: 12px; font-weight: 600; color: var(--fg); margin: -6px 0 10px; } #mb-hold:empty { display: none; }
   html.mob #portfolio-container .pf-row:not(.ed) { cursor: pointer; }
@@ -155,3 +152,28 @@
   html.mob .snx.sqx { width: 540px; padding: 26px 20px 18px; gap: 14px; } html.mob .snx.sqx .snx-h { display: flex; flex-direction: column; gap: 10px; } html.mob .snx.sqx .snx-t b { font-size: 25px; } html.mob .snx.sqx .snx-t span { font-size: 13px; }
   html.mob .snx.sqx #sqx-map { height: 780px; } html.mob .snx.sqx .sqx-cnt { text-align: center; font-size: 16px; } html.mob .snx.sqx .snx-f { flex-direction: column; gap: 8px; text-align: center; font-size: 11px; }
   .mb-asp .fg-yr-wrap { flex: 0 0 auto !important; width: auto !important; } .mb-asp .fg-yr-pick { width: auto !important; } .mb-asp .fg-yr-btn { width: auto !important; min-width: 0; background: var(--fg); }
+  /* ==== Charts on the phone ==== */
+  /* one slim top bar: in the chart the search (a third of the width) and the Watchlist on the left, Settings and X on the right; in the picker the title instead of the search */
+  html.mob #chart-screen .cs-bar { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; padding: calc(var(--sat) + 8px) 10px 8px !important; }
+  html.mob #chart-screen .cs-bl, html.mob #chart-screen .cs-bm, html.mob #chart-screen .cs-br { display: contents !important; }
+  html.mob #chart-screen #cs-info, html.mob #chart-screen #cs-mode, html.mob #chart-screen .cs-bar .kbd-hint { display: none !important; }
+  html.mob #chart-screen .cs-title { order: 0; } html.mob.mb-csc #chart-screen .cs-title { display: none; } html.mob:not(.mb-csc) #chart-screen #cs-asset { display: none !important; }
+  html.mob #chart-screen #cs-asset { order: 1; flex: none; width: 33vw; min-width: 0; height: 32px; padding: 0 10px; max-width: none; } html.mob #chart-screen #cs-asset .cs-al { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.mob #chart-screen #cs-wl { order: 2; height: 32px; } html.mob #chart-screen #cs-gear { order: 3; margin-left: auto; } html.mob #chart-screen #cs-close { order: 4; }
+  /* the picker's search stays at the top while the list scrolls, as in the list of assets */
+  html.mob #cs-pick .csn-bar { position: sticky; top: 0; z-index: 6; padding-top: 8px; padding-bottom: 8px; }
+  /* the chart: the whole width; the timeframes at the bottom edge, the pen beside them opens the drawing tools */
+  html.mob #chart-screen .cs-chart { left: 0 !important; } html.mob #chart-screen > .cs-body > .cs-tools { display: none !important; }
+  #mb-csb { display: none; flex: none; align-items: center; gap: 8px; padding: 6px 10px calc(var(--sab) + 6px); border-top: 1px solid var(--line); background: inherit; }
+  html.mob.mb-csc #mb-csb { display: flex; } #mb-csb .cs-tfs { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; } #mb-csb .cs-tfs::-webkit-scrollbar { display: none; }
+  #mb-csb .cs-tfs button { flex: none; }
+  #mb-cs-pen { flex: none; width: 38px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; padding: 0; } #mb-cs-pen svg { width: 18px; height: 18px; } #mb-cs-pen.on { background: var(--fg); color: #111; border-color: var(--fg); }
+  #mb-cs-bg { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .3s; } #mb-cs-bg.on { opacity: 1; pointer-events: auto; }
+  #mb-cs-sh { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 50%; overflow-y: auto; padding: 6px 12px calc(var(--sab) + 14px); box-sizing: border-box; border-radius: 18px 18px 0 0; border-top: 1px solid var(--line); background: inherit;
+    transform: translateY(105%); transition: transform .42s cubic-bezier(.22,1,.36,1); } #mb-cs-sh.on { transform: none; }
+  #mb-cs-sh .mb-bsh-grab { margin: 4px auto 10px; } #mb-cs-sh .mb-csh-t { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: 0 2px 8px; }
+  #mb-cs-sh .cs-tools { position: static !important; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: auto !important; padding: 0 !important; border: 0 !important; overflow: visible !important; filter: none !important; opacity: 1 !important; pointer-events: auto !important; }
+  #mb-cs-sh .cs-tools > :not(button) { display: none; } #mb-cs-sh .cs-tools button { width: auto !important; height: 70px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line) !important; border-radius: 12px !important; position: relative; }
+  #mb-cs-sh .cs-tools button svg { width: 22px; height: 22px; } #mb-cs-sh .cs-tools button .mb-tl { font-size: 10.5px; font-weight: 600; line-height: 1.15; text-align: center; padding: 0 4px; }
+  #mb-cs-sh .cs-tools button sub, #mb-cs-sh .cs-tools button small, #mb-cs-sh .cs-tools button i { display: none; }
+  html.mob #cs-land { display: none !important; } html.mob #chart-screen .cs-body { overflow: hidden; }

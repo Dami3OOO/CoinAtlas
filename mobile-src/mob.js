@@ -132,6 +132,38 @@
     var NON_USD = /^(EURC|EUROC|EURS|EURT|EURE|EUROE|AEUR|EURI|EURCV|XSGD|GYEN|JPYC|TRYB|BRZ|BRLA|CADC|XCHF|ZCHF|IDRT|BIDR|MXNT|GBPT|XIDR|ZARP|NZDS|AUDD|XAUT|PAXG)$/;
     function usdStable(c) { var S = String(c && c.symbol || "").toUpperCase(); return STABLECOINS.indexOf(S) > -1 && !NON_USD.test(S) && !/(EUR|CHF|GBP|JPY|SGD|TRY|BRL|CAD|MXN|IDR|AUD|XAU)/.test(S); }
 
+    /* ==== Charts on the phone ==== */
+    (function () { var cs = document.getElementById("chart-screen"), pick = document.getElementById("cs-pick"); if (!cs || !pick) return;
+      var TL = { cursor: "Cursor", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", mag: "Magnet", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
+      /* the timeframes at the bottom with the pen; the pen opens the drawing tools as tiles in a sheet from the bottom */
+      cs.insertAdjacentHTML("beforeend", '<div id="mb-csb"><button type="button" id="mb-cs-pen" aria-label="Drawing tools">' + SV('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>', 1.8) + '</button></div>');
+      var bar = $("#mb-csb"), tfs = document.getElementById("cs-tfs"); if (tfs) bar.insertBefore(tfs, bar.firstChild);
+      var body = $(".cs-body", cs); body.insertAdjacentHTML("beforeend", '<div id="mb-cs-bg"></div><div id="mb-cs-sh"><div class="mb-bsh-grab"></div><div class="mb-csh-t">Drawing Tools</div></div>');
+      var sh = $("#mb-cs-sh"), sbg = $("#mb-cs-bg"), tools = document.getElementById("cs-tools");
+      function label() { if (!tools) return; $$("button[data-dt]", tools).forEach(function (b) { if (!$(".mb-tl", b)) b.insertAdjacentHTML("beforeend", '<span class="mb-tl">' + esc(TL[b.dataset.dt] || b.dataset.dt) + '</span>'); });
+        var on = $("button.on[data-dt^='ca']", tools); $("#mb-cs-pen").classList.toggle("on", !!on); }
+      if (tools) { sh.appendChild(tools); label(); new MutationObserver(label).observe(tools, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); }
+      function penSheet(on) { sh.classList.toggle("on", on); sbg.classList.toggle("on", on); if (on) sh.style.background = getComputedStyle(cs).backgroundColor; }
+      $("#mb-cs-pen").onclick = function () { penSheet(!sh.classList.contains("on")); }; sbg.onclick = function () { penSheet(false); };
+      sh.addEventListener("click", function (e) { var b = e.target.closest("button[data-dt]"); if (b && !/^(mag|lock|hide)$/.test(b.dataset.dt)) setTimeout(function () { penSheet(false); }, 160); });
+      /* chart or picker: the bar shows what fits */
+      function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on) penSheet(false);
+        var sb = $(".csn-bar", pick); if (sb && !sb._mb) { sb._mb = 1; sb.style.background = getComputedStyle(cs).backgroundColor; } }
+      new MutationObserver(mode).observe(cs, { attributes: true, attributeFilter: ["hidden", "class"] }); new MutationObserver(mode).observe(pick, { attributes: true, attributeFilter: ["hidden", "style", "class"], childList: true }); mode();
+      /* the legend at the top left: Open, High, Low, Close; the time stands in the crosshair already */
+      var st0 = chStyles; chStyles = function () { var st = st0.apply(this, arguments), tp = st && st.candle && st.candle.tooltip, cu = tp && tp.custom, cut = function (l) { return (l || []).filter(function (x) { return x.title !== "time" && x.title !== "volume"; }); };
+        if (tp && cu) tp.custom = typeof cu === "function" ? function () { return cut(cu.apply(this, arguments)); } : cut(cu); return st; };
+      try { if (chChart && chAsset) chApply(); } catch (er) {}
+      /* the finger (or a mouse in the phone): moved at once = the chart moves; held still = the crosshair, with the time below and the price on the right, until you let go */
+      var hold = null, area = document.getElementById("cs-chart");
+      function cross(x, y) { try { var r = area.getBoundingClientRect(); chChart.executeAction("onCrosshairChange", x == null ? { x: -1e5, y: -1e5 } : { x: x - r.left, y: y - r.top }); } catch (er) {} }
+      area.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button !== 0 || !e.isTrusted || (tools && $("button.on[data-dt^='ca']", tools))) return; /* drawing: the press belongs to the drawing */
+        var h = hold = { x: e.clientX, y: e.clientY, on: false }; h.tm = setTimeout(function () { if (hold !== h || h.moved) return; h.on = true; cross(h.x, h.y); if (navigator.vibrate) navigator.vibrate(10); }, 420); }, true);
+      window.addEventListener("mousemove", function (e) { var h = hold; if (!h || !e.isTrusted) return; if (!h.on) { if (Math.hypot(e.clientX - h.x, e.clientY - h.y) > 5) { clearTimeout(h.tm); h.moved = 1; } return; }
+        e.stopImmediatePropagation(); e.preventDefault(); cross(e.clientX, e.clientY); }, true); /* held: the crosshair follows, the chart stays */
+      window.addEventListener("mouseup", function (e) { var h = hold; if (!h || !e.isTrusted) return; hold = null; clearTimeout(h.tm); setTimeout(function () { cross(null); }, 0); }, true); /* let go: no crosshair left behind */
+    })();
+
     /* ==== Data Export on the phone ==== */
     /* the format: always the Mobile Format; only the windows you scroll through on a phone (Fear & Greed, BTC|ETH Ratio, Bitcoin Network, the list) come as the wide image */
     var dxB = document.getElementById("dx-container");
