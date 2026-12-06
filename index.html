@@ -3980,7 +3980,7 @@
       onDrawEnd: function (e) { chPending = null; rec.p = chPts(e.overlay); chDrawRec[e.overlay.id] = rec; chSetTool("cursor");
         chChart.overrideOverlay({ id: e.overlay.id, styles: isNew ? chHandle(rec.o.color) : chOvStyle(rec) });
         if (n === "caRect") chChart.overrideOverlay({ id: e.overlay.id, points: chInPts(rec) });
-        chDrawSave(); chSel = e.overlay.id; chDbarShow(); if (rec.o) chDsetShow(); return false; },
+        chDrawSave(); chSel = e.overlay.id; chDbarShow(); return false; },
       onPressedMoveEnd: function (e) { var q = chDrawRec[e.overlay.id]; if (q) { q.p = chPts(e.overlay); chDrawSave(); if (chSel === e.overlay.id && !chDset.hidden) chDsetShow(); } return false; },
       onDoubleClick: function (e) { var q = chDrawRec[e.overlay.id]; if (!q) return false; chSel = e.overlay.id;
         if (q.o) chDsetShow(); else if (q.n === "caText") { var t = window.prompt("Text", q.x || ""); if (t) { q.x = t; chChart.overrideOverlay({ id: e.overlay.id, extendData: t }); chDrawSave(); } } return false; },
