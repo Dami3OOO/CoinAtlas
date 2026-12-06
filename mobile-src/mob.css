@@ -1,0 +1,81 @@
+  /* ===== CoinAtlas Mobile: the same UI, only placed for a phone ===== */
+  html.mob { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --bar: calc(54px + var(--sab)); }
+  html.mob.mob-frame { --sat: 50px; --sab: 18px; } /* the test frame: room for the Dynamic Island and the home bar */
+  html.mob, html.mob body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; scrollbar-width: none; } html.mob ::-webkit-scrollbar { display: none; }
+  html.mob main { padding: 0 0 calc(var(--bar) + 10px) !important; max-width: none !important; }
+  html.mob header { position: sticky; top: 0; z-index: 50; background: var(--bg); display: flex !important; justify-content: center; padding: calc(var(--sat) + 6px) 14px 8px !important; margin: 0 !important; }
+  html.mob header .brand { justify-content: center; } html.mob .logo-switch, html.mob #status, html.mob header .header-actions { display: none !important; }
+  html.mob .mb-search { position: sticky; z-index: 49; background: var(--bg); padding: 0 14px 6px; } html.mob .mb-search .search { width: 100% !important; max-width: none !important; margin: 0 !important; } html.mob .mb-search input { width: 100% !important; font-size: 16px !important; }
+  html.mob #notice { margin: 0 14px 8px !important; }
+  html.mob .site-layout { display: block !important; } html.mob .main-col { width: auto !important; max-width: none !important; padding: 0 8px !important; }
+  /* the list: number, logo and name close together on the left, the price on the right */
+  html.mob .main-col table { width: 100% !important; table-layout: fixed; }
+  html.mob .main-col th:nth-child(1), html.mob #rows td:nth-child(1) { width: 30px; padding-left: 4px !important; padding-right: 0 !important; }
+  html.mob .main-col th:nth-child(2), html.mob #rows td:nth-child(2) { padding-left: 2px !important; overflow: hidden; }
+  html.mob .main-col th:nth-child(3), html.mob #rows td:nth-child(3) { width: 112px; text-align: right; white-space: nowrap; padding-right: 6px !important; }
+  html.mob .main-col th:nth-child(n+4), html.mob #rows td:nth-child(n+4), html.mob #rows .badges-container, html.mob #rows .badge-stake { display: none !important; }
+  html.mob #rows .name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } html.mob #rows .coin { min-width: 0; } html.mob #rows .name-wrap { min-width: 0; overflow: hidden; }
+  html.mob .site-credit { padding: 10px 18px 0 !important; }
+  html.mob #pop { display: none !important; }
+  /* the bar at the bottom, always there: the journal (Roadmap) left, Settings right, the pages in the middle */
+  #mb-bar { position: fixed; z-index: 120; left: 0; right: 0; bottom: 0; height: var(--bar); padding: 0 14px var(--sab); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-top: 1px solid var(--line); }
+  .mb-ib { width: 40px; height: 40px; padding: 0 !important; display: grid !important; place-items: center; } .mb-ib svg { width: 19px; height: 19px; }
+  #mb-dots { display: flex; gap: 6px; } #mb-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--grid); transition: all .3s; } #mb-dots i.on { background: var(--fg); width: 16px; border-radius: 3px; }
+  html.mob.mb-land #mb-dots { visibility: hidden; }
+  /* the Landing Area becomes a full screen that slides in, as tall as the phone */
+  html.mob .pinned-col { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: var(--bar) !important; height: auto !important; max-height: none !important; z-index: 60; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: var(--bg); overflow: hidden !important;
+    transform: translateX(100%); transition: transform .42s cubic-bezier(.22,1,.36,1); display: block !important; }
+  html.mob.mb-land .pinned-col { transform: none; } html.mob.mb-land body { overflow: hidden; }
+  html.mob.mb-det .pinned-col, html.mob.mb-tab .pinned-col { overflow-y: auto !important; }
+  html.mob .pinned-col > * { margin-left: 12px !important; margin-right: 12px !important; } html.mob .pinned-col > #mb-top { margin: 0 !important; }
+  html.mob .pinned-col .pinned-card { width: auto !important; max-width: none !important; }
+  html.mob #roulette-container, html.mob .pinned-header, html.mob .land-grip { display: none !important; }
+  html.mob.mb-coin .pinned-col > :not(#mb-top):not(#mb-coin):not(#pinned-container) { display: none !important; }
+  html.mob.mb-tab .pinned-col > #mb-coin, html.mob.mb-tab .pinned-col > #pinned-container { display: none !important; }
+  #mb-top, .mb-shtop { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; padding: calc(var(--sat) + 4px) 14px 4px; background: var(--bg); }
+  .mb-ttl { display: flex; align-items: center; justify-content: center; gap: 8px; font: 20px "Iowan Old Style", Palatino, Georgia, serif; color: #e8e2da; white-space: nowrap; } .mb-ttl svg { width: 22px; height: 22px; }
+  /* the coin, as in the Mobile Format export: coin, name, price, then the Locked Hoverchart */
+  #mb-coin { display: none; text-align: center; color: #e8e2da; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+  html.mob.mb-coin #mb-coin { display: block; }
+  #mb-stage { position: relative; height: 206px; overflow: hidden; touch-action: pan-y; }
+  #mb-stage canvas { position: absolute; top: 2px; left: 50%; width: 202px; height: 202px; margin-left: -101px; will-change: transform; -webkit-touch-callout: none; }
+  #mb-name { font-weight: 700; font-size: 24px; line-height: 28px; } html.mb-noname #mb-name { display: none; }
+  #mb-price { font-weight: 700; font-size: 26px; line-height: 32px; font-variant-numeric: tabular-nums; }
+  #mb-sub { white-space: pre; text-align: center; font-weight: 500; font-size: 12px; color: #9b8f83; margin: 1px 0 10px; }
+  html.mob.mb-coin #pinned-container .pinned-card { margin: 0 0 10px !important; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; }
+  html.mob.mb-coin #pinned-container .chart-close-btn, html.mob.mb-coin #pinned-container .chart-stats .mid, html.mob.mb-coin #pinned-container .t .cat-tag { display: none !important; }
+  /* the head of the card: name and Tier in one line, the change on the right, the timeframe under it */
+  html.mob.mb-coin #pinned-container .t { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  html.mob.mb-coin #pinned-container .t > div:first-child > div:first-child { white-space: nowrap; display: flex; align-items: baseline; gap: 6px; } html.mob.mb-coin #pinned-container .tier-tag { margin-left: 0 !important; font-size: 11px; }
+  html.mob.mb-coin #pinned-container .chart-h-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; }
+  html.mob.mb-coin #pinned-container .chart-h-actions .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; } html.mob.mb-coin #pinned-container .chart-h-actions .v .m { font-size: 11px; }
+  html.mob.mb-coin #pinned-container .chart-h-actions .tf-row { margin: 0 !important; } html.mob.mb-coin #pinned-container .chart-h-actions .fg-yr-btn { min-width: 0; padding: 3px 10px; }
+  html.mob.mb-coin #pinned-container .chart-hit-area svg { height: 100% !important; }
+  html.mob.mb-coin #pinned-container .chart-stats { display: flex; justify-content: space-between; } html.mob.mb-coin #pinned-container .chart-stats > div:last-child { text-align: right; }
+  /* everything under the chart waits behind the Details button, which closes the card */
+  html.mob.mb-coin:not(.mb-det) #pinned-container .chart-stats ~ :not(.mb-detb) { display: none !important; }
+  .mb-detb.gear { display: flex !important; order: 99; width: auto; height: 42px; margin: 12px -14px -14px; justify-content: center; align-items: center; gap: 8px; font-size: 14px; border-radius: 0 0 8px 8px; border-left: 0; border-right: 0; border-bottom: 0; }
+  .mb-detb svg { width: 13px; height: 13px; transition: transform .3s; } html.mob.mb-det .mb-detb svg { transform: rotate(180deg); }
+  /* the chart is drawn in after a swipe: slow start, faster in the middle, slow end */
+  .mb-draw .chart-hit-area svg { animation: mbDraw var(--dd, 1.8s) cubic-bezier(.65,0,.35,1) both; } @keyframes mbDraw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* numbers turn like a combination lock */
+  .mb-roll { display: inline-flex; vertical-align: top; line-height: 1.2em; height: 1.2em; overflow: hidden; } .mb-roll > i { font-style: normal; display: inline-block; } .mb-roll > .d { height: 1.2em; overflow: hidden; line-height: 1.2em; }
+  .mb-roll > .d > span { display: block; transition: transform var(--rt, .8s) cubic-bezier(.2,.9,.25,1); } .mb-roll > .d > span > b { display: block; font-weight: inherit; height: 1.2em; line-height: 1.2em; }
+  .mb-toast { position: fixed; z-index: 130; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.85); opacity: 0; transition: all .35s cubic-bezier(.22,1,.36,1); pointer-events: none; text-align: center; } .mb-toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  /* the pages left of the list: a tab as a board that sways and tilts */
+  #mb-tabs { position: fixed; z-index: 55; left: 0; right: 0; top: 0; bottom: var(--bar); pointer-events: none; overflow: hidden; }
+  html.mob.mb-onpage #mb-tabs { pointer-events: auto; }
+  .mb-tp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sat) 18px 30px; background: var(--bg); will-change: transform; transform: translateX(-100%); -webkit-user-select: none; user-select: none; touch-action: pan-y; cursor: pointer; }
+  .mb-stage { width: 100%; height: 300px; perspective: 900px; display: grid; place-items: center; position: relative; }
+  .mb-board { position: relative; width: 340px; transform-style: preserve-3d; }
+  .mb-board .mb-face { position: relative; transform: translateZ(14px); border-radius: 8px; overflow: hidden; pointer-events: none; }
+  .mb-board .mb-edge { position: absolute; inset: 0; border-radius: 8px; }
+  .mb-board .mb-gl { position: absolute; inset: 0; border-radius: 8px; transform: translateZ(14.1px); pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.08) 45%, transparent 60%); background-size: 260% 100%; }
+  .mb-floor { position: absolute; width: 64%; height: 22px; bottom: 6px; left: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.75), transparent); filter: blur(5px); }
+  .mb-tn { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 30px; color: #fff; margin-top: 18px; text-align: center; }
+  .mb-soon { height: 210px; display: grid !important; place-items: center; margin: 0 !important; }
+  /* Mobile Settings and the Mobile Roadmap: the desktop windows in a sheet */
+  .mb-sheet { position: fixed; z-index: 110; left: 0; right: 0; top: 0; bottom: var(--bar); background: var(--bg); overflow-y: auto; transform: translateY(100%); transition: transform .42s cubic-bezier(.22,1,.36,1); padding: 0 12px 20px; }
+  .mb-sheet.on { transform: none; } .mb-sheet .mb-shtop { margin: 0 -12px 6px; }
+  .mb-sheet .pinned-card { padding: 14px; } .mb-sheet .grp { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+  .mb-gyro { position: fixed; z-index: 125; left: 50%; bottom: calc(var(--bar) + 14px); transform: translateX(-50%); white-space: nowrap; }
