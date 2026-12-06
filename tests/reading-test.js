@@ -19,7 +19,9 @@ const SYN = [
   ['S3 swap into BTC in Greed', { ...base, call: 'back', zone: 'Greed', fgV: 68, open: { t: Date.UTC(2025, 5, 22), r: 45.3 } }, /^Now is a good time to swap ETH into BTC\. /],
   ['S4 nothing for an ETH holder', { ...base, call: 'none', hold: 'ETH' }, /^Today is not a day to swap\. /],
   ['S5 no swap, buy the cheaper side in Fear', { ...base, call: 'none', score: 2, tier: 'Mild', zone: 'Extreme Fear', fgV: 13, buy: true, buySide: 'ETH', fellMore: true }, /^Today is not a day to swap\. It's currently a good time to buy Ethereum, amidst this period of Extreme Fear\. /],
-  ['S6 buy without a lean', { ...base, call: 'none', side: '', dir: 0, score: 0, tier: '', zone: 'Fear', fgV: 30, buy: true }, /^Today is not a day to swap\. It's currently a good time to add to what you already hold, amidst this period of Fear\. /],
+  ['S6 buy without a lean', { ...base, call: 'none', side: '', dir: 0, score: 0, tier: '', zone: 'Fear', fgV: 30, buy: true }, /^Today is not a day to swap\. It's currently a good time to accumulate both Bitcoin and Ethereum, amidst this period of Fear\. Neither side is overvalued, so there is no better side to pick\. /],
+  ['S11 buy while the data contradicts itself', { ...base, call: 'none', score: 1, tier: 'Mild', marks: 2, contradicted: true, zone: 'Extreme Fear', fgV: 9, buy: true }, /^Today is not a day to swap\. It's currently a good time to accumulate both Bitcoin and Ethereum, amidst this period of Extreme Fear\. The data contradicts itself, so there is no clear lean and no better side to pick\. /],
+  ['S12 swap into BTC in Fear', { ...base, call: 'back', score: -1, side: 'ETH', other: 'BTC', dir: -1, tier: 'Mild', zone: 'Fear', fgV: 30, buy: true, buySide: 'BTC', fellMore: true }, /^Now is a good time to swap ETH into BTC\. It's currently a good time to buy Bitcoin, amidst this period of Fear\. /],
   ['S7 nothing to do in Greed', { ...base, call: 'none', score: 3, zone: 'Greed', fgV: 70 }, /^Today is not a day to swap\. /],
   ['S8 Neutral zone of the lines', { ...base, call: 'none', score: -1, side: 'ETH', other: 'BTC', dir: -1, tier: 'Mild', lead: 4, nz: true }, /^Today is not a day to swap\. /],
   ['S10 Neutral after Greed', { ...base, call: 'none', score: 1, tier: 'Mild', fgV: 50, prep: true }, /^Today is not a day to swap\. Prepare your USDC for the next period of Fear\. /],
@@ -33,10 +35,12 @@ function check(name, text, o) {
   ok(!/\d+ of \d+|\d%|% of days/.test(text), name + ': contains statistics, they belong in the Explanation'); ok(!/\bgap\b|ended ahead|unusual/i.test(text), name + ': uses a banned word');
   ok(!/could|might|maybe|perhaps|theoretically/i.test(text), name + ': hedges'); ok(!/swap(ping)? back|If you swapped/i.test(text), name + ': talks about swapping back');
   const z = o.zone || '';
-  if (/Greed/.test(z)) { ok(!/buy (BTC|ETH) with USDC|add to what you already hold/.test(text), name + ': recommends buying during Greed'); ok(/You should hold onto your USDC, amidst this period of (Extreme )?Greed\./.test(text), name + ': Greed without the advice to hold USDC'); }
+  if (/Greed/.test(z)) { ok(!/buy (BTC|ETH) with USDC|accumulate both/.test(text), name + ': recommends buying during Greed'); ok(/You should hold onto your USDC, amidst this period of (Extreme )?Greed\./.test(text), name + ': Greed without the advice to hold USDC'); }
   if (/Fear/.test(z)) ok(/, amidst this period of (Extreme )?Fear\./.test(text), name + ': the purchase does not name the period of Fear');
-  ok(/Fear/.test(z) === /It's currently a good time to (buy|add)/.test(text), name + ': a purchase must be named during Fear, and only then');
+  ok(/Fear/.test(z) === /It's currently a good time to (buy|accumulate)/.test(text), name + ': a purchase must be named during Fear, and only then');
   ok(!/Hold your/.test(text), name + ': still tells to hold');
+  ok(st.filter(x => /overvalued|cheaper side|better side|clear lean|fairly valued/.test(x)).length <= 1, name + ': the valuation is said more than once');
+  ok(!/particularly overvalued|no swap yet/.test(text), name + ': repeats what another sentence already says');
 }
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } });
