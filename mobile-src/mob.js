@@ -121,10 +121,11 @@
       var c = displayCoins[i]; if (!c) return; var oldP = idx >= 0 && displayCoins[idx] ? price(displayCoins[idx].current_price) : null, card = $(".pinned-card", cont);
       if (animate && card) { rollNext = numTexts(card).map(function (n) { return n.nodeValue; }); drawNext = true; }
       var tf = idx >= 0 && displayCoins[idx] && cardTf[displayCoins[idx].symbol] || "1D"; /* the next coin keeps the timeframe */
+      var left = cvs[idx]; if (left && idx !== i) setTimeout(function () { if (!left.flip) left.face = 0; }, 450); /* swiped away: back on Heads when you return */
       idx = i; pinnedCoins.length = 0; pinnedCoins.push(c); cardTf[c.symbol] = tf; renderPinned(); /* the real Locked Hoverchart */
       setWords(animate, oldP); place(0, animate); [i - 1, i, i + 1].forEach(function (k) { if (displayCoins[k]) texOf(displayCoins[k]); });
     }
-    function openCoin(i) { H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
+    function openCoin(i) { Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = closeLand;
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
@@ -163,14 +164,14 @@
         txDrawCoin(gg, w, 56, Math.cos(ax) * Math.cos(ay) < 0 ? backOf(c) : texOf(c).t, ay, ax); }); /* the back faces you: Tails */
       if (page > 0 || hs) sway(now);
       requestAnimationFrame(frame); })(last);
-    /* long press on the coin: a coinflip. Heads = the logo (HODL), Tails = the back (SELL IF YOU HAVE PAPER HANDS) */
+    /* long press on the coin: a coinflip. Heads = the logo, Tails = the back; the coin stays as it fell until you swipe to another coin */
     var FLIPS_KEY = "coinatlas-coinflips";
     function toss() { var o = cvs[idx]; if (!o || o.flip) return; var tails = Math.random() < 0.5, t = $("#mb-toast"), turns = 5 + Math.floor(Math.random() * 3), now = performance.now();
       var from = POSE[0] + (o.face ? Math.PI : 0) + Math.sin(o.spin) * 0.08 + tilt.y * 0.55; /* whole turns, then it lands on the side it fell on */
       o.flip = { t0: now, dur: 1700, from: from, to: POSE[0] + turns * 2 * Math.PI }; o.face = tails ? 1 : 0;
       if (navigator.vibrate) navigator.vibrate([10, 40, 10, 40, 10]);
       try { var n = JSON.parse(localStorage.getItem(FLIPS_KEY)) || { heads: 0, tails: 0 }; n[tails ? "tails" : "heads"]++; localStorage.setItem(FLIPS_KEY, JSON.stringify(n)); } catch (e) {} /* counted, for the Statistics later */
-      setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div><div class="pf-explain mb-flipw" style="margin:4px 0 0">' + (tails ? "SELL IF YOU HAVE PAPER HANDS" : "HODL") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, 1650); }
+      setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, 1650); }
 
     /* ---- the main screen: the list; swiping from right to left brings Sentiment Squares, then the other tabs ---- */
     var TABS = [["sq-btn", "sq-container"]].concat($$("header .header-actions button.gear[id$='-btn']").filter(function (b) { return !/^(set|filters|sq)-btn$/.test(b.id); }).map(function (b) { return [b.id, null]; }))

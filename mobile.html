@@ -11093,7 +11093,7 @@
 
   /* ===== The back of every coin (Tails), the same on mobile and desktop =====
      The front (Heads) is the coin's logo. The back keeps the coin's own colour and rim, but instead of the logo
-     it carries the coin's ticker in the Dot Matrix font, a ring of dots near the edge and three dots under the ticker.
+     it carries the coin's ticker in the Dot Matrix font (Bitcoin: 21M, its 21 million cap, with BTC under it), a ring of dots near the edge and three dots under the ticker.
      Used with txDrawCoin: pass coinBackTex(front, symbol) instead of the front whenever the back faces the viewer
      (Math.cos(ax) * Math.cos(ay) < 0). Needs only TX_FONT; nothing in it is mobile-only. */
   function coinBackTex(front, S) {
@@ -11111,11 +11111,16 @@
     var DOT = TEX / (0.78 * 56); /* one dot of the 56-dot coin, in texture pixels */
     g.save(); /* drawn the right way round: txDrawCoin turns the back itself */
     g.fillStyle = rgb(ink);
-    var txt = String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
-    var k = L * 11 - 1 <= 32 ? 2 : 1, adv = 5 * k + 1, wid = L * adv - 1, px = k * DOT, x0 = h - wid * DOT / 2, y0 = h - 7 * px / 2 - DOT * 1.5; /* whole dots per font pixel: 2 for short tickers, 1 dot between letters */
-    for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, y0 + rr * px, px + 0.5, px + 0.5); }
-    for (var a = 0; a < 28; a++) { var t = a / 28 * Math.PI * 2, r = h * 0.86, ry = h + Math.sin(t) * r; if (ry > y0 - DOT * 2 && ry < y0 + 7 * px + DOT * 2) continue; g.fillRect(h + Math.cos(t) * r - DOT * 0.5, ry - DOT * 0.5, DOT, DOT); } /* a ring of dots, open where the ticker sits */
-    for (var d = -1; d <= 1; d++) g.fillRect(h + d * DOT * 3 - DOT * 0.5, y0 + 7 * px + DOT * 3, DOT, DOT); /* three dots under the ticker */
+    var SPECIAL = { BTC: ["21M", "BTC"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin's 21 million cap, its ticker small under it */
+    function word(txt, k, yTop) { var L = txt.length, adv = 5 * k + 1, x0 = h - (L * adv - 1) * DOT / 2;
+      for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, yTop + rr * k * DOT, k * DOT + 0.5, k * DOT + 0.5); } }
+    var txt = sp ? sp[0] : String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
+    var k = L * 11 - 1 <= 32 ? 2 : 1, px = k * DOT, blockH = 7 * px + (sp ? DOT * 9 : 0), y0 = h - blockH / 2 - DOT * (sp ? 0 : 1.5); /* whole dots per font pixel: 2 for short tickers, 1 dot between letters */
+    word(txt, k, y0);
+    var yEnd = y0 + blockH;
+    if (sp) word(sp[1], 1, y0 + 7 * px + DOT * 2); /* the second line, one dot per font pixel */
+    for (var a = 0; a < 28; a++) { var t = a / 28 * Math.PI * 2, r = h * 0.86, ry = h + Math.sin(t) * r; if (ry > y0 - DOT * 2 && ry < yEnd + DOT * 2) continue; g.fillRect(h + Math.cos(t) * r - DOT * 0.5, ry - DOT * 0.5, DOT, DOT); } /* a ring of dots, open where the words sit */
+    if (!sp) for (var d = -1; d <= 1; d++) g.fillRect(h + d * DOT * 3 - DOT * 0.5, y0 + 7 * px + DOT * 3, DOT, DOT); /* three dots under the ticker */
     g.restore();
     return { tex: g.getImageData(0, 0, TEX, TEX).data, base: base, T: TEX, mark: front ? front.mark : null };
   }
@@ -11242,10 +11247,11 @@
       var c = displayCoins[i]; if (!c) return; var oldP = idx >= 0 && displayCoins[idx] ? price(displayCoins[idx].current_price) : null, card = $(".pinned-card", cont);
       if (animate && card) { rollNext = numTexts(card).map(function (n) { return n.nodeValue; }); drawNext = true; }
       var tf = idx >= 0 && displayCoins[idx] && cardTf[displayCoins[idx].symbol] || "1D"; /* the next coin keeps the timeframe */
+      var left = cvs[idx]; if (left && idx !== i) setTimeout(function () { if (!left.flip) left.face = 0; }, 450); /* swiped away: back on Heads when you return */
       idx = i; pinnedCoins.length = 0; pinnedCoins.push(c); cardTf[c.symbol] = tf; renderPinned(); /* the real Locked Hoverchart */
       setWords(animate, oldP); place(0, animate); [i - 1, i, i + 1].forEach(function (k) { if (displayCoins[k]) texOf(displayCoins[k]); });
     }
-    function openCoin(i) { H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
+    function openCoin(i) { Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = closeLand;
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
@@ -11284,14 +11290,14 @@
         txDrawCoin(gg, w, 56, Math.cos(ax) * Math.cos(ay) < 0 ? backOf(c) : texOf(c).t, ay, ax); }); /* the back faces you: Tails */
       if (page > 0 || hs) sway(now);
       requestAnimationFrame(frame); })(last);
-    /* long press on the coin: a coinflip. Heads = the logo (HODL), Tails = the back (SELL IF YOU HAVE PAPER HANDS) */
+    /* long press on the coin: a coinflip. Heads = the logo, Tails = the back; the coin stays as it fell until you swipe to another coin */
     var FLIPS_KEY = "coinatlas-coinflips";
     function toss() { var o = cvs[idx]; if (!o || o.flip) return; var tails = Math.random() < 0.5, t = $("#mb-toast"), turns = 5 + Math.floor(Math.random() * 3), now = performance.now();
       var from = POSE[0] + (o.face ? Math.PI : 0) + Math.sin(o.spin) * 0.08 + tilt.y * 0.55; /* whole turns, then it lands on the side it fell on */
       o.flip = { t0: now, dur: 1700, from: from, to: POSE[0] + turns * 2 * Math.PI }; o.face = tails ? 1 : 0;
       if (navigator.vibrate) navigator.vibrate([10, 40, 10, 40, 10]);
       try { var n = JSON.parse(localStorage.getItem(FLIPS_KEY)) || { heads: 0, tails: 0 }; n[tails ? "tails" : "heads"]++; localStorage.setItem(FLIPS_KEY, JSON.stringify(n)); } catch (e) {} /* counted, for the Statistics later */
-      setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div><div class="pf-explain mb-flipw" style="margin:4px 0 0">' + (tails ? "SELL IF YOU HAVE PAPER HANDS" : "HODL") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, 1650); }
+      setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, 1650); }
 
     /* ---- the main screen: the list; swiping from right to left brings Sentiment Squares, then the other tabs ---- */
     var TABS = [["sq-btn", "sq-container"]].concat($$("header .header-actions button.gear[id$='-btn']").filter(function (b) { return !/^(set|filters|sq)-btn$/.test(b.id); }).map(function (b) { return [b.id, null]; }))

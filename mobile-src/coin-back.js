@@ -1,7 +1,7 @@
 
   /* ===== The back of every coin (Tails), the same on mobile and desktop =====
      The front (Heads) is the coin's logo. The back keeps the coin's own colour and rim, but instead of the logo
-     it carries the coin's ticker in the Dot Matrix font, a ring of dots near the edge and three dots under the ticker.
+     it carries the coin's ticker in the Dot Matrix font (Bitcoin: 21M, its 21 million cap, with BTC under it), a ring of dots near the edge and three dots under the ticker.
      Used with txDrawCoin: pass coinBackTex(front, symbol) instead of the front whenever the back faces the viewer
      (Math.cos(ax) * Math.cos(ay) < 0). Needs only TX_FONT; nothing in it is mobile-only. */
   function coinBackTex(front, S) {
@@ -19,11 +19,16 @@
     var DOT = TEX / (0.78 * 56); /* one dot of the 56-dot coin, in texture pixels */
     g.save(); /* drawn the right way round: txDrawCoin turns the back itself */
     g.fillStyle = rgb(ink);
-    var txt = String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
-    var k = L * 11 - 1 <= 32 ? 2 : 1, adv = 5 * k + 1, wid = L * adv - 1, px = k * DOT, x0 = h - wid * DOT / 2, y0 = h - 7 * px / 2 - DOT * 1.5; /* whole dots per font pixel: 2 for short tickers, 1 dot between letters */
-    for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, y0 + rr * px, px + 0.5, px + 0.5); }
-    for (var a = 0; a < 28; a++) { var t = a / 28 * Math.PI * 2, r = h * 0.86, ry = h + Math.sin(t) * r; if (ry > y0 - DOT * 2 && ry < y0 + 7 * px + DOT * 2) continue; g.fillRect(h + Math.cos(t) * r - DOT * 0.5, ry - DOT * 0.5, DOT, DOT); } /* a ring of dots, open where the ticker sits */
-    for (var d = -1; d <= 1; d++) g.fillRect(h + d * DOT * 3 - DOT * 0.5, y0 + 7 * px + DOT * 3, DOT, DOT); /* three dots under the ticker */
+    var SPECIAL = { BTC: ["21M", "BTC"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin's 21 million cap, its ticker small under it */
+    function word(txt, k, yTop) { var L = txt.length, adv = 5 * k + 1, x0 = h - (L * adv - 1) * DOT / 2;
+      for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, yTop + rr * k * DOT, k * DOT + 0.5, k * DOT + 0.5); } }
+    var txt = sp ? sp[0] : String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
+    var k = L * 11 - 1 <= 32 ? 2 : 1, px = k * DOT, blockH = 7 * px + (sp ? DOT * 9 : 0), y0 = h - blockH / 2 - DOT * (sp ? 0 : 1.5); /* whole dots per font pixel: 2 for short tickers, 1 dot between letters */
+    word(txt, k, y0);
+    var yEnd = y0 + blockH;
+    if (sp) word(sp[1], 1, y0 + 7 * px + DOT * 2); /* the second line, one dot per font pixel */
+    for (var a = 0; a < 28; a++) { var t = a / 28 * Math.PI * 2, r = h * 0.86, ry = h + Math.sin(t) * r; if (ry > y0 - DOT * 2 && ry < yEnd + DOT * 2) continue; g.fillRect(h + Math.cos(t) * r - DOT * 0.5, ry - DOT * 0.5, DOT, DOT); } /* a ring of dots, open where the words sit */
+    if (!sp) for (var d = -1; d <= 1; d++) g.fillRect(h + d * DOT * 3 - DOT * 0.5, y0 + 7 * px + DOT * 3, DOT, DOT); /* three dots under the ticker */
     g.restore();
     return { tex: g.getImageData(0, 0, TEX, TEX).data, base: base, T: TEX, mark: front ? front.mark : null };
   }
