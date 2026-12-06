@@ -6500,7 +6500,7 @@
       var from = an ? an.offsetLeft - btcAnc.x : btcAnc && btcAnc.h < btcSel ? mx : btcAnc ? 0 : to; from = Math.max(0, Math.min(mx, from)); btcAnc = null; /* the same block stays under the eye, then everything glides; a far jump comes in from the side it lies on */
       var dur = Math.max(260, Math.min(900, Math.abs(to - from) * 0.9)), t0 = performance.now(), me = ch._an = (ch._an || 0) + 1; ch.scrollLeft = from; btcScroll = to; ch._an_on = true; /* the chain slides to the block searched for */
       (function go(now) { if (ch._an !== me || !ch.isConnected) return; var k = Math.min(1, (now - t0) / dur), ez = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; ch.scrollLeft = from + (to - from) * ez; if (k < 1) requestAnimationFrame(go); else ch._an_on = false; })(t0); }
-    else if (ch && dv && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = btcScroll != null ? btcScroll : dv.offsetLeft - ch.offsetLeft - ch.clientWidth / 2; /* where you left it after each refresh */
+    else if (ch && ch.scrollWidth > ch.clientWidth && (btcScroll != null || dv)) ch.scrollLeft = btcScroll != null ? btcScroll : dv.offsetLeft - ch.offsetLeft - ch.clientWidth / 2; /* also around a searched block, where there is no "now" line: a click never moves the chain */ /* where you left it after each refresh */
   }
   btcBox.addEventListener("wheel", function (e) { /* over the blocks the wheel moves them sideways, the page stays */
     var ch = e.target.closest(".btc-chain"); if (!ch || ch.scrollWidth <= ch.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
