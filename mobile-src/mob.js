@@ -157,14 +157,14 @@
     function unscrub() { document.body.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 1, clientY: 1 })); }
     col.addEventListener("pointerdown", function (e) { if (!H.classList.contains("mb-coin") || e.target.closest("button, a, .fg-tf-menu")) return;
       var onChart = !!hitAt(e.clientX, e.clientY), onCoin = !!e.target.closest("#mb-stage");
-      g = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId };
+      g = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId, coin: onCoin };
       if (onChart || onCoin) g.tm = setTimeout(function () { if (!g || g.mode) return; if (onChart) { g.mode = "scrub"; scrub(g.x, g.y); if (navigator.vibrate) navigator.vibrate(10); } else { g.mode = "toss"; toss(); } }, onChart ? HOLD : 550); });
     col.addEventListener("pointermove", function (e) { if (!g) return; if (e.pointerType === "mouse" && !e.buttons) return gEnd(); var dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (g.mode === "scrub") { e.preventDefault(); scrub(e.clientX, e.clientY); return; }
       if (g.mode && g.mode !== "swipe") return;
       if (!g.mode && Math.hypot(dx, dy) > STILL) { clearTimeout(g.tm); if (Math.hypot(dx, dy) > 8) { g.mode = Math.abs(dx) > Math.abs(dy) ? "swipe" : "scroll"; } }
       if (g.mode !== "swipe") return; if ((idx === 0 && dx > 0) || (idx === CLs().length - 1 && dx < 0)) dx *= 0.3; g.dx = dx; place(dx); });
-    function gEnd() { if (!g) return; var s = g; g = null; clearTimeout(s.tm); if (s.mode === "scrub") { unscrub(); return; } if (s.mode !== "swipe") return;
+    function gEnd() { if (!g) return; var s = g; g = null; clearTimeout(s.tm); if (s.coin && !s.mode && cvs[idx] && !cvs[idx].flip) cvs[idx].jig = performance.now(); /* a tap on the coin: it wiggles, a hint that it can be held for a coinflip */ if (s.mode === "scrub") { unscrub(); return; } if (s.mode !== "swipe") return;
       var v = s.dx / Math.max(1, performance.now() - s.t), n = idx;
       if ((s.dx > SP * 0.3 || v > 0.5) && idx > 0) n--; else if ((s.dx < -SP * 0.3 || v < -0.5) && idx < CLs().length - 1) n++;
       if (n !== idx) { setCoin(n, true); if (navigator.vibrate) navigator.vibrate(8); } else place(0, true); }
@@ -174,6 +174,7 @@
     (function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; tilt.x += (tilt.tx - tilt.x) * 0.08; tilt.y += (tilt.ty - tilt.y) * 0.08;
       if (H.classList.contains("mb-coin")) Object.keys(cvs).forEach(function (k) { var o = cvs[k], c = CLs()[k]; if (!c) return; o.spin += dt * 2 * Math.PI / 3.2;
         var ax = POSE[1] + Math.sin(o.spin + 1) * 0.05 + tilt.x * 0.4, rest = POSE[0] + (o.face ? Math.PI : 0) + Math.sin(o.spin) * 0.08 + tilt.y * 0.55, ay = rest;
+        if (o.jig) { var jt = (now - o.jig) / 650; if (jt >= 1) o.jig = 0; else { var jw = Math.sin(jt * Math.PI * 5) * (1 - jt) * (1 - jt); ay += jw * 0.22; o.cv.style.rotate = (jw * 4).toFixed(2) + "deg"; } if (!o.jig) o.cv.style.rotate = ""; }
         if (o.flip) { var p = Math.min(1, (now - o.flip.t0) / o.flip.dur), ez = 1 - Math.pow(1 - p, 3); ay = o.flip.from + (o.flip.to + rest - POSE[0] - o.flip.from) * ez; o.cv.style.scale = (1 + Math.sin(p * Math.PI) * 0.22).toFixed(3); /* up toward you and back down */
           if (p >= 1) { o.flip = null; o.cv.style.scale = ""; } }
         var gg = o.cv.getContext("2d"), w = o.cv.width; gg.clearRect(0, 0, w, w);
@@ -196,21 +197,33 @@
       .map(function (id) { return { btn: document.getElementById(id), box: BOX[id] && document.getElementById(BOX[id]) }; }).filter(function (t) { return t.btn; });
     var page = 0, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
-      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face"><canvas class="mb-emb" width="680" height="425"></canvas></div><div class="mb-gl"></div></div></div><div class="mb-tn">' + esc(t.btn.textContent.trim()) + '</div></div>'; }).join("");
-    $$(".mb-emb").forEach(function (cv, i) { mbEmblem(TABS[i].btn.id, cv); }); /* every board carries its tab's sign; Sentiment Squares swaps in the real map once it is loaded */
+      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face"><div class="pinned-card chart-container mb-ph"><div class="pf-title">' + esc(t.btn.textContent.trim()) + '</div></div></div><div class="mb-gl"></div></div></div><div class="mb-tn">' + esc(t.btn.textContent.trim()) + '</div></div>'; }).join("");
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     function lay(dx, anim) { var W = innerWidth, tr = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       mainEl.style.transition = tr; mainEl.style.transform = page || dx ? "translateX(" + (-page * W + dx) + "px)" : "";
       $$(".mb-tp").forEach(function (el, i) { el.style.transition = tr; el.style.transform = "translateX(" + ((i + 1 - page) * W + dx) + "px)"; });
       $$("#mb-dots i").forEach(function (d, i) { d.classList.toggle("on", i === page); }); H.classList.toggle("mb-onpage", page > 0); if (page > 0) slab(page - 1); }
-    /* the board shows the real Sentiment Squares, laid out wide as on the desktop */
-    function slab(i) { var t = TABS[i], face = $$(".mb-face")[i]; if (!t || t.btn.id !== "sq-btn" || !face || face._ok) return; face._ok = true;
-      H.classList.add("mb-sqwide"); if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click();
-      (function grab(n) { setTimeout(function () { var src = t.box.querySelector(".sqm-map"); if (!src || (n < 6 && /Loading/.test(t.box.textContent))) return n < 12 ? grab(n + 1) : (face._ok = false);
-        var r = src.getBoundingClientRect(), k = 340 / (r.width || 768), cl = src.cloneNode(true); cl.style.cssText += ";width:" + r.width + "px;height:" + r.height + "px;margin:0;transform-origin:0 0;transform:scale(" + k + ")";
-        face.innerHTML = ""; face.style.width = "340px"; face.style.height = (r.height * k) + "px"; face.appendChild(cl); $$(".mb-edge", face.parentNode).forEach(function (e) { e.style.height = face.style.height; });
-        H.classList.remove("mb-sqwide"); if (openTab !== t) t.btn.click(); }, n ? 400 : 1700); })(0); }
-    var wide = document.createElement("style"); wide.textContent = "html.mob.mb-sqwide #sq-container { width: 768px !important; max-width: none !important; }"; document.head.appendChild(wide);
+    /* every board is the tab's real window, small: opened once out of sight, laid out wide as on the desktop, copied onto the board (its canvases too), then closed again; one tab at a time */
+    var wide = document.createElement("style"), slabQ = Promise.resolve(); document.head.appendChild(wide);
+    function chartsCard() { var K = [[18, 150, 132, 120, 158, 1], [44, 134, 118, 108, 140, 1], [70, 120, 138, 112, 146, 0], [96, 136, 100, 92, 142, 1], [122, 102, 112, 96, 120, 0], [148, 110, 80, 72, 116, 1], [174, 82, 60, 52, 88, 1], [200, 62, 74, 56, 82, 0], [226, 72, 48, 40, 78, 1], [252, 50, 36, 28, 58, 1], [278, 38, 46, 30, 52, 0], [304, 44, 26, 20, 50, 1]];
+      return '<div class="pinned-card chart-container mb-chcard"><div class="mb-chttl">CoinAtlas Charts</div><svg viewBox="0 0 320 170" preserveAspectRatio="none">' +
+        K.map(function (k) { var c = k[5] ? "var(--up)" : "var(--down)", top = Math.min(k[1], k[2]), h = Math.max(3, Math.abs(k[1] - k[2])); return '<line x1="' + k[0] + '" x2="' + k[0] + '" y1="' + k[3] + '" y2="' + k[4] + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (k[0] - 7) + '" y="' + top + '" width="14" height="' + h + '" fill="' + c + '" rx="1"/>'; }).join("") + '</svg></div>'; }
+    function faceSet(face, el, w, h, k) { face.innerHTML = ""; face.style.width = "340px"; var fh = Math.min(240, h * k); face.style.height = fh + "px"; if (el) face.appendChild(el); $$(".mb-edge", face.parentNode).forEach(function (e) { e.style.height = face.style.height; }); }
+    function slab(i) { var t = TABS[i], face = $$(".mb-face")[i]; if (!t || !face || face._ok) return; face._ok = true;
+      if (!t.box) { face.innerHTML = chartsCard(); return; } /* Charts open full screen: its board is a small chart in the Charts look */
+      slabQ = slabQ.then(function () { return new Promise(function (done) {
+        wide.textContent = "html.mob.mb-wide #" + t.box.id + " { width: 768px !important; max-width: none !important; display: block !important; }"; H.classList.add("mb-wide");
+        if (openTab !== t) { if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click(); }
+        (function grab(n) { setTimeout(function () {
+          var src = t.btn.id === "sq-btn" ? t.box.querySelector(".sqm-map") : t.box; /* the whole window, its top shows on the board */
+          if (!src || (n < 6 && /Loading|Fetching/.test(src.textContent.slice(0, 400)))) { if (n < 12) return grab(n + 1); face._ok = false; return fin(); }
+          var r = src.getBoundingClientRect(), k = 340 / (r.width || 768), cl = src.cloneNode(true), a = src.querySelectorAll("canvas"), b = cl.querySelectorAll("canvas");
+          for (var q = 0; q < a.length; q++) try { b[q].width = a[q].width; b[q].height = a[q].height; b[q].getContext("2d").drawImage(a[q], 0, 0); } catch (er) {} /* a copied canvas starts empty */
+          $$("[id]", cl).forEach(function (x) { x.removeAttribute("id"); }); cl.removeAttribute("id");
+          cl.style.cssText += ";width:" + r.width + "px;height:" + r.height + "px;margin:0;transform-origin:0 0;transform:scale(" + k + ");pointer-events:none";
+          faceSet(face, cl, r.width, r.height, k); fin(); }, n ? 400 : 1600); })(0);
+        function fin() { H.classList.remove("mb-wide"); if (openTab !== t && t.btn.classList.contains("active")) t.btn.click(); done(); }
+      }); }); }
     function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(i + 1 - page) > 1) return; var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }); }
     function homeOk(e) { return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !e.target.closest("#mb-bar, input, .mb-search"); }

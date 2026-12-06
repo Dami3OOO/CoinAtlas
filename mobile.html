@@ -1350,8 +1350,10 @@
   .mb-brandt .mb-brand { width: 26px !important; height: 26px !important; stroke: var(--fg); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   /* Sentiment Squares: no Auto button on mobile */
   html.mob .sqm-auto { display: none !important; }
-  /* the boards: each tab's sign in dots on the board's face */
-  .mb-board .mb-face { background: #1b1b1a; } .mb-emb { display: block; width: 340px; height: 212.5px; }
+  /* the boards: each tab's real window, small, on the board's face */
+  .mb-board .mb-face { width: 340px; } .mb-ph { height: 200px; margin: 0 !important; display: grid !important; place-items: center; }
+  .mb-chcard { margin: 0 !important; padding: 12px 14px 14px !important; background: #1b1813 !important; border-color: #3b3326 !important; } .mb-chcard svg { display: block; width: 100%; height: 170px; }
+  .mb-chttl { font: 600 17px "Iowan Old Style", Palatino, Georgia, serif; color: #c9a45c; text-align: center; letter-spacing: .04em; margin-bottom: 8px; }
   /* Charts on the phone: one row of timeframes, the watchlist slides over the chart instead of beside it */
   html.mob #chart-screen .cs-bar { padding: calc(var(--sat) + 6px) 12px 8px !important; gap: 8px; }
   html.mob #chart-screen .cs-bl { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; } html.mob #chart-screen .cs-tfs { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -1376,6 +1378,8 @@
   /* Calendar: in the small days only the dots; a tap on a day lists its events under the calendar, as on the desktop */
   html.mob .cal-day { min-height: 44px; padding: 4px; } html.mob .cal-e { font-size: 0 !important; gap: 0; } html.mob .cal-e .cal-dot { width: 7px; height: 7px; } html.mob .cal-e .logo { width: 11px; height: 11px; }
   html.mob:not(.mb-wl) #chart-screen .cs-side { display: none !important; } html.mob:not(.mb-wl) #cs-wl { background: transparent !important; }
+  /* no rank arrows in the list on mobile: they do not fit next to the number */
+  html.mob #rows .rank-arrow { display: none !important; }
 </style>
 <base target="_blank">
 <style>
@@ -11156,71 +11160,6 @@
     return { tex: g.getImageData(0, 0, TEX, TEX).data, base: base, T: TEX, mark: front ? front.mark : null };
   }
 
-  /* ===== The boards of the tabs on mobile: each tab's sign, drawn in the Dot Matrix style of the coins =====
-     A picture is drawn small (one unit = one dot), then every dot is read and set as a square with a gap,
-     the same way the coins are drawn. Dots the picture leaves empty stay as a faint grid. */
-  function mbEmblem(id, cv) {
-    var C = 48, R = 30, U = 10; /* 48 x 30 dots */
-    var src = document.createElement("canvas"); src.width = C * U; src.height = R * U; var g = src.getContext("2d");
-    g.scale(U, U); g.lineCap = "round"; g.lineJoin = "round";
-    var UP = "#4cc27a", DN = "#f0716a", BTC = "#f7931a", ETH = "#627eea", STB = "#2dd4bf", LAV = "#c4b5fd", GOLD = "#e0b04f", INK = "#e8e2da", MUT = "#6b625a", BLUE = "#60a5fa";
-    var fill = function (c) { g.fillStyle = c; }, stroke = function (c, w) { g.strokeStyle = c; g.lineWidth = w || 1; };
-    var rect = function (x, y, w, h, c) { fill(c); g.fillRect(x, y, w, h); }, disc = function (x, y, r, c) { fill(c); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    var line = function (pts, c, w) { stroke(c, w); g.beginPath(); pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke(); };
-    var arc = function (x, y, r, a0, a1, c, w) { stroke(c, w); g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); };
-    var pie = function (x, y, r, parts, hole) { var a = -Math.PI / 2; parts.forEach(function (p) { var b = a + p[0] * Math.PI * 2; fill(p[1]); g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a, b); g.closePath(); g.fill(); a = b; }); if (hole) { g.save(); g.globalCompositeOperation = "destination-out"; disc(x, y, hole, "#000"); g.restore(); } };
-    var D = {
-      "sq-btn": function () { /* Sentiment Squares, until the real map is loaded: green squares left, red right, the front between them */
-        var G = [[3, 3, 9], [13, 3, 7], [21, 3, 5], [3, 13, 6], [10, 13, 5], [16, 13, 4], [3, 20, 4], [8, 20, 3], [12, 20, 3], [16, 19, 4], [21, 9, 3], [21, 13, 3]];
-        G.forEach(function (q) { rect(q[0], q[1], q[2] - 0.6, q[2] - 0.6, UP); }); rect(26.5, 2, 1.2, 26, INK);
-        [[30, 3, 6], [37, 3, 4], [42, 3, 3], [30, 10, 4], [35, 10, 3], [39, 9, 3], [30, 15, 3], [34, 15, 3]].forEach(function (q) { rect(q[0], q[1], q[2] - 0.6, q[2] - 0.6, DN); }); },
-      "fg-btn": function () { /* Fear & Greed: the gauge from fear (red) to greed (green), the needle in greed */
-        var cols = [DN, "#f59e0b", "#facc15", "#a3e635", UP]; for (var k = 0; k < 5; k++) arc(24, 25, 15, Math.PI + k * Math.PI / 5 + 0.06, Math.PI + (k + 1) * Math.PI / 5 - 0.06, cols[k], 4.2);
-        line([[24, 25], [32.5, 14]], INK, 1.6); disc(24, 25, 2.2, INK); },
-      "ratio-btn": function () { /* BTC|ETH: the two coins with the bar between them */
-        disc(13, 15, 9, BTC); line([[11, 7.5], [11, 22.5]], "#fff", 1.4); line([[13.6, 7.5], [13.6, 10]], "#fff", 1.2); line([[13.6, 20], [13.6, 22.5]], "#fff", 1.2); line([[11, 10], [15, 10], [16, 12], [15, 14.5], [11, 14.5]], "#fff", 1.4); line([[11, 14.5], [15.5, 14.5], [16.6, 17], [15.5, 20], [11, 20]], "#fff", 1.4);
-        rect(23.3, 4, 1.6, 22, INK);
-        fill(ETH); g.beginPath(); g.moveTo(35, 5); g.lineTo(41, 15.5); g.lineTo(35, 19); g.lineTo(29, 15.5); g.closePath(); g.fill(); g.beginPath(); g.moveTo(35, 20.5); g.lineTo(41, 17); g.lineTo(35, 25.5); g.lineTo(29, 17); g.closePath(); g.fill(); },
-      "t200-btn": function () { /* TOTAL 200: the whole market rising, an area under its line */
-        var P = [[3, 24], [8, 21], [12, 22], [17, 16], [21, 18], [26, 12], [31, 14], [36, 8], [40, 10], [45, 4]];
-        fill("rgba(76,194,122,.28)"); g.beginPath(); g.moveTo(3, 27); P.forEach(function (p) { g.lineTo(p[0], p[1]); }); g.lineTo(45, 27); g.closePath(); g.fill(); line(P, UP, 1.6); rect(3, 27, 42, 0.9, MUT); },
-      "dom-btn": function () { /* Dominance: the market split into Bitcoin, Ethereum, Stablecoins and the rest */
-        pie(24, 15, 12.5, [[0.56, BTC], [0.13, ETH], [0.09, STB], [0.22, "#9ca3af"]], 6); },
-      "fomc-btn": function () { /* Calendar: a page with its days, the next meeting in gold */
-        rect(9, 4, 30, 23, "#2a2a28"); rect(9, 4, 30, 5, DN); rect(14, 2, 1.6, 4, INK); rect(32.4, 2, 1.6, 4, INK);
-        for (var r = 0; r < 4; r++) for (var c = 0; c < 7; c++) rect(11.2 + c * 3.9, 11 + r * 4, 2, 2, r === 2 && c === 4 ? GOLD : MUT); },
-      "charts-btn": function () { /* Charts: candles going up */
-        var K = [[6, 18, 22, 15, 24, 1], [11, 16, 19, 13, 21, 1], [16, 19, 16, 14, 21, 0], [21, 15, 11, 9, 17, 1], [26, 12, 14, 10, 16, 0], [31, 13, 8, 6, 15, 1], [36, 9, 5, 3, 11, 1], [41, 6, 8, 4, 10, 0]];
-        K.forEach(function (k) { var col = k[5] ? UP : DN, top = Math.min(k[1], k[2]), bot = Math.max(k[1], k[2]); rect(k[0] - 0.4, k[3], 0.9, k[4] - k[3], col); rect(k[0] - 1.6, top, 3.2, Math.max(1.2, bot - top), col); }); },
-      "pf-btn": function () { /* Portfolio Manager: the allocation pie and the balance rising */
-        pie(15, 15, 10.5, [[0.45, BTC], [0.25, ETH], [0.15, STB], [0.15, LAV]], 0);
-        line([[29, 22], [33, 18], [37, 19], [41, 12], [45, 8]], UP, 1.6); rect(29, 25, 16, 0.9, MUT); },
-      "stake-btn": function () { /* Staking: a stack of coins in lavender, growing */
-        [[13, 23], [13, 19.5], [13, 16], [24, 23], [24, 19.5], [24, 16], [24, 12.5], [35, 23], [35, 19.5], [35, 16], [35, 12.5], [35, 9]].forEach(function (p) { fill(LAV); g.beginPath(); g.ellipse(p[0], p[1], 5, 1.9, 0, 0, 7); g.fill(); rect(p[0] - 5, p[1], 10, 1.4, "#8b7fd4"); });
-        line([[38, 3.5], [44, 3.5]], UP, 1.4); line([[41, 0.5], [41, 6.5]], UP, 1.4); },
-      "btc-btn": function () { /* Bitcoin Network: the chain of blocks, the next one still open */
-        [[5, 1], [17, 1], [29, 1], [41, 0]].forEach(function (b, i) { if (b[1]) { rect(b[0] - 4, 10, 8, 10, BTC); rect(b[0] - 4, 10, 8, 2, "#fbbf72"); } else { stroke(MUT, 0.9); g.setLineDash([1.2, 1.2]); g.strokeRect(b[0] - 4, 10, 8, 10); g.setLineDash([]); }
-          if (i < 3) line([[b[0] + 4.6, 15], [b[0] + 7.4, 15]], INK, 0.9); }); },
-      "roadmap-btn": function () { /* Roadmap: the timeline, done, in progress, next */
-        line([[6, 15], [42, 15]], MUT, 0.9); [[8, UP], [17, UP], [26, "#fb923c"], [35, MUT]].forEach(function (p) { disc(p[0], 15, 2.6, p[1]); }); },
-      "snap-btn": function () { /* Snapshots: the recorded days, one card on the other */
-        rect(13, 9, 24, 17, "#2a2a28"); rect(10, 6, 24, 17, "#33322f"); rect(7, 3, 24, 17, "#3d3c38");
-        line([[9, 16], [13, 13], [17, 15], [22, 9], [28, 11]], UP, 1.2); disc(38, 6, 2.4, GOLD); },
-      "dx-btn": function () { /* Data Export: a picture going out */
-        rect(6, 5, 24, 19, "#2a2a28"); fill(UP); g.beginPath(); g.moveTo(8, 22); g.lineTo(15, 13); g.lineTo(20, 18); g.lineTo(24, 14); g.lineTo(28, 22); g.closePath(); g.fill(); disc(24, 9, 2, GOLD);
-        line([[38, 6], [38, 20]], INK, 1.6); line([[33.5, 15.5], [38, 20.5], [42.5, 15.5]], INK, 1.6); rect(32, 24, 12, 1.2, INK); },
-      "tt-btn": function () { /* Time Travel: the clock turning back */
-        arc(24, 15, 10.5, -1.2, 4.3, GOLD, 1.6); line([[24, 15], [24, 8.5]], INK, 1.4); line([[24, 15], [28.5, 17.5]], INK, 1.4); disc(24, 15, 1.3, INK);
-        fill(GOLD); g.beginPath(); g.moveTo(14.5, 4); g.lineTo(21, 5.5); g.lineTo(16.5, 10); g.closePath(); g.fill(); }
-    };
-    (D[id] || function () { disc(24, 15, 6, MUT); })();
-    var px = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, W = cv.width, H = cv.height, cell = Math.floor(Math.min(W / C, H / R)), gap = Math.max(1, Math.round(cell * 0.14)), ox = Math.floor((W - cell * C) / 2), oy = Math.floor((H - cell * R) / 2);
-    var out = cv.getContext("2d"); out.clearRect(0, 0, W, H);
-    for (var j = 0; j < R; j++) for (var i = 0; i < C; i++) { var o = ((j * U + U / 2) * src.width + i * U + U / 2) * 4, a = px[o + 3] / 255;
-      out.fillStyle = a > 0.15 ? "rgb(" + Math.round(px[o] * a + 30 * (1 - a)) + "," + Math.round(px[o + 1] * a + 30 * (1 - a)) + "," + Math.round(px[o + 2] * a + 29 * (1 - a)) + ")" : "#232321";
-      out.fillRect(ox + i * cell + (gap >> 1), oy + j * cell + (gap >> 1), cell - gap, cell - gap); }
-  }
-
   /* ===== CoinAtlas Mobile: the same UI and the same code, only placed for a phone ===== */
   (function mobile() {
     var H = document.documentElement; if (!H.classList.contains("mob")) return;
@@ -11379,14 +11318,14 @@
     function unscrub() { document.body.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 1, clientY: 1 })); }
     col.addEventListener("pointerdown", function (e) { if (!H.classList.contains("mb-coin") || e.target.closest("button, a, .fg-tf-menu")) return;
       var onChart = !!hitAt(e.clientX, e.clientY), onCoin = !!e.target.closest("#mb-stage");
-      g = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId };
+      g = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId, coin: onCoin };
       if (onChart || onCoin) g.tm = setTimeout(function () { if (!g || g.mode) return; if (onChart) { g.mode = "scrub"; scrub(g.x, g.y); if (navigator.vibrate) navigator.vibrate(10); } else { g.mode = "toss"; toss(); } }, onChart ? HOLD : 550); });
     col.addEventListener("pointermove", function (e) { if (!g) return; if (e.pointerType === "mouse" && !e.buttons) return gEnd(); var dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (g.mode === "scrub") { e.preventDefault(); scrub(e.clientX, e.clientY); return; }
       if (g.mode && g.mode !== "swipe") return;
       if (!g.mode && Math.hypot(dx, dy) > STILL) { clearTimeout(g.tm); if (Math.hypot(dx, dy) > 8) { g.mode = Math.abs(dx) > Math.abs(dy) ? "swipe" : "scroll"; } }
       if (g.mode !== "swipe") return; if ((idx === 0 && dx > 0) || (idx === CLs().length - 1 && dx < 0)) dx *= 0.3; g.dx = dx; place(dx); });
-    function gEnd() { if (!g) return; var s = g; g = null; clearTimeout(s.tm); if (s.mode === "scrub") { unscrub(); return; } if (s.mode !== "swipe") return;
+    function gEnd() { if (!g) return; var s = g; g = null; clearTimeout(s.tm); if (s.coin && !s.mode && cvs[idx] && !cvs[idx].flip) cvs[idx].jig = performance.now(); /* a tap on the coin: it wiggles, a hint that it can be held for a coinflip */ if (s.mode === "scrub") { unscrub(); return; } if (s.mode !== "swipe") return;
       var v = s.dx / Math.max(1, performance.now() - s.t), n = idx;
       if ((s.dx > SP * 0.3 || v > 0.5) && idx > 0) n--; else if ((s.dx < -SP * 0.3 || v < -0.5) && idx < CLs().length - 1) n++;
       if (n !== idx) { setCoin(n, true); if (navigator.vibrate) navigator.vibrate(8); } else place(0, true); }
@@ -11396,6 +11335,7 @@
     (function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; tilt.x += (tilt.tx - tilt.x) * 0.08; tilt.y += (tilt.ty - tilt.y) * 0.08;
       if (H.classList.contains("mb-coin")) Object.keys(cvs).forEach(function (k) { var o = cvs[k], c = CLs()[k]; if (!c) return; o.spin += dt * 2 * Math.PI / 3.2;
         var ax = POSE[1] + Math.sin(o.spin + 1) * 0.05 + tilt.x * 0.4, rest = POSE[0] + (o.face ? Math.PI : 0) + Math.sin(o.spin) * 0.08 + tilt.y * 0.55, ay = rest;
+        if (o.jig) { var jt = (now - o.jig) / 650; if (jt >= 1) o.jig = 0; else { var jw = Math.sin(jt * Math.PI * 5) * (1 - jt) * (1 - jt); ay += jw * 0.22; o.cv.style.rotate = (jw * 4).toFixed(2) + "deg"; } if (!o.jig) o.cv.style.rotate = ""; }
         if (o.flip) { var p = Math.min(1, (now - o.flip.t0) / o.flip.dur), ez = 1 - Math.pow(1 - p, 3); ay = o.flip.from + (o.flip.to + rest - POSE[0] - o.flip.from) * ez; o.cv.style.scale = (1 + Math.sin(p * Math.PI) * 0.22).toFixed(3); /* up toward you and back down */
           if (p >= 1) { o.flip = null; o.cv.style.scale = ""; } }
         var gg = o.cv.getContext("2d"), w = o.cv.width; gg.clearRect(0, 0, w, w);
@@ -11418,21 +11358,33 @@
       .map(function (id) { return { btn: document.getElementById(id), box: BOX[id] && document.getElementById(BOX[id]) }; }).filter(function (t) { return t.btn; });
     var page = 0, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
-      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face"><canvas class="mb-emb" width="680" height="425"></canvas></div><div class="mb-gl"></div></div></div><div class="mb-tn">' + esc(t.btn.textContent.trim()) + '</div></div>'; }).join("");
-    $$(".mb-emb").forEach(function (cv, i) { mbEmblem(TABS[i].btn.id, cv); }); /* every board carries its tab's sign; Sentiment Squares swaps in the real map once it is loaded */
+      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face"><div class="pinned-card chart-container mb-ph"><div class="pf-title">' + esc(t.btn.textContent.trim()) + '</div></div></div><div class="mb-gl"></div></div></div><div class="mb-tn">' + esc(t.btn.textContent.trim()) + '</div></div>'; }).join("");
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     function lay(dx, anim) { var W = innerWidth, tr = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       mainEl.style.transition = tr; mainEl.style.transform = page || dx ? "translateX(" + (-page * W + dx) + "px)" : "";
       $$(".mb-tp").forEach(function (el, i) { el.style.transition = tr; el.style.transform = "translateX(" + ((i + 1 - page) * W + dx) + "px)"; });
       $$("#mb-dots i").forEach(function (d, i) { d.classList.toggle("on", i === page); }); H.classList.toggle("mb-onpage", page > 0); if (page > 0) slab(page - 1); }
-    /* the board shows the real Sentiment Squares, laid out wide as on the desktop */
-    function slab(i) { var t = TABS[i], face = $$(".mb-face")[i]; if (!t || t.btn.id !== "sq-btn" || !face || face._ok) return; face._ok = true;
-      H.classList.add("mb-sqwide"); if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click();
-      (function grab(n) { setTimeout(function () { var src = t.box.querySelector(".sqm-map"); if (!src || (n < 6 && /Loading/.test(t.box.textContent))) return n < 12 ? grab(n + 1) : (face._ok = false);
-        var r = src.getBoundingClientRect(), k = 340 / (r.width || 768), cl = src.cloneNode(true); cl.style.cssText += ";width:" + r.width + "px;height:" + r.height + "px;margin:0;transform-origin:0 0;transform:scale(" + k + ")";
-        face.innerHTML = ""; face.style.width = "340px"; face.style.height = (r.height * k) + "px"; face.appendChild(cl); $$(".mb-edge", face.parentNode).forEach(function (e) { e.style.height = face.style.height; });
-        H.classList.remove("mb-sqwide"); if (openTab !== t) t.btn.click(); }, n ? 400 : 1700); })(0); }
-    var wide = document.createElement("style"); wide.textContent = "html.mob.mb-sqwide #sq-container { width: 768px !important; max-width: none !important; }"; document.head.appendChild(wide);
+    /* every board is the tab's real window, small: opened once out of sight, laid out wide as on the desktop, copied onto the board (its canvases too), then closed again; one tab at a time */
+    var wide = document.createElement("style"), slabQ = Promise.resolve(); document.head.appendChild(wide);
+    function chartsCard() { var K = [[18, 150, 132, 120, 158, 1], [44, 134, 118, 108, 140, 1], [70, 120, 138, 112, 146, 0], [96, 136, 100, 92, 142, 1], [122, 102, 112, 96, 120, 0], [148, 110, 80, 72, 116, 1], [174, 82, 60, 52, 88, 1], [200, 62, 74, 56, 82, 0], [226, 72, 48, 40, 78, 1], [252, 50, 36, 28, 58, 1], [278, 38, 46, 30, 52, 0], [304, 44, 26, 20, 50, 1]];
+      return '<div class="pinned-card chart-container mb-chcard"><div class="mb-chttl">CoinAtlas Charts</div><svg viewBox="0 0 320 170" preserveAspectRatio="none">' +
+        K.map(function (k) { var c = k[5] ? "var(--up)" : "var(--down)", top = Math.min(k[1], k[2]), h = Math.max(3, Math.abs(k[1] - k[2])); return '<line x1="' + k[0] + '" x2="' + k[0] + '" y1="' + k[3] + '" y2="' + k[4] + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (k[0] - 7) + '" y="' + top + '" width="14" height="' + h + '" fill="' + c + '" rx="1"/>'; }).join("") + '</svg></div>'; }
+    function faceSet(face, el, w, h, k) { face.innerHTML = ""; face.style.width = "340px"; var fh = Math.min(240, h * k); face.style.height = fh + "px"; if (el) face.appendChild(el); $$(".mb-edge", face.parentNode).forEach(function (e) { e.style.height = face.style.height; }); }
+    function slab(i) { var t = TABS[i], face = $$(".mb-face")[i]; if (!t || !face || face._ok) return; face._ok = true;
+      if (!t.box) { face.innerHTML = chartsCard(); return; } /* Charts open full screen: its board is a small chart in the Charts look */
+      slabQ = slabQ.then(function () { return new Promise(function (done) {
+        wide.textContent = "html.mob.mb-wide #" + t.box.id + " { width: 768px !important; max-width: none !important; display: block !important; }"; H.classList.add("mb-wide");
+        if (openTab !== t) { if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click(); }
+        (function grab(n) { setTimeout(function () {
+          var src = t.btn.id === "sq-btn" ? t.box.querySelector(".sqm-map") : t.box; /* the whole window, its top shows on the board */
+          if (!src || (n < 6 && /Loading|Fetching/.test(src.textContent.slice(0, 400)))) { if (n < 12) return grab(n + 1); face._ok = false; return fin(); }
+          var r = src.getBoundingClientRect(), k = 340 / (r.width || 768), cl = src.cloneNode(true), a = src.querySelectorAll("canvas"), b = cl.querySelectorAll("canvas");
+          for (var q = 0; q < a.length; q++) try { b[q].width = a[q].width; b[q].height = a[q].height; b[q].getContext("2d").drawImage(a[q], 0, 0); } catch (er) {} /* a copied canvas starts empty */
+          $$("[id]", cl).forEach(function (x) { x.removeAttribute("id"); }); cl.removeAttribute("id");
+          cl.style.cssText += ";width:" + r.width + "px;height:" + r.height + "px;margin:0;transform-origin:0 0;transform:scale(" + k + ");pointer-events:none";
+          faceSet(face, cl, r.width, r.height, k); fin(); }, n ? 400 : 1600); })(0);
+        function fin() { H.classList.remove("mb-wide"); if (openTab !== t && t.btn.classList.contains("active")) t.btn.click(); done(); }
+      }); }); }
     function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(i + 1 - page) > 1) return; var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }); }
     function homeOk(e) { return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !e.target.closest("#mb-bar, input, .mb-search"); }

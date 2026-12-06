@@ -98,8 +98,10 @@
   .mb-brandt .mb-brand { width: 26px !important; height: 26px !important; stroke: var(--fg); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   /* Sentiment Squares: no Auto button on mobile */
   html.mob .sqm-auto { display: none !important; }
-  /* the boards: each tab's sign in dots on the board's face */
-  .mb-board .mb-face { background: #1b1b1a; } .mb-emb { display: block; width: 340px; height: 212.5px; }
+  /* the boards: each tab's real window, small, on the board's face */
+  .mb-board .mb-face { width: 340px; } .mb-ph { height: 200px; margin: 0 !important; display: grid !important; place-items: center; }
+  .mb-chcard { margin: 0 !important; padding: 12px 14px 14px !important; background: #1b1813 !important; border-color: #3b3326 !important; } .mb-chcard svg { display: block; width: 100%; height: 170px; }
+  .mb-chttl { font: 600 17px "Iowan Old Style", Palatino, Georgia, serif; color: #c9a45c; text-align: center; letter-spacing: .04em; margin-bottom: 8px; }
   /* Charts on the phone: one row of timeframes, the watchlist slides over the chart instead of beside it */
   html.mob #chart-screen .cs-bar { padding: calc(var(--sat) + 6px) 12px 8px !important; gap: 8px; }
   html.mob #chart-screen .cs-bl { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; } html.mob #chart-screen .cs-tfs { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -124,3 +126,5 @@
   /* Calendar: in the small days only the dots; a tap on a day lists its events under the calendar, as on the desktop */
   html.mob .cal-day { min-height: 44px; padding: 4px; } html.mob .cal-e { font-size: 0 !important; gap: 0; } html.mob .cal-e .cal-dot { width: 7px; height: 7px; } html.mob .cal-e .logo { width: 11px; height: 11px; }
   html.mob:not(.mb-wl) #chart-screen .cs-side { display: none !important; } html.mob:not(.mb-wl) #cs-wl { background: transparent !important; }
+  /* no rank arrows in the list on mobile: they do not fit next to the number */
+  html.mob #rows .rank-arrow { display: none !important; }
