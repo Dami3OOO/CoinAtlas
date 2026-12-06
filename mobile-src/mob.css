@@ -93,3 +93,8 @@
   html.mob.mb-qn .mb-qnl { opacity: 1; transform: translate(-50%, 0); }
   .mb-flipw { font-weight: 700; letter-spacing: .02em; }
   html.mob.mb-coin #pinned-container .mb-mcw { align-self: flex-start; justify-content: flex-start; } .mb-mcm { min-width: 128px; grid-template-columns: max-content !important; }
+  /* the title of the coin view and the tabs: the CoinAtlas logo and type of the list's header */
+  .mb-brandt { font: 700 21px/1 var(--font) !important; letter-spacing: -0.02em; color: var(--fg) !important; }
+  .mb-brandt .mb-brand { width: 26px !important; height: 26px !important; stroke: var(--fg); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  /* Sentiment Squares: no Auto button on mobile */
+  html.mob .sqm-auto { display: none !important; }

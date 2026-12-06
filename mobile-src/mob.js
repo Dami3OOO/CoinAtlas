@@ -9,13 +9,14 @@
       journal: SV('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v18"/><path d="M12 3v6l1.75-1.4L15.5 9V3"/>', 1.8),
       gear: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 1.6) };
 
-    document.body.appendChild(col); /* out of the list, so the list can slide without taking the Landing Area along */
+    document.body.appendChild(col);
+    function brandSync() { var src = document.getElementById("logo-svg"), b = $(".mb-brand"); if (src && b && b.innerHTML !== src.innerHTML) b.innerHTML = src.innerHTML; } /* the CoinAtlas logo of the list's header, the same in the coin view */ /* out of the list, so the list can slide without taking the Landing Area along */
     /* the header: the logo in the middle, the search under it */
     var srch = qEl && qEl.closest(".search"), sbx = null; if (srch) { sbx = document.createElement("div"); sbx.className = "mb-search"; hdr.after(sbx); sbx.appendChild(srch); }
     function stick() { if (sbx) sbx.style.top = hdr.offsetHeight + "px"; } stick(); window.addEventListener("resize", stick); setTimeout(stick, 500);
 
     /* the Landing Area: a top bar, then the coin, then the real Locked Hoverchart */
-    col.insertAdjacentHTML("afterbegin", '<div id="mb-top"><button class="gear mb-ib" type="button" id="mb-back" aria-label="Back">' + IC.back + '</button><div class="mb-ttl">' + IC.book + '<span id="mb-ttl">CoinAtlas Assets</span></div><span></span></div>' +
+    col.insertAdjacentHTML("afterbegin", '<div id="mb-top"><button class="gear mb-ib" type="button" id="mb-back" aria-label="Back">' + IC.back + '</button><div class="mb-ttl mb-brandt"><svg class="mb-brand" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="mb-ttl">CoinAtlas Assets</span></div><span></span></div>' +
       '<div id="mb-coin"><div id="mb-stage"></div><div id="mb-name"></div><div id="mb-price"></div><div id="mb-sub"></div></div>');
     document.body.insertAdjacentHTML("beforeend", '<div class="mb-toast pinned-card" id="mb-toast"></div><div id="mb-tabs"></div>' +
       '<div class="mb-sheet" id="mb-rm"><div class="mb-shtop"><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button><div class="mb-ttl">' + IC.journal + 'Roadmap</div><span></span></div><div id="mb-rm-in"></div></div>' +
@@ -81,6 +82,14 @@
       var m = function (a) { return a && a.map(function (x) { return x * k; }); };
       args[0] = Object.assign({}, c, { current_price: c.current_price * k }); args[1] = Object.assign({}, d, { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
       return mcSwap(function () { return chart0.apply(null, args); }); };
+    var surg0 = surgicalChartUpdate; surgicalChartUpdate = function (box, c) { var k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0; /* the live tick: in Market Cap the new value too, or the line jumps to the bottom */
+      if (!MC || !k || !box || !box.closest || !box.closest("#pinned-container")) return surg0.apply(this, arguments);
+      var c2 = Object.assign({}, c, { current_price: c.current_price * k }); return mcSwap(function () { return surg0(box, c2); }); };
+    new MutationObserver(function () { if (!MC) return; $$("#pinned-container .price-tooltip").forEach(function (tp) { /* any other way the tooltip is filled (a resting mouse): the short numbers too */
+      var pe = $(".tt-price", tp), ge = $(".tt-gain", tp), num = function (t) { return parseFloat(String(t).replace(/[^0-9.]/g, "")); };
+      if (pe && /^\$[\d,]+\.\d+$/.test(pe.textContent) && num(pe.textContent) >= 1e6) pe.textContent = MCF(num(pe.textContent));
+      if (ge) { var m = ge.textContent.match(/^(.*\[)([+−-])([\d,]+\.\d+)\$\]$/); if (m && num(m[3]) >= 1e6) ge.textContent = m[1] + m[2] + compact(num(m[3])).slice(1) + "$]"; } }); })
+      .observe(cont, { subtree: true, childList: true, characterData: true });
     var mcHeld = null; /* the chart's tooltip, in Market Cap: the short numbers while the chart answers the move */
     window.addEventListener("mousemove", function (e) { if (!MC || mcHeld || !e.target.closest || !e.target.closest("#pinned-container .chart-hit-area")) return; mcHeld = [price, priceSigned, price5]; price = MCF; priceSigned = MCS; price5 = MCF; setTimeout(mcBack, 0); }, true);
     function mcBack() { if (!mcHeld) return; price = mcHeld[0]; priceSigned = mcHeld[1]; price5 = mcHeld[2]; mcHeld = null; } window.addEventListener("mousemove", mcBack);
@@ -125,7 +134,7 @@
       idx = i; pinnedCoins.length = 0; pinnedCoins.push(c); cardTf[c.symbol] = tf; renderPinned(); /* the real Locked Hoverchart */
       setWords(animate, oldP); place(0, animate); [i - 1, i, i + 1].forEach(function (k) { if (displayCoins[k]) texOf(displayCoins[k]); });
     }
-    function openCoin(i) { Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
+    function openCoin(i) { brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = closeLand;
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
@@ -210,7 +219,7 @@
     var tabCss = document.createElement("style"); document.head.appendChild(tabCss);
     function tabEnter(t) { tabClose(); openTab = t; if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click(); /* laid out again for the phone */
       tabCss.textContent = "html.mob.mb-tab .pinned-col > :not(#mb-top):not(#" + t.box.id + ") { display: none !important; } html.mob.mb-tab #" + t.box.id + " { display: block !important; }";
-      $("#mb-ttl").textContent = t.btn.textContent.trim(); H.classList.remove("mb-coin", "mb-det"); H.classList.add("mb-land", "mb-tab"); col.scrollTop = 0; }
+      $("#mb-ttl").textContent = t.btn.textContent.trim(); brandSync(); H.classList.remove("mb-coin", "mb-det"); H.classList.add("mb-land", "mb-tab"); col.scrollTop = 0; }
     function tabClose() { if (openTab && openTab.btn.classList.contains("active")) openTab.btn.click(); openTab = null; }
     lay(0);
     /* quick navigation: hold the dots at the bottom, then slide along them to pick a page; letting go stays there */

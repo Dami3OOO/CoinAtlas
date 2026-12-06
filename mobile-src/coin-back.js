@@ -1,7 +1,7 @@
 
   /* ===== The back of every coin (Tails), the same on mobile and desktop =====
      The front (Heads) is the coin's logo. The back keeps the coin's own colour and rim, but instead of the logo
-     it carries the coin's ticker in the Dot Matrix font (Bitcoin: 21M, its 21 million cap, with BTC under it), a ring of dots near the edge and three dots under the ticker.
+     it carries the coin's ticker in the Dot Matrix font (Bitcoin: BTC with 21M, its 21 million cap, small under it), a ring of dots near the edge and three dots under the ticker.
      Used with txDrawCoin: pass coinBackTex(front, symbol) instead of the front whenever the back faces the viewer
      (Math.cos(ax) * Math.cos(ay) < 0). Needs only TX_FONT; nothing in it is mobile-only. */
   function coinBackTex(front, S) {
@@ -19,7 +19,7 @@
     var DOT = TEX / (0.78 * 56); /* one dot of the 56-dot coin, in texture pixels */
     g.save(); /* drawn the right way round: txDrawCoin turns the back itself */
     g.fillStyle = rgb(ink);
-    var SPECIAL = { BTC: ["21M", "BTC"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin's 21 million cap, its ticker small under it */
+    var SPECIAL = { BTC: ["BTC", "21M"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin: its ticker, its 21 million cap small under it */
     function word(txt, k, yTop) { var L = txt.length, adv = 5 * k + 1, x0 = h - (L * adv - 1) * DOT / 2;
       for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, yTop + rr * k * DOT, k * DOT + 0.5, k * DOT + 0.5); } }
     var txt = sp ? sp[0] : String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
