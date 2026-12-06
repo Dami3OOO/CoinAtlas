@@ -9100,14 +9100,15 @@
   }
   function tokFrame(o, th, K) { /* o: { title, tex, big, sub, chg: [text, colour], pts: [{t, v}], col, fmt, dfmt, hiLo, empty, foot }; expWide: the Desktop Format, coin left and chart right */
     var wd = expWide, W = wd ? 820 : 400, P = 22, CS = wd ? 210 : 236, sw0 = wd ? W - P - (P + 320) : W - 2 * P, sh = o.html ? tokShot(o, sw0) : null, ls = !sh && o.html && tokLast[sw0] && tokLast[sw0].t === o.title ? tokLast[sw0].cv : null, shH = sh ? sh.height / sh.width * sw0 : ls ? ls.height / ls.width * sw0 : 0; /* while a timeframe renders: the same size, with Loading in it */
-    var H = wd ? Math.max(400, 70 + shH + 50) : 66 + CS + (o.big ? 84 : 20) + (o.html ? (sh ? shH : 160) + 10 : 160) + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+    var H = wd ? Math.max(400, 70 + shH + 50) : 66 + CS + (o.big ? 84 : 20) + (o.name ? 32 : 0) + (o.html ? (sh ? shH : 160) + 10 : 160) + 34, cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     var g = cv.getContext("2d"); g.scale(K, K); var FF = "-apple-system, 'Segoe UI', Roboto, sans-serif";
     g.fillStyle = TX_BACK; g.fillRect(0, 0, W, H); g.fillStyle = "#121211"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 18) : g.rect(0, 0, W, H); g.fill();
     g.font = "20px 'Iowan Old Style', Palatino, Georgia, serif"; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText(o.title).width, x0 = (W - tw - 30) / 2;
     if (asLogo) g.drawImage(asLogo, x0, 26, 22, 22); g.fillText(o.title, x0 + 30, 44);
     var cxm = wd ? P + 150 : W / 2, d = document.createElement("canvas"); d.width = d.height = Math.round(CS * K); txDrawCoin(d.getContext("2d"), d.width, 56, o.tex, TX_POSE[0] + Math.sin(th) * 0.08, TX_POSE[1] + Math.sin(th + 1) * 0.05);
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); var cy0 = wd ? Math.max(62, (H - CS - (o.big ? 60 : 0)) / 2) : 62; /* Desktop: the coin in the middle of its column */ g.drawImage(d, Math.round((cxm - CS / 2) * K), Math.round(cy0 * K)); g.restore();
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); var cy0 = wd ? Math.max(62, (H - CS - (o.big ? 60 : 0) - (o.name ? 32 : 0)) / 2) : 62; /* Desktop: the coin in the middle of its column */ g.drawImage(d, Math.round((cxm - CS / 2) * K), Math.round(cy0 * K)); g.restore();
     var y = cy0 + 4 + CS + 24;
+    if (o.name) { g.textAlign = "center"; g.fillStyle = "#e8e2da"; g.font = "700 24px " + FF; g.fillText(o.name, cxm, y + 4); y += 32; } /* the coin's name right under the coin, in the font of the price */
     if (o.html) { /* coin, numbers in the tab's style, then the tab's own chart */
       if (o.big) { g.textAlign = "center"; g.fillStyle = o.bigCol || "#e8e2da"; g.font = "700 26px " + FF; g.fillText(o.big, cxm, y + 6); g.font = "500 12px " + FF; g.fillStyle = "#9b8f83"; g.fillText(o.sub || "", cxm, y + 28); }
       var sx0 = wd ? P + 320 : P, sy0 = wd ? 70 : y + (o.big ? 50 : -4);
@@ -9136,8 +9137,8 @@
     var rn = (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1];
     var html = null, hk = L.length > 1 ? c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t : ""; if (hk && asFrame.k === hk) html = asFrame.h; /* built once per timeframe, not every frame: that was the lag */ else if (L.length > 1) { var d = { v: L.map(function (p) { return p.v; }), times: L.map(function (p) { return p.t; }), label: rn, frac: 1 }; if (asR === "year") { var yE = Date.UTC(new Date().getUTCFullYear() + 1, 0, 1), t0 = L[0].t; d.frac = Math.max(0.03, Math.min(1, (L[L.length - 1].t - t0) / (yE - t0))); } /* the rest of the year stays open on the right */ d.hi = d.v; d.lo = d.v; html = chart(c, d, null, false, null, asR === "today" ? undefined : "ALL"); } /* the locked chart of the list, as it is in the tab */
     if (html && asFrame.k !== hk) { asFrame.k = hk; asFrame.h = html = html.replace(/<div class="mid">[\s\S]*?<\/div>/, "<div></div>"); } /* the price stands under the coin: only Low and High below the chart */
-    if (html) return tokFrame({ title: "CoinAtlas Assets", tex: asTex, html: html, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, shotKey: "as|" + c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t }, th, K);
-    return tokFrame({ title: "CoinAtlas Assets", tex: asTex, big: price(v1), sub: c.name + " · " + String(c.symbol).toUpperCase() + "  ·  " + rn, chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "%", up ? "#22c55e" : "#ef4444"], pts: L, col: up ? "#22c55e" : "#ef4444",
+    if (html) return tokFrame({ title: "CoinAtlas Assets", tex: asTex, html: html, name: c.name, big: price(v1), sub: String(c.symbol).toUpperCase() + "  ·  " + rn, shotKey: "as|" + c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t }, th, K);
+    return tokFrame({ title: "CoinAtlas Assets", tex: asTex, name: c.name, big: price(v1), sub: String(c.symbol).toUpperCase() + "  ·  " + rn, chg: ch == null ? null : [(up ? "+" : "") + ch.toFixed(2) + "%", up ? "#22c55e" : "#ef4444"], pts: L, col: up ? "#22c55e" : "#ef4444",
       empty: asPts ? "No price history for this range" : "Loading the chart…", dfmt: function (t) { var dd = new Date(t); return asR === "today" ? dd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : dd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: asR === "all" || asR === "year" ? "numeric" : undefined }); } }, th, K);
   }
   /* ---- a share window for a tok card: live swaying preview, ranges at the bottom, then GIF, Copy and PNG like every other share ---- */
