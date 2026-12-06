@@ -4226,7 +4226,7 @@
         if (n >= 25 || list[0].timestamp <= anchor) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
-      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used || "Spot") + " · US$" : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
+      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
       if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
@@ -4277,7 +4277,10 @@
     var key = src + ":" + c.s; if (chnCache[key] && (!force || force === true || chnCache[key].sym === force)) return chnCache[key];
     if (src === "spot") { var via = force ? "auto" : chnSpotVia(c.s);
       if (!via) { /* not traded in US dollars on Bitstamp or Coinbase: the USDT pair on Binance, else on Bitget, so every coin of the top 200 has a spot chart */
-        var u = c.s + "USDT", bn = chnListed.binance && chnListed.binance[u], bg = chnListed.bgs && chnListed.bgs[u]; if (!bn && !bg) return null;
+        var u = c.s + "USDT", bn = chnListed.binance && chnListed.binance[u], bg = chnListed.bgs && chnListed.bgs[u], ku = chnListed.ku && chnListed.ku[c.s + "-USDT"];
+        if (!bn && !bg && !ku) return null;
+        if (!bn && !bg) { var kp = { id: "SPOT:" + c.s + "USD", label: c.s + "USD", ex: "KuCoin", via: "auto", name: c.n + " / Tether", d: c.n + " against USDT on KuCoin spot: not traded in US dollars on Bitstamp or Coinbase, and not listed on Binance or Bitget.", src: "usd", base: c.s, tf: CH_ALL };
+          kp.coin = c.s; kp.rank = c.r; kp.im = c.im; return (chnCache[key] = kp); }
         var up = bn ? { id: "BINANCE:" + u, label: u, ex: "Binance", src: "binance" } : { id: "BGSPOT:" + u, label: u, ex: "Bitget", src: "bgspot" };
         up.sym = u; up.name = c.n + " / Tether"; up.d = c.n + " against USDT on " + up.ex + " spot."; up.tf = CH_ALL; up.coin = c.s; up.rank = c.r; up.im = c.im; return (chnCache[key] = up); }
       var sp = { id: "SPOT:" + c.s + "USD", label: c.s + "USD", ex: via === "auto" ? "Spot · USD" : via, via: via, name: c.n + " / U.S. Dollar", d: c.n + " in US dollars, from Bitstamp or Coinbase.", src: "usd", base: c.s, tf: CH_ALL };
@@ -4609,10 +4612,36 @@
       return nt === tf ? l : chMerge(l, tf, l.length >= 300);
     });
   }
+  var CH_KU = { "1m": "1min", "3m": "3min", "5m": "5min", "15m": "15min", "1h": "1hour", "4h": "4hour", "1D": "1day", "1W": "1week" };
+  function chKu(base, tf, end) { /* KuCoin spot candles against USDT: 1500 at most per answer, newest first; 1M is merged from days */
+    var nt = CH_KU[tf] ? tf : "1D", g = CH_STEP[nt] / 1000, q = "?type=" + CH_KU[nt] + "&symbol=" + base + "-USDT";
+    if (end) { var to = Math.floor((end - 1) / 1000); q += "&startAt=" + (to - 1500 * g) + "&endAt=" + to; }
+    return getJson("https://api.kucoin.com/api/v1/market/candles" + q, 12000).then(function (j) {
+      if (!j || j.code !== "200000" || !Array.isArray(j.data)) throw new Error((j && j.msg) || "KuCoin answered without data");
+      var l = j.data.map(function (r) { return { timestamp: r[0] * 1000, open: +r[1], close: +r[2], high: +r[3], low: +r[4], volume: +r[5] || 0 }; }).sort(function (x, y) { return x.timestamp - y.timestamp; });
+      return nt === tf ? l : chMerge(l, tf, l.length >= 1500);
+    });
+  }
+  /* SPOT:XUSD: Bitstamp or Coinbase in US dollars; a coin neither of them lists (KCS and others) falls back to its USDT pair on Binance, Bitget or KuCoin.
+     The source that answered is kept in a.used, so scrolling back and the live updates stay on it */
+  var CH_USDT_SRC = ["Binance", "Bitget", "KuCoin"];
   function chUsdSpot(a, tf, end) {
-    var bs = function () { return chOne(["bitstamp", a.base.toLowerCase() + "usd"], tf, end); }, cb = function () { return chCb(a.base, tf, end); };
-    var first = a.used === "Coinbase" || a.via === "Coinbase" ? [cb, "Coinbase", bs, "Bitstamp"] : [bs, "Bitstamp", cb, "Coinbase"];
-    return first[0]().then(function (l) { if (!l.length && !end) throw new Error("empty"); a.used = first[1]; return l; }).catch(function (e) { if (end && a.used) return []; return first[2]().then(function (l) { a.used = first[3]; return l; }); });
+    var b = a.base, u = b + "USDT", e = end ? "&endTime=" + (end + Math.floor((CH_STEP[tf] || 864e5 * 14) / 2)) : "";
+    var S = {
+      Bitstamp: function () { return chOne(["bitstamp", b.toLowerCase() + "usd"], tf, end); },
+      Coinbase: function () { return chCb(b, tf, end); },
+      Binance: function () { return chOne(["binance", u], tf, end); },
+      Bitget: function () { return chBitget("https://api.bitget.com/api/v2/spot/market/" + (end ? "history-candles" : "candles") + "?symbol=" + u + "&granularity=GRAN&limit=" + (end ? 200 : 1000) + e, CH_SPOT[tf]); },
+      KuCoin: function () { return chKu(b, tf, end); }
+    };
+    if (end && a.used) return S[a.used]().catch(function () { return []; });
+    var order = (a.via === "Coinbase" ? ["Coinbase", "Bitstamp"] : ["Bitstamp", "Coinbase"]).concat(CH_USDT_SRC);
+    if (a.used) order = [a.used].concat(order.filter(function (k) { return k !== a.used; }));
+    var tryAt = function (i) {
+      if (i >= order.length) return Promise.reject(new Error("no exchange answered with " + b + " in US$ or USDT (Bitstamp, Coinbase, Binance, Bitget, KuCoin)"));
+      return S[order[i]]().then(function (l) { if (!l.length && !end) throw new Error("empty"); a.used = order[i]; return l; }).catch(function () { return tryAt(i + 1); });
+    };
+    return tryAt(0);
   }
   function chMkt(a) { /* the daily futures candles the snapshot job records (data/markets) */
     return repoJson("data/markets/" + a.file + ".json").catch(function () { return null; }).then(function (j) {
@@ -4645,6 +4674,7 @@
   getJson("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES", 12000).then(function (j) { if (j && j.data) { chnListed.perp = {}; j.data.forEach(function (x) { chnListed.perp[x.symbol] = +x.lastPr; }); chnCache = {}; chnRender(); } }).catch(function () {});
   getJson("https://fapi.binance.com/fapi/v1/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.bperp = {}; j.forEach(function (x) { chnListed.bperp[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
   getJson("https://api.bitget.com/api/v2/spot/market/tickers", 12000).then(function (j) { if (j && j.data) { chnListed.bgs = {}; j.data.forEach(function (x) { chnListed.bgs[x.symbol] = 1; }); chnCache = {}; chnRender(); } }).catch(function () {});
+  getJson("https://api.kucoin.com/api/v1/market/allTickers", 12000).then(function (j) { if (j && j.data && j.data.ticker) { chnListed.ku = {}; j.data.ticker.forEach(function (x) { chnListed.ku[x.symbol] = 1; }); chnCache = {}; chnRender(); } }).catch(function () {});
   getJson("https://www.bitstamp.net/api/v2/trading-pairs-info/", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.bs = {}; j.forEach(function (x) { if (x.trading !== "Disabled") chnListed.bs[x.url_symbol] = 1; }); chnCache = {}; chnRender(); } }).catch(function () {});
   getJson("https://api.exchange.coinbase.com/products", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.cb = {}; j.forEach(function (x) { if (x.quote_currency === "USD" && x.status === "online") chnListed.cb[x.id] = 1; }); chnCache = {}; chnRender(); } }).catch(function () {});
   getJson("https://data-api.binance.vision/api/v3/ticker/price", 12000).then(function (j) { if (Array.isArray(j)) { chnListed.binance = {}; j.forEach(function (x) { chnListed.binance[x.symbol] = +x.price; }); chnCache = {}; chnRender(); } }).catch(function () {});
