@@ -527,6 +527,11 @@
   .btc-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
   .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); }
   .btc-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .btc-bar span { display: block; height: 100%; background: #f7931a; }
+  /* the three tenses of Bitcoin development: the release (past) in the bronze of CoinAtlas Charts, the newsletter (present) in silver, the proposals (future) in quartz */
+  .btc-t-past { --tc: #c9a45c; --tg: rgba(201,164,92,.10); } .btc-t-now { --tc: #c9ced6; --tg: rgba(201,206,214,.08); } .btc-t-next { --tc: #e8b4c8; --tg: rgba(232,180,200,.09); }
+  .btc-t-past > h4, .btc-t-now > h4, .btc-t-next > h4 { color: var(--tc); display: flex; align-items: center; gap: 8px; } .btc-sec > h4 > span { font-size: 9px; letter-spacing: .1em; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--tc); opacity: .8; }
+  .btc-t-past .btc-card, .btc-t-now .btc-card, .btc-t-next .btc-card { border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); background: linear-gradient(160deg, var(--tg), transparent 60%), var(--bg); box-shadow: inset 3px 0 0 var(--tc); }
+  .btc-t-next .btc-card + .btc-card { margin-top: 8px; }
   .btc-card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
   .btc-card .st { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; color: #f5c451; }
   .btc-list { display: grid; gap: 6px; } .btc-list a, .btc-links a { color: var(--fg); } .btc-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
@@ -6519,9 +6524,9 @@
       '<div class="btc-chain">' + (FB ? '<button type="button" class="btc-back" data-btcnow="1">‹ Back to now</button><div class="btc-gap" aria-hidden="true"><i>←</i>…</div>' : fut + '<div class="btc-div"><span>now</span></div>') + past + (/data-btch="0"/.test(past) ? '' : '<div class="btc-gap" aria-hidden="true">…<i>→</i></div><div class="btc-blk past gen" title="The Genesis Block, mined by Satoshi Nakamoto · click for more" style="cursor:pointer"><span class="h">0</span><small>Genesis</small><b>1</b><small>transaction</small><small>3 Jan 2009</small><small>Satoshi</small></div>') + '</div>' +
       '<div class="btc-find' + (btcCard ? ' on' : '') + '"><input type="text" inputmode="numeric" id="btc-q" placeholder="Find a block by its height, e.g. 1" value="' + esc(btcQ) + '" autocomplete="off"><button class="gear" type="button" data-btcfind="1">Show Block Data</button></div>' + btcFound() +
       '<div class="btc-sec">' + tiles + '</div>' +
-      '<div class="btc-sec"><h4>Bitcoin Improvement Proposal</h4>' + bips + '</div>' +
-      '<div class="btc-sec"><h4>Latest Bitcoin Core Release</h4><div class="btc-card">' + rel + '</div></div>' +
-      '<div class="btc-sec"><h4>Bitcoin Development Newsletter</h4><div class="btc-card">' + news + '</div></div>' +
+      '<div class="btc-sec btc-t-past"><h4>Latest Bitcoin Core Release <span>Past</span></h4><div class="btc-card">' + rel + '</div></div>' +
+      '<div class="btc-sec btc-t-now"><h4>Bitcoin Development Newsletter <span>Present</span></h4><div class="btc-card">' + news + '</div></div>' +
+      '<div class="btc-sec btc-t-next"><h4>Bitcoin Improvement Proposal <span>Future</span></h4>' + bips + '</div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
       '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases, release notes and the newsletter from GitHub.</div></div>';
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
