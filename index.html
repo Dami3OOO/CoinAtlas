@@ -6229,7 +6229,7 @@
   (function () {
     var b = document.getElementById("set-btn"), wrap = b && b.closest(".settings"), card = wrap && wrap.querySelector(".settings-card"), home = card && card.parentNode, box = document.getElementById("set-container"); if (!card || !box) return;
     var win = document.createElement("div"); win.className = "pinned-card chart-container pf-card"; win.innerHTML = '<div class="snap-top"><div class="pf-title">Settings</div></div>'; box.appendChild(win);
-    b.addEventListener("click", function () { var on = box.hidden; if (on) { win.appendChild(card); wrap.classList.add("landed"); } else { home.appendChild(card); wrap.classList.remove("landed"); } box.hidden = !on; b.classList.toggle("active", on); });
+    b.addEventListener("click", function () { var on = box.hidden; if (on) win.appendChild(card); else home.appendChild(card); /* stays "landed": hovering the button never opens the popup */ box.hidden = !on; b.classList.toggle("active", on); });
     wrap.classList.add("landed"); /* the hover popup is gone */
   })();
   /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
