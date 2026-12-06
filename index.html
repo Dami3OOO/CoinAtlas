@@ -716,6 +716,7 @@
   .cs-dbar select, .cs-dbar button { font: inherit; font-size: 12px; color: #e5e5e5; background: #111; border: 1px solid #444; border-radius: 5px; padding: 4px 8px; cursor: pointer; } .cs-dbar button:hover { background: #2c2c2c; } .cs-dbar button.on { color: #111; background: #e5e5e5; }
   .cs-dbar button:has(svg) { width: 30px; height: 28px; padding: 0; display: grid; place-items: center; } .cs-dbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .cs-tools button { position: relative; } .cs-hk { position: absolute; right: 2px; bottom: 1px; font-style: normal; font-size: 8px; line-height: 1; font-weight: 700; opacity: .7; }
+  .land-grip { font-size: 16px; line-height: 1; align-self: center; } .land-drag { position: relative; z-index: 80; pointer-events: none; box-shadow: 0 18px 40px rgba(0,0,0,.55); opacity: .92; } .land-back { transition: transform .55s cubic-bezier(.2,.8,.2,1); } .land-hot { outline: 2px solid var(--up) !important; outline-offset: 2px; }
   .cs-set.cs-dset { inset: auto; top: 56px; right: 76px; display: block; padding: 0; background: transparent; z-index: 5; } .cs-set.cs-dset[hidden] { display: none; } .cs-grip { cursor: grab; user-select: none; touch-action: none; padding: 2px 6px 2px 0; margin-right: 4px; opacity: .55; } .cs-grip:hover { opacity: 1; } .cs-dset.drag .cs-grip { cursor: grabbing; }
   .cs-dset .cs-set-in { width: 340px; max-height: calc(100vh - 150px); overflow-y: auto; } .cs-dset em { font-style: normal; font-size: 11px; color: #9b8f83; width: 34px; text-align: right; }
   .cs-dset input[type=range] { width: 90px; accent-color: #e8e2da; } .cs-dset input[type=number] { width: 110px; font: inherit; font-size: 12px; color: #e8e2da; background: #1f1915; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px 6px; }
@@ -6095,7 +6096,7 @@
   }
   function sqMakeView() { /* the frame is built once; the squares inside are kept and moved */
     if (sqView && sqBox.contains(sqView.map)) return sqView;
-    sqBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target sqm-card" data-dev-name="Sentiment Squares" data-dev-color="#34d399"><div class="snap-top"><div class="pf-title">Sentiment Squares</div></div>' +
+    sqBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target sqm-card" data-dev-name="Sentiment Squares" data-dev-color="#34d399"><div class="snap-top"><span class="cs-grip land-grip" title="Drag: drop it on its button to export it as a PNG">⠿</span><div class="pf-title">Sentiment Squares</div></div>' +
       '<div class="sqm-ctrl-w"></div><div class="sqm-map"><div class="sqm-gl"><div class="sqm-in"></div><div class="sqm-flyl"></div></div><div class="sqm-rl"><div class="sqm-in"></div><div class="sqm-flyl"></div></div>' +
       '<div class="sqm-front" title="Drag to reveal more red or more green · double click: back to the market\'s split"><span></span></div></div><div class="sqm-foot fg-sub"></div></div>';
     var m = sqBox.querySelector(".sqm-map");
@@ -6224,6 +6225,36 @@
   sqBox.addEventListener("pointerup", sqUp); sqBox.addEventListener("pointercancel", sqUp);
   sqBox.addEventListener("dblclick", function (e) { if (e.target.closest(".sqm-front")) { sqSplit = null; sqDraw(); } });
   window.addEventListener("resize", function () { if (sqVisible) sqDraw(); });
+  /* tabs in the Landing Area: drag one by its grip; it glides back to its place, or, dropped on its own button, becomes a PNG with its current settings */
+  function landDrag(box, btn, png) {
+    box.addEventListener("pointerdown", function (e) {
+      var h = e.target.closest(".land-grip"); if (!h || e.button !== 0) return; var card = h.closest(".pinned-card"); if (!card) return;
+      e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {}
+      var x0 = e.clientX, y0 = e.clientY, hot = false; card.classList.remove("land-back"); card.classList.add("land-drag");
+      var mv = function (ev) { card.style.transform = "translate(" + (ev.clientX - x0) + "px," + (ev.clientY - y0) + "px)"; var r = btn.getBoundingClientRect(); hot = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; btn.classList.toggle("land-hot", hot); };
+      var up = function () { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        btn.classList.remove("land-hot"); card.classList.remove("land-drag"); card.classList.add("land-back"); card.style.transform = "";
+        setTimeout(function () { card.classList.remove("land-back"); }, 600); if (hot) png(); };
+      h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+    });
+  }
+  landDrag(sqBox, sqBtn, function () { sqPng(); });
+  /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
+  (function () {
+    var M = [["fg-btn","fg-chart-container"],["ratio-btn","ratio-container"],["t200-btn","t200-container"],["dom-btn","dom-container"],["fomc-btn","fomc-container"],["pf-btn","portfolio-container"],["sq-btn","sq-container"],["stake-btn","stake-container"],["btc-btn","btc-container"],["roadmap-btn","roadmap-container"],["snap-btn","snap-container"],["dx-btn","dx-container"],["tt-btn","tt-container"]]
+      .map(function (p) { return { b: document.getElementById(p[0]), c: document.getElementById(p[1]) }; }).filter(function (p) { return p.b && p.c; });
+    var busy = false;
+    function order() {
+      if (busy) return; busy = true; var all = Array.prototype.slice.call(document.querySelectorAll("button")), first = M.map(function (p) { return p.c; }).sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; })[0], par = first.parentNode;
+      var sorted = M.slice().sort(function (a, b) { return all.indexOf(b.b) - all.indexOf(a.b); });
+      var ref = first.previousSibling; sorted.forEach(function (p) { par.insertBefore(p.c, ref ? ref.nextSibling : par.firstChild); ref = p.c; });
+      var un = document.getElementById("ui-mode-note"); if (un && un.parentNode === par) par.insertBefore(un, sorted[0].c);
+      setTimeout(function () { busy = false; }, 0);
+    }
+    var mo = new MutationObserver(function (l) { if (l.some(function (r) { return r.attributeName === "hidden" && !r.target.hidden; })) order(); });
+    M.forEach(function (p) { mo.observe(p.c, { attributes: true, attributeFilter: ["hidden"] }); });
+    order();
+  })();
   function sqHidePop() { if (sqHover !== null) { sqHover = null; popEl.classList.remove("on"); } }
   /* no hover chart over the squares: a click goes to the coin in the list, where its chart is */
   var sqFxSel = document.getElementById("sq-fx"); if (sqFxSel) { sqFxSel.value = sqFx;
