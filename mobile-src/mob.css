@@ -128,3 +128,20 @@
   html.mob:not(.mb-wl) #chart-screen .cs-side { display: none !important; } html.mob:not(.mb-wl) #cs-wl { background: transparent !important; }
   /* no rank arrows in the list on mobile: they do not fit next to the number */
   html.mob #rows .rank-arrow { display: none !important; }
+  /* Past Years: three tiles in a row (Fear & Greed and BTC|ETH Ratio) */
+  html.mob .fg-annual-grid.fg-py-grid, html.mob .rt-fng-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  /* one title only: the top bar with the logo names the tab, so the tab's own title goes */
+  html.mob.mb-tab #pinned-col [id$="-container"] > .pinned-card:first-child > .pf-title:first-child, html.mob.mb-tab #pinned-col .snap-top > .pf-title,
+  html.mob.mb-tab #pinned-col .rt-title-row .pf-title, html.mob.mb-tab #pinned-col .fg-header-left h3 { display: none !important; }
+  html.mob .pf-co-box .pf-sh-head > b { display: none !important; } /* the export preview: Back alone, no second title */
+  /* Time Travel: the tone of the past day on the coin view and in every tab too, and on the boards */
+  body.tt-sepia #pinned-col > :not(#mb-top), body.tt-sepia .mb-face { filter: sepia(.55) saturate(.85) contrast(.98); }
+  body.tt-gold #pinned-col > :not(#mb-top), body.tt-gold .mb-face { filter: sepia(.35) saturate(1.7) hue-rotate(-6deg) brightness(1.04); }
+  /* Time Travel behind the clock in the bar: a sheet from the bottom with the calendar */
+  #mb-ttb.on { color: #facc15; } body.tt-on #mb-ttb { color: #facc15; }
+  .mb-bsh-bg { position: fixed; inset: 0; z-index: 125; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .3s; } .mb-bsh-bg.on { opacity: 1; pointer-events: auto; }
+  .mb-bsh { position: fixed; z-index: 126; left: 0; right: 0; bottom: 0; max-height: 72vh; overflow-y: auto; background: var(--bg); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 6px 12px calc(14px + var(--sab)); box-sizing: border-box;
+    transform: translateY(105%); transition: transform .42s cubic-bezier(.22,1,.36,1); overscroll-behavior: contain; }
+  .mb-bsh.on { transform: none; } .mb-bsh-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--grid); margin: 4px auto 8px; }
+  .mb-bsh #tt-container { margin: 0; } .mb-bsh .tt-card { padding: 10px 12px; margin: 0; border: 0; background: transparent; } .mb-bsh .tt-card > .pf-title { font-size: 14px; margin-bottom: 6px; }
+  .mb-bsh .tt-note { display: none; } .mb-bsh .tt-quick { gap: 4px; margin-bottom: 8px; } .mb-bsh .tt-quick .gear { font-size: 10.5px; padding: 0 2px; } .mb-bsh .tt-cal-g span, .mb-bsh .tt-cal-g button { height: 28px; }
