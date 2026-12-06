@@ -6045,7 +6045,7 @@
   function sqItems() {
     var items = [], pend = [], stable = 0, nod = 0, tf = sqS.tf, now = Date.now(), loading = false;
     coins.slice(0, sqS.top).forEach(function (c, i) {
-      var sym = String(c.symbol).toUpperCase(); if (STABLECOINS.indexOf(sym) > -1) { stable++; return; }
+      var sym = String(c.symbol).toUpperCase(); if (STABLECOINS.indexOf(sym) > -1) { stable++; return; } if (sym === "BSV") return;
       var pc = sqPc(c), v = sqVal[sym];
       if (v && v.tf === tf) { if (pc !== null) v.pc = pc; } /* live update on the current timeframe */
       else if (pc !== null) pend.push({ c: c, i: i, sym: sym, pc: pc }); /* waits for its turn to come in or to jump */
