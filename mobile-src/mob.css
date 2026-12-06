@@ -65,7 +65,7 @@
   /* the pages left of the list: a tab as a board that sways and tilts */
   #mb-tabs { position: fixed; z-index: 55; left: 0; right: 0; top: 0; bottom: var(--bar); pointer-events: none; overflow: hidden; }
   html.mob.mb-onpage #mb-tabs { pointer-events: auto; }
-  .mb-tp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sat) 18px 30px; background: var(--bg); will-change: transform; transform: translateX(-100%); -webkit-user-select: none; user-select: none; touch-action: pan-y; cursor: pointer; }
+  .mb-tp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sat) 18px 30px; background: var(--bg); will-change: transform; transform: translateX(100%); -webkit-user-select: none; user-select: none; touch-action: pan-y; cursor: pointer; }
   .mb-stage { width: 100%; height: 300px; perspective: 900px; display: grid; place-items: center; position: relative; }
   .mb-board { position: relative; width: 340px; transform-style: preserve-3d; }
   .mb-board .mb-face { position: relative; transform: translateZ(14px); border-radius: 8px; overflow: hidden; pointer-events: none; }
@@ -79,3 +79,17 @@
   .mb-sheet.on { transform: none; } .mb-sheet .mb-shtop { margin: 0 -12px 6px; }
   .mb-sheet .pinned-card { padding: 14px; } .mb-sheet .grp { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
   .mb-gyro { position: fixed; z-index: 125; left: 50%; bottom: calc(var(--bar) + 14px); transform: translateX(-50%); white-space: nowrap; }
+  /* no tags in the list on mobile for now, and no "T" in the search (no keyboard shortcut on a phone) */
+  html.mob #rows .badge, html.mob .kbd-hint { display: none !important; }
+  /* Price or Market Cap, left at the height of the timeframe; Market Cap in gold */
+  html.mob.mb-coin #pinned-container .t > div:first-child { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+  html.mob.mb-coin #pinned-container .mb-mcw { margin: 0 !important; } html.mob.mb-coin #pinned-container .mb-mcw .fg-yr-btn { min-width: 0; padding: 3px 10px; }
+  .mb-mcm { left: 0; right: auto !important; grid-template-columns: auto !important; }
+  html.mob .pinned-card.mb-mc .chart-hit-area svg polyline, html.mob .pinned-card.mb-mc .chart-hit-area svg circle { color: #e0b04f !important; }
+  /* quick navigation: the dots grow, the page's name shows above them */
+  #mb-bar, .mb-qnl { touch-action: none; -webkit-user-select: none; user-select: none; } #mb-dots i { transition: all .25s; }
+  html.mob.mb-qn #mb-dots { gap: 0; flex: 1; justify-content: space-between; margin: 0 10px; } html.mob.mb-qn #mb-dots i { width: 10px; height: 10px; } html.mob.mb-qn #mb-dots i.on { width: 26px; border-radius: 5px; }
+  .mb-qnl { position: fixed; z-index: 126; left: 50%; bottom: calc(var(--bar) + 10px); transform: translate(-50%, 8px); opacity: 0; transition: all .2s; pointer-events: none; padding: 7px 14px !important; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  html.mob.mb-qn .mb-qnl { opacity: 1; transform: translate(-50%, 0); }
+  .mb-flipw { font-weight: 700; letter-spacing: .02em; }
+  html.mob.mb-coin #pinned-container .mb-mcw { align-self: flex-start; justify-content: flex-start; } .mb-mcm { min-width: 128px; grid-template-columns: max-content !important; }
