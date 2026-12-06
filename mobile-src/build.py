@@ -3,8 +3,8 @@
 import os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = os.path.join(R, 'mobile-src')
 s = open(os.path.join(R, 'index.html')).read()
-head, css, back, js = (open(os.path.join(S, f)).read() for f in ('head.js', 'mob.css', 'coin-back.js', 'mob.js'))
-js = back + js                                                                       # the back of the coins, then the mobile layer
+head, css, back, boards, js = (open(os.path.join(S, f)).read() for f in ('head.js', 'mob.css', 'coin-back.js', 'boards.js', 'mob.js'))
+js = back + boards + js                                                              # the back of the coins, the boards of the tabs, then the mobile layer
 i = s.index('</style>'); s = s[:i] + css + s[i:]                                   # mobile CSS at the end of the first style block
 i = s.index('<meta charset'); i = s.index('>', i) + 1; s = s[:i] + '\n' + head + s[i:]  # the iPhone frame on wide screens
 end = '})();\n</script>'; i = s.rindex(end); s = s[:i] + js + s[i:]               # the mobile layer inside the app's own scope

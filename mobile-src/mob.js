@@ -17,7 +17,7 @@
 
     /* the Landing Area: a top bar, then the coin, then the real Locked Hoverchart */
     col.insertAdjacentHTML("afterbegin", '<div id="mb-top"><button class="gear mb-ib" type="button" id="mb-back" aria-label="Back">' + IC.back + '</button><div class="mb-ttl mb-brandt"><svg class="mb-brand" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="mb-ttl">CoinAtlas Assets</span></div><span></span></div>' +
-      '<div id="mb-coin"><div id="mb-stage"></div><div id="mb-name"></div><div id="mb-price"></div><div id="mb-sub"></div></div>');
+      '<div id="mb-coin"><div id="mb-stage"></div><div id="mb-name"></div><div id="mb-price"></div><div id="mb-sub"></div><div id="mb-hold"></div></div>');
     document.body.insertAdjacentHTML("beforeend", '<div class="mb-toast pinned-card" id="mb-toast"></div><div id="mb-tabs"></div>' +
       '<div class="mb-sheet" id="mb-rm"><div class="mb-shtop"><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button><div class="mb-ttl">' + IC.journal + 'Roadmap</div><span></span></div><div id="mb-rm-in"></div></div>' +
       '<div class="mb-sheet" id="mb-set"><div class="mb-shtop"><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button><div class="mb-ttl">' + IC.gear + 'Mobile Settings</div><span></span></div><div id="mb-set-in"></div></div>' +
@@ -94,7 +94,7 @@
     window.addEventListener("mousemove", function (e) { if (!MC || mcHeld || !e.target.closest || !e.target.closest("#pinned-container .chart-hit-area")) return; mcHeld = [price, priceSigned, price5]; price = MCF; priceSigned = MCS; price5 = MCF; setTimeout(mcBack, 0); }, true);
     function mcBack() { if (!mcHeld) return; price = mcHeld[0]; priceSigned = mcHeld[1]; price5 = mcHeld[2]; mcHeld = null; } window.addEventListener("mousemove", mcBack);
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbmc]"); if (!b) return; e.stopPropagation(); MC = !!b.dataset.mbmc; if (document.activeElement) document.activeElement.blur();
-      var c = displayCoins[idx]; if (c) updatePinnedChart(c.symbol); }, true);
+      var c = CLs()[idx]; if (c) updatePinnedChart(c.symbol); }, true);
     function cardFix() {
       var card = $(".pinned-card", cont); if (!card || !H.classList.contains("mb-coin")) return;
       var act = $(".chart-h-actions", card), tf = card.querySelector(":scope > .tf-row"); if (act && tf) act.appendChild(tf); /* the timeframe under the change, on the right */
@@ -119,26 +119,33 @@
     function texOf(c) { var S = c.symbol; if (!tex[S]) { tex[S] = { t: null }; txCoinLoad(c).then(function (t) { tex[S].t = t; }); } return tex[S]; }
     function backOf(c) { var t = texOf(c); if (!t.t) return null; return t.b || (t.b = coinBackTex(t.t, String(c.symbol).toUpperCase())); } /* Tails: the coin's back, without its logo */
     function canvasFor(i) { if (cvs[i]) return cvs[i]; var cv = document.createElement("canvas"); cv.width = cv.height = Math.round(202 * D); stage.appendChild(cv); return cvs[i] = { cv: cv, spin: Math.random() * 6, face: 0, flip: null }; }
-    function place(dx, anim) { var keep = {}; [idx - 1, idx, idx + 1].forEach(function (i) { if (i < 0 || i >= displayCoins.length) return; keep[i] = 1; var o = canvasFor(i); o.cv.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none"; o.cv.style.transform = "translateX(" + ((i - idx) * SP + dx) + "px)"; });
+    function place(dx, anim) { var keep = {}; [idx - 1, idx, idx + 1].forEach(function (i) { if (i < 0 || i >= CLs().length) return; keep[i] = 1; var o = canvasFor(i); o.cv.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none"; o.cv.style.transform = "translateX(" + ((i - idx) * SP + dx) + "px)"; });
       Object.keys(cvs).forEach(function (k) { if (!keep[k]) { cvs[k].cv.remove(); delete cvs[k]; } }); }
     function tfLabel() { var b = $("#pinned-container .fg-yr-btn"); return b ? b.textContent.replace(/[▾\s]+$/, "").trim() : "Today"; } /* the timeframe the user picked, nothing else */
-    function setWords(anim, old) { var c = displayCoins[idx]; if (!c) return; var S = String(c.symbol).toUpperCase(), p = price(c.current_price);
+    function setWords(anim, old) { var c = CLs()[idx]; if (!c) return; var S = String(c.symbol).toUpperCase(), p = price(c.current_price);
       $("#mb-name").textContent = c.name; var tg = document.createElement("i"); tg.innerHTML = catLabel(c) || ""; tg = tg.textContent.trim(); /* the asset's tag, moved here out of the Locked Hoverchart */
-      $("#mb-sub").textContent = (SET.names ? "" : c.name + "  ·  ") + S + (tg ? "  ·  " + tg : "");
+      $("#mb-sub").textContent = (SET.names ? "" : c.name + "  ·  ") + S + (tg ? "  ·  " + tg : ""); $("#mb-hold").innerHTML = holdHtml(c);
       if (anim && old) roll($("#mb-price"), old, p); else if (!$(".mb-roll", $("#mb-price"))) $("#mb-price").textContent = p; }
     function setCoin(i, animate) {
-      var c = displayCoins[i]; if (!c) return; var oldP = idx >= 0 && displayCoins[idx] ? price(displayCoins[idx].current_price) : null, card = $(".pinned-card", cont);
+      var c = CLs()[i]; if (!c) return; var oldP = idx >= 0 && CLs()[idx] ? price(CLs()[idx].current_price) : null, card = $(".pinned-card", cont);
       if (animate && card) { rollNext = numTexts(card).map(function (n) { return n.nodeValue; }); drawNext = true; }
-      var tf = idx >= 0 && displayCoins[idx] && cardTf[displayCoins[idx].symbol] || "1D"; /* the next coin keeps the timeframe */
+      var tf = idx >= 0 && CLs()[idx] && cardTf[CLs()[idx].symbol] || "1D"; /* the next coin keeps the timeframe */
       var left = cvs[idx]; if (left && idx !== i) setTimeout(function () { if (!left.flip) left.face = 0; }, 450); /* swiped away: back on Heads when you return */
       idx = i; pinnedCoins.length = 0; pinnedCoins.push(c); cardTf[c.symbol] = tf; renderPinned(); /* the real Locked Hoverchart */
-      setWords(animate, oldP); place(0, animate); [i - 1, i, i + 1].forEach(function (k) { if (displayCoins[k]) texOf(displayCoins[k]); });
+      setWords(animate, oldP); place(0, animate); [i - 1, i, i + 1].forEach(function (k) { if (CLs()[k]) texOf(CLs()[k]); });
     }
-    function openCoin(i) { brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
+    var coinSrc = null, coinFrom = null; function CLs() { return coinSrc || displayCoins; } /* the coins the coin view swipes through: the list, or the Portfolio's own coins */
+    function openCoin(i, list, from) { coinSrc = list || null; coinFrom = from || null; brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
-    $("#mb-back").onclick = closeLand;
+    $("#mb-back").onclick = function () { if (coinFrom && H.classList.contains("mb-coin")) { var t = coinFrom; coinFrom = coinSrc = null; pinnedCoins.length = 0; renderPinned(); tabEnter(t); col.scrollTop = t._top || 0; return; } coinSrc = null; closeLand(); }; /* from the Portfolio: back to it */
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
     rowsEl.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (!tr || e.target.closest(".badge-stake")) return; e.stopImmediatePropagation(); openCoin(+tr.dataset.i); }, true);
+    /* the Portfolio Manager: a tap on a coin opens it in the coin view, swiping goes through the Portfolio's coins, Back returns to the Portfolio */
+    document.addEventListener("click", function (e) { var row = e.target.closest("#portfolio-container .pf-row[data-sym]"); if (!row || pfEdit || e.target.closest("button, input, a, label")) return;
+      var rows = []; try { rows = pfRows(); } catch (er) { return; } var list = rows.map(function (r) { return r.c; }), i = rows.findIndex(function (r) { return r.h.sym === row.dataset.sym; }); if (i < 0) return;
+      e.stopPropagation(); var t = openTab; if (t) t._top = col.scrollTop; openCoin(i, list, t); }, true);
+    function holdHtml(c) { if (typeof pfRows !== "function") return ""; var r = null; try { r = pfRows().filter(function (x) { return x.c === c || String(x.h.sym).toUpperCase() === String(c.symbol).toUpperCase(); })[0]; } catch (e) {} if (!r) return "";
+      var pl = ""; try { pl = pfPlHtml(r); } catch (e) {} return 'You hold ' + esc(pfAmt(r.amt)) + ' ' + esc(String(c.symbol).toUpperCase()) + ' · ' + price(r.val) + (pl ? ' · ' + pl : ''); } /* the coin in your Portfolio: amount, value, profit */
     document.addEventListener("click", function (e) { if (!e.target.closest(".mb-detb")) return; var on = H.classList.toggle("mb-det"); var hit = $("#pinned-container .chart-hit-area");
       if (on) { var s = $("#pinned-container .chart-stats + *"); if (s) setTimeout(function () { col.scrollTo({ top: s.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 90, behavior: "smooth" }); }, 30); } else { col.scrollTo({ top: 0 }); cardFix(); } });
 
@@ -156,16 +163,16 @@
       if (g.mode === "scrub") { e.preventDefault(); scrub(e.clientX, e.clientY); return; }
       if (g.mode && g.mode !== "swipe") return;
       if (!g.mode && Math.hypot(dx, dy) > STILL) { clearTimeout(g.tm); if (Math.hypot(dx, dy) > 8) { g.mode = Math.abs(dx) > Math.abs(dy) ? "swipe" : "scroll"; } }
-      if (g.mode !== "swipe") return; if ((idx === 0 && dx > 0) || (idx === displayCoins.length - 1 && dx < 0)) dx *= 0.3; g.dx = dx; place(dx); });
+      if (g.mode !== "swipe") return; if ((idx === 0 && dx > 0) || (idx === CLs().length - 1 && dx < 0)) dx *= 0.3; g.dx = dx; place(dx); });
     function gEnd() { if (!g) return; var s = g; g = null; clearTimeout(s.tm); if (s.mode === "scrub") { unscrub(); return; } if (s.mode !== "swipe") return;
       var v = s.dx / Math.max(1, performance.now() - s.t), n = idx;
-      if ((s.dx > SP * 0.3 || v > 0.5) && idx > 0) n--; else if ((s.dx < -SP * 0.3 || v < -0.5) && idx < displayCoins.length - 1) n++;
+      if ((s.dx > SP * 0.3 || v > 0.5) && idx > 0) n--; else if ((s.dx < -SP * 0.3 || v < -0.5) && idx < CLs().length - 1) n++;
       if (n !== idx) { setCoin(n, true); if (navigator.vibrate) navigator.vibrate(8); } else place(0, true); }
     col.addEventListener("pointerup", gEnd); col.addEventListener("pointercancel", gEnd); col.addEventListener("contextmenu", function (e) { if (H.classList.contains("mb-coin")) e.preventDefault(); });
     /* every frame: the coins sway, follow the tilt, and spin hard after a long press */
     var last = performance.now();
     (function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; tilt.x += (tilt.tx - tilt.x) * 0.08; tilt.y += (tilt.ty - tilt.y) * 0.08;
-      if (H.classList.contains("mb-coin")) Object.keys(cvs).forEach(function (k) { var o = cvs[k], c = displayCoins[k]; if (!c) return; o.spin += dt * 2 * Math.PI / 3.2;
+      if (H.classList.contains("mb-coin")) Object.keys(cvs).forEach(function (k) { var o = cvs[k], c = CLs()[k]; if (!c) return; o.spin += dt * 2 * Math.PI / 3.2;
         var ax = POSE[1] + Math.sin(o.spin + 1) * 0.05 + tilt.x * 0.4, rest = POSE[0] + (o.face ? Math.PI : 0) + Math.sin(o.spin) * 0.08 + tilt.y * 0.55, ay = rest;
         if (o.flip) { var p = Math.min(1, (now - o.flip.t0) / o.flip.dur), ez = 1 - Math.pow(1 - p, 3); ay = o.flip.from + (o.flip.to + rest - POSE[0] - o.flip.from) * ez; o.cv.style.scale = (1 + Math.sin(p * Math.PI) * 0.22).toFixed(3); /* up toward you and back down */
           if (p >= 1) { o.flip = null; o.cv.style.scale = ""; } }
@@ -183,18 +190,21 @@
       setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, 1650); }
 
     /* ---- the main screen: the list; swiping from right to left brings Sentiment Squares, then the other tabs ---- */
-    var TABS = [["sq-btn", "sq-container"]].concat($$("header .header-actions button.gear[id$='-btn']").filter(function (b) { return !/^(set|filters|sq)-btn$/.test(b.id); }).map(function (b) { return [b.id, null]; }))
-      .map(function (t) { return { btn: document.getElementById(t[0]), box: t[1] && document.getElementById(t[1]) }; }).filter(function (t) { return t.btn; });
+    var BOX = { "fg-btn": "fg-chart-container", "ratio-btn": "ratio-container", "t200-btn": "t200-container", "dom-btn": "dom-container", "fomc-btn": "fomc-container", "pf-btn": "portfolio-container", "sq-btn": "sq-container",
+      "stake-btn": "stake-container", "btc-btn": "btc-container", "snap-btn": "snap-container", "dx-btn": "dx-container", "tt-btn": "tt-container" }; /* each header button and the window it opens in the Landing Area */
+    var TABS = ["sq-btn"].concat($$("header .header-actions button.gear[id$='-btn']").map(function (b) { return b.id; }).filter(function (id) { return !/^(set|filters|sq|roadmap|moveui)-btn$/.test(id); })) /* the Roadmap lives in the bar at the bottom; UI Moving Mode is for the desktop */
+      .map(function (id) { return { btn: document.getElementById(id), box: BOX[id] && document.getElementById(BOX[id]) }; }).filter(function (t) { return t.btn; });
     var page = 0, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
-      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? "" : '<div class="pinned-card chart-container mb-soon"><div class="pf-explain">Coming soon</div></div>') + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + esc(t.btn.textContent.trim()) + '</div></div>'; }).join("");
+      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face"><canvas class="mb-emb" width="680" height="425"></canvas></div><div class="mb-gl"></div></div></div><div class="mb-tn">' + esc(t.btn.textContent.trim()) + '</div></div>'; }).join("");
+    $$(".mb-emb").forEach(function (cv, i) { mbEmblem(TABS[i].btn.id, cv); }); /* every board carries its tab's sign; Sentiment Squares swaps in the real map once it is loaded */
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     function lay(dx, anim) { var W = innerWidth, tr = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       mainEl.style.transition = tr; mainEl.style.transform = page || dx ? "translateX(" + (-page * W + dx) + "px)" : "";
       $$(".mb-tp").forEach(function (el, i) { el.style.transition = tr; el.style.transform = "translateX(" + ((i + 1 - page) * W + dx) + "px)"; });
       $$("#mb-dots i").forEach(function (d, i) { d.classList.toggle("on", i === page); }); H.classList.toggle("mb-onpage", page > 0); if (page > 0) slab(page - 1); }
     /* the board shows the real Sentiment Squares, laid out wide as on the desktop */
-    function slab(i) { var t = TABS[i], face = $$(".mb-face")[i]; if (!t || !t.box || !face || face._ok) return; face._ok = true;
+    function slab(i) { var t = TABS[i], face = $$(".mb-face")[i]; if (!t || t.btn.id !== "sq-btn" || !face || face._ok) return; face._ok = true;
       H.classList.add("mb-sqwide"); if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click();
       (function grab(n) { setTimeout(function () { var src = t.box.querySelector(".sqm-map"); if (!src || (n < 6 && /Loading/.test(t.box.textContent))) return n < 12 ? grab(n + 1) : (face._ok = false);
         var r = src.getBoundingClientRect(), k = 340 / (r.width || 768), cl = src.cloneNode(true); cl.style.cssText += ";width:" + r.width + "px;height:" + r.height + "px;margin:0;transform-origin:0 0;transform:scale(" + k + ")";
@@ -209,7 +219,7 @@
       if (!hs.lock && Math.hypot(dx, dy) > 8) { hs.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (hs.lock === "x") try { document.documentElement.setPointerCapture(hs.id); } catch (er) {} }
       if (hs.lock !== "x") return; if ((page === 0 && dx > 0) || (page === TABS.length && dx < 0)) dx *= 0.3; hs.dx = dx; lay(dx); });
     function hEnd(e) { if (!hs) return; var s = hs; hs = null;
-      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page > 0) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); } return; }
+      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page > 0) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); else t.btn.click(); } return; }
       if (s.lock !== "x") return; hEnd.at = Date.now(); var W = innerWidth, v = s.dx / Math.max(1, performance.now() - s.t);
       if ((s.dx < -W * 0.25 || v < -0.5) && page < TABS.length) page++; else if ((s.dx > W * 0.25 || v > 0.5) && page > 0) page--; lay(0, true); if (navigator.vibrate) navigator.vibrate(8); }
     document.addEventListener("pointerup", hEnd); document.addEventListener("pointercancel", hEnd);
@@ -222,6 +232,12 @@
       $("#mb-ttl").textContent = t.btn.textContent.trim(); brandSync(); H.classList.remove("mb-coin", "mb-det"); H.classList.add("mb-land", "mb-tab"); col.scrollTop = 0; }
     function tabClose() { if (openTab && openTab.btn.classList.contains("active")) openTab.btn.click(); openTab = null; }
     lay(0);
+    /* Charts: the watchlist opens over the chart with its button and closes after a pick; the desktop's own setting stays as it is */
+    document.addEventListener("click", function (e) { var wl = e.target.closest("#cs-wl"), side = document.getElementById("cs-side");
+      if (wl && side && !side.hidden) { e.stopImmediatePropagation(); var on = H.classList.toggle("mb-wl"); wl.classList.toggle("on", on); return; }
+      if (wl) { H.classList.add("mb-wl"); return; }
+      if (e.target.closest("#cs-side .csn-row, #cs-close, .cs-close")) { H.classList.remove("mb-wl"); var b = document.getElementById("cs-wl"); if (b) b.classList.remove("on"); } }, true);
+    window.CoinAtlasMobile = { tabs: TABS.map(function (t) { return t.btn.id; }), open: function (i) { var t = TABS[i]; if (t.box) tabEnter(t); else t.btn.click(); }, page: function (i) { page = i; lay(0); }, coin: function (i) { openCoin(i); } }; /* for checking every page at once */
     /* quick navigation: hold the dots at the bottom, then slide along them to pick a page; letting go stays there */
     var qn = null, dotsEl = $("#mb-dots"), qnLbl = document.createElement("div"); qnLbl.className = "mb-qnl pinned-card"; document.body.appendChild(qnLbl);
     var pageName = function (i) { return i ? TABS[i - 1].btn.textContent.trim() : "Asset List"; };

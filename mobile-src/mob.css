@@ -98,3 +98,29 @@
   .mb-brandt .mb-brand { width: 26px !important; height: 26px !important; stroke: var(--fg); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   /* Sentiment Squares: no Auto button on mobile */
   html.mob .sqm-auto { display: none !important; }
+  /* the boards: each tab's sign in dots on the board's face */
+  .mb-board .mb-face { background: #1b1b1a; } .mb-emb { display: block; width: 340px; height: 212.5px; }
+  /* Charts on the phone: one row of timeframes, the watchlist slides over the chart instead of beside it */
+  html.mob #chart-screen .cs-bar { padding: calc(var(--sat) + 6px) 12px 8px !important; gap: 8px; }
+  html.mob #chart-screen .cs-bl { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; } html.mob #chart-screen .cs-tfs { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html.mob #chart-screen .cs-br { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; } html.mob #cs-land { display: none !important; }
+  html.mob #chart-screen.side .cs-chart { right: 0 !important; } html.mob #chart-screen .cs-side { width: 80% !important; z-index: 6; box-shadow: -14px 0 34px rgba(0,0,0,.55); padding-bottom: calc(var(--sab) + 10px); }
+  #mb-hold { font-size: 12px; font-weight: 600; color: var(--fg); margin: -6px 0 10px; } #mb-hold:empty { display: none; }
+  html.mob #portfolio-container .pf-row:not(.ed) { cursor: pointer; }
+  /* Portfolio Manager on the phone: the four numbers in two rows, each asset with its price on the right and its Average Cost and profit under it */
+  html.mob #portfolio-container .pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.mob #portfolio-container .pf-sum .big { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.mob #portfolio-container .pf-cols { display: none; }
+  html.mob #portfolio-container .pf-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 10px; height: auto; min-height: 60px; padding: 9px 4px; }
+  html.mob #portfolio-container .pf-row > .pf-asset { grid-column: 1; grid-row: 1; } html.mob #portfolio-container .pf-row > .pf-price { grid-column: 2; grid-row: 1; font-weight: 600; }
+  html.mob #portfolio-container .pf-row > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-left: 42px; font-size: 12px; text-align: left; }
+  html.mob #portfolio-container .pf-row > .pf-x { grid-column: 2; grid-row: 2; justify-self: end; }
+  html.mob #portfolio-container .pf-asset .nm b { white-space: normal; }
+  html.mob #portfolio-container .pf-card > .pf-title { font-size: 16px; text-align: left; padding-right: 84px; }
+  /* Fear & Greed: the gauge and the history under the chart, each as wide as the phone */
+  html.mob .fg-top-row { flex-direction: column !important; align-items: stretch !important; } html.mob .fg-top-row > * { width: auto !important; max-width: none !important; flex: none !important; }
+  html.mob .fg-header-left { flex-wrap: wrap; gap: 6px 10px; } html.mob .fg-current-val { white-space: nowrap; }
+  /* BTC|ETH Ratio: Usage Tips and the title side by side instead of on top of each other */
+  html.mob .rt-title-row { justify-content: space-between; gap: 10px; } html.mob .rt-title-row .pf-title { position: static !important; flex: 1; text-align: right !important; }
+  /* Calendar: in the small days only the dots; a tap on a day lists its events under the calendar, as on the desktop */
+  html.mob .cal-day { min-height: 44px; padding: 4px; } html.mob .cal-e { font-size: 0 !important; gap: 0; } html.mob .cal-e .cal-dot { width: 7px; height: 7px; } html.mob .cal-e .logo { width: 11px; height: 11px; }
+  html.mob:not(.mb-wl) #chart-screen .cs-side { display: none !important; } html.mob:not(.mb-wl) #cs-wl { background: transparent !important; }
