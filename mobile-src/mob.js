@@ -132,6 +132,56 @@
     var NON_USD = /^(EURC|EUROC|EURS|EURT|EURE|EUROE|AEUR|EURI|EURCV|XSGD|GYEN|JPYC|TRYB|BRZ|BRLA|CADC|XCHF|ZCHF|IDRT|BIDR|MXNT|GBPT|XIDR|ZARP|NZDS|AUDD|XAUT|PAXG)$/;
     function usdStable(c) { var S = String(c && c.symbol || "").toUpperCase(); return STABLECOINS.indexOf(S) > -1 && !NON_USD.test(S) && !/(EUR|CHF|GBP|JPY|SGD|TRY|BRL|CAD|MXN|IDR|AUD|XAU)/.test(S); }
 
+    /* ==== a mouse in the phone frame works like a finger: pressed and moved sideways, a row that scrolls sideways (the blocks of the Bitcoin Network, timeframes, tags) moves along, and glides on; a press without moving is a tap ==== */
+    (function () { var d = null;
+      function scroller(n) { for (; n && n !== document.body && n.nodeType === 1; n = n.parentNode) { if (n.scrollWidth > n.clientWidth + 2) { var ox = getComputedStyle(n).overflowX; if (ox === "auto" || ox === "scroll") return n; } } return null; }
+      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("input, textarea, #cs-chart, canvas")) return; var sc = scroller(e.target); if (!sc) return;
+        d = { sc: sc, x: e.clientX, y: e.clientY, l: sc.scrollLeft, moved: false, v: 0, lx: e.clientX, lt: performance.now() }; }, true);
+      window.addEventListener("pointermove", function (e) { if (!d) return; if (!e.buttons) { d = null; return; } var dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { d.moved = true; d.sc.style.scrollBehavior = "auto"; d.sc.style.scrollSnapType = "none"; }
+        if (!d.moved) return; e.preventDefault(); d.sc.scrollLeft = d.l - dx; var now = performance.now(); d.v = (e.clientX - d.lx) / Math.max(1, now - d.lt); d.lx = e.clientX; d.lt = now; }, true);
+      window.addEventListener("pointerup", function () { if (!d) return; var g = d; d = null; if (!g.moved) return; var sw = Date.now(); document.addEventListener("click", function eat(ev) { if (Date.now() - sw < 300) { ev.stopPropagation(); ev.preventDefault(); } document.removeEventListener("click", eat, true); }, true);
+        var v = g.v * 16; (function glide() { if (Math.abs(v) < 0.4) { g.sc.style.scrollSnapType = ""; return; } g.sc.scrollLeft -= v; v *= 0.93; requestAnimationFrame(glide); })(); }, true);
+    })();
+
+    /* ==== Portfolio Manager, Manual Wallet: there is no list on the left on a phone, so a window with every coin (search on top, Confirm Selection at the bottom), then one for the amounts ==== */
+    (function () { var pb = document.getElementById("portfolio-container"); if (!pb) return; var sel = [], q = "", autoW = null;
+      document.body.insertAdjacentHTML("beforeend", '<div class="mb-pfw" id="mb-pfpick" hidden><div class="mb-pfw-box"><div class="mb-pfw-h"><b id="mb-pfpick-t">Add Coins</b><button type="button" class="gear mb-ib" data-pfw="x" aria-label="Close">' + IC.x + '</button></div>' +
+        '<div class="mb-pfw-s search"><input type="search" id="mb-pfq" placeholder="Search a coin" autocomplete="off" spellcheck="false"></div><div class="mb-pfw-l" id="mb-pfl"></div>' +
+        '<div class="mb-pfw-f"><button type="button" class="mb-pfw-go" data-pfw="ok">Confirm Selection</button></div></div></div>' +
+        '<div class="mb-pfw" id="mb-pfamt" hidden><div class="mb-pfw-box"><div class="mb-pfw-h"><b>Amounts</b><button type="button" class="gear mb-ib" data-pfw="x" aria-label="Close">' + IC.x + '</button></div><div class="mb-pfw-l" id="mb-pfal"></div>' +
+        '<div class="mb-pfw-f"><button type="button" class="mb-pfw-go" data-pfw="save">Save</button></div></div></div>');
+      var pick = $("#mb-pfpick"), amt = $("#mb-pfamt");
+      function list() { var t = q.trim().toLowerCase(), l = coins.slice(0, 200).filter(function (c) { return !t || String(c.symbol).toLowerCase().indexOf(t) === 0 || String(c.name).toLowerCase().indexOf(t) > -1; });
+        $("#mb-pfl").innerHTML = l.length ? l.map(function (c) { var S = String(c.symbol).toUpperCase(), on = sel.indexOf(S) > -1;
+          return '<button type="button" class="mb-pfc' + (on ? ' on' : '') + '" data-pfs="' + esc(S) + '">' + logoHtml(c) + '<span><b>' + esc(c.name) + '</b><i>' + esc(S) + '</i></span><em>' + (on ? '✓' : '+') + '</em></button>'; }).join("") : '<div class="pf-msg">No coin found.</div>';
+        $("[data-pfw='ok']", pick).textContent = sel.length ? "Confirm Selection (" + sel.length + ")" : "Confirm Selection"; }
+      function openPick() { if (!pfManEd()) return; sel = (pfEditW.holdings || []).map(function (h) { return String(h.sym).toUpperCase(); }); q = ""; $("#mb-pfq").value = ""; $("#mb-pfpick-t").textContent = "Add Coins to " + pfWName(pfEditW); list(); pick.hidden = false; $("#mb-pfl").scrollTop = 0; }
+      function openAmt(syms) { var k = pfKey(), m = pfAvg[k] || {};
+        $("#mb-pfal").innerHTML = syms.map(function (S) { var c = coins.filter(function (x) { return String(x.symbol).toUpperCase() === S; })[0] || { symbol: S, name: S }, h = pfHolding(S), st = pfStable(S);
+          return '<div class="mb-pfa" data-pfa="' + esc(S) + '"><div class="mb-pfa-h">' + logoHtml(c) + '<b>' + esc(c.name) + '</b><i>' + esc(S) + '</i></div><div class="mb-pfa-in"><label>Amount<input inputmode="decimal" data-a="amt" placeholder="0" value="' + (h && h.amount > 0 ? h.amount : '') + '"></label>' +
+            (st ? '<label class="off">Avg. Entry<input disabled placeholder="Stablecoin"></label>' : '<label>Avg. Entry $<input inputmode="decimal" data-a="avg" placeholder="0.00" value="' + (m[S] > 0 ? m[S] : '') + '"></label>') + '</div></div>'; }).join("") || '<div class="pf-msg">No coins picked.</div>';
+        amt.hidden = false; }
+      document.addEventListener("click", function (e) { var t = e.target;
+        var c = t.closest("[data-pfs]"); if (c && pick.contains(c)) { var S = c.dataset.pfs, i = sel.indexOf(S); if (i > -1) sel.splice(i, 1); else sel.push(S); var y = $("#mb-pfl").scrollTop; list(); $("#mb-pfl").scrollTop = y; return; }
+        var w = t.closest("[data-pfw]"); if (w) { var a = w.dataset.pfw;
+          if (a === "x") { pick.hidden = amt.hidden = true; return; }
+          if (a === "ok" && pfManEd()) { var hs = pfEditW.holdings || (pfEditW.holdings = []); sel.forEach(function (S) { if (!pfHolding(S)) hs.push({ sym: S, amount: 0, chains: [] }); });
+            pfEditW.holdings = hs.filter(function (h) { return sel.indexOf(String(h.sym).toUpperCase()) > -1; }); pfSaveManual(); pfWlRender(); pfRenderBody(); pfRenderLock(true); pick.hidden = true; openAmt(sel.slice()); return; }
+          if (a === "save") { var k = pfKey(), m = pfAvg[k] || (pfAvg[k] = {}); $$(".mb-pfa", amt).forEach(function (r) { var S = r.dataset.pfa, h = pfHolding(S), ai = $("[data-a='amt']", r), vi = $("[data-a='avg']", r);
+              var n = pfParse(ai.value); if (h && isFinite(n) && n >= 0) h.amount = n; if (vi) { var v = pfParse(vi.value); if (isFinite(v) && v > 0) m[S] = v; else if (!vi.value.trim()) delete m[S]; } });
+            pfSaveAvg(); if (pfManEd()) { pfSaveManual(); pfWlRender(); } pfRenderBody(); pfRenderLock(true); if (pinnedCoins.length) renderPinned(); amt.hidden = true; return; } }
+        if (t.closest(".mb-pfadd")) { openPick(); return; }
+        if (t.closest(".mb-pfamtb")) { if (pfManEd()) openAmt((pfEditW.holdings || []).map(function (h) { return String(h.sym).toUpperCase(); })); return; } });
+      $("#mb-pfq").addEventListener("input", function (e) { q = e.target.value; list(); });
+      /* in the window of the Portfolio Manager: the buttons in place of "click a coin in the list on the left" */
+      new MutationObserver(function () { var med = false; try { med = pfManEd(); } catch (er) {} if (!med) { autoW = null; return; }
+        var bar = $(".pf-bar", pb); if (bar && !$(".mb-pfadd", pb)) bar.insertAdjacentHTML("afterend", '<div class="mb-pfbtns"><button type="button" class="gear mb-pfadd">+ Add Coins</button>' + ((pfEditW.holdings || []).length ? '<button type="button" class="gear mb-pfamtb">Amounts &amp; Avg. Entry</button>' : '') + '</div>');
+        $$(".pf-msg, .pf-foot", pb).forEach(function (n) { if (/list on the left/.test(n.textContent)) n.textContent = /empty|Click a coin/.test(n.textContent) ? "Press Add Coins to pick the coins of " + pfWName(pfEditW) + "." : "Edit mode: Add Coins picks the coins, Amounts & Avg. Entry sets them. Press Done when finished."; });
+        if (autoW !== pfEditW) { autoW = pfEditW; if (!(pfEditW.holdings || []).length) setTimeout(openPick, 250); } /* a new, empty Manual Wallet: the coins to pick at once */ })
+        .observe(pb, { childList: true, subtree: true });
+    })();
+
     /* ==== Charts on the phone ==== */
     (function () { var cs = document.getElementById("chart-screen"), pick = document.getElementById("cs-pick"); if (!cs || !pick) return;
       var TL = { cursor: "Cursor", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", mag: "Magnet", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
