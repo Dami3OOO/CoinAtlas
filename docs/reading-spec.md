@@ -124,7 +124,12 @@ Verteilung der Tage: 1.466 nichts zu tun, 1.189 Kauf in Fear, 209 ETH halten, 6 
   - Ohne Antwort: die eigene Spur (nur deren Swap-Tage), sonst "Today is not a day to swap." "Hold your ETH" gibt es nicht mehr.
 - Zweiter Satz, je nach Fear & Greed:
   - Fear / Extreme Fear: "It's currently a good time to buy Ethereum, amidst this period of Extreme Fear." (die günstigere Seite;
-    ohne Lean "…to add to what you already hold, amidst this period of Fear.")
+    ohne Lean "…to accumulate both Bitcoin and Ethereum, amidst this period of Extreme Fear.")
+  - Keine Aussage doppelt (06.12.2026): die Bewertung steht nur in einem Satz. Beim Swap in BTC sagt es der Year-Line-Satz, im Extreme Window
+    der Window-Satz (dort nur noch "Ethereum also fell harder over the last 90 days." als Zusatz). Sonst nennt der Lean-Satz zugleich die
+    günstigere Seite: "BTC is mildly overvalued against ETH, so Ethereum is the cheaper side." Ohne Lean in Fear: "Neither side is overvalued,
+    so there is no better side to pick.", bei Widerspruch: "The data contradicts itself, so there is no clear lean and no better side to pick."
+    Der Test prüft, dass höchstens ein Satz über die Bewertung spricht.
   - Greed / Extreme Greed: "You should hold onto your USDC, amidst this period of Greed."
   - Neutral direkt nach Greed: "Prepare your USDC for the next period of Fear." Messung seit 2018: 9 von 13 solcher Neutral-Abschnitte
     gingen weiter in Fear, erster Fear-Tag im Median nach 8 Tagen (in drei von vier Fällen innerhalb von 28 Tagen).
