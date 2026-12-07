@@ -232,3 +232,6 @@
   #mb-bs { height: 40vh; }
   /* Market Cap selected: the Tier and the change (% and $) in the Market Cap gold */
   html.mob .pinned-card.mb-mc .t .tier-tag, html.mob .pinned-card.mb-mc .t .chart-h-actions .v, html.mob .pinned-card.mb-mc .t .chart-h-actions .v * { color: #e0b04f !important; }
+  html.mob #dom-container .dom-cv { touch-action: pan-y !important; } html.mob #dom-container .dom-c { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  html.mob .t2-src { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.5; }
+  .mb-chcard { position: relative; } .mb-liq { position: absolute; left: 7%; right: 7%; top: 50%; transform: translateY(-50%) scale(.9); opacity: 0; transition: opacity .3s, transform .35s cubic-bezier(.22,1,.36,1); background: rgba(20,18,14,.92); border: 1px solid #3b3326; border-radius: 10px; padding: 9px 10px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.4; color: #eadfc8; pointer-events: none; z-index: 2; } .mb-liq.on { opacity: 1; transform: translateY(-50%) scale(1); } .mb-liq b { font-size: 15px; }
