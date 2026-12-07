@@ -11946,22 +11946,24 @@
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
       setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"); if (!tp || !$(".mb-t2", tp) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; t2Flip(); }, 480) }; });
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp); if ((!t2 && !ch) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else chGod(); }, 480) }; }); /* held on TOTAL 200: a coinflip; held on Charts: a God Candle */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
     /* the Charts card: new candles keep printing on it at random while you look at it */
     var chC = null;
+    function chGod() { if (!chC) return; var L = chC.L, cur = L[L.length - 1], dir = Math.random() < 0.5 ? -1 : 1, n = { o: cur.c, c: cur.c, h: cur.c, l: cur.c, god: true };
+      L.push(n); if (L.length > 14) L.shift(); chC.t0 = performance.now(); chC.dur = 1500; chC.tgt = cur.c + dir * Math.max(400, (chC.sp || 160) * (9 + Math.random() * 5)); if (navigator.vibrate) navigator.vibrate([20, 30, 60]); } /* one giant candle, up or down */
     function chTick(now, el) { var card = $(".mb-chcard", el), svg = card && $("svg", card); if (!svg) return;
       var mv = function (o) { var big = Math.random() < 0.16; return o + (Math.random() - 0.49) * (big ? 110 : 30); }; /* now and then a big candle, as far as chance takes it: no floor, no ceiling */
       if (!chC) { var v = 100, L = []; for (var k = 0; k < 13; k++) { var o = v; v = mv(o); L.push({ o: o, c: v, h: Math.max(o, v) + Math.random() * 8, l: Math.min(o, v) - Math.random() * 8 }); } chC = { L: L, t0: now, dur: 650 + Math.random() * 500, tgt: mv(v), c: null, sp: null }; }
       var q = Math.min(1, (now - chC.t0) / chC.dur), cur = chC.L[chC.L.length - 1];
       if (q >= 1) { var o2 = cur.c, n = { o: o2, c: o2, h: o2, l: o2 }; chC.L.push(n); if (chC.L.length > 14) chC.L.shift(); chC.t0 = now; chC.dur = 650 + Math.random() * 500; chC.tgt = mv(o2); cur = n; q = 0; }
       cur.c = cur.o + (chC.tgt - cur.o) * (1 - Math.pow(1 - q, 2)) + Math.sin(now / 90) * 2 * (1 - q); cur.h = Math.max(cur.h, cur.c, cur.o); cur.l = Math.min(cur.l, cur.c, cur.o); /* the newest candle is still being printed */
-      var lo = Infinity, hi = -Infinity; chC.L.forEach(function (k) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); });
+      var lo = Infinity, hi = -Infinity, gi = -1; chC.L.forEach(function (k, i) { if (k.god) gi = i; }); chC.L.forEach(function (k, i) { if (i < gi) return; var l = i === gi ? k.c : k.l, h = i === gi ? k.c : k.h; lo = Math.min(lo, l); hi = Math.max(hi, h); }); /* after a God Candle the view follows its close and what comes after: the giant body runs out of the frame and takes every older candle with it */
       var tc = (lo + hi) / 2, ts = Math.max(160, (hi - lo) * 1.12); if (chC.c == null) { chC.c = tc; chC.sp = ts; } chC.c += (tc - chC.c) * 0.05; chC.sp += (ts - chC.sp) * 0.05; /* the view glides up or down (and opens wider) until the newest candle fits */
-      var top = chC.c + chC.sp / 2, Y = function (v) { return 5 + (top - v) / chC.sp * 160; }, n0 = chC.L.length, step = 26, sh = q * step, g = "", G = 40;
+      var top = chC.c + chC.sp / 2, Y = function (v) { return 5 + (top - v) / chC.sp * 160; }, n0 = chC.L.length, step = 26, sh = q * step, g = "", G = Math.pow(10, Math.floor(Math.log10(chC.sp / 4))); if (chC.sp / G > 8) G *= 2.5; if (chC.sp / G > 8) G *= 2; /* about four grid lines, whatever the size */
       for (var gv = Math.ceil((top - chC.sp) / G) * G; gv <= top; gv += G) g += '<line x1="0" x2="320" y1="' + Y(gv).toFixed(1) + '" y2="' + Y(gv).toFixed(1) + '" stroke="rgba(201,164,92,.13)" stroke-width="1"/>'; /* the grid moves with the view */
       svg.innerHTML = g + chC.L.map(function (k, i) { var x = 18 + (i - (n0 - 12)) * step - sh + step, up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
         return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - 7).toFixed(1) + '" y="' + t.toFixed(1) + '" width="14" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join(""); }
