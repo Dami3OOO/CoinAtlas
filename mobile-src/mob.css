@@ -242,3 +242,4 @@
   html.mob .mb-yp .fg-yr-menu button { grid-template-columns: 44px 96px 12px; color: var(--fg) !important; } html.mob .mb-yp .fg-yr-menu button.active { background: var(--hover); }
   html.mob .mb-yp b { font-weight: 600; color: inherit; } html.mob .mb-yp .st { opacity: 1; font-weight: 600; } html.mob .mb-yp .fg-yr-btn i { font-style: normal; font-size: 11px; text-align: right; }
   html.mob #dom-container .dom-coins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } html.mob #dom-container .dom-c { min-width: 0; overflow: hidden; } html.mob #dom-container .dom-cv { max-width: 100%; height: auto !important; aspect-ratio: 1; }
+  html.mob .mb-mcsrc { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); }
