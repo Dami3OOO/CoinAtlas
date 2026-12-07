@@ -237,7 +237,7 @@
 
     /* ---- the coin export: Price or Market Cap on the left, the timeframe on the right, both as pickers; the picture keeps its size while a timeframe loads, and the chart draws itself in ---- */
     var AS_MC = false, asLoad0 = asLoad, asFrame0 = asFrame, tokShot0 = tokShot, tokFrame0 = tokFrame, shotLast = {}, shotAnim = {}, shotPlot = {}, animOff = 0;
-    function geckoId(c) { return c.gecko_id || c.id || String(c.name).toLowerCase().replace(/ /g, "-"); }
+    function geckoId(c) { return c.gecko_id || String(c.name).toLowerCase().replace(/ /g, "-"); } /* the list comes from several sources: its own id is not always CoinGecko's */
     var mcCache = {};
     function geckoMC(c, r) { /* the real market caps from CoinGecko: 5 minutes for a day, hourly up to 90 days, daily before */
       var now = Date.now(), y0 = Date.UTC(new Date().getUTCFullYear(), 0, 1), d0 = nyDay(now).start, days = { today: 1, "7d": 7, "30d": 30, year: Math.ceil((now - y0) / 864e5) + 1, all: "max", "1D": 1, "7D": 7, "1M": 30, "3M": 90, "1Y": 365, YTD: Math.ceil((now - y0) / 864e5) + 1, ALL: "max" }[r] || 1;
@@ -245,7 +245,9 @@
       var p = getJson("https://api.coingecko.com/api/v3/coins/" + geckoId(c) + "/market_chart?vs_currency=usd&days=" + days + (days === "max" ? "&interval=daily" : ""), 12000).then(function (j) {
         var l = (j && j.market_caps || []).filter(function (x) { return x[1] > 0; }).map(function (x) { return { t: x[0], v: x[1] }; }); if (l.length < 2) throw 0; mcCache[k] = { l: l, at: Date.now() }; return l; }, function (er) { delete mcCache[k]; throw er; });
       mcCache[k] = { p: p, at: now }; return p.then(function (l) { return (r === "today" || r === "1D") ? l.filter(function (x) { return x.t >= d0 - 36e5; }) : l; }); }
-    asLoad = function (c, r) { if (!AS_MC) return asLoad0.apply(this, arguments); return geckoMC(c, r).catch(function () { return asLoad0(c, r).then(function (l) { var k = c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 1; return l.map(function (x) { return { t: x.t, v: x.v * k }; }); }); }); };
+    asLoad = function (c, r) { if (!AS_MC) return asLoad0.apply(this, arguments); return geckoMC(c, r).catch(function () { /* no market caps from CoinGecko: each price times the supply of its day (CoinPaprika), the supply of today only as the last resort */
+      return asLoad0(c, r).then(function (l) { var days = { today: 1, "7d": 7, "30d": 30 }[r] || "max"; return supplyHist(c, days).then(function (S) { var j = 0; return l.map(function (x) { while (j < S.length - 2 && S[j + 1][0] < x.t) j++; var a = S[j], b = S[Math.min(j + 1, S.length - 1)], f = b[0] > a[0] ? Math.max(0, Math.min(1, (x.t - a[0]) / (b[0] - a[0]))) : 0; return { t: x.t, v: x.v * (a[1] + (b[1] - a[1]) * f) }; }); },
+        function () { var k = c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 1; return l.map(function (x) { return { t: x.t, v: x.v * k }; }); }); }); }); };
     asFrame = function (th, K) { if (!AS_MC || !asC) return asFrame0.apply(this, arguments); var keep = asC; asC = Object.assign({}, keep, { current_price: keep.market_cap || keep.current_price });
       try { return mcSwap(function () { return asFrame0(th, K); }); } finally { asC = keep; } };
     tokFrame = function (o, th, K) { if (AS_MC && o && o.title === "CoinAtlas Assets") { o.shotCls = (o.shotCls || "") + " mb-mc"; if (o.shotKey) o.shotKey += "|mc"; } return tokFrame0.apply(this, arguments); };
@@ -299,18 +301,25 @@
     var chart0 = chart; chart = function (c, d, tag, showClose, refKey) { var k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0, args = [].slice.call(arguments);
       if (d && usdStable(c) && !(MC && k) && !AS_MC) { var one = function (a) { return a && a.map(function () { return 1; }); }; args[1] = d = Object.assign({}, d, { v: one(d.v), hi: one(d.hi), lo: one(d.lo) }); args[0] = Object.assign({}, c, { current_price: 1 }); }
       if (!MC || !k || !d || !/^pinned:/.test(refKey || "")) return chart0.apply(this, args);
-      var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d.times) : null; /* the real market caps of CoinGecko, on the chart's own times; times the supply only until they are there */
+      var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d) : null; /* the real market caps of CoinGecko, on the chart's own times; times the supply only until they are there */
       args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k }); args[1] = Object.assign({}, d, real ? { v: real, hi: real.slice(), lo: real.slice() } : { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
       return mcSwap(function () { return chart0.apply(null, args); }); };
     var rmc = {}; /* "id|days": { l: [[t, cap]], at } or { p } */
-    function realMC(c, times) { var span = (times[times.length - 1] - times[0]) / 864e5, days = span <= 1.05 ? 1 : span <= 89 ? Math.ceil(span) + 1 : "max", k = geckoId(c) + "|" + days, h = rmc[k];
+    function realMC(c, d) { /* the market cap of each point of the chart: its price times the circulating supply of that moment (market cap / price from CoinGecko, else CoinPaprika) */
+      var times = d.times, span = (times[times.length - 1] - times[0]) / 864e5, days = span <= 1.05 ? 1 : span <= 89 ? Math.ceil(span) + 1 : "max", k = String(c.symbol).toUpperCase() + "|" + days, h = rmc[k];
       if (!h || (!h.p && !h.l && Date.now() - h.at > 120000) || (h.l && Date.now() - h.at > 10 * 60000)) { var sym = c.symbol; rmc[k] = { p: 1, at: Date.now(), l: h && h.l };
-        geckoSlot(c.market_cap_rank, function () { return getJson("https://api.coingecko.com/api/v3/coins/" + geckoId(c) + "/market_chart?vs_currency=usd&days=" + days + (days === "max" ? "&interval=daily" : ""), 12000); })
-          .then(function (j) { var l = (j && j.market_caps || []).filter(function (x) { return x[1] > 0; }); rmc[k] = { l: l.length > 1 ? l : null, at: Date.now() }; if (l.length > 1 && MC && CLs()[idx] && CLs()[idx].symbol === sym) updatePinnedChart(sym); },
-            function () { rmc[k] = { l: null, at: Date.now() }; }); h = rmc[k]; }
+        supplyHist(c, days).then(function (l) { rmc[k] = { l: l, at: Date.now() }; if (MC && CLs()[idx] && CLs()[idx].symbol === sym) updatePinnedChart(sym); }, function () { rmc[k] = { l: null, at: Date.now() }; }); h = rmc[k]; }
       var L = h && h.l; if (!L) return null; var out = [], j = 0;
-      for (var i = 0; i < times.length; i++) { var t = times[i]; while (j < L.length - 2 && L[j + 1][0] < t) j++; var a = L[j], b = L[Math.min(j + 1, L.length - 1)], f = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0; out.push(a[1] + (b[1] - a[1]) * f); }
+      for (var i = 0; i < times.length; i++) { var t = times[i]; while (j < L.length - 2 && L[j + 1][0] < t) j++; var a = L[j], b = L[Math.min(j + 1, L.length - 1)], f = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0;
+        out.push(d.v[i] * (a[1] + (b[1] - a[1]) * f)); } /* before the first known day: the supply of that first day */
       return out; }
+    function supplyHist(c, days) { /* [[t, circulating supply]]: CoinGecko first, CoinPaprika (free: a year of days, a day of hours) if CoinGecko fails */
+      var gk = function () { return geckoSlot(c.market_cap_rank, function () { return getJson("https://api.coingecko.com/api/v3/coins/" + geckoId(c) + "/market_chart?vs_currency=usd&days=" + days + (days === "max" ? "&interval=daily" : ""), 12000); })
+        .then(function (j) { var p = (j && j.prices) || [], m = (j && j.market_caps) || [], l = []; for (var i = 0; i < Math.min(p.length, m.length); i++) if (p[i][1] > 0 && m[i][1] > 0) l.push([m[i][0], m[i][1] / p[i][1]]); if (l.length < 2) throw 0; return l; }); };
+      var pp = function () { var pid = c.paprika_id || (String(c.symbol).toLowerCase() + "-" + String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")), hr = days === 1, st = new Date(Date.now() - (hr ? 864e5 - 6e4 : 364 * 864e5)).toISOString().slice(0, hr ? 19 : 10) + (hr ? "Z" : "");
+        return getJson("https://api.coinpaprika.com/v1/tickers/" + pid + "/historical?start=" + encodeURIComponent(st) + "&interval=" + (hr ? "1h" : "1d") + "&limit=5000", 12000)
+          .then(function (a) { var l = (a || []).filter(function (x) { return x.price > 0 && x.market_cap > 0; }).map(function (x) { return [Date.parse(x.timestamp), x.market_cap / x.price]; }); if (l.length < 2) throw 0; return l; }); };
+      return gk().catch(pp); }
     var surg0 = surgicalChartUpdate; surgicalChartUpdate = function (box, c) { var k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0; /* the live tick: in Market Cap the new value too, or the line jumps to the bottom */
       if (usdStable(c) && !(MC && k)) return true; /* a dollar stays a dollar on the live tick too */
       if (!MC || !k || !box || !box.closest || !box.closest("#pinned-container")) return surg0.apply(this, arguments);
@@ -385,7 +394,7 @@
       if (on) { var s = $("#pinned-container .chart-stats + *"); if (s) setTimeout(function () { col.scrollTo({ top: s.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 90, behavior: "smooth" }); }, 30); } else { col.scrollTo({ top: 0 }); cardFix(); } });
 
     /* one finger on the coin screen: moved at once = swipe to the next coin; held still for a second on the chart = the line and the price, as the mouse on the desktop */
-    var g = null, HOLD = 1000, STILL = 3;
+    var g = null, HOLD = 750, STILL = 12; /* held 0.75 s without moving more than a little: the line and the price; moved further before that: a swipe */
     function hitAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.closest && el.closest("#pinned-container .chart-hit-area"); }
     function scrub(x, y) { var h = $("#pinned-container .chart-hit-area"); if (!h) return; var r = h.getBoundingClientRect(), cx = Math.max(r.left + 1, Math.min(r.right - 1, x)), cy = Math.max(r.top + 1, Math.min(r.bottom - 1, y)), t = document.elementFromPoint(cx, cy) || h;
       t.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: cx, clientY: cy })); }
@@ -397,12 +406,14 @@
     col.addEventListener("pointermove", function (e) { if (!g) return; if (e.pointerType === "mouse" && !e.buttons) return gEnd(); var dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (g.mode === "scrub") { e.preventDefault(); scrub(e.clientX, e.clientY); return; }
       if (g.mode && g.mode !== "swipe") return;
-      if (!g.mode && Math.hypot(dx, dy) > STILL) { clearTimeout(g.tm); if (Math.hypot(dx, dy) > 8) { g.mode = Math.abs(dx) > Math.abs(dy) ? "swipe" : "scroll"; } }
+      if (!g.mode && Math.hypot(dx, dy) > STILL) { clearTimeout(g.tm); g.mode = Math.abs(dx) > Math.abs(dy) ? "swipe" : "scroll"; }
       if (g.mode !== "swipe") return; if ((idx === 0 && dx > 0) || (idx === CLs().length - 1 && dx < 0)) dx *= 0.3; g.dx = dx; place(dx); });
     function gEnd() { if (!g) return; var s = g; g = null; clearTimeout(s.tm); if (s.coin && !s.mode && cvs[idx] && !cvs[idx].flip) cvs[idx].jig = performance.now(); /* a tap on the coin: it wiggles, a hint that it can be held for a coinflip */ if (s.mode === "scrub") { unscrub(); return; } if (s.mode !== "swipe") return;
       var v = s.dx / Math.max(1, performance.now() - s.t), n = idx;
       if ((s.dx > SP * 0.3 || v > 0.5) && idx > 0) n--; else if ((s.dx < -SP * 0.3 || v < -0.5) && idx < CLs().length - 1) n++;
       if (n !== idx) { wordsAt((n - idx) * SP + s.dx, false); setCoin(n, true); if (navigator.vibrate) navigator.vibrate(8); } else place(0, true); }
+    /* the chart's own answer to a finger or a pressed mouse (its line and price) only after the hold, never while swiping */
+    ["mousemove", "touchstart", "touchmove"].forEach(function (t) { cont.addEventListener(t, function (e) { if (!e.isTrusted || !H.classList.contains("mb-coin") || (g && g.mode === "scrub")) return; if (e.target.closest && e.target.closest(".chart-hit-area")) e.stopPropagation(); }, true); });
     col.addEventListener("pointerup", gEnd); col.addEventListener("pointercancel", gEnd); col.addEventListener("contextmenu", function (e) { if (H.classList.contains("mb-coin")) e.preventDefault(); });
     /* every frame: the coins sway, follow the tilt, and spin hard after a long press */
     var last = performance.now();
