@@ -1,19 +1,19 @@
-name: Backfill market cap history
+name: Backfill market cap history (CoinGecko CSV)
 
-# Run once by hand (Actions > Backfill market cap history > Run workflow): the daily market cap of CoinGecko's top 250 from as far back as
-# free sources go (DefiLlama for stablecoins, Coin Metrics Community for the rest), into data/mcap-history. The nightly snapshot adds every day after it.
+# Run once by hand (Actions > Backfill market cap history (CoinGecko CSV) > Run workflow): the full market cap history of every top 250 coin
+# that data/mcap-history does not cover yet, from the CSV of CoinGecko's "Export data" button. Removed again after it has run.
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency: backfill-mcap-2
+concurrency: backfill-mcap-csv
 
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,13 +22,14 @@ jobs:
       - name: Fetch the history
         env:
           COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
-        run: node scripts/backfill-mcap.mjs
+        run: node scripts/backfill-mcap-csv.mjs
       - name: Commit
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/mcap-history
           git diff --cached --quiet && exit 0
-          git commit -m "Backfill market cap history"
+          git commit -m "Backfill market cap history from CoinGecko CSV"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done
           exit 1
