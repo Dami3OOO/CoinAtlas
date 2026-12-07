@@ -20,6 +20,7 @@
     g.save(); /* drawn the right way round: txDrawCoin turns the back itself */
     g.fillStyle = rgb(ink);
     if (String(S) === "200" || String(S).toUpperCase() === "T200") S = "TOTAL"; /* TOTAL 200: its back says TOTAL */
+    if (String(S).toUpperCase() === "ALT") S = "100X"; /* the Altcoins: 100X on the back */
     var SPECIAL = { BTC: ["BTC", "21M"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin: its ticker, its 21 million cap small under it */
     function word(txt, k, yTop) { var L = txt.length, adv = 5 * k + 1, x0 = h - (L * adv - 1) * DOT / 2;
       for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, yTop + rr * k * DOT, k * DOT + 0.5, k * DOT + 0.5); } }

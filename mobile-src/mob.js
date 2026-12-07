@@ -77,6 +77,7 @@
       top.addEventListener("pointerdown", function (e) { if (!cur) return; e.preventDefault(); d = { y: e.clientY, h: sh.offsetHeight, t: performance.now(), id: e.pointerId }; try { top.setPointerCapture(e.pointerId); } catch (er) {} sh.style.transition = "none"; });
       top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * 0.9, d.h - (e.clientY - d.y))) + "px"; });
       function up(e) { if (!d) return; var s = d; d = null; var h = sh.offsetHeight, v = (e.clientY - s.y) / Math.max(1, performance.now() - s.t), f = h / innerHeight;
+        if (Math.abs(e.clientY - s.y) < 6) { size(s.h / innerHeight > 0.5 ? 1 / 3 : 2 / 3, true); return; } /* a tap on the pill: up to two thirds, again: back to a third */
         if (f < 0.24 || (v > 0.8 && f < 0.5)) { size(f, true); close(); return; } size(v < -0.5 ? 2 / 3 : v > 0.5 ? 1 / 3 : f > 0.5 ? 2 / 3 : 1 / 3, true); }
       top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
       window.addEventListener("resize", function () { if (cur && !d) size(sh.offsetHeight / innerHeight > 0.5 ? 2 / 3 : 1 / 3, true); });
@@ -133,7 +134,7 @@
     function mbRun(cv) { if (cv._mbRun) return; cv._mbRun = 1; (function f() { var st = cv._mbs, a = cv._mbA; if (!st || !a || !cv.isConnected) { cv._mbRun = 0; return; }
       var g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); txDrawCoin.apply(null, a); var busy = st.flip || st.jig; cv.style.scale = st.flip ? (1 + Math.sin(Math.min(1, (performance.now() - st.flip.t0) / st.flip.dur) * Math.PI) * 0.18).toFixed(3) : "";
       if (busy) requestAnimationFrame(f); else { cv._mbRun = 0; cv.style.scale = ""; } })(); }
-    function flipToast(tails) { var t = $("#mb-toast"); setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, 1650);
+    function flipToast(tails, at) { var t = $("#mb-toast"); setTimeout(function () { t.innerHTML = '<div class="pf-title" style="margin:0">' + (tails ? "Tails" : "Heads") + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30); setTimeout(function () { t.classList.remove("on"); }, 1900); }, at == null ? 1650 : at);
       try { var n = JSON.parse(localStorage.getItem("coinatlas-coinflips")) || { heads: 0, tails: 0 }; n[tails ? "tails" : "heads"]++; localStorage.setItem("coinatlas-coinflips", JSON.stringify(n)); } catch (e) {} }
     var tc = null;
     document.addEventListener("pointerdown", function (e) { var cv = e.target; if (!cv || cv.tagName !== "CANVAS" || !cv._mbc || cv._mbStage) return;
@@ -381,6 +382,9 @@
       var cv = function (m, r, g, b, a) { var A = a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a, c = function (v) { return Math.max(0, Math.min(255, Math.round(v * 255))); }; return "rgba(" + c(+r) + "," + c(+g) + "," + c(+b) + "," + A + ")"; };
       function fix(root) { [root].concat($$("*", root)).forEach(function (n) { var cs = getComputedStyle(n); P.forEach(function (k) { var v = cs.getPropertyValue(k); if (v && v.indexOf("color(") > -1) n.style.setProperty(k, v.replace(RX, cv), "important"); }); }); }
       var lh0 = loadH2C; loadH2C = function () { return lh0.apply(this, arguments).then(function (h) { return function (x, o) { try { fix(x); } catch (er) {} return h(x, o); }; }); }; })();
+    /* ---- the coin export's Today: the very same data as the coin view (same exchange, 5-minute steps, from the day's open), so the change, Low and High agree ---- */
+    var asLoadT = asLoad; asLoad = function (c, r) { if (AS_MC || r !== "today" || typeof fetchChart !== "function") return asLoadT.apply(this, arguments);
+      return fetchChart(c).then(function (d) { var tt = d && (d.times || d.t), v = d && d.v; if (!tt || !v || v.length < 2) throw 0; return v.map(function (x, i) { return { t: tt[i], v: x }; }); }).catch(function () { return asLoadT(c, r); }); };
     /* ---- a stablecoin of another currency (EURC and the like) is worth more or fewer dollars every day: its real price history, not a flat line ---- */
     function ownCur(fn) { return function (c) { var S = c && String(c.symbol || "").toUpperCase(), i = S ? STABLECOINS.indexOf(S) : -1; if (i < 0 || usdStable(c)) return fn.apply(this, arguments);
       STABLECOINS.splice(i, 1); try { return fn.apply(this, arguments); } finally { STABLECOINS.splice(i, 0, S); } }; }
@@ -555,7 +559,8 @@
     var posOf = function (i) { return i < L ? i : i + 1; }, tabAt = function (pg) { return pg === L ? null : TABS[pg < L ? pg : pg - 1]; };
     var page = L, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
-      if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>'; /* Dominance: no board, its four coins float */
+      if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
+      if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
       return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph"><div class="pf-title">' + nm + '</div></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
@@ -581,7 +586,43 @@
         var sw = z * (0.74 - lift * 0.08); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.62 - lift * 0.18).toFixed(2); o.sh.style.transform = "translate(" + (o.x - sw / 2 + dx * 0.6).toFixed(1) + "px," + (o.y + o.s / 2 + 16).toFixed(1) + "px)"; /* higher up: a smaller, fainter shadow */
         var sp = 0; if (o.spin) { var p = (now - o.spin) / 1500; if (p >= 1) o.spin = 0; else sp = (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) * Math.PI * 2; }
         var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, TX_POSE[0] + Math.sin(s * 0.9 + o.ph) * 0.1 + tilt.y * 0.5 + sp, TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.06 - tilt.x * 0.4); }); }
-    function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1) return; if (!$(".mb-board", el)) { domAnim(now, el); return; } var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
+
+    /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
+    var t2S = null;
+    function t2Scene(el) { if (t2S) return t2S; var st = $(".mb-t2", el); if (!st || typeof t2Tex !== "function") return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st), S0 = 230; cv.width = cv.height = Math.round(S0 * D); cv.style.width = cv.style.height = S0 + "px";
+      t2S = { el: el, st: st, cv: cv, sh: $(".mb-dsh", st), dust: $(".mb-dust", st), S0: S0, T: t2Tex(), face: 0, flip: null, sc: 1, ph: Math.random() * 6 }; return t2S; }
+    function t2Anim(now, el) { var o = t2Scene(el); if (!o) return; var s = now / 1000, f = o.flip, lift = 0, spin = 0;
+      var dt = Math.min(0.05, (now - (o.last || now)) / 1000); o.last = now; if (!f) { o.ts = (o.ts || 0) + dt; o.sc = 0.66 + 0.48 * (0.5 + 0.5 * Math.sin(o.ts * 0.55 + o.ph)); } /* grows and shrinks, slowly; it holds its size while in the air */
+      if (f) { var p = Math.min(1, (now - f.t0) / f.dur), ez = 1 - Math.pow(1 - p, 3); spin = f.from + (f.to - f.from) * ez; lift = Math.sin(p * Math.PI) * f.hi;
+        if (p >= 1) { o.flip = null; spin = 0; if (f.big) t2Land(o); } }
+      var z = o.S0 * o.sc, cx = 170, cy = 140; o.cv.style.transform = "translate(" + (cx - o.S0 / 2 + tilt.y * 8).toFixed(1) + "px," + (cy - o.S0 / 2 - lift + tilt.x * 6).toFixed(1) + "px) scale(" + o.sc.toFixed(3) + ")";
+      var sw = z * 0.72 * (1 - Math.min(0.6, lift / 260)); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.75 - Math.min(0.5, lift / 300)).toFixed(2); o.sh.style.transform = "translate(" + (cx - sw / 2).toFixed(1) + "px," + (cy + z * 0.42 + 10).toFixed(1) + "px)";
+      var ay = TX_POSE[0] + (f ? spin : o.face * Math.PI) + Math.sin(s * 0.8 + o.ph) * 0.08 * (f ? 0 : 1) + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.05 - tilt.x * 0.4;
+      var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, ay, ax); }
+    function t2Flip() { var o = t2S; if (!o || o.flip) return; var tails = Math.random() < 0.5, big = o.sc >= 0.9, small = o.sc <= 0.8, turns = (4 + Math.floor(Math.random() * 2)) * (small ? 3 : 1), dur = small ? 3600 : big ? 1500 : 2000;
+      o.flip = { t0: performance.now(), dur: dur, from: o.face * Math.PI, to: turns * 2 * Math.PI + (tails ? Math.PI : 0), hi: small ? 170 : big ? 90 : 120, big: big }; o.face = tails ? 1 : 0;
+      if (navigator.vibrate) navigator.vibrate([10, 40, 10]); flipToast(tails, dur - 50); }
+    function t2Land(o) { var tp = o.el; tp.classList.remove("mb-shake"); void tp.offsetWidth; tp.classList.add("mb-shake"); setTimeout(function () { tp.classList.remove("mb-shake"); }, 520); if (navigator.vibrate) navigator.vibrate(45); /* the impact */
+      var z = o.S0 * o.sc, y = 140 + z * 0.42 + 14; o.dust.innerHTML = ""; for (var k = 0; k < 18; k++) { var d = document.createElement("i"), side = k % 2 ? 1 : -1, dx = side * (z * 0.25 + Math.random() * z * 0.45), dy = -(8 + Math.random() * 34), r = 3 + Math.random() * 6;
+        d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
+      setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
+    var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"); if (!tp || !$(".mb-t2", tp) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; t2Flip(); }, 480) }; });
+    document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
+    ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
+    var t2Eat = 0;
+    /* the Charts card: new candles keep printing on it at random while you look at it */
+    var chC = null;
+    function chTick(now, el) { var card = $(".mb-chcard", el), svg = card && $("svg", card); if (!svg) return;
+      if (!chC) { var v = 100, L = []; for (var k = 0; k < 13; k++) { var o = v; v = Math.max(20, Math.min(180, v + (Math.random() - 0.5) * 24)); L.push({ o: o, c: v, h: Math.max(o, v) + Math.random() * 8, l: Math.min(o, v) - Math.random() * 8 }); } chC = { L: L, t0: now, dur: 650 + Math.random() * 500, tgt: v }; }
+      var q = Math.min(1, (now - chC.t0) / chC.dur), cur = chC.L[chC.L.length - 1];
+      if (q >= 1) { var o2 = cur.c, n = { o: o2, c: o2, h: o2, l: o2 }; chC.L.push(n); if (chC.L.length > 14) chC.L.shift(); chC.t0 = now; chC.dur = 650 + Math.random() * 500; chC.tgt = Math.max(15, Math.min(185, o2 + (Math.random() - 0.48) * 30)); cur = n; q = 0; }
+      cur.c = cur.o + (chC.tgt - cur.o) * (1 - Math.pow(1 - q, 2)) + Math.sin(now / 90) * 2 * (1 - q); cur.h = Math.max(cur.h, cur.c, cur.o); cur.l = Math.min(cur.l, cur.c, cur.o); /* the newest candle is still being printed */
+      var lo = Infinity, hi = -Infinity; chC.L.forEach(function (k) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); }); var Y = function (v) { return 160 - (v - lo) / Math.max(1, hi - lo) * 150; }, n0 = chC.L.length, step = 26, sh = q * step;
+      svg.innerHTML = chC.L.map(function (k, i) { var x = 18 + (i - (n0 - 12)) * step - sh + step, up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
+        return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - 7).toFixed(1) + '" y="' + t.toFixed(1) + '" width="14" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join(""); }
+    function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1) return; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }); }
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
@@ -589,7 +630,7 @@
       if (!hs.lock && Math.hypot(dx, dy) > 8) { hs.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (hs.lock === "x") try { document.documentElement.setPointerCapture(hs.id); } catch (er) {} }
       if (hs.lock !== "x") return; if ((page === 0 && dx > 0) || (page === TABS.length && dx < 0)) dx *= 0.3; hs.dx = dx; lay(dx); });
     function hEnd(e) { if (!hs) return; var s = hs; hs = null;
-      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); else t.btn.click(); } return; }
+      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); else t.btn.click(); } return; }
       if (s.lock !== "x") return; hEnd.at = Date.now(); var W = innerWidth, v = s.dx / Math.max(1, performance.now() - s.t);
       if ((s.dx < -W * 0.25 || v < -0.5) && page < TABS.length) page++; else if ((s.dx > W * 0.25 || v > 0.5) && page > 0) page--; lay(0, true); if (navigator.vibrate) navigator.vibrate(8); }
     document.addEventListener("pointerup", hEnd); document.addEventListener("pointercancel", hEnd);
