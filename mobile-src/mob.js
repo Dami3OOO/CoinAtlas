@@ -125,6 +125,15 @@
     document.addEventListener("focusin", function (e) { var pk = e.target.closest && e.target.closest(".fg-yr-pick"); if (!pk) return; var m = pk.querySelector(".fg-tf-menu, .fg-yr-menu"); if (!m) return;
       m.style.transform = ""; requestAnimationFrame(function () { var r = m.getBoundingClientRect(); if (!r.width) return; var dx = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0; if (dx) m.style.transform = "translateX(" + dx + "px)"; }); });
 
+    /* ---- a row of year buttons (TOTAL 200, Dominance, Staking) becomes one year picker: centred, as big as a year button, every year with its Bull / Bear / Bridge note ---- */
+    function ypBuild() { $$(".snap-ym:not(.mb-ypd), .stk-yrs:not(.mb-ypd)").forEach(function (row) { var bs = $$("button", row), at = null;
+      var ys = bs.map(function (b) { for (var k in b.dataset) if (/^\d{4}$/.test(b.dataset[k])) return [b, k, b.dataset[k]]; return null; }); if (!bs.length || ys.some(function (x) { return !x; })) return; /* only rows made of years (not Weeks / Days) */
+      row.classList.add("mb-ypd"); var act = ys.filter(function (x) { return x[0].classList.contains("active"); })[0] || ys[0], attr = function (x) { return "data-" + x[1].replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }) + '="' + x[2] + '"'; };
+      var html = '<div class="fg-yr-wrap mb-yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + act[2] + ' · ' + stg(+act[2]) + ' ▾</button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '>' + x[2] + ' · ' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>';
+      var host = row.classList.contains("stk-yrs") ? row.closest(".stk-ch-h") || row : row; host.insertAdjacentHTML("afterend", html); }); }
+    new MutationObserver(ypBuild).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mb-yp .fg-yr-btn"); if (b) b.focus(); else if (e.target.closest && e.target.closest(".mb-yp .fg-yr-menu button")) setTimeout(function () { var a = document.activeElement; if (a && a.blur) a.blur(); }, 0); }, true); /* a tap opens it, a pick closes it */
+
     /* ---- every Dot Matrix coin, also in the tabs (TOTAL 200, Dominance, Staking): the back with its ticker, a wiggle on a tap, a coinflip on a long press ---- */
     var back0 = txCoinBack, tex0 = txCoinTex, draw0 = txDrawCoin;
     txCoinBack = function (S, base, mark, T) { try { return coinBackTex({ base: base, mark: mark, tex: null }, String(S)); } catch (e) { return back0.apply(this, arguments); } };
