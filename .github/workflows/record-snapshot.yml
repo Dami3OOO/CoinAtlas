@@ -84,6 +84,25 @@ jobs:
         if: steps.due.outputs.run == 'true'
         continue-on-error: true
         run: node scripts/record-candles.mjs
+      # The day's market caps, collected every hour by collect-mcap.yml, written into data/mcap; a failure here never stops the snapshot.
+      - name: Which day for the market caps?
+        if: steps.due.outputs.run == 'true'
+        id: mday
+        run: node -e 'import("./scripts/snapshot-time.mjs").then(m => console.log("day=" + m.snapshotDay()))' >> "$GITHUB_OUTPUT"
+      - name: The hourly market caps of that day
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .mcap-hours
+          key: mcap-hours-${{ steps.mday.outputs.day }}-final
+          restore-keys: mcap-hours-${{ steps.mday.outputs.day }}-
+      - name: Record market caps
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          MCAP_DAY: ${{ steps.mday.outputs.day }}
+        run: node scripts/record-mcap.mjs
       - name: Commit
         if: steps.due.outputs.run == 'true'
         run: |

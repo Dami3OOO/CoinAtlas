@@ -1,0 +1,34 @@
+name: Backfill market cap history
+
+# Run once by hand (Actions > Backfill market cap history > Run workflow): the daily market cap of CoinGecko's top 250 from as far back as
+# free sources go (DefiLlama for stablecoins, Coin Metrics Community for the rest), into data/mcap-history. The nightly snapshot adds every day after it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: backfill-mcap
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch the history
+        env:
+          COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
+        run: node scripts/backfill-mcap.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mcap-history
+          git diff --cached --quiet && exit 0
+          git commit -m "Backfill market cap history"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done
+          exit 1

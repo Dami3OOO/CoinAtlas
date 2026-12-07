@@ -1,0 +1,234 @@
+  /* ===== CoinAtlas Mobile: the same UI, only placed for a phone ===== */
+  html.mob { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --bar: calc(54px + var(--sab)); }
+  html.mob.mob-frame { --sat: 50px; --sab: 18px; } /* the test frame: room for the Dynamic Island and the home bar */
+  html.mob, html.mob body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; scrollbar-width: none; } html.mob ::-webkit-scrollbar { display: none; }
+  html.mob main { padding: 0 0 calc(var(--bar) + 10px) !important; max-width: none !important; }
+  html.mob header { position: sticky; top: 0; z-index: 50; background: var(--bg); display: flex !important; justify-content: center; padding: calc(var(--sat) + 6px) 14px 8px !important; margin: 0 !important; }
+  html.mob header .brand { justify-content: center; } html.mob .logo-switch, html.mob #status, html.mob header .header-actions { display: none !important; }
+  html.mob .mb-search { position: sticky; z-index: 49; background: var(--bg); padding: 0 14px 6px; } html.mob .mb-search .search { width: 100% !important; max-width: none !important; margin: 0 !important; } html.mob .mb-search input { width: 100% !important; font-size: 16px !important; }
+  html.mob #notice { margin: 0 14px 8px !important; }
+  html.mob .site-layout { display: block !important; } html.mob .main-col { width: auto !important; max-width: none !important; padding: 0 8px !important; }
+  /* the list: number, logo and name close together on the left, the price on the right */
+  html.mob .main-col table { width: 100% !important; table-layout: fixed; }
+  html.mob .main-col th:nth-child(1), html.mob #rows td:nth-child(1) { width: 30px; padding-left: 4px !important; padding-right: 0 !important; }
+  html.mob .main-col th:nth-child(2), html.mob #rows td:nth-child(2) { padding-left: 2px !important; overflow: hidden; }
+  html.mob .main-col th:nth-child(3), html.mob #rows td:nth-child(3) { width: 112px; text-align: right; white-space: nowrap; padding-right: 6px !important; }
+  html.mob .main-col th:nth-child(n+4), html.mob #rows td:nth-child(n+4), html.mob #rows .badges-container, html.mob #rows .badge-stake { display: none !important; }
+  html.mob #rows .name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } html.mob #rows .coin { min-width: 0; } html.mob #rows .name-wrap { min-width: 0; overflow: hidden; }
+  html.mob .site-credit { padding: 10px 18px 0 !important; }
+  html.mob #pop { display: none !important; }
+  /* the bar at the bottom, always there: the journal (Roadmap) left, Settings right, the pages in the middle */
+  #mb-bar { position: fixed; z-index: 120; left: 0; right: 0; bottom: 0; height: var(--bar); padding: 0 14px var(--sab); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-top: 1px solid var(--line); }
+  .mb-ib { width: 40px; height: 40px; padding: 0 !important; display: grid !important; place-items: center; } .mb-ib svg { width: 19px; height: 19px; }
+  #mb-dots { display: flex; gap: 6px; } #mb-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--grid); transition: all .3s; } #mb-dots i.on { background: var(--fg); width: 16px; border-radius: 3px; }
+  html.mob.mb-land #mb-dots { visibility: hidden; }
+  /* the Landing Area becomes a full screen that slides in, as tall as the phone */
+  html.mob .pinned-col { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: var(--bar) !important; height: auto !important; max-height: none !important; z-index: 60; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: var(--bg); overflow: hidden !important;
+    transform: translateX(100%); transition: transform .42s cubic-bezier(.22,1,.36,1); display: block !important; }
+  html.mob.mb-land .pinned-col { transform: none; } html.mob.mb-land body { overflow: hidden; }
+  html.mob.mb-det .pinned-col, html.mob.mb-tab .pinned-col { overflow-y: auto !important; }
+  html.mob .pinned-col > * { margin-left: 12px !important; margin-right: 12px !important; } html.mob .pinned-col > #mb-top { margin: 0 !important; }
+  html.mob .pinned-col .pinned-card { width: auto !important; max-width: none !important; }
+  html.mob #roulette-container, html.mob .pinned-header, html.mob .land-grip { display: none !important; }
+  html.mob.mb-coin .pinned-col > :not(#mb-top):not(#mb-coin):not(#pinned-container) { display: none !important; }
+  html.mob.mb-tab .pinned-col > #mb-coin, html.mob.mb-tab .pinned-col > #pinned-container { display: none !important; }
+  #mb-top, .mb-shtop { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; padding: calc(var(--sat) + 4px) 14px 4px; background: var(--bg); }
+  .mb-ttl { display: flex; align-items: center; justify-content: center; gap: 8px; font: 20px "Iowan Old Style", Palatino, Georgia, serif; color: #e8e2da; white-space: nowrap; } .mb-ttl svg { width: 22px; height: 22px; }
+  /* the coin, as in the Mobile Format export: coin, name, price, then the Locked Hoverchart */
+  #mb-coin { display: none; text-align: center; color: #e8e2da; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+  html.mob.mb-coin #mb-coin { display: block; }
+  #mb-stage { position: relative; height: 206px; overflow: hidden; touch-action: pan-y; }
+  #mb-stage canvas { position: absolute; top: 2px; left: 50%; width: 202px; height: 202px; margin-left: -101px; will-change: transform; -webkit-touch-callout: none; }
+  #mb-name { font-weight: 700; font-size: 24px; line-height: 28px; } html.mb-noname #mb-name { display: none; }
+  #mb-price { font-weight: 700; font-size: 26px; line-height: 32px; font-variant-numeric: tabular-nums; }
+  #mb-sub { white-space: pre; text-align: center; font-weight: 500; font-size: 12px; color: #9b8f83; margin: 1px 0 10px; }
+  html.mob.mb-coin #pinned-container .pinned-card { margin: 0 0 10px !important; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; }
+  html.mob.mb-coin #pinned-container .chart-close-btn, html.mob.mb-coin #pinned-container .chart-stats .mid, html.mob.mb-coin #pinned-container .t .cat-tag { display: none !important; }
+  /* the head of the card: name and Tier in one line, the change on the right, the timeframe under it */
+  html.mob.mb-coin #pinned-container .t { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  html.mob.mb-coin #pinned-container .t > div:first-child > div:first-child { white-space: nowrap; display: flex; align-items: baseline; gap: 6px; } html.mob.mb-coin #pinned-container .tier-tag { margin-left: 0 !important; font-size: 11px; }
+  html.mob.mb-coin #pinned-container .chart-h-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; }
+  html.mob.mb-coin #pinned-container .chart-h-actions .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; } html.mob.mb-coin #pinned-container .chart-h-actions .v .m { font-size: 11px; }
+  html.mob.mb-coin #pinned-container .chart-h-actions .tf-row { margin: 0 !important; } html.mob.mb-coin #pinned-container .chart-h-actions .fg-yr-btn { min-width: 0; padding: 3px 10px; }
+  html.mob.mb-coin #pinned-container .chart-hit-area svg { height: 100% !important; }
+  html.mob.mb-coin #pinned-container .chart-stats { display: flex; justify-content: space-between; } html.mob.mb-coin #pinned-container .chart-stats > div:last-child { text-align: right; }
+  /* everything under the chart waits behind the Details button, which closes the card */
+  html.mob.mb-coin:not(.mb-det) #pinned-container .chart-stats ~ :not(.mb-detb) { display: none !important; }
+  .mb-detb.gear { display: flex !important; order: 99; width: auto; height: 42px; margin: 12px -14px -14px; justify-content: center; align-items: center; gap: 8px; font-size: 14px; border-radius: 0 0 8px 8px; border-left: 0; border-right: 0; border-bottom: 0; }
+  .mb-detb svg { width: 13px; height: 13px; transition: transform .3s; } html.mob.mb-det .mb-detb svg { transform: rotate(180deg); }
+  /* the chart is drawn in after a swipe: slow start, faster in the middle, slow end */
+  .mb-draw .chart-hit-area svg { animation: mbDraw var(--dd, 1.8s) cubic-bezier(.65,0,.35,1) both; } @keyframes mbDraw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* numbers turn like a combination lock */
+  .mb-roll { display: inline-flex; vertical-align: top; line-height: 1.2em; height: 1.2em; overflow: hidden; } .mb-roll > i { font-style: normal; display: inline-block; } .mb-roll > .d { height: 1.2em; overflow: hidden; line-height: 1.2em; }
+  .mb-roll > .d > span { display: block; transition: transform var(--rt, .8s) cubic-bezier(.2,.9,.25,1); } .mb-roll > .d > span > b { display: block; font-weight: inherit; height: 1.2em; line-height: 1.2em; }
+  .mb-toast { position: fixed; z-index: 130; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.85); opacity: 0; transition: all .35s cubic-bezier(.22,1,.36,1); pointer-events: none; text-align: center; } .mb-toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  /* the pages left of the list: a tab as a board that sways and tilts */
+  #mb-tabs { position: fixed; z-index: 55; left: 0; right: 0; top: 0; bottom: var(--bar); pointer-events: none; overflow: hidden; }
+  html.mob.mb-onpage #mb-tabs { pointer-events: auto; }
+  .mb-tp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sat) 18px 30px; background: var(--bg); will-change: transform; transform: translateX(100%); -webkit-user-select: none; user-select: none; touch-action: pan-y; cursor: pointer; }
+  .mb-stage { width: 100%; height: 300px; perspective: 900px; display: grid; place-items: center; position: relative; }
+  .mb-board { position: relative; width: 340px; transform-style: preserve-3d; }
+  .mb-board .mb-face { position: relative; transform: translateZ(14px); border-radius: 8px; overflow: hidden; pointer-events: none; }
+  .mb-board .mb-edge { position: absolute; inset: 0; border-radius: 8px; }
+  .mb-board .mb-gl { position: absolute; inset: 0; border-radius: 8px; transform: translateZ(14.1px); pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.08) 45%, transparent 60%); background-size: 260% 100%; }
+  .mb-floor { position: absolute; width: 64%; height: 22px; bottom: 6px; left: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.75), transparent); filter: blur(5px); }
+  .mb-tn { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 30px; color: #fff; margin-top: 18px; text-align: center; }
+  .mb-soon { height: 210px; display: grid !important; place-items: center; margin: 0 !important; }
+  /* Mobile Settings and the Mobile Roadmap: the desktop windows in a sheet */
+  .mb-sheet { position: fixed; z-index: 110; left: 0; right: 0; top: 0; bottom: var(--bar); background: var(--bg); overflow-y: auto; transform: translateY(100%); transition: transform .42s cubic-bezier(.22,1,.36,1); padding: 0 12px 20px; }
+  .mb-sheet.on { transform: none; } .mb-sheet .mb-shtop { margin: 0 -12px 6px; }
+  .mb-sheet .pinned-card { padding: 14px; } .mb-sheet .grp { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+  .mb-gyro { position: fixed; z-index: 125; left: 50%; bottom: calc(var(--bar) + 14px); transform: translateX(-50%); white-space: nowrap; }
+  /* no tags in the list on mobile for now, and no "T" in the search (no keyboard shortcut on a phone) */
+  html.mob #rows .badge, html.mob .kbd-hint { display: none !important; }
+  /* Price or Market Cap, left at the height of the timeframe; Market Cap in gold */
+  html.mob.mb-coin #pinned-container .t > div:first-child { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+  html.mob.mb-coin #pinned-container .mb-mcw { margin: 0 !important; } html.mob.mb-coin #pinned-container .mb-mcw .fg-yr-btn { min-width: 0; padding: 3px 10px; }
+  .mb-mcm { left: 0; right: auto !important; grid-template-columns: auto !important; }
+  html.mob .pinned-card.mb-mc .chart-hit-area svg polyline, html.mob .pinned-card.mb-mc .chart-hit-area svg circle { color: #e0b04f !important; }
+  /* quick navigation: the dots grow, the page's name shows above them */
+  #mb-bar, .mb-qnl { touch-action: none; -webkit-user-select: none; user-select: none; } #mb-dots i { transition: all .25s; }
+  html.mob.mb-qn #mb-dots { gap: 0; flex: 1; justify-content: space-between; margin: 0 10px; } html.mob.mb-qn #mb-dots i { width: 10px; height: 10px; } html.mob.mb-qn #mb-dots i.on { width: 26px; border-radius: 5px; }
+  .mb-qnl { position: fixed; z-index: 126; left: 50%; bottom: calc(var(--bar) + 10px); transform: translate(-50%, 8px); opacity: 0; transition: all .2s; pointer-events: none; padding: 7px 14px !important; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  html.mob.mb-qn .mb-qnl { opacity: 1; transform: translate(-50%, 0); }
+  .mb-flipw { font-weight: 700; letter-spacing: .02em; }
+  html.mob.mb-coin #pinned-container .mb-mcw { align-self: flex-start; justify-content: flex-start; } .mb-mcm { min-width: 128px; grid-template-columns: max-content !important; }
+  /* the title of the coin view and the tabs: the CoinAtlas logo and type of the list's header */
+  .mb-brandt { font: 700 21px/1 var(--font) !important; letter-spacing: -0.02em; color: var(--fg) !important; }
+  .mb-brandt .mb-brand { width: 26px !important; height: 26px !important; stroke: var(--fg); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  /* Sentiment Squares: no Auto button on mobile */
+  html.mob .sqm-auto { display: none !important; }
+  /* the boards: each tab's real window, small, on the board's face */
+  .mb-board .mb-face { width: 340px; } .mb-ph { height: 200px; margin: 0 !important; display: grid !important; place-items: center; }
+  .mb-chcard { margin: 0 !important; padding: 12px 14px 14px !important; background: #1b1813 !important; border-color: #3b3326 !important; } .mb-chcard svg { display: block; width: 100%; height: 170px; }
+  .mb-chttl { font: 600 17px "Iowan Old Style", Palatino, Georgia, serif; color: #c9a45c; text-align: center; letter-spacing: .04em; margin-bottom: 8px; }
+  /* Charts on the phone: one row of timeframes, the watchlist slides over the chart instead of beside it */
+  #mb-hold { font-size: 12px; font-weight: 600; color: var(--fg); margin: -6px 0 10px; } #mb-hold:empty { display: none; }
+  html.mob #portfolio-container .pf-row:not(.ed) { cursor: pointer; }
+  /* Portfolio Manager on the phone: the four numbers in two rows, each asset with its price on the right and its Average Cost and profit under it */
+  html.mob #portfolio-container .pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.mob #portfolio-container .pf-sum .big { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.mob #portfolio-container .pf-cols { display: none; }
+  html.mob #portfolio-container .pf-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 10px; height: auto; min-height: 60px; padding: 9px 4px; }
+  html.mob #portfolio-container .pf-row > .pf-asset { grid-column: 1; grid-row: 1; } html.mob #portfolio-container .pf-row > .pf-price { grid-column: 2; grid-row: 1; font-weight: 600; }
+  html.mob #portfolio-container .pf-row > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-left: 42px; font-size: 12px; text-align: left; }
+  html.mob #portfolio-container .pf-row > .pf-x { grid-column: 2; grid-row: 2; justify-self: end; }
+  html.mob #portfolio-container .pf-asset .nm b { white-space: normal; }
+  html.mob #portfolio-container .pf-card > .pf-title { font-size: 16px; text-align: left; padding-right: 84px; }
+  /* Fear & Greed: the gauge and the history under the chart, each as wide as the phone */
+  html.mob .fg-top-row { flex-direction: column !important; align-items: stretch !important; } html.mob .fg-top-row > * { width: auto !important; max-width: none !important; flex: none !important; }
+  html.mob .fg-header-left { flex-wrap: wrap; gap: 6px 10px; } html.mob .fg-current-val { white-space: nowrap; }
+  /* BTC|ETH Ratio: Usage Tips and the title side by side instead of on top of each other */
+  html.mob .rt-title-row { justify-content: space-between; gap: 10px; } html.mob .rt-title-row .pf-title { position: static !important; flex: 1; text-align: right !important; }
+  /* Calendar: in the small days only the dots; a tap on a day lists its events under the calendar, as on the desktop */
+  html.mob .cal-day { min-height: 44px; padding: 4px; } html.mob .cal-e { font-size: 0 !important; gap: 0; } html.mob .cal-e .cal-dot { width: 7px; height: 7px; } html.mob .cal-e .logo { width: 11px; height: 11px; }
+  /* no rank arrows in the list on mobile: they do not fit next to the number */
+  html.mob #rows .rank-arrow { display: none !important; }
+  /* Past Years: three tiles in a row (Fear & Greed and BTC|ETH Ratio) */
+  html.mob .fg-annual-grid.fg-py-grid, html.mob .rt-fng-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  /* one title only: the top bar with the logo names the tab, so the tab's own title goes */
+  html.mob.mb-tab #pinned-col [id$="-container"] > .pinned-card:first-child > .pf-title:first-child, html.mob.mb-tab #pinned-col .snap-top > .pf-title,
+  html.mob.mb-tab #pinned-col .rt-title-row .pf-title, html.mob.mb-tab #pinned-col .fg-header-left h3 { display: none !important; }
+  html.mob #as-sh .pf-co-box .pf-sh-head > b { display: none !important; } html.mob .pf-sh { align-items: center; padding: max(24px, calc(env(safe-area-inset-top) + 12px)) 12px max(20px, calc(env(safe-area-inset-bottom) + 12px)); overflow-y: auto; } /* the export preview: in the middle of the screen, never in the notch */
+  /* Time Travel: the tone of the past day on the coin view and in every tab too, and on the boards */
+  body.tt-sepia #pinned-col > :not(#mb-top), body.tt-sepia .mb-face { filter: sepia(.55) saturate(.85) contrast(.98); }
+  body.tt-gold #pinned-col > :not(#mb-top), body.tt-gold .mb-face { filter: sepia(.35) saturate(1.7) hue-rotate(-6deg) brightness(1.04); }
+  #mb-ttb.on { color: #facc15; } body.tt-on #mb-ttb { color: #facc15; }
+  /* Data Export on the phone: no format choice (the Mobile Format is set), the coin export with two pickers instead of the row of ranges */
+  html.mob [data-fmt] { display: none !important; }
+  html.mob #as-sh .as-seg { display: none !important; } html.mob #as-sh .as-foot { display: block; }
+  .mb-asp { display: flex; justify-content: space-between; align-items: center; width: 100%; } .mb-asp .fg-yr-wrap { margin: 0 !important; } .mb-asp .fg-yr-btn { padding: 6px 14px; font-size: 12px; }
+  .mb-asp .fg-tf-menu { top: auto !important; bottom: calc(100% + 6px) !important; grid-template-columns: max-content !important; min-width: 120px; } .mb-asp .mb-asl .fg-tf-menu { left: 0 !important; right: auto !important; } .mb-asp .mb-asr .fg-tf-menu { right: 0 !important; left: auto !important; }
+  html.mob #as-img { display: flex; align-items: flex-start; justify-content: center; }
+  /* Sentiment Squares: a tall Mobile Format */
+  html.mob .snx.sqx { width: 540px; padding: 26px 20px 18px; gap: 14px; } html.mob .snx.sqx .snx-h { display: flex; flex-direction: column; gap: 10px; } html.mob .snx.sqx .snx-t b { font-size: 25px; } html.mob .snx.sqx .snx-t span { font-size: 13px; }
+  html.mob .snx.sqx #sqx-map { height: 780px; } html.mob .snx.sqx .sqx-cnt { text-align: center; font-size: 16px; } html.mob .snx.sqx .snx-f { flex-direction: column; gap: 8px; text-align: center; font-size: 11px; }
+  .mb-asp .fg-yr-wrap { flex: 0 0 auto !important; width: auto !important; } .mb-asp .fg-yr-pick { width: auto !important; } .mb-asp .fg-yr-btn { width: auto !important; min-width: 0; background: var(--fg); }
+  /* ==== Charts on the phone ==== */
+  /* one slim top bar: in the chart the search (a third of the width) and the Watchlist on the left, Settings and X on the right; in the picker the title instead of the search */
+  html.mob #chart-screen .cs-bar { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; padding: calc(var(--sat) + 8px) 10px 8px !important; }
+  html.mob #chart-screen .cs-bl, html.mob #chart-screen .cs-bm, html.mob #chart-screen .cs-br { display: contents !important; }
+  html.mob #chart-screen #cs-info, html.mob #chart-screen #cs-mode, html.mob #chart-screen .cs-bar .kbd-hint { display: none !important; }
+  html.mob #chart-screen .cs-title { order: 0; } html.mob.mb-csc #chart-screen .cs-title { display: none; } html.mob:not(.mb-csc) #chart-screen #cs-asset { display: none !important; }
+  html.mob #chart-screen #cs-asset { order: 1; flex: none; width: 33vw; min-width: 0; height: 32px; padding: 0 10px; max-width: none; } html.mob #chart-screen #cs-asset .cs-al { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.mob #chart-screen #cs-wl { order: 2; height: 32px; } html.mob #chart-screen #cs-gear { order: 3; margin-left: auto; } html.mob #chart-screen #cs-close { order: 4; }
+  /* the picker's search stays at the top while the list scrolls, as in the list of assets */
+  html.mob #cs-pick .csn-bar { position: sticky; top: 0; z-index: 6; padding-top: 8px; padding-bottom: 8px; }
+  /* the chart: the whole width; the timeframes at the bottom edge, the pen beside them opens the drawing tools */
+  html.mob #chart-screen .cs-chart { left: 0 !important; } html.mob #chart-screen > .cs-body > .cs-tools { display: none !important; }
+  #mb-csb { display: none; flex: none; align-items: center; gap: 8px; padding: 6px 10px calc(var(--sab) + 6px); border-top: 1px solid var(--line); background: inherit; }
+  html.mob.mb-csc #mb-csb { display: flex; } #mb-csb .cs-tfs { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; } #mb-csb .cs-tfs::-webkit-scrollbar { display: none; }
+  #mb-csb .cs-tfs button { flex: none; }
+  #mb-cs-pen { flex: none; width: 38px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; padding: 0; } #mb-cs-pen svg { width: 18px; height: 18px; } #mb-cs-pen.on { background: var(--fg); color: #111; border-color: var(--fg); }
+  html.mob #cs-land { display: none !important; } html.mob #chart-screen .cs-body { overflow: hidden; }
+  /* Portfolio Manager, Manual Wallet: the coin picker and the amounts, as windows over the screen */
+  .mb-pfw { position: fixed; inset: 0; z-index: 9100; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; } .mb-pfw[hidden] { display: none; }
+  .mb-pfw-box { width: 100%; height: 88%; display: flex; flex-direction: column; background: var(--pop, #1c1c1b); border-radius: 18px 18px 0 0; border-top: 1px solid var(--line); animation: mbUp .38s cubic-bezier(.22,1,.36,1); }
+  @keyframes mbUp { from { transform: translateY(100%); } to { transform: none; } }
+  .mb-pfw-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; } .mb-pfw-h b { font-size: 16px; }
+  .mb-pfw-s { padding: 4px 14px 10px; } .mb-pfw-s input { width: 100%; box-sizing: border-box; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 0 12px; font: inherit; font-size: 15px; }
+  .mb-pfw-l { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 10px; overscroll-behavior: contain; }
+  .mb-pfw-f { padding: 10px 14px calc(var(--sab) + 12px); border-top: 1px solid var(--line); } .mb-pfw-go { width: 100%; height: 46px; border-radius: 12px; border: 0; background: var(--fg); color: var(--bg); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .mb-pfc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+  .mb-pfc .logo, .mb-pfc img { width: 28px; height: 28px; flex: none; } .mb-pfc span { flex: 1; display: flex; flex-direction: column; min-width: 0; } .mb-pfc b { font-size: 14px; } .mb-pfc i { font-style: normal; font-size: 11px; color: var(--muted); }
+  .mb-pfc em { font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-weight: 700; } .mb-pfc.on em { background: var(--up); border-color: var(--up); color: #0b0b0a; }
+  .mb-pfa { padding: 12px 2px; border-bottom: 1px solid var(--line); } .mb-pfa-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .mb-pfa-h .logo, .mb-pfa-h img { width: 24px; height: 24px; } .mb-pfa-h i { font-style: normal; font-size: 11px; color: var(--muted); }
+  .mb-pfa-in { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .mb-pfa-in label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); } .mb-pfa-in label.off { opacity: .45; }
+  .mb-pfa-in input { height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 0 10px; font: inherit; font-size: 15px; min-width: 0; }
+  .mb-pfbtns { display: flex; gap: 8px; margin: 8px 0; } .mb-pfbtns .gear { flex: 1; height: 36px; }
+  .mb-pfw-s { display: block !important; width: auto !important; max-width: none !important; } .mb-pfa-in label { min-width: 0; } .mb-pfa-in input { width: 100%; box-sizing: border-box; }
+  html.mob .btc-chain { touch-action: pan-x; -webkit-user-select: none; user-select: none; cursor: grab; }
+  /* ==== one sheet from the bottom for every small window: a third of the screen, the bronze pill pulls it to two thirds ==== */
+  #mb-bsbg { position: fixed; inset: 0; z-index: 9040; background: rgba(0,0,0,.38); opacity: 0; pointer-events: none; transition: opacity .3s; } #mb-bsbg.on { opacity: 1; pointer-events: auto; }
+  #mb-bs { position: fixed; z-index: 9041; left: 0; right: 0; bottom: 0; height: 33vh; display: flex; flex-direction: column; box-sizing: border-box; background: var(--bg); color: var(--fg); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 34px rgba(0,0,0,.5);
+    transform: translateY(105%); transition: transform .42s cubic-bezier(.22,1,.36,1), height .32s cubic-bezier(.22,1,.36,1); } #mb-bs.on { transform: none; }
+  .mb-bs-top { flex: none; height: 26px; display: grid; place-items: center; touch-action: none; cursor: grab; } .mb-bs-pill { display: block; width: 46px; height: 5px; border-radius: 3px; background: #dcbc82; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .mb-bs-in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 12px calc(var(--sab) + 14px); }
+  #mb-ttb.on { color: #facc15; }
+  #mb-bs #tt-container { margin: 0 !important; display: block !important; } #mb-bs .tt-card { padding: 4px 2px; margin: 0; border: 0; background: transparent; } #mb-bs .tt-card > .pf-title { font-size: 14px; margin-bottom: 6px; }
+  #mb-bs .tt-note { display: none; } #mb-bs .tt-quick { gap: 4px; margin-bottom: 8px; } #mb-bs .tt-quick .gear { font-size: 10.5px; padding: 0 2px; } #mb-bs .tt-cal-g span, #mb-bs .tt-cal-g button { height: 28px; }
+  /* the drawing tools: Favorites, Drawing Tools, Drawing Controls, as tiles */
+  .mb-dts { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin: 6px 2px 8px; } .mb-dts ~ .mb-dts { margin-top: 16px; }
+  .mb-dtn { font-size: 12px; color: var(--muted); padding: 10px 4px 4px; }
+  .mb-dtg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .mb-dtile { height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); color: inherit; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .mb-dtile svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .mb-dtile span { font-size: 10.5px; font-weight: 600; line-height: 1.15; text-align: center; }
+  .mb-dtile.on { background: var(--fg); color: #111; border-color: var(--fg); } #chart-screen.atlas ~ #mb-bs .mb-dtile.on, .mb-bs-cs .mb-dtile.on { box-shadow: 0 0 0 1px #dcbc82 inset; }
+  #mb-cs-pen.on, #mb-cs-pen.drawing { background: var(--fg); color: #111; border-color: var(--fg); }
+  /* held on a tile: Add to Favorites (or Remove), Cancel */
+  #mb-favm { position: fixed; inset: 0; z-index: 9060; background: rgba(0,0,0,.4); display: none; align-items: flex-end; } #mb-favm.on { display: flex; }
+  .mb-favm-in { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px calc(var(--sab) + 14px); background: var(--pop, #1c1c1b); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; animation: mbUp .3s cubic-bezier(.22,1,.36,1); }
+  .mb-favm-t { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; } .mb-favm-in .gear { width: 100%; height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; } .mb-favm-in [data-favm="tog"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  /* the watchlist in the sheet: its assets as tiles */
+  html.mob #chart-screen .cs-body > .cs-side { display: none !important; } html.mob #chart-screen.side .cs-chart { right: 0 !important; }
+  #mb-bs .cs-side { position: static !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: auto !important; height: auto; overflow: visible; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  #mb-bs .cs-side .csn-drag { display: none; } #mb-bs .cs-side .csn-sh, #mb-bs .cs-side .csn-sg, #mb-bs .cs-side .csn-note, #mb-bs .cs-side .csn-add { grid-column: 1 / -1; }
+  #mb-bs .cs-side .csn-row { flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); min-width: 0; }
+  #mb-bs .cs-side .csn-rn { display: block !important; } #mb-bs .cs-side .csn-px { width: 100%; flex: none !important; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; text-align: left; }
+  #mb-bs .cs-side .csn-row button { display: none !important; }
+  /* drawing settings and chart settings in the sheet: no mover, no window around them */
+  #mb-bs .cs-set { position: static !important; inset: auto !important; display: block !important; padding: 0 !important; background: transparent !important; z-index: auto !important; }
+  #mb-bs .cs-set-in { width: auto !important; max-width: none !important; max-height: none !important; overflow: visible !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 2px 8px !important; color: inherit; }
+  #mb-bs .cs-grip { display: none !important; } #mb-bs .cs-set-h { position: sticky; top: 0; z-index: 1; background: inherit; padding: 2px 0 6px; }
+  .mb-bs-cs .cs-set-h { background: transparent; }
+  html.mob #chart-screen .cs-chart { touch-action: none; }
+  /* the export preview: Back alone, no name or second title beside it; no Combine on the phone */
+  html.mob .pf-co-box .pf-sh-head:has(.sh-back) > b, html.mob .pf-co-box .pf-sh-head:has(.sh-back) > .pf-sh-mode { display: none !important; }
+  html.mob .dx-combb { display: none !important; }
+  /* every search field: an X that empties it */
+  .mb-qxw { position: relative; display: block; } .mb-qx { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+  .mb-qx[hidden] { display: none; } html.mob input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  html.mob [data-btcnow], html.mob [data-btcnow] + .btc-gap { display: none !important; }
+  /* Dominance: four coins floating over their shadows, no board */
+  .mb-stage.mb-dom { display: block; width: 340px; height: 330px; perspective: none; background: radial-gradient(ellipse 58% 34% at 50% 74%, rgba(255,240,215,.075), rgba(255,240,215,.025) 60%, transparent 78%); } /* a softly lit floor, so the shadows show */ .mb-dcv { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+  .mb-dsh { position: absolute; left: 0; top: 0; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.95), rgba(0,0,0,.5) 55%, rgba(0,0,0,0)); filter: blur(3px); pointer-events: none; }
+  #mb-rm-in .roadmap-header { display: none !important; } /* the sheet names it already */
+  /* TOTAL 200: the card is its coin; a heavy landing shakes the screen and throws up a little dust */
+  .mb-stage.mb-t2 { display: block; width: 340px; height: 390px; perspective: none; background: radial-gradient(ellipse 50% 26% at 50% 78%, rgba(255,240,215,.07), rgba(255,240,215,.02) 60%, transparent 78%); }
+  .mb-dust { position: absolute; inset: 0; pointer-events: none; } .mb-dust i { position: absolute; border-radius: 50%; background: rgba(214,198,170,.55); filter: blur(1px); opacity: 0; animation: mbDust 1.1s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes mbDust { 0% { opacity: .9; transform: translate(0,0) scale(.6); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.8); } }
+  .mb-tp.mb-shake > * { animation: mbShake .5s cubic-bezier(.36,.07,.19,.97); } @keyframes mbShake { 10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(4px, -2px); } 30%, 50%, 70% { transform: translate(-7px, 3px); } 40%, 60% { transform: translate(7px, -3px); } }
+  /* the bottom bar: Roadmap and Time Travel side by side, the dots in the middle, Settings on the right */
+  #mb-bar { display: grid !important; grid-template-columns: auto auto 1fr; column-gap: 10px; } #mb-setb { justify-self: end; } #mb-dots { position: absolute; left: 50%; top: 50%; margin-top: calc(var(--sab) / -2); transform: translate(-50%, -50%); } html.mob.mb-qn #mb-dots { left: var(--qnl, 124px); right: var(--qnr, 64px); transform: translateY(-50%); margin: calc(var(--sab) / -2) 0 0 0 !important; }
+  #mb-bs { height: 40vh; }
+  /* Market Cap selected: the Tier and the change (% and $) in the Market Cap gold */
+  html.mob .pinned-card.mb-mc .t .tier-tag, html.mob .pinned-card.mb-mc .t .chart-h-actions .v, html.mob .pinned-card.mb-mc .t .chart-h-actions .v * { color: #e0b04f !important; }
