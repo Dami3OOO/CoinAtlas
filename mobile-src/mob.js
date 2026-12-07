@@ -143,7 +143,7 @@
       try { var n = JSON.parse(localStorage.getItem("coinatlas-coinflips")) || { heads: 0, tails: 0 }; n[tails ? "tails" : "heads"]++; localStorage.setItem("coinatlas-coinflips", JSON.stringify(n)); } catch (e) {} }
     var tc = null;
     document.addEventListener("pointerdown", function (e) { var cv = e.target; if (!cv || cv.tagName !== "CANVAS" || !cv._mbc || cv._mbStage) return;
-      tc = { cv: cv, x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (!tc) return; var st = cv._mbs || (cv._mbs = { face: 0 }); if (st.flip) return; var tails = Math.random() < 0.5, turns = 5 + Math.floor(Math.random() * 3);
+      tc = { cv: cv, x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (!tc || cv.closest("#dom-container")) return; /* no coinflips in the Dominance tab */ var st = cv._mbs || (cv._mbs = { face: 0 }); if (st.flip) return; var tails = Math.random() < 0.5, turns = 5 + Math.floor(Math.random() * 3);
         st.flip = { t0: performance.now(), dur: 1700, from: st.face * Math.PI, to: turns * 2 * Math.PI + (tails ? Math.PI : 0) }; st.face = tails ? 1 : 0; tc.done = 1; if (navigator.vibrate) navigator.vibrate([10, 40, 10, 40, 10]); mbRun(cv); flipToast(tails); }, 550) }; }, true);
     document.addEventListener("pointermove", function (e) { if (tc && Math.hypot(e.clientX - tc.x, e.clientY - tc.y) > 8) { clearTimeout(tc.tm); tc = null; } }, true);
     document.addEventListener("pointerup", function () { if (!tc) return; clearTimeout(tc.tm); var c = tc; tc = null; if (c.done) { c.cv._mbEat = Date.now(); return; } var st = c.cv._mbs || (c.cv._mbs = { face: 0 }); if (!st.flip) { st.jig = performance.now(); mbRun(c.cv); } }, true);
