@@ -238,3 +238,7 @@
   html.mob .snap-ym.mb-ypd, html.mob .stk-yrs.mb-ypd { display: none !important; }
   html.mob .mb-yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } html.mob .mb-yp .fg-yr-pick { position: relative; } html.mob .mb-yp .fg-yr-btn { font-size: 13px; padding: 8px 16px; min-width: 190px; border-radius: 8px; }
   html.mob .mb-yp .fg-yr-menu { left: 0; right: 0; margin: 0 auto; width: max-content; min-width: 190px; max-height: 300px; } html.mob .mb-yp .fg-yr-menu button { font-size: 13px; padding: 9px 14px; text-align: center; }
+  html.mob .mb-yp .fg-yr-btn, html.mob .mb-yp .fg-yr-menu button { display: grid !important; grid-template-columns: 44px 96px 12px; column-gap: 8px; align-items: center; justify-content: center; text-align: left !important; font-size: 13px !important; font-weight: 600 !important; }
+  html.mob .mb-yp .fg-yr-menu button { grid-template-columns: 44px 96px 12px; color: var(--fg) !important; } html.mob .mb-yp .fg-yr-menu button.active { background: var(--hover); }
+  html.mob .mb-yp b { font-weight: 600; color: inherit; } html.mob .mb-yp .st { opacity: 1; font-weight: 600; } html.mob .mb-yp .fg-yr-btn i { font-style: normal; font-size: 11px; text-align: right; }
+  html.mob #dom-container .dom-coins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } html.mob #dom-container .dom-c { min-width: 0; overflow: hidden; } html.mob #dom-container .dom-cv { max-width: 100%; height: auto !important; aspect-ratio: 1; }
