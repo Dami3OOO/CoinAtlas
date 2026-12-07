@@ -3450,7 +3450,7 @@
       return '<div class="cs-grp"><div class="cs-grp-h">' + g + '</div><div class="cs-grid">' + CH_ASSETS.filter(function (a) { return a.g === g; }).map(function (a) {
         return '<button type="button" class="cs-card" data-ch="' + a.id + '"><b>' + a.id + '</b><span class="cs-name">' + a.name + '</span><span class="cs-desc">' + a.d + '</span><span class="cs-tfl">' + a.tf.join(" · ") + '</span></button>'; }).join("") + '</div></div>'; }).join("") + '</div>';
   })();
-  function chTfs() { chEl.tfs.innerHTML = CH_TF.map(function (t) { var ok = !chAsset || chAsset.tf.indexOf(t) >= 0; return '<button type="button" data-tf="' + t + '"' + (t === chTf ? ' class="active"' : '') + (ok ? '' : ' disabled title="' + (chAsset && chAsset.tf.length === 1 ? "Locked: this chart has one value per " + { "1D": "day", "1W": "week", "1M": "month" }[chAsset.tf[0]] + ", so only " + chAsset.tf[0] + " makes sense" : "Not available for this chart") + '"') + '>' + t + '</button>'; }).join(""); } /* a graph with one value per day, week or month is locked to that timeframe */
+  function chTfs() { chEl.tfs.innerHTML = CH_TF.map(function (t) { var ok = !chAsset || chAsset.tf.indexOf(t) >= 0; return '<button type="button" data-tf="' + t + '"' + (t === chTf ? ' class="active"' : '') + (ok ? '' : ' disabled title="' + (chAsset && chAsset.tf.length === 1 ? "Locked: this chart has one value per " + { "1D": "day", "1W": "week", "1M": "month" }[chAsset.tf[0]] + ", so only " + chAsset.tf[0] + " makes sense" : chAsset && chAsset.daily ? "Not available: " + chAsset.base + " has daily candles only, recorded once a day by CoinAtlas" : "Not available for this chart") + '"') + '>' + t + '</button>'; }).join(""); } /* a graph with one value per day, week or month is locked to that timeframe */
   function chRows(a) { return a.map(function (r) { return { timestamp: +r[0], open: +r[1], high: +r[2], low: +r[3], close: +r[4], volume: +(r[5] || 0) }; }).sort(function (x, y) { return x.timestamp - y.timestamp; }); }
   function chBitget(url, grans) { /* tries the granularity names one after another, so a renamed one does not break the chart */
     var k = 0, next = function () { return getJson(url.replace("GRAN", grans[k]), 12000).then(function (j) { if (!j || j.code !== "00000" || !j.data) throw new Error((j && j.msg) || "Bitget answered without data"); return chRows(j.data); }, function (e) { throw e; }).catch(function (e) { if (++k < grans.length) return next(); throw e; }); };
@@ -4210,6 +4210,7 @@
     chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); }).then(function (F) {
       var l = F.l;
       if (seq !== chSeq) return;
+      if (a.daily) chTfs(); /* the timeframes below 1D are greyed out once the chart turned out to have daily candles only */
       if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" || a.src === "mkt" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
       var last = l[l.length - 1]; chPrecNow = chPrec(Math.abs(last.close)); chChart.setPriceVolumePrecision(chPrecNow, 2);
       var go = function (list) {
@@ -4231,7 +4232,8 @@
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
       }, 5000);
-    }, function (e) { if (seq === chSeq) chEl.info.textContent = "Could not load the chart: " + (e && e.message ? e.message : "no answer"); });
+    }, function (e) { if (seq === chSeq && a.tf.indexOf(tf) < 0) { chTf = a.tf[0]; return chShow(); } /* the chart turned out to have fewer timeframes (daily candles only): show it in its first one */
+      if (seq === chSeq) chEl.info.textContent = "Could not load the chart: " + (e && e.message ? e.message : "no answer"); });
   }
   function chPick(show) { /* opening the search: the search field flies from the top bar to its place in the menu, so it is clear that it is the same field */
     var from = show && chEl.pick.hidden && !chScreen.hidden ? chEl.asset.getBoundingClientRect() : null;
@@ -4638,6 +4640,7 @@
       if (end) return Promise.resolve([]);
       var tryF = function (L) { return L.length ? repoJson("data/candles/spot/" + L[0] + ".json").then(function (j) { if (!j || !j.days || !j.days.length) throw 0; a.rec = String(j.source || "").replace(/, daily$/, ""); return j.days; }).catch(function () { return tryF(L.slice(1)); }) : Promise.reject(new Error("none")); };
       return (a.recDays && Date.now() - a.recDays.at < 36e5 ? Promise.resolve(a.recDays) : tryF([b + "USD", u])).then(function (d) { d.at = d.at || Date.now(); a.recDays = d;
+        a.tf = CH_DAY; a.daily = true; /* only days: the timeframes below 1D are switched off for this chart */
         if (!/^1[DWM]$/.test(tf)) throw new Error(b + " has daily candles only (1D, 1W, 1M): " + a.rec + " is recorded once a day by CoinAtlas, as the exchange does not answer browsers directly");
         var l = d.map(function (r) { return { timestamp: Date.parse(r[0] + "T00:00:00Z"), open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] || 0 }; });
         return tf === "1D" ? l : chMerge(l, tf, false);
@@ -4645,7 +4648,8 @@
     };
     if (end && a.used) return S[a.used]().catch(function () { return []; });
     var order = (a.via === "Coinbase" ? ["Coinbase", "Bitstamp"] : ["Bitstamp", "Coinbase"]).concat(CH_USDT_SRC, ["CoinAtlas"]), last = null;
-    if (a.used && a.used !== "CoinAtlas") order = [a.used].concat(order.filter(function (k) { return k !== a.used; }));
+    if (a.used === "CoinAtlas" && a.daily) order = ["CoinAtlas"]; /* known to have daily candles only: no need to ask the exchanges again */
+    else if (a.used && a.used !== "CoinAtlas") order = [a.used].concat(order.filter(function (k) { return k !== a.used; }));
     var tryAt = function (i) {
       if (i >= order.length) return Promise.reject(last && / daily candles only/.test(last.message) ? last : new Error("no exchange answered with " + b + " in US$ or USDT (Bitstamp, Coinbase, Binance, Bitget, KuCoin), and CoinAtlas has no recorded candles of it yet"));
       return S[order[i]]().then(function (l) { if (!l.length && !end) throw new Error("empty"); a.used = order[i]; return l; }).catch(function (e) { last = e; return tryAt(i + 1); });
