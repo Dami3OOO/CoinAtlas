@@ -230,3 +230,5 @@
   /* the bottom bar: Roadmap and Time Travel side by side, the dots in the middle, Settings on the right */
   #mb-bar { display: grid !important; grid-template-columns: auto auto 1fr; column-gap: 10px; } #mb-setb { justify-self: end; } #mb-dots { position: absolute; left: 50%; top: 50%; margin-top: calc(var(--sab) / -2); transform: translate(-50%, -50%); } html.mob.mb-qn #mb-dots { left: var(--qnl, 124px); right: var(--qnr, 64px); transform: translateY(-50%); margin: calc(var(--sab) / -2) 0 0 0 !important; }
   #mb-bs { height: 40vh; }
+  /* Market Cap selected: the Tier and the change (% and $) in the Market Cap gold */
+  html.mob .pinned-card.mb-mc .t .tier-tag, html.mob .pinned-card.mb-mc .t .chart-h-actions .v, html.mob .pinned-card.mb-mc .t .chart-h-actions .v * { color: #e0b04f !important; }
