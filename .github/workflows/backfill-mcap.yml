@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 
-concurrency: backfill-mcap
+concurrency: backfill-mcap-2
 
 jobs:
   backfill:
