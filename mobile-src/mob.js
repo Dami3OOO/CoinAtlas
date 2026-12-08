@@ -709,24 +709,24 @@
     var FGPH = ["Extreme Fear", "Fear", "Neutral", "Greed", "Extreme Greed"];
     var rFGG0 = renderFGGauge; renderFGGauge = function (value, phase) { rFGG0(value, phase); try { fgwMount(+value, phase); } catch (e) {} };
     function fgwMount(v, ph) { var gc = document.querySelector("#fg-chart-container #fg-gauge-container"); if (!gc || !isFinite(v) || gc.querySelector(".mb-fgw")) return;
-      var D = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"); cv.className = "mb-fgw"; cv.width = Math.round(300 * D); cv.height = Math.round(152 * D); gc.insertBefore(cv, gc.firstChild);
+      var D = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"); cv.className = "mb-fgw"; cv.width = Math.round(300 * D); cv.height = Math.round(128 * D); gc.insertBefore(cv, gc.firstChild);
       fgW.cv = cv; fgW.D = D; fgW.v = Math.max(0, Math.min(100, v)); var k = FGPH.indexOf(ph); fgW.k = k > -1 ? k : Math.min(4, Math.floor(fgW.v / 20));
       if (!fgW.run) { fgW.run = true; requestAnimationFrame(fgwLoop); } }
     function fgwLoop(now) { var cv = fgW.cv; if (!cv || !cv.isConnected) { fgW.run = false; return; } requestAnimationFrame(fgwLoop);
       if (!cv.offsetParent || !H.classList.contains("mb-tab")) return; if (now - fgW.seen > 600) fgW.t0 = now; fgW.seen = now; fgwDraw(now); } /* hidden for a moment: next time it turns in again */
-    function fgwDraw(now) { var cv = fgW.cv, D = fgW.D, g = cv.getContext("2d"), s = now / 1000, W = 300, Hh = 152, cx = 150, cy = 128, Rg = 100, W2 = 13;
+    function fgwDraw(now) { var cv = fgW.cv, D = fgW.D, g = cv.getContext("2d"), s = now / 1000, W = 300, Hh = 128, cx = 150, cy = 84, Rg = 104, W2 = 14;
       var p = Math.min(1, (now - fgW.t0) / 1700), e = 1 - Math.pow(1 - p, 3), q = Math.min(1, Math.max(0, (now - fgW.t0 - 350) / 1500)), eb = q < 1 ? 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2) : 1; /* turning in, then the arrow sweeps up with a little overshoot */
-      var tilt = 0.46 + Math.sin(s * 0.8) * 0.03 + (1 - e) * 0.95, yaw = -0.2 + Math.sin(s * 0.55) * 0.07 - (1 - e) * 2.4, lift = Math.sin(s * 0.9) * 3 * e, ct = Math.cos(tilt), st2 = Math.sin(tilt), cw = Math.cos(yaw), sw = Math.sin(yaw);
-      var P = function (th, r) { var x = r * Math.cos(th), y = r * Math.sin(th), y1 = y * ct, z1 = -y * st2, x2 = x * cw + z1 * sw, z2 = -x * sw + z1 * cw, f = 520 / (520 - z2); return [cx + x2 * f, cy - lift + y1 * f, z2]; };
+      var inc = 0.42 + Math.sin(s * 0.8) * 0.02 + (1 - e) * 1.0, roll = -0.2 + Math.sin(s * 0.55) * 0.03 - (1 - e) * 1.6, lift = Math.sin(s * 0.9) * 3 * e, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll);
+      var P = function (th, r) { var x = r * Math.cos(th), z = r * Math.sin(th), y = z * si; return [cx + x * cr - y * sr, cy - lift + x * sr + y * cr, z * ci]; }; /* lying like the ring of the planet: seen from a little above, leaning */
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, Hh); var quads = [];
       for (var i = 0; i < 5; i++) for (var j = 0; j < 14; j++) { var u0 = Math.PI + (i + j / 14) / 5 * Math.PI, u1 = Math.PI + (i + (j + 1) / 14) / 5 * Math.PI + 0.004, a = P(u0, Rg + W2), b = P(u1, Rg + W2), c = P(u1, Rg - W2), d = P(u0, Rg - W2);
         quads.push({ p: [a, b, c, d], z: (a[2] + b[2] + c[2] + d[2]) / 4, k: i }); }
       quads.sort(function (x, y) { return x.z - y.z; }).forEach(function (qd) { var c = FGRGB[qd.k], dk = 0.7 + 0.3 * Math.max(-1, Math.min(1, qd.z / Rg + 0.4));
         g.fillStyle = "rgb(" + Math.round(c[0] * dk) + "," + Math.round(c[1] * dk) + "," + Math.round(c[2] * dk) + ")"; g.beginPath(); g.moveTo(qd.p[0][0], qd.p[0][1]); for (var m = 1; m < 4; m++) g.lineTo(qd.p[m][0], qd.p[m][1]); g.closePath(); g.fill(); });
-      var val = fgW.v * Math.max(0, eb), th = Math.PI + val / 100 * Math.PI, sk = Math.max(0, Math.min(4, Math.floor(val / 20))), E = P(th, Rg + W2 + 19), I = P(th, Rg + W2), ang = Math.atan2(I[1] - E[1], I[0] - E[0]);
+      var val = fgW.v * Math.max(0, eb), th = Math.PI + val / 100 * Math.PI, sk = Math.max(0, Math.min(4, Math.floor(val / 20))), I = P(th, Rg + W2), T0 = P(th - 0.01, Rg + W2), T1 = P(th + 0.01, Rg + W2), tl = Math.hypot(T1[0] - T0[0], T1[1] - T0[1]) || 1, nx = -(T1[1] - T0[1]) / tl, ny = (T1[0] - T0[0]) / tl; if (nx * (I[0] - cx) + ny * (I[1] - cy) < 0) { nx = -nx; ny = -ny; } var E = [I[0] + nx * 15, I[1] + ny * 15], ang = Math.atan2(-ny, -nx);
       if (q >= 1) sk = fgW.k; g.save(); g.translate(E[0], E[1]); g.rotate(ang); g.fillStyle = FGC[sk]; g.beginPath(); g.moveTo(12, 0); g.lineTo(-10, -11); g.lineTo(-10, 11); g.closePath(); g.fill(); g.restore(); /* the arrow, always square on the ring */
-      if (!fgW.dm) { fgW.dm = document.createElement("canvas"); fgW.dm.width = 75; fgW.dm.height = 38; } var dg = fgW.dm.getContext("2d"); dg.clearRect(0, 0, 75, 38); dg.drawImage(cv, 0, 0, 75, 38); var dd = dg.getImageData(0, 0, 75, 38).data;
-      g.clearRect(0, 0, W, Hh); for (var yy = 0; yy < 38; yy++) for (var xx = 0; xx < 75; xx++) { var q4 = (yy * 75 + xx) * 4, al = dd[q4 + 3]; if (al < 100) continue; var m4 = Math.min(1, al / 190);
+      if (!fgW.dm) { fgW.dm = document.createElement("canvas"); fgW.dm.width = 75; fgW.dm.height = 32; } var dg = fgW.dm.getContext("2d"); dg.clearRect(0, 0, 75, 32); dg.drawImage(cv, 0, 0, 75, 32); var dd = dg.getImageData(0, 0, 75, 32).data;
+      g.clearRect(0, 0, W, Hh); for (var yy = 0; yy < 32; yy++) for (var xx = 0; xx < 75; xx++) { var q4 = (yy * 75 + xx) * 4, al = dd[q4 + 3]; if (al < 100) continue; var m4 = Math.min(1, al / 190);
         g.fillStyle = "rgb(" + (dd[q4] * m4 | 0) + "," + (dd[q4 + 1] * m4 | 0) + "," + (dd[q4 + 2] * m4 | 0) + ")"; g.fillRect(xx * 4 + 0.4, yy * 4 + 0.4, 3.2, 3.2); } } /* Dot Matrix, like the preview */
 
     /* Fear and Greed, opened from its card: the wheel leaves the planet and flies to its place in the tab, turning into the tab's lean on the way (Dot Matrix all along);
@@ -738,13 +738,13 @@
       H.classList.add("mb-fgfly"); tabEnter(t);
       var D = Math.min(2, window.devicePixelRatio || 1), VW = innerWidth, VH = innerHeight, ov = document.createElement("canvas"); ov.className = "mb-fgov"; ov.width = Math.round(VW * D); ov.height = Math.round(VH * D); document.body.appendChild(ov);
       var full = document.createElement("canvas"); full.width = ov.width; full.height = ov.height; var cw = Math.ceil(VW / 4), chh = Math.ceil(VH / 4), sm = document.createElement("canvas"); sm.width = cw; sm.height = chh;
-      var t0 = performance.now(), DUR = 1150, g = full.getContext("2d"), og = ov.getContext("2d"), sg = sm.getContext("2d"), B = null, parts = null, done = false, OFF = [70, -90];
+      var t0 = performance.now(), DUR = 1150, g = full.getContext("2d"), og = ov.getContext("2d"), sg = sm.getContext("2d"), B = null, parts = null, done = false, OFF = [0, -30];
       var E3 = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
       function poseB(now) { var gw = document.querySelector("#fg-chart-container .mb-fgw"), gr = gw && gw.getBoundingClientRect(); if (!gr || !gr.width) return null;
-        var s1 = gr.width / 300, s = now / 1000, tilt = 0.46 + Math.sin(s * 0.8) * 0.03, yaw = -0.2 + Math.sin(s * 0.55) * 0.07, lift = Math.sin(s * 0.9) * 3, ct = Math.cos(tilt), st = Math.sin(tilt), cw2 = Math.cos(yaw), sw = Math.sin(yaw);
-        return { c: [gr.left + 150 * s1, gr.top + (128 - lift) * s1], r: 100 * s1, w: 13 * s1, ax: fgAxes([cw2, 0, -sw], [-st * sw, ct, -st * cw2], Math.PI), a: fgW.v / 100 * Math.PI, f: 1 }; } /* where the tab's wheel is, in the pose it is drawn in */
+        var s1 = gr.width / 300, s = now / 1000, inc = 0.42 + Math.sin(s * 0.8) * 0.02, roll = -0.2 + Math.sin(s * 0.55) * 0.03, lift = Math.sin(s * 0.9) * 3, si2 = Math.sin(inc);
+        return { c: [gr.left + 150 * s1, gr.top + (84 - lift) * s1], r: 104 * s1, w: 14 * s1, ax: fgAxes([Math.cos(roll), Math.sin(roll), 0], [-si2 * Math.sin(roll), si2 * Math.cos(roll), Math.cos(inc)], Math.PI), a: fgW.v / 100 * Math.PI, f: 0 }; } /* where the tab's wheel is, in the pose it is drawn in */
       function onPose(P, u, rr) { var x = Math.cos(u) * P.ax[0][0] + Math.sin(u) * P.ax[1][0], y = Math.cos(u) * P.ax[0][1] + Math.sin(u) * P.ax[1][1], z = (Math.cos(u) * P.ax[0][2] + Math.sin(u) * P.ax[1][2]) * rr, f = P.f ? 520 / (520 - z / (P.r / 100)) : 1; return [P.c[0] + x * rr * f, P.c[1] + y * rr * f, z]; }
-      function prog(u, p) { var d = (Math.PI - u) / Math.PI * 0.38; return E3(Math.max(0, Math.min(1, (p - d) / 0.62))); } /* green leads, the red end follows: the wheel travels along its own path */
+      function prog(u, p) { return E3(p); } /* the wheel simply glides to its place */ /* green leads, the red end follows: the wheel travels along its own path */
       function pt(u, k, p) { var e = prog(u, p), S = onPose(A, u, A.r + k * A.w), Q = B ? onPose(B, u, B.r + k * B.w) : S, m = 1 - e, Cx = (S[0] + Q[0]) / 2 + OFF[0], Cy = (S[1] + Q[1]) / 2 + OFF[1];
         return [m * m * S[0] + 2 * m * e * Cx + e * e * Q[0], m * m * S[1] + 2 * m * e * Cy + e * e * Q[1], S[2] + (Q[2] - S[2]) * e, e]; } /* each point of the ring on a curve from the planet to the tab */
       function zones() { var sv = document.querySelector("#fg-chart-container .fg-hit-area svg"); if (!sv) return null; var rs = Array.prototype.filter.call(sv.children, function (c) { return c.tagName.toLowerCase() === "rect"; }).slice(0, 5); if (rs.length < 5) return null;
@@ -855,7 +855,7 @@
     function calAnim(now, el) { var o = calScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < innerWidth * 0.5;
       if (vis) { if (now - o.seen > 1500 && now > o.busy) { o.tears.push({ off: -1, t0: now + 650, dur: 1050, dir: Math.random() < 0.5 ? -1 : 1, sp: 1 }); o.cur = 0; o.busy = now + 1800; } o.seen = now; } /* arriving here: yesterday is torn off */
       var lift = Math.sin(s * 0.9) * 6, px = 170 + tilt.y * 6, py = 62 - lift + tilt.x * 5, y0 = py + 22, g = o.cv.getContext("2d"), D = o.D, sx = 1.5 + tilt.y * 0.8;
-      g.setTransform(D, 0, 0, D, 0, 90 * D); g.clearRect(0, -90, 340, 420); var tw = -0.075 + tilt.y * 0.05; g.translate(170, 180); g.transform(1 - Math.abs(tw) * 0.6, tw, 0, 1, 0, 0); g.rotate(-0.035); g.translate(-170, -180); /* turned a little, not looking straight at us */
+      g.setTransform(D, 0, 0, D, 0, 90 * D); g.clearRect(0, -90, 340, 420); var tw = -0.075 + tilt.y * 0.05; g.translate(170, 180); g.transform(1 - Math.abs(tw) * 0.6, tw, 0, 1, 0, 0); g.rotate(-0.035); g.scale(1.13, 1.13); g.translate(-170, -180); /* turned a little, not looking straight at us */
       for (var k = 8; k >= 1; k--) { g.fillStyle = k % 2 ? "#a59e93" : "#bdb6aa"; g.fillRect(px - CSW / 2 + k * sx, y0 + k * 1.5, CSW, CSH - 6); } /* the pad: the edges of the sheets below */
       var drop = o.drop, dy = 0; if (drop && now >= drop.t0) { var q = Math.min(1, (now - drop.t0) / 700); dy = q < 0.72 ? -300 * (1 - Math.pow(q / 0.72, 2)) : -Math.sin((q - 0.72) / 0.28 * Math.PI) * 10; if (q >= 1) { o.drop = null; o.cur = 0; o.evOff = null; o.sc = {}; } }
       g.drawImage(calSheet(o.cur), px - CSW / 2, y0, CSW, CSH); /* the sheet of the day */
@@ -870,7 +870,7 @@
       if (!o.dm) { o.dm = document.createElement("canvas"); o.dm.width = 85; o.dm.height = 105; } var dg = o.dm.getContext("2d"); dg.clearRect(0, 0, 85, 105); dg.drawImage(o.cv, 0, 0, 85, 105); var dd2 = dg.getImageData(0, 0, 85, 105).data;
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, 340, 420); for (var yy = 0; yy < 105; yy++) for (var xx = 0; xx < 85; xx++) { var q4 = (yy * 85 + xx) * 4, a4 = dd2[q4 + 3]; if (a4 < 100) continue; var m4 = Math.min(1, a4 / 190);
         g.fillStyle = "rgb(" + (dd2[q4] * m4 | 0) + "," + (dd2[q4 + 1] * m4 | 0) + "," + (dd2[q4 + 2] * m4 | 0) + ")"; g.fillRect(xx * 4 + 0.4, yy * 4 + 0.4, 3.2, 3.2); } /* Dot Matrix */
-      var sw = 210 * (1 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 + lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,308px)"; }
+      var sw = 210 * (1 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 + lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,320px)"; }
 
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
     var t2S = null;
