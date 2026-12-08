@@ -534,11 +534,10 @@
   .bx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 7px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); background: var(--pop); border: 1px solid var(--grid); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); } .bx-tip b { display: block; color: var(--fg); font-size: 13px; } .bx-tip code { color: var(--fg); }
   .bx-pools { display: grid; gap: 4px; margin: 4px 0 8px; } .bx-pool { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 52px 48px; align-items: center; gap: 10px; font-size: 12.5px; padding: 2px 4px; border-radius: 6px; } .bx-pool:hover { background: var(--hover); }
   .bx-pn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bx-pn i { display: inline-block; width: 18px; font-style: normal; color: var(--muted); font-size: 11px; } .bx-pb { height: 10px; } .bx-pb span { display: block; height: 100%; min-width: 2px; background: #f7931a; border-radius: 0 4px 4px 0; } .bx-pool.oth .bx-pb span { background: var(--grid); } .bx-pool b { text-align: right; } .bx-pool small { text-align: right; color: var(--muted); }
-  .bx-lts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; } .bx-lt { font: inherit; font-size: 12px; text-align: left; cursor: pointer; } .bx-lt.on { border-color: #f7931a; box-shadow: inset 0 0 0 1px #f7931a; } .bx-lt small { display: block; margin-top: 2px; } .bx-lt:hover { border-color: var(--grid); } .bx-lt.on:hover { border-color: #f7931a; }
-  .bx-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); } .bx-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); } .bx-live.live i { background: var(--up); animation: bxPulse 2s ease-in-out infinite; } .bx-live.connecting i { background: #f5c451; }
-  @keyframes bxPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(64,200,120,.5); } 50% { box-shadow: 0 0 0 5px rgba(64,200,120,0); } }
-  .bx-mps { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 8px; } .bx-mps b { color: var(--fg); } .bx-mpw { border-radius: 8px; overflow: hidden; background: #0c0b0a; } .bx-mpw canvas { display: block; }
-  .bx-leg { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin: 8px 0 4px; } .bx-leg i { flex: 0 1 220px; height: 8px; border-radius: 4px; }
+  .bx-mnk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .bx-u { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .bx-kwh { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin: 12px 0 8px; } .bx-kwh label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; } .bx-kwh label span { color: var(--muted); } .bx-kwh input { width: 70px; height: 28px; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
+  .bx-mt { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(6, minmax(0, 1fr)); gap: 0 10px; font-size: 12.5px; align-items: center; margin-bottom: 8px; } .bx-mt > * { padding: 6px 0; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; } .bx-mt > span:nth-child(-n+7) { border-top: 0; font-size: 11px; color: var(--muted); } .bx-mt > b { text-align: left; font-weight: 600; } .bx-mt b small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); } .bx-mt > span:nth-child(1) { text-align: left; } .bx-mt .up { color: var(--up); } .bx-mt .down { color: var(--down); }
+  .bx-links { font-size: 12.5px; margin: 6px 0; } .bx-links a { color: var(--fg); }
   .tx-st { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 7px; border-radius: 9px; border: 1px solid var(--line); margin-right: 4px; color: var(--muted); } .tx-st.ok { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); } .tx-st.wait { color: #f5c451; border-color: rgba(245,196,81,.45); } .tx-st.bad { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent); }
   .btc-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
   .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); }
@@ -6576,7 +6575,7 @@
       '<div class="btc-sec btc-t-now"><h4>Bitcoin Development Newsletter <span>Present</span></h4><div class="btc-card">' + news + '</div></div>' +
       '<div class="btc-sec btc-t-next"><h4>Bitcoin Improvement Proposal <span>Future</span></h4>' + bips + '</div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
-      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; the mempool live, hashrate, mining pools and Lightning also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
+      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; hashrate, mining pools and hashprice also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
     bxMount();
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
     var hit = ch && ch.querySelector(".btc-blk.hit"); if (hit && btcCenter) { btcCenter = false; var mx = ch.scrollWidth - ch.clientWidth, to = Math.max(0, Math.min(mx, hit.offsetLeft - ch.offsetLeft - (ch.clientWidth - hit.offsetWidth) / 2)), an = btcAnc && ch.querySelector('[data-btch="' + btcAnc.h + '"]');
@@ -6602,13 +6601,12 @@
     if (btcVisible) { btcLoad(true); bxStart(); btcTimer = setInterval(function () { btcLoad(false); bxLoadAll(); }, 60000); } else bxStop();
     btcRender();
   });
-  /* ---------- BITCOIN NETWORK, more: the live mempool, hashrate, mining pools and Lightning. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
-     The part lives in its own element that btcRender only moves into place, so the live picture and the charts keep running through the minute refresh. ---------- */
-  var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} }, pl: { p: "1w", d: {} }, ln: { p: "1y", k: "capacity", d: {}, cur: null }, mp: { blk: 0, txs: [], status: "offline", blocks: [], rects: [], hot: null, born: {}, sub: null } };
-  var BX_HR = [["3m", "3M"], ["1y", "1Y"], ["3y", "3Y"], ["all", "All"]], BX_PL = [["24h", "24H"], ["1w", "1W"], ["1m", "1M"], ["1y", "1Y"]], BX_LN = [["6m", "6M"], ["1y", "1Y"], ["2y", "2Y"], ["3y", "3Y"]];
+  /* ---------- BITCOIN NETWORK, more: hashrate and difficulty, mining pools, mining hardware. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
+     The part lives in its own element that btcRender only moves into place, so the charts and the electricity price typed in survive the minute refresh. ---------- */
+  var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} }, pl: { p: "1w", d: {} }, mn: { d: null, kwh: (function () { try { return +localStorage.getItem("coinatlas-kwh") || 0.06; } catch (e) { return 0.06; } })() } };
+  var BX_HR = [["3m", "3M"], ["1y", "1Y"], ["3y", "3Y"], ["all", "All"]], BX_PL = [["24h", "24H"], ["1w", "1W"], ["1m", "1M"], ["1y", "1Y"]];
   var bxHash = function (v) { return v >= 1e21 ? (v / 1e21).toFixed(2) + " ZH/s" : Math.round(v / 1e18).toLocaleString("en-US") + " EH/s"; };
   var bxDiff = function (v) { return (v / 1e12).toFixed(2) + " T"; };
-  var bxBtc = function (s) { return (s / 1e8).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " BTC"; };
   var bxInt = function (v) { return Math.round(v).toLocaleString("en-US"); };
   var bxPx = function () { return (pfCoin("BTC") || {}).current_price || 0; };
   var bxDay = function (t, long) { return new Date(t).toLocaleDateString("en-GB", long ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "2-digit" }); };
@@ -6640,13 +6638,13 @@
   function bxOut() { if (!bx.el) return; var tip = bx.el.querySelector(".bx-tip"); if (tip) tip.hidden = true; [].forEach.call(bx.el.querySelectorAll("svg[data-bxc]"), function (s) { var a = s.querySelector(".bx-xh"), b = s.querySelector(".bx-dot"); if (a) { a.setAttribute("x1", -9); a.setAttribute("x2", -9); } if (b) b.setAttribute("visibility", "hidden"); }); }
 
   function bxHr() { var s = bx.el && bx.el.querySelector("#bx-hr"); if (!s) return; var D = bx.hr.d[bx.hr.p], isH = bx.hr.k === "h";
-    var pts = D && D !== "err" ? (isH ? D.points.map(function (p) { return { t: p.t, v: p.h }; }) : D.difficulty.map(function (p) { return { t: p.t, v: p.d, note: p.change != null ? "Adjustment " + (p.change >= 0 ? "+" : "") + p.change.toFixed(2) + "% at block " + bxInt(p.height) : "" }; })) : null;
+    var pts = D && D !== "err" ? (isH ? bxMa(D.points.map(function (p) { return { t: p.t, v: p.h }; }), 7) : D.difficulty.map(function (p) { return { t: p.t, v: p.d, note: p.change != null ? "Adjustment " + (p.change >= 0 ? "+" : "") + p.change.toFixed(2) + "% at block " + bxInt(p.height) : "" }; })) : null;
     if (pts && !isH && pts.length && D.current.d) pts.push({ t: Date.now(), v: pts[pts.length - 1].v }); /* the step runs on to today */
     var cur = D && D !== "err" ? (isH ? D.current.h || (pts[pts.length - 1] || {}).v : D.current.d || (pts[pts.length - 1] || {}).v) : null, first = pts && pts[0] ? pts[0].v : null, fy = isH ? bxHash : bxDiff;
     s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs"><button type="button" data-bxhk="h"' + (isH ? ' class="on"' : '') + '>Hashrate</button><button type="button" data-bxhk="d"' + (!isH ? ' class="on"' : '') + '>Difficulty</button></span>' + bxChips("hp", BX_HR, bx.hr.p) + '</div>' +
       (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
-        '<div class="bx-big"><b>' + (cur ? esc(fy(cur)) : "–") + '</b>' + (first && cur ? bxChg(first, cur) + '<span class="bx-sub">since ' + esc(bxDay(pts[0].t, true)) + '</span>' : '') + '</div>' + bxLine("hr", pts, function (v) { return fy(v); }, !isH) +
-        '<div class="bx-sub">' + (isH ? "The computing power securing Bitcoin, estimated from how fast blocks are found. Daily average." : "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.") + '</div>') + '</div>';
+        '<div class="bx-big"><b>' + (cur ? esc(fy(cur)) : "–") + '</b>' + (isH ? '<span class="bx-sub">now</span>' : '') + (first && cur ? bxChg(first, cur) + '<span class="bx-sub">since ' + esc(bxDay(pts[0].t, true)) + '</span>' : '') + '</div>' + bxLine("hr", pts, function (v) { return fy(v); }, !isH) +
+        '<div class="bx-sub">' + (isH ? "The computing power securing Bitcoin, estimated from how fast blocks are found. Shown as a 7-day average: the daily value jumps with luck, the average shows the trend." : "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.") + '</div>') + '</div>';
   }
   function bxPl() { var s = bx.el && bx.el.querySelector("#bx-pl"); if (!s) return; var D = bx.pl.d[bx.pl.p], body;
     if (!D) body = '<div class="bx-empty">Loading…</div>'; else if (D === "err") body = '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>';
@@ -6656,89 +6654,45 @@
         '<div class="bx-sub">' + bxInt(D.blocks) + ' blocks in this time range' + (D.hashrate ? ', network about ' + esc(bxHash(D.hashrate)) : '') + '. A share of the blocks is about the share of the hashrate. The top ' + Math.min(2, D.pools.length) + ' together: ' + ((D.pools[0] ? D.pools[0].share : 0) * 100 + (D.pools[1] ? D.pools[1].share : 0) * 100).toFixed(1) + '%.</div>'; }
     s.innerHTML = '<h4>Mining Pools</h4><div class="btc-card"><div class="bx-head"><span class="bx-sub">Who found the blocks</span>' + bxChips("pp", BX_PL, bx.pl.p) + '</div>' + body + '</div>';
   }
-  function bxLn() { var s = bx.el && bx.el.querySelector("#bx-ln"); if (!s) return; var H = bx.ln.d[bx.ln.p], C = bx.ln.cur, k = bx.ln.k, px = bxPx();
-    var first = H && H !== "err" && H[0], last = C || (H && H !== "err" && H[H.length - 1]);
-    var tile = function (key, label, v, fmt, extra) { return '<button type="button" class="btc-tile bx-lt' + (k === key ? ' on' : '') + '" data-bxlk="' + key + '">' + label + '<b>' + (v != null ? esc(fmt(v)) : '–') + '</b>' + (first && v != null ? bxChg(first[key], v) + ' <span class="bx-sub">' + esc(BX_LN.filter(function (x) { return x[0] === bx.ln.p; })[0][1]) + '</span>' : '') + (extra || '') + '</button>'; };
-    var fm = { capacity: function (v) { return bxBtc(v); }, nodes: bxInt, channels: bxInt }, pts = H && H !== "err" ? H.filter(function (x) { return x[k] != null; }).map(function (x) { return { t: x.t, v: x[k] }; }) : null;
-    var tor = last && last.nodes && last.tor != null ? Math.round(last.tor / last.nodes * 100) : null;
-    s.innerHTML = '<h4>Lightning Network</h4><div class="btc-card"><div class="bx-head"><span class="bx-sub">Payments off the chain, settled on Bitcoin</span>' + bxChips("lp", BX_LN, bx.ln.p) + '</div>' +
-      '<div class="bx-lts">' + tile("capacity", "Capacity", last && last.capacity, fm.capacity, last && last.capacity && px ? '<small>' + price(last.capacity / 1e8 * px).replace(/\.\d+$/, "") + '</small>' : '') + tile("nodes", "Nodes", last && last.nodes, fm.nodes, tor != null ? '<small>' + tor + '% only over Tor</small>' : '') + tile("channels", "Channels", last && last.channels, fm.channels, last && last.avgCapacity ? '<small>' + (last.avgCapacity / 1e8).toFixed(3) + ' BTC on average</small>' : '') + '</div>' +
-      (!H ? '<div class="bx-empty">Loading…</div>' : H === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' : bxLine("ln", pts, fm[k])) +
-      '<div class="bx-sub">The public channels only: private channels are not announced and not counted.</div></div>';
-  }
-  function bxMpHead() { var s = bx.el && bx.el.querySelector("#bx-mph"); if (!s) return; var M = bx.mp, L = M.txs, b = M.blocks[M.blk], vs = 0, fee = 0, px = bxPx();
-    L.forEach(function (t) { vs += t.vsize; fee += t.fee; }); var rs = L.map(function (t) { return t.rate; }).sort(function (a, c) { return a - c; }), med = rs.length ? rs[rs.length >> 1] : 0;
-    var tabs = (M.blocks.length ? M.blocks : [{}]).slice(0, 4).map(function (x, i) { return '<button type="button" data-bxmb="' + i + '"' + (i === M.blk ? ' class="on"' : '') + '>' + (i === 0 ? "Next block" : "In ~" + (i + 1) * 10 + " min") + '</button>'; }).join("");
-    s.innerHTML = '<div class="bx-head"><span class="bx-tabs">' + tabs + '</span><span class="bx-live ' + M.status + '"><i></i>' + (M.status === "live" ? "Live" : M.status === "connecting" ? "Connecting…" : "Offline") + '</span></div>' +
-      (L.length ? '<div class="bx-mps"><span><b>' + bxInt(L.length) + '</b> transactions</span><span><b>~' + btcFr(med) + '</b> sat/vB median</span><span><b>' + (fee / 1e8).toFixed(3) + ' BTC</b> fees' + (px ? ' (' + price(fee / 1e8 * px).replace(/\.\d+$/, "") + ')' : '') + '</span><span><b>' + Math.min(100, vs / 1e4).toFixed(0) + '%</b> full</span></div>' :
-        '<div class="bx-mps"><span>' + (M.status === "offline" ? "The live connection to mempool.space is closed. It comes back on its own." : "Waiting for the transactions…") + '</span></div>');
-    var lg = bx.el.querySelector("#bx-mpl"); if (lg) { var mx = bxMax(); lg.innerHTML = '<span>' + btcFr(bxLo()) + ' sat/vB</span><i style="background:linear-gradient(90deg,' + [0, .25, .5, .75, 1].map(function (f) { return bxCol(Math.exp(Math.log(bxLo()) + f * (Math.log(mx) - Math.log(bxLo())))); }).join(",") + ')"></i><span>' + btcFr(mx) + '+ sat/vB</span>'; }
-  }
-  /* the treemap: each transaction a square, its area its size in the block, its color its fee rate (dark = cheap, bright = paid more) */
-  function bxLo() { var r = bx.mp.txs.map(function (t) { return t.rate; }).sort(function (a, b) { return a - b; }); return Math.max(.1, r.length ? r[Math.floor(r.length * .02)] : 1); }
-  function bxMax() { var r = bx.mp.txs.map(function (t) { return t.rate; }).sort(function (a, b) { return a - b; }); return Math.max(bxLo() * 2, r.length ? r[Math.floor(r.length * .97)] : 10); }
-  function bxCol(rate, lo, hi) { lo = lo || bxLo(); hi = hi || bxMax(); var f = Math.max(0, Math.min(1, (Math.log(Math.max(rate, .01)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo) || 1)));
-    return "hsl(" + (24 + f * 10).toFixed(0) + "," + (55 + f * 40).toFixed(0) + "%," + (16 + f * 44).toFixed(0) + "%)"; }
-  function bxLayout(W, H) { /* squarified: the biggest first, rows as square as they get; a block not yet full leaves room at the bottom */
-    var L = bx.mp.txs.slice().sort(function (a, b) { return b.vsize - a.vsize; }), tot = L.reduce(function (s, t) { return s + t.vsize; }, 0), out = [];
-    if (!tot) return out; var fill = Math.min(1, tot / 1e6), sc = W * H * fill / tot, x = 0, y = 0, w = W, h = H * fill, i = 0;
-    while (i < L.length && w > .5 && h > .5) { var side = Math.min(w, h), row = [], rs = 0, best = Infinity, mx = 0, mn = Infinity;
-      while (i < L.length) { var a = L[i].vsize * sc, n = rs + a, x2 = Math.max(mx, a), n2 = Math.min(mn, a), worst = Math.max(side * side * x2 / (n * n), n * n / (side * side * n2));
-        if (row.length && worst > best) break; row.push(L[i]); rs = n; best = worst; mx = x2; mn = n2; i++; }
-      var th = rs / side, p = 0; row.forEach(function (t) { var l = t.vsize * sc / th; out.push(w >= h ? { t: t, x: x, y: y + p, w: th, h: l } : { t: t, x: x + p, y: y, w: l, h: th }); p += l; });
-      if (w >= h) { x += th; w -= th; } else { y += th; h -= th; } }
-    return out;
-  }
-  function bxDraw() { var cv = bx.el && bx.el.querySelector("#bx-mpc"); if (!cv) return; var W = cv.parentNode.clientWidth || 600, H = Math.round(Math.min(460, W * .58)), dpr = window.devicePixelRatio || 1;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
-    var g = cv.getContext("2d"), now = performance.now(), lo = bxLo(), hi = bxMax(), anim = false; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    if (!bx.mp.rects.length || bx.mp.lw !== W) { bx.mp.rects = bxLayout(W, H); bx.mp.lw = W; }
-    bx.mp.rects.forEach(function (r) { var gap = r.w > 3 && r.h > 3 ? 1 : 0, rw = r.w - gap, rh = r.h - gap; if (rw <= 0 || rh <= 0) return; g.fillStyle = bxCol(r.t.rate, lo, hi);
-      var rad = Math.min(3, rw / 4, rh / 4); g.beginPath(); if (g.roundRect && rad > .6) g.roundRect(r.x, r.y, rw, rh, rad); else g.rect(r.x, r.y, rw, rh); g.fill();
-      var b = bx.mp.born[r.t.id]; if (b) { var k = (now - b) / 1600; if (k < 1) { anim = true; g.fillStyle = "rgba(255,240,215," + (.75 * (1 - k)).toFixed(3) + ")"; g.fill(); } else delete bx.mp.born[r.t.id]; } /* a transaction that just arrived lights up and fades in */
-      if (bx.mp.hot === r.t.id) { g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke(); } });
-    if (!bx.mp.rects.length) { g.fillStyle = "rgba(255,255,255,.35)"; g.font = "13px " + getComputedStyle(document.body).fontFamily; g.textAlign = "center"; g.fillText(bx.mp.status === "live" ? "Waiting for the transactions…" : "No live connection to mempool.space", W / 2, H / 2); }
-    if (anim && !bx.mp.raf) bx.mp.raf = requestAnimationFrame(function () { bx.mp.raf = 0; bxDraw(); });
-  }
-  function bxMpHover(e) { var cv = e.target, r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = null, px = bxPx();
-    for (var i = 0; i < bx.mp.rects.length; i++) { var q = bx.mp.rects[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) { hit = q.t; break; } }
-    if ((hit && hit.id) !== bx.mp.hot) { bx.mp.hot = hit && hit.id; bxDraw(); } cv.style.cursor = hit ? "pointer" : "";
-    if (!hit) { bxOut(); return; } var tip = bx.el.querySelector(".bx-tip");
-    bxTip(tip, '<b>' + btcFr(hit.rate) + ' sat/vB</b>Fee ' + bxInt(hit.fee) + ' sats' + (px ? ' (' + price(hit.fee / 1e8 * px) + ')' : '') + '<br>Size ' + bxInt(hit.vsize) + ' vB' + (hit.value != null ? '<br>Moves ' + (hit.value / 1e8).toLocaleString("en-US", { maximumFractionDigits: 8 }) + ' BTC' : '') + '<br><code>' + esc(hit.id.slice(0, 8) + "…" + hit.id.slice(-6)) + '</code> · click to open', e); }
-
+  function bxMa(P, days) { /* the average of the points in the last n days before each point */
+    var w = days * 864e5, out = [], j = 0, sum = 0; for (var i = 0; i < P.length; i++) { sum += P[i].v; while (P[i].t - P[j].t >= w) { sum -= P[j].v; j++; } out.push({ t: P[i].t, v: sum / (i - j + 1) }); } return out; }
+  function bxMn() { var s = bx.el && bx.el.querySelector("#bx-mn"); if (!s) return; var D = bx.mn.d, S21 = 200e12;
+    s.innerHTML = '<h4>Mining Hardware</h4><div class="btc-card">' + (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
+      '<div class="bx-mnk"><div class="btc-tile">Hashprice, what mining earns<b>' + (D.usdPhDay != null ? price(D.usdPhDay) + ' <span class="bx-u">per PH/s a day</span>' : (D.btcPhDay * 1e8).toFixed(0) + ' sats <span class="bx-u">per PH/s a day</span>') + '</b>' + (D.usdThDay != null ? '$' + D.usdThDay.toFixed(4) + ' per TH/s a day · ' : '') + Math.round(D.feeShare * 100) + '% of it from fees</div>' +
+      '<div class="btc-tile">The network in machines<b>≈ ' + (D.hashrate / S21 / 1e6).toFixed(1) + ' million <span class="bx-u">Antminer S21</span></b>' + esc(bxHash(D.hashrate)) + ' divided by one S21 (200 TH/s)</div></div>' +
+      '<div class="bx-kwh"><label>Electricity <span>$</span><input type="number" id="bx-kwh" min="0" max="1" step="0.01" value="' + bx.mn.kwh + '"><span>per kWh</span></label><span class="bx-sub">Industrial miners pay about $0.03 to $0.06, at home it is often $0.15 to $0.40.</span></div><div id="bx-mnt"></div>' +
+      '<div class="bx-links"><span class="bx-sub">What 1 TH/s costs to buy:</span> <a href="https://data.hashrateindex.com/chart/asic-price-index" target="_blank" rel="noopener">ASIC Price Index (Hashrate Index)</a> · <a href="https://www.asicminervalue.com/" target="_blank" rel="noopener">ASIC Miner Value</a> · <a href="https://d-central.tech/hashprice/" target="_blank" rel="noopener">D-Central Hashprice</a></div>' +
+      '<div class="bx-sub">How many people mine cannot be counted: a block only shows the pool that found it, not who sent hashrate to the pool. The machine count is the closest honest picture. Hashprice from the rewards of the last 144 blocks (about a day) and the hashrate, both from mempool.space. Machine specs from the makers, rounded.</div>') + '</div>';
+    bxMnT(); }
+  function bxMnT() { var s = bx.el && bx.el.querySelector("#bx-mnt"), D = bx.mn.d; if (!s || !D || D === "err") return; var k = bx.mn.kwh, usd = D.usdThDay, f = function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 0); };
+    s.innerHTML = '<div class="bx-mt"><span>Miner</span><span>TH/s</span><span>J/TH</span><span>Earns a day</span><span>Power a day</span><span>Profit a day</span><span>Break-even</span>' + BX.ASICS.map(function (m) { var kwhDay = m.th * m.jth * 24 / 1000, earn = usd != null ? m.th * usd : null, cost = kwhDay * k, pr = earn != null ? earn - cost : null, be = earn != null ? earn / kwhDay : null;
+      return '<b>' + esc(m.name) + '<small>' + esc(m.kind) + '</small></b><span>' + (m.th < 10 ? m.th.toFixed(1) : bxInt(m.th)) + '</span><span>' + m.jth + '</span><span>' + (earn != null ? f(earn) : "–") + '</span><span>' + f(cost) + '</span><span class="' + (pr == null ? '' : pr >= 0 ? 'up' : 'down') + '">' + (pr != null ? (pr >= 0 ? "▲ " : "▼ ") + f(pr) : "–") + '</span><span>' + (be != null ? '$' + be.toFixed(3) + '/kWh' : "–") + '</span>'; }).join("") + '</div>' +
+      '<div class="bx-sub">Break-even: the electricity price at which a machine earns exactly its power. Below it, it makes money. Pool fees, cooling and the price of the machine are not included.</div>'; }
   function bxLoadAll(force) { if (!BX) return;
-    var hp = bx.hr.p, pp = bx.pl.p, lp = bx.ln.p;
+    var hp = bx.hr.p, pp = bx.pl.p;
     if (force || !bx.hr.d[hp] || bx.hr.d[hp] === "err") BX.hashrate(hp).then(function (d) { bx.hr.d[hp] = d; bxHr(); }, function () { if (!bx.hr.d[hp] || bx.hr.d[hp] === "err") { bx.hr.d[hp] = "err"; bxHr(); } });
     if (force || !bx.pl.d[pp] || bx.pl.d[pp] === "err") BX.pools(pp).then(function (d) { bx.pl.d[pp] = d; bxPl(); }, function () { if (!bx.pl.d[pp] || bx.pl.d[pp] === "err") { bx.pl.d[pp] = "err"; bxPl(); } });
-    if (force || !bx.ln.d[lp] || bx.ln.d[lp] === "err") BX.lightningHistory(lp).then(function (d) { bx.ln.d[lp] = d; bxLn(); }, function () { if (!bx.ln.d[lp] || bx.ln.d[lp] === "err") { bx.ln.d[lp] = "err"; bxLn(); } });
-    if (force || !bx.ln.cur) BX.lightning().then(function (d) { bx.ln.cur = d; bxLn(); }, function () {});
+    BX.hashprice(bxPx()).then(function (d) { var first = !bx.mn.d || bx.mn.d === "err"; bx.mn.d = d; if (first) bxMn(); else bxMnT(); }, function () { if (!bx.mn.d) { bx.mn.d = "err"; bxMn(); } }); /* later only the table, so typing the price is never cut off */
   }
   function bxMount() { /* called by btcRender: puts the part (made once) where the slot is */
     var slot = btcBox.querySelector("#btc-ext-slot"); if (!slot) return;
     if (!bx.el) { bx.el = document.createElement("div"); bx.el.className = "btc-ext";
-      bx.el.innerHTML = (BX ? '' : '<div class="bx-empty">btc-net.js did not load.</div>') + '<div class="btc-sec" id="bx-mp"><h4>Mempool, live</h4><div class="btc-card"><div id="bx-mph"></div><div class="bx-mpw"><canvas id="bx-mpc"></canvas></div><div class="bx-leg" id="bx-mpl"></div><div class="bx-sub">Every square is a transaction waiting for the block: the bigger, the more space it takes; the brighter, the higher the fee per byte. New ones light up as they arrive.</div></div></div>' +
-        '<div class="btc-sec" id="bx-hr"></div><div class="btc-sec" id="bx-pl"></div><div class="btc-sec" id="bx-ln"></div><div class="bx-tip" hidden></div>';
-      bx.el.addEventListener("mousemove", function (e) { if (e.target.id === "bx-mpc") bxMpHover(e); else { if (bx.mp.hot) { bx.mp.hot = null; bxDraw(); } bxHover(e); } });
-      bx.el.addEventListener("mouseleave", function () { bxOut(); if (bx.mp.hot) { bx.mp.hot = null; bxDraw(); } });
+      bx.el.innerHTML = (BX ? '' : '<div class="bx-empty">btc-net.js did not load.</div>') + '<div class="btc-sec" id="bx-hr"></div><div class="btc-sec" id="bx-pl"></div><div class="btc-sec" id="bx-mn"></div><div class="bx-tip" hidden></div>';
+      bx.el.addEventListener("mousemove", bxHover);
+      bx.el.addEventListener("mouseleave", bxOut);
+      bx.el.addEventListener("input", function (e) { if (e.target.id !== "bx-kwh") return; var v = parseFloat(e.target.value); if (!(v >= 0)) return; bx.mn.kwh = v; try { localStorage.setItem("coinatlas-kwh", String(v)); } catch (x) {} bxMnT(); });
       bx.el.addEventListener("click", function (e) { var t = e.target, b;
-        if (t.id === "bx-mpc" && bx.mp.hot) { window.open("https://mempool.space/tx/" + bx.mp.hot, "_blank", "noopener"); return; }
         if ((b = t.closest("[data-bxhp]"))) { bx.hr.p = b.dataset.bxhp; bxHr(); bxLoadAll(); return; }
         if ((b = t.closest("[data-bxhk]"))) { bx.hr.k = b.dataset.bxhk; bxHr(); return; }
-        if ((b = t.closest("[data-bxpp]"))) { bx.pl.p = b.dataset.bxpp; bxPl(); bxLoadAll(); return; }
-        if ((b = t.closest("[data-bxlp]"))) { bx.ln.p = b.dataset.bxlp; bxLn(); bxLoadAll(); return; }
-        if ((b = t.closest("[data-bxlk]"))) { bx.ln.k = b.dataset.bxlk; bxLn(); return; }
-        if ((b = t.closest("[data-bxmb]"))) { var i = +b.dataset.bxmb; if (i !== bx.mp.blk) { bx.mp.blk = i; bx.mp.txs = []; bx.mp.rects = []; bxMpHead(); bxDraw(); if (bx.mp.sub) bx.mp.sub.track(i); } } });
-      if (typeof ResizeObserver !== "undefined") { var rw = 0; new ResizeObserver(function () { var w = bx.el.clientWidth; if (!w || Math.abs(w - rw) < 8) return; rw = w; bx.mp.rects = []; bxDraw(); bxHr(); bxLn(); }).observe(bx.el); }
-      bxHr(); bxPl(); bxLn(); bxMpHead(); }
-    slot.replaceWith(bx.el); bxDraw();
+        if ((b = t.closest("[data-bxpp]"))) { bx.pl.p = b.dataset.bxpp; bxPl(); bxLoadAll(); return; } });
+      if (typeof ResizeObserver !== "undefined") { var rw = 0; new ResizeObserver(function () { var w = bx.el.clientWidth; if (!w || Math.abs(w - rw) < 8) return; rw = w; bxHr(); }).observe(bx.el); }
+      bxHr(); bxPl(); bxMn(); }
+    slot.replaceWith(bx.el);
   }
-  var bxQ = 0; function bxLive(e) { /* the live data: drawn at most every 1.5 s, so a busy mempool does not keep the page busy */
-    var M = bx.mp; M.status = e.status; M.blocks = e.blocks || []; M.txs = e.txs; Object.keys(e.added || {}).forEach(function (id) { M.born[id] = performance.now(); }); 
-    if (bxQ) return; bxQ = setTimeout(function () { bxQ = 0; M.rects = []; bxMpHead(); bxDraw(); }, 1500); }
-  function bxStart() { if (!BX || bx.on) return; bx.on = true; bxLoadAll(); bx.mp.sub = BX.live(bxLive, { block: bx.mp.blk }); }
-  function bxStop() { if (!bx.on) return; bx.on = false; if (bx.mp.sub) bx.mp.sub.stop(); bx.mp.sub = null; bx.mp.txs = []; bx.mp.rects = []; bx.mp.status = "offline"; }
+  function bxStart() { if (!BX || bx.on) return; bx.on = true; bxLoadAll(); }
+  function bxStop() { bx.on = false; }
 
-  /* the status of a Bitcoin transaction in Transactions: confirmed, and how many blocks since */
+    /* the status of a Bitcoin transaction in Transactions: confirmed, and how many blocks since */
   var txSt = {};
   function txStatusRow(t, rerender) { var h = String(t.hash || "").trim().toLowerCase(); if (!BX || !/^[0-9a-f]{64}$/.test(h) || String(t.sym).toUpperCase() !== "BTC") return "";
     var s = txSt[h]; if (!s || (!s.busy && Date.now() - s.at > 60e3)) { s = txSt[h] = { at: Date.now(), busy: true, v: s && s.v, err: false };
@@ -6747,7 +6701,7 @@
     if (!v) return s.err ? '<span class="tx-st">mempool.space could not be reached</span>' : '<span class="tx-st">Checking the chain…</span>';
     if (!v.found) return '<span class="tx-st bad">✕ Not found</span> The Bitcoin network does not know this transaction (never sent, replaced or dropped).';
     if (v.confirmed) return '<span class="tx-st ok">✓ Confirmed</span> ' + bxInt(v.confirmations) + (v.confirmations === 1 ? ' confirmation' : ' confirmations') + ' · in block ' + bxInt(v.height) + (v.time ? ', ' + new Date(v.time).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : '') + ' ·' + link;
-    return '<span class="tx-st wait">◷ Unconfirmed</span> Waiting in the mempool' + (v.rate ? ' at ' + btcFr(v.rate) + ' sat/vB' : '') + (bx.mp.blocks.length && v.rate ? (function () { var B = bx.mp.blocks; for (var i = 0; i < B.length; i++) if (B[i].feeRange && v.rate >= B[i].feeRange[0]) return ', likely in about ' + (i + 1) * 10 + ' min'; return ''; })() : '') + ' ·' + link;
+    return '<span class="tx-st wait">◷ Unconfirmed</span> Waiting in the mempool' + (v.rate ? ' at ' + btcFr(v.rate) + ' sat/vB' : '') + ((btcD.next || []).length && v.rate ? (function () { var B = btcD.next; for (var i = 0; i < B.length; i++) if (B[i].feeRange && v.rate >= B[i].feeRange[0]) return ', likely in about ' + (i + 1) * 10 + ' min'; return ''; })() : '') + ' ·' + link;
   }
   stkBtn.addEventListener("click", function () { stkVisible = !stkVisible; stkBtn.classList.toggle("active", stkVisible); if (stkVisible && stk.view === "pf" && pfState.status !== "ok") stk.view = "list"; renderStaking(); });
   stkBox.addEventListener("click", function (e) {

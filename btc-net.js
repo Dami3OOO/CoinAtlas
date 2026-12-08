@@ -3,17 +3,15 @@
    window.CoinAtlasBtc:
      hashrate(period)         period: 1m 3m 6m 1y 2y 3y all  -> { points: [{ t, h }], difficulty: [{ t, d, height, change }], current: { h, d } }  (t in ms, h in H/s)
      pools(period)            period: 24h 3d 1w 1m 3m 6m 1y 2y 3y all -> { blocks, hashrate, pools: [{ name, slug, link, blocks, share, empty }] }
-     lightning()              -> { t, capacity (sats), nodes, channels, tor, clearnet, unannounced, avgCapacity, medCapacity, avgFeeRate }
-     lightningHistory(period) period: 1m 3m 6m 1y 2y 3y -> [{ t, capacity, nodes, channels }]
      tip()                    -> the newest block height
+     rewards(blocks)          -> { blocks, reward, fees, tx } over the last n blocks (sats; reward = subsidy + fees)
+     hashprice(btcUsd)        -> { usdPhDay, usdThDay, btcPhDay, feeShare, hashrate }: what 1 PH/s (1 TH/s) earns a day now, from the last 144 blocks
+     ASICS                    a few current miners [{ name, th, jth, kind }] (maker specs, approximate; no prices: there is no free live source)
      txStatus(txid)           -> { found, confirmed, height, confirmations, time, fee, vsize, rate } (found false: mempool.space does not know it)
-     live(onUpdate, opts)     the projected next blocks, live over a websocket. opts.block: 0 = next block, 1 = the one after ...
-                              onUpdate({ status: "connecting"|"live"|"offline", block, txs: [{ id, fee, vsize, value, rate, flags }], added: { id: 1 }, blocks: [mempool block summaries] })
-                              returns { stop(), track(block) }
    Every call is cached for a short while, so two views asking the same thing make one request. */
 (function (root) {
   "use strict";
-  var API = "https://mempool.space/api/", WS = "wss://mempool.space/api/v1/ws";
+  var API = "https://mempool.space/api/";
   var cache = {}, TTL = { s: 30e3, m: 60e3, l: 10 * 60e3 };
 
   function fetchJson(url, ms) {
@@ -45,12 +43,19 @@
       return { blocks: total, hashrate: num(j.lastEstimatedHashrate), pools: L.map(function (p) { return { name: p.name, slug: p.slug, link: p.link, blocks: +p.blockCount || 0, share: total ? (+p.blockCount || 0) / total : 0, empty: +p.emptyBlocks || 0 }; }).sort(function (a, b) { return b.blocks - a.blocks; }) };
     });
   }
-  function lnRow(x) { return x && { t: ms(x.added), capacity: num(x.total_capacity), nodes: x.node_count != null ? num(x.node_count) : ["tor_nodes", "clearnet_nodes", "unannounced_nodes", "clearnet_tor_nodes"].reduce(function (n, k) { return n + (+x[k] || 0); }, 0) || null, /* the history has no total: the four kinds added up */ channels: num(x.channel_count), tor: num(x.tor_nodes), clearnet: num(x.clearnet_nodes), unannounced: num(x.unannounced_nodes), avgCapacity: num(x.avg_capacity), medCapacity: num(x.med_capacity), avgFeeRate: num(x.avg_fee_rate) }; }
-  function lightning() { return get("v1/lightning/statistics/latest", TTL.l).then(function (j) { return lnRow(j.latest || j); }); }
-  function lightningHistory(period) {
-    return get("v1/lightning/statistics/" + (period || "1y"), TTL.l).then(function (L) { return (L || []).map(lnRow).filter(function (x) { return x && x.t; }).sort(function (a, b) { return a.t - b.t; }); });
-  }
   function tip() { return get("blocks/tip/height", TTL.s).then(function (h) { return +h; }); }
+  function rewards(n) {
+    n = n || 144; return get("v1/mining/reward-stats/" + n, TTL.l).then(function (j) { var b = (+j.endBlock - +j.startBlock + 1) || n; return { blocks: b, reward: +j.totalReward, fees: +j.totalFee, tx: +j.totalTx }; });
+  }
+  function hashprice(btcUsd) {
+    return Promise.all([rewards(144), hashrate("1m")]).then(function (a) { var r = a[0], h = a[1].current.h || (a[1].points[a[1].points.length - 1] || {}).h;
+      if (!r.reward || !h) throw new Error("no data"); var btcPh = r.reward / r.blocks * 144 / 1e8 / (h / 1e15);
+      return { btcPhDay: btcPh, usdPhDay: btcUsd ? btcPh * btcUsd : null, usdThDay: btcUsd ? btcPh * btcUsd / 1000 : null, feeShare: r.fees / r.reward, hashrate: h }; });
+  }
+  var ASICS = [ /* maker specs, rounded; checked Dec 2026 */
+    { name: "Antminer S23 XP Hyd", th: 600, jth: 8.9, kind: "Hydro" }, { name: "Antminer S21 XP Hyd", th: 473, jth: 12, kind: "Hydro" }, { name: "Antminer S21 XP", th: 270, jth: 13.5, kind: "Air" },
+    { name: "Whatsminer M60S++", th: 230, jth: 17, kind: "Air" }, { name: "Antminer S21", th: 200, jth: 17.5, kind: "Air" }, { name: "Whatsminer M50S++", th: 164, jth: 22, kind: "Air" },
+    { name: "Antminer S19 Pro", th: 110, jth: 29.5, kind: "Air, older" }, { name: "Bitaxe Gamma", th: 1.2, jth: 15, kind: "Home, open source" }];
   function txStatus(txid) {
     txid = String(txid || "").trim();
     if (!/^[0-9a-fA-F]{64}$/.test(txid)) return Promise.reject(new Error("Not a Bitcoin transaction ID"));
@@ -60,44 +65,5 @@
     }, function (e) { if (e && (e.status === 404 || e.status === 400)) return { found: false }; throw e; });
   }
 
-  /* the live view: one websocket for every listener */
-  var sock = null, subs = [], state = { status: "offline", block: 0, txs: {}, order: [], blocks: [], added: {} }, retry = 0, pinger = 0, reTimer = 0;
-  var tx = function (a) { return Array.isArray(a) ? { id: a[0], fee: a[1], vsize: a[2], value: a[3], rate: a[4], flags: a[5] } : { id: a.txid, fee: a.fee, vsize: a.vsize, value: a.value, rate: a.rate != null ? a.rate : a.fee / a.vsize, flags: a.flags }; };
-  function emit() { var L = state.order.map(function (id) { return state.txs[id]; }).filter(Boolean), out = { status: state.status, block: state.block, txs: L, added: state.added, blocks: state.blocks }; subs.forEach(function (s) { try { s(out); } catch (e) {} }); state.added = {}; }
-  function send(o) { if (sock && sock.readyState === 1) sock.send(JSON.stringify(o)); }
-  function onMsg(ev) {
-    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-    if (m["mempool-blocks"]) state.blocks = m["mempool-blocks"];
-    var p = m["projected-block-transactions"];
-    if (p && (p.index == null || p.index === state.block)) {
-      if (p.blockTransactions) { state.txs = {}; state.order = []; p.blockTransactions.forEach(function (a) { var t = tx(a); state.txs[t.id] = t; state.order.push(t.id); }); }
-      else if (p.delta) {
-        var d = p.delta, gone = {};
-        (d.removed || []).forEach(function (id) { delete state.txs[id]; gone[id] = 1; });
-        (d.changed || []).forEach(function (c) { var id = Array.isArray(c) ? c[0] : c.txid, t = state.txs[id]; if (t) { t.rate = Array.isArray(c) ? c[1] : c.rate; t.flags = Array.isArray(c) ? c[2] : c.flags; } });
-        state.order = state.order.filter(function (id) { return !gone[id]; });
-        (d.added || []).forEach(function (a) { var t = tx(a); if (!state.txs[t.id]) state.order.push(t.id); state.txs[t.id] = t; state.added[t.id] = 1; });
-      }
-      emit();
-    } else if (m["mempool-blocks"]) emit();
-  }
-  function open() {
-    if (sock || !subs.length || typeof WebSocket === "undefined") return;
-    state.status = "connecting"; emit();
-    try { sock = new WebSocket(WS); } catch (e) { sock = null; state.status = "offline"; emit(); return; }
-    sock.onopen = function () { retry = 0; state.status = "live"; send({ action: "want", data: ["mempool-blocks"] }); send({ "track-mempool-block": state.block }); clearInterval(pinger); pinger = setInterval(function () { send({ action: "ping" }); }, 30e3); emit(); };
-    sock.onmessage = onMsg;
-    sock.onclose = sock.onerror = function () { if (!sock) return; try { sock.close(); } catch (e) {} sock = null; clearInterval(pinger); state.status = "offline"; emit();
-      if (subs.length) { clearTimeout(reTimer); reTimer = setTimeout(open, Math.min(60e3, 3e3 * Math.pow(2, retry++))); } }; /* back again on its own, a little later each time */
-  }
-  function live(cb, opts) {
-    subs.push(cb); if (opts && opts.block != null) state.block = opts.block;
-    if (!sock) open(); else setTimeout(function () { var L = state.order.map(function (id) { return state.txs[id]; }).filter(Boolean); cb({ status: state.status, block: state.block, txs: L, added: {}, blocks: state.blocks }); }, 0);
-    return {
-      stop: function () { subs = subs.filter(function (s) { return s !== cb; }); if (!subs.length) { clearTimeout(reTimer); clearInterval(pinger); var s = sock; sock = null; if (s) try { s.close(); } catch (e) {} state.txs = {}; state.order = []; state.status = "offline"; } },
-      track: function (i) { state.block = +i || 0; state.txs = {}; state.order = []; emit(); send({ "track-mempool-block": state.block }); }
-    };
-  }
-
-  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, lightning: lightning, lightningHistory: lightningHistory, tip: tip, txStatus: txStatus, live: live };
+  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, ASICS: ASICS, txStatus: txStatus };
 })(typeof window !== "undefined" ? window : this);
