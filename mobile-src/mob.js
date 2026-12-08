@@ -68,7 +68,7 @@
     /* the Bottom Popup Window: as tall as its content, at most 40 % of the screen; the pill (a tap or a pull) takes it to two thirds and back */
     var park = $("#mb-park"), BS = (function () { var sh = $("#mb-bs"), bg = $("#mb-bsbg"), slot = $(".mb-bs-in", sh), cur = null, pend = null, MAXF = 0.4;
       function px(h, anim) { sh.style.transition = anim ? "" : "transform .42s cubic-bezier(.22,1,.36,1)"; sh.style.height = Math.round(h) + "px"; }
-      function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * MAXF, need)); } /* the content's height, never more than 40 % */
+      function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * ((cur.o && cur.o.max) || MAXF), need)); } /* the content's height, never more than 40 % */
       function fit(anim) { if (cur && cur.fit) px(fitH(), anim); }
       var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(true); }) : null; /* content that grows after opening (a calendar loading) takes the window along, up to the cap */
       function open(el, o) { o = o || {}; if (cur && cur.el === el) return; if (cur) close(true); if (pend) { var p = pend; pend = null; p(); }
@@ -78,14 +78,14 @@
         var put = function () { if (cur && cur.el === c.el) return; if (c.el.parentNode === slot) { if (c.next && c.next.parentNode === c.home) c.home.insertBefore(c.el, c.next); else c.home.appendChild(c.el); } };
         if (quick) put(); else { pend = put; setTimeout(function () { if (pend === put) { pend = null; put(); } }, 430); } if (c.o.onClose) c.o.onClose(); }
       bg.addEventListener("click", function () { close(); });
-      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * 2 / 3, need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
+      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function hiF() { return Math.max(2 / 3, (cur && cur.o.max) || 0); } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * hiF(), need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
       /* the pill: a tap or a pull up = two thirds; again or pulled down = back to its own size; further down closes */
       var top = $(".mb-bs-top", sh), d = null;
       top.addEventListener("pointerdown", function (e) { if (!cur) return; e.preventDefault(); d = { y: e.clientY, h: sh.offsetHeight, t: performance.now(), id: e.pointerId }; try { top.setPointerCapture(e.pointerId); } catch (er) {} sh.style.transition = "none"; });
-      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * 2 / 3, need() + 24, d.h - (e.clientY - d.y))) + "px"; });
+      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * hiF(), need() + 24, d.h - (e.clientY - d.y))) + "px"; });
       function up(e) { if (!d) return; var s = d; d = null; var h = sh.offsetHeight, v = (e.clientY - s.y) / Math.max(1, performance.now() - s.t), base = fitH();
         if (Math.abs(e.clientY - s.y) < 6) { tall(!!cur.fit); return; }
-        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * 2 / 3, need())) / 2); }
+        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * hiF(), need())) / 2); }
       top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
       window.addEventListener("resize", function () { if (cur && !d) { if (cur.fit) fit(true); else tall(true); } });
       return { open: open, close: close, slot: slot, is: function (el) { return !!cur && cur.el === el; }, cls: function (c) { return !!cur && (" " + (cur.o.cls || "") + " ").indexOf(" " + c + " ") > -1; }, on: function () { return !!cur; } }; })();
@@ -93,7 +93,7 @@
     /* ---- Time Travel: the clock in the bar opens it in the sheet; a picked day closes it, so the jump is seen ---- */
     var ttB = document.getElementById("tt-btn"), ttC = document.getElementById("tt-container");
     function ttSheet(on) { if (!ttB || !ttC) return; if (!on) { if (BS.is(ttC)) BS.close(); return; }
-      if (!ttB.classList.contains("active")) ttB.click(); BS.open(ttC, { home: park, btn: $("#mb-ttb"), cls: "mb-bs-tt", onClose: function () { if (ttB.classList.contains("active")) ttB.click(); } }); }
+      if (!ttB.classList.contains("active")) ttB.click(); BS.open(ttC, { home: park, btn: $("#mb-ttb"), cls: "mb-bs-tt", max: 0.88, /* the exception: Time Travel opens to its whole calendar, nothing comes below it */ onClose: function () { if (ttB.classList.contains("active")) ttB.click(); } }); }
     $("#mb-ttb").onclick = function () { sheet(null); ttSheet(!BS.is(ttC)); };
     if (ttC) { park.appendChild(ttC); new MutationObserver(function () { if (BS.is(ttC)) { if (ttC.parentNode !== BS.slot) BS.slot.appendChild(ttC); } else if (ttC.parentNode !== park) park.appendChild(ttC); }).observe(col, { childList: true }); /* the desktop sorts its windows into the Landing Area: Time Travel stays in its sheet */
       ttC.addEventListener("click", function (e) { if (e.target.closest("[data-tt-go], [data-tt-live], .tt-cal-g button")) setTimeout(function () { ttSheet(false); }, 120); }); }

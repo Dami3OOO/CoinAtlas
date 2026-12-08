@@ -539,23 +539,19 @@
   .btc-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .btc-x ul { margin: 8px 0 0; padding-left: 18px; } .btc-x li { margin: 3px 0; } .btc-sub { color: var(--muted); font-size: 12px; }
   @keyframes btcIn { from { transform: translateX(-60px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes btcBreath { 50% { filter: brightness(1.15); } }
+  .btc-hnote { margin-top: 4px; font-size: 11.5px; color: var(--muted); }
   .btc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btc-ext { position: relative; } .bx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-  .bx-chips, .bx-tabs { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .bx-chips button, .bx-tabs button { font: inherit; font-size: 11.5px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; } .bx-chips button:hover, .bx-tabs button:hover { color: var(--fg); } .bx-chips button.on, .bx-tabs button.on { color: var(--fg); background: var(--hover); box-shadow: inset 0 0 0 1px var(--grid); }
+  .bx-tabs { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .bx-tabs button { font: inherit; font-size: 11.5px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; } .bx-tabs button:hover { color: var(--fg); } .bx-tabs button.on { color: var(--fg); background: var(--hover); box-shadow: inset 0 0 0 1px var(--grid); }
   .bx-sub { color: var(--muted); font-size: 12px; } .btc-card > .bx-sub:last-child { margin-top: 8px; } .bx-empty { color: var(--muted); font-size: 12.5px; padding: 26px 0; text-align: center; }
-  .bx-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; } .bx-big b { font-size: 22px; } .bx-chg { font-size: 12px; font-weight: 600; } .bx-chg.up { color: var(--up); } .bx-chg.down { color: var(--down); }
+  .bx-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; } .bx-big b { font-size: 22px; }
   .bx-line { display: block; width: 100%; height: auto; overflow: visible; } .bx-line text { font-size: 10.5px; fill: var(--muted); } .bx-line .bx-g { stroke: var(--line); stroke-width: 1; } .bx-line .bx-p { fill: none; stroke: #f7931a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .bx-line .bx-xh { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; } .bx-line .bx-dot { fill: #f7931a; stroke: var(--bg); stroke-width: 2; }
   .bx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 7px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); background: var(--pop); border: 1px solid var(--grid); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); } .bx-tip b { display: block; color: var(--fg); font-size: 13px; } .bx-tip code { color: var(--fg); }
-  .bx-pools { display: grid; gap: 4px; margin: 4px 0 8px; } .bx-pool { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 52px 48px; align-items: center; gap: 10px; font-size: 12.5px; padding: 2px 4px; border-radius: 6px; } .bx-pool:hover { background: var(--hover); }
-  .bx-pn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bx-pn i { display: inline-block; width: 18px; font-style: normal; color: var(--muted); font-size: 11px; } .bx-pb { height: 10px; } .bx-pb span { display: block; height: 100%; min-width: 2px; background: #f7931a; border-radius: 0 4px 4px 0; } .bx-pool.oth .bx-pb span { background: var(--grid); } .bx-pool b { text-align: right; } .bx-pool small { text-align: right; color: var(--muted); }
-  .bx-mnk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .bx-u { font-size: 12px; font-weight: 500; color: var(--muted); }
-  .bx-kwh { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin: 12px 0 8px; } .bx-kwh label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; } .bx-kwh label span { color: var(--muted); } .bx-kwh input { width: 70px; height: 28px; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
-  .bx-mt { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(6, minmax(0, 1fr)); gap: 0 10px; font-size: 12.5px; align-items: center; margin-bottom: 8px; } .bx-mt > * { padding: 6px 0; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; } .bx-mt > span:nth-child(-n+7) { border-top: 0; font-size: 11px; color: var(--muted); } .bx-mt > b { text-align: left; font-weight: 600; } .bx-mt b small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); } .bx-mt > span:nth-child(1) { text-align: left; } .bx-mt .up { color: var(--up); } .bx-mt .down { color: var(--down); }
-  .bx-links { font-size: 12.5px; margin: 6px 0; } .bx-links a { color: var(--fg); }
+  .bx-tfw { margin: 0; flex: none; } .bx-tfm { grid-template-columns: 130px; } .bx-tfw .fg-yr-btn { min-width: 130px; }
   .tx-st { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 7px; border-radius: 9px; border: 1px solid var(--line); margin-right: 4px; color: var(--muted); } .tx-st.ok { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); } .tx-st.wait { color: #f5c451; border-color: rgba(245,196,81,.45); } .tx-st.bad { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent); }
   .btc-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
-  .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); }
+  .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); white-space: nowrap; }
   .btc-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .btc-bar span { display: block; height: 100%; background: #f7931a; }
   /* the three tenses of Bitcoin development: the release (past) in the bronze of CoinAtlas Charts, the newsletter (present) in silver, the proposals (future) in quartz */
   .btc-t-past { --tc: #c9a45c; --tg: rgba(201,164,92,.10); } .btc-t-now { --tc: #c9ced6; --tg: rgba(201,206,214,.08); } .btc-t-next { --tc: #e8b4c8; --tg: rgba(232,180,200,.09); }
@@ -1189,6 +1185,7 @@
   .st { opacity: .75; font-weight: 600; } .st-bull { color: var(--up); } .st-bear { color: var(--down); } .st-bridge { color: #fb923c; }
   .fg-tf-menu { display: none; position: absolute; right: 0; top: calc(100% - 2px); z-index: 30; grid-template-columns: 120px 190px; gap: 8px; padding: 8px; background: var(--pop); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
   .fg-yr-pick:hover .fg-tf-menu, .fg-yr-pick:focus-within .fg-tf-menu { display: grid; }
+  .fg-tf-menu:not(:has(.fg-tf-col.yrs)) { grid-template-columns: minmax(110px, max-content); } /* no years: the menu is only as wide as its timeframes */
   body.tt-on .fg-yr-pick .fg-tf-menu, body.tt-on .fg-yr-pick .fg-yr-menu { display: none !important; } body.tt-on .fg-yr-pick .fg-yr-btn { cursor: default; pointer-events: none; } /* Time Travel: the pickers stay as they look, locked to the day */
   .fg-tf-col { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; } .fg-tf-col.yrs { border-left: 1px solid var(--line); padding-left: 8px; }
   .fg-tf-col button { background: transparent; border: none; color: var(--muted); text-align: left; padding: 6px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; white-space: nowrap; }
@@ -6827,8 +6824,8 @@
     var F = btcD.fees, D = btcD.diff, nextH = tip ? Math.ceil((tip + 1) / 210000) * 210000 : 0, left = nextH - tip, hp = tip ? (1 - left / 210000) * 100 : 0, hd = new Date(Date.now() + left * 600000);
     var tiles = '<div class="btc-tiles">' +
       '<div class="btc-tile">Fee, next block<b>' + (F ? F.fastestFee + ' sat/vB' : '–') + '</b>' + (F ? '~30 min <i>' + F.halfHourFee + '</i> · ~1 h <i>' + F.hourFee + '</i> sat/vB' : '') + (F && px ? '<br>A normal transfer now' + usd(F.fastestFee) : '') + '</div>' +
-      '<div class="btc-tile">Difficulty Adjustment<b>' + (D ? (D.difficultyChange >= 0 ? "+" : "") + D.difficultyChange.toFixed(2) + '%' : '–') + '</b>' + (D ? 'Expected in ' + D.remainingBlocks + ' blocks, about ' + new Date(D.estimatedRetargetDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + (B[0] && B[0].difficulty ? '<br>Difficulty now <i>' + (B[0].difficulty / 1e12).toFixed(2) + ' T</i> → expected <i>' + (B[0].difficulty * (1 + D.difficultyChange / 100) / 1e12).toFixed(2) + ' T</i>' : '') + '<div class="btc-bar"><span style="width:' + D.progressPercent.toFixed(1) + '%"></span></div>' : '') + '</div></div>' +
-      '<div class="btc-tile btc-half">Halving' + (tip ? '<div class="btc-hrow"><b>' + tip.toLocaleString("en-US") + ' <span>/ ' + nextH.toLocaleString("en-US") + ' blocks</span></b><span>Expected about ' + hd.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</span></div><div class="btc-bar"><span style="width:' + hp.toFixed(1) + '%"></span></div><div class="btc-hrow"><span class="btc-left">' + left.toLocaleString("en-US") + ' blocks to go · ' + hp.toFixed(1) + '% of this era</span><span class="btc-rw">Reward ' + (50 / Math.pow(2, nextH / 210000 - 1)) + ' → ' + (50 / Math.pow(2, nextH / 210000)) + ' BTC</span></div>' : '<b>–</b>') + '</div>';
+      '<div class="btc-tile">Difficulty Adjustment<b>' + (D ? (D.difficultyChange >= 0 ? "+" : "") + D.difficultyChange.toFixed(2) + '%' : '–') + '</b>' + (D ? 'Expected in ' + D.remainingBlocks + ' blocks, ~' + new Date(D.estimatedRetargetDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + (B[0] && B[0].difficulty ? '<br>Difficulty now <i>' + (B[0].difficulty / 1e12).toFixed(2) + ' T</i> → expected <i>' + (B[0].difficulty * (1 + D.difficultyChange / 100) / 1e12).toFixed(2) + ' T</i>' : '') + '<div class="btc-bar"><span style="width:' + D.progressPercent.toFixed(1) + '%"></span></div>' : '') + '</div></div>' +
+      '<div class="btc-tile btc-half">Halving' + (tip ? '<div class="btc-hrow"><b>' + tip.toLocaleString("en-US") + ' <span>/ ' + nextH.toLocaleString("en-US") + ' blocks</span></b><span>Expected about ' + hd.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</span></div><div class="btc-bar"><span style="width:' + hp.toFixed(1) + '%"></span></div><div class="btc-hrow"><span class="btc-left">' + left.toLocaleString("en-US") + ' blocks to go · ' + hp.toFixed(1) + '% of this era</span><span class="btc-rw">Reward ' + (50 / Math.pow(2, nextH / 210000 - 1)) + ' → ' + (50 / Math.pow(2, nextH / 210000)) + ' BTC</span></div><div class="btc-hnote">Halving happens every 210,000 blocks.</div>' : '<b>–</b>') + '</div>';
     var bips = BTC_BIPS.map(function (b) { var x = btcD.bips[b[0]] || {}, url = "https://github.com/bitcoin/bips/blob/master/bip-" + (x.n || ("000" + b[0]).slice(-4)) + ".mediawiki";
       return '<div class="btc-card"><a href="' + url + '" target="_blank" rel="noopener"><b>BIP ' + b[0] + (x.title ? ': ' + esc(x.title) : '') + '</b></a>' + (x.status ? '<span class="st">' + esc(x.status) + '</span>' : '') + '<br>' + esc(b[1]) + (x.layer || x.version ? '<br><small style="color:var(--muted)">' + esc([x.layer, x.version ? "Version " + x.version : ""].filter(Boolean).join(" · ")) + '</small>' : '') + '</div>'; }).join("");
     var R = btcD.rel && btcD.rel[0], N = btcD.notes, more = function (k, inner) { return '<div class="btc-x"' + (btcOpen[k] ? '' : ' hidden') + '>' + inner + '</div><button type="button" class="btc-more" data-btcmore="' + k + '">' + (btcOpen[k] ? 'Less' : 'More') + '</button>'; };
@@ -6848,7 +6845,7 @@
       '<div class="btc-sec btc-t-now"><h4>Bitcoin Development Newsletter <span>Present</span></h4><div class="btc-card">' + news + '</div></div>' +
       '<div class="btc-sec btc-t-next"><h4>Bitcoin Improvement Proposal <span>Future</span></h4>' + bips + '</div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
-      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; hashrate, mining pools and hashprice also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
+      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; hashrate and difficulty history also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
     bxMount();
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
     var hit = ch && ch.querySelector(".btc-blk.hit"); if (hit && btcCenter) { btcCenter = false; var mx = ch.scrollWidth - ch.clientWidth, to = Math.max(0, Math.min(mx, hit.offsetLeft - ch.offsetLeft - (ch.clientWidth - hit.offsetWidth) / 2)), an = btcAnc && ch.querySelector('[data-btch="' + btcAnc.h + '"]');
@@ -6871,20 +6868,21 @@
   btcBox.addEventListener("click", function (e) { if (e.target.closest("[data-btcfind]")) { btcShowData(); return; } if (e.target.closest(".btc-blk.gen")) { btcQ = "0"; btcFind(); return; } var bk = e.target.closest("[data-btch]"); if (bk) { btcCard = true; btcQ = bk.dataset.btch; btcFind(true); return; } if (e.target.closest("[data-btcfx]")) { btcF = null; btcSel = null; btcShown = null; btcRender(); return; } if (e.target.closest("[data-btcnow]")) { btcF = null; btcFocus = null; btcSel = null; btcShown = null; btcScroll = null; btcRender(); return; } var m = e.target.closest("[data-btcmore]"); if (m) { btcOpen[m.dataset.btcmore] = !btcOpen[m.dataset.btcmore]; btcRender(); } });
   btcBtn.addEventListener("click", function () {
     btcVisible = !btcVisible; btcBtn.classList.toggle("active", btcVisible); clearInterval(btcTimer);
-    if (btcVisible) { btcLoad(true); bxStart(); btcTimer = setInterval(function () { btcLoad(false); bxLoadAll(); }, 60000); } else bxStop();
+    if (btcVisible) { btcLoad(true); bxStart(); btcTimer = setInterval(function () { btcLoad(false); bxLoadAll(true); }, 60000); } else bxStop();
     btcRender();
   });
-  /* ---------- BITCOIN NETWORK, more: hashrate and difficulty, mining pools, mining hardware. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
-     The part lives in its own element that btcRender only moves into place, so the charts and the electricity price typed in survive the minute refresh. ---------- */
-  var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} }, pl: { p: "1w", d: {} }, mn: { d: null, kwh: (function () { try { return +localStorage.getItem("coinatlas-kwh") || 0.06; } catch (e) { return 0.06; } })() } };
-  var BX_HR = [["3m", "3M"], ["1y", "1Y"], ["3y", "3Y"], ["all", "All"]], BX_PL = [["24h", "24H"], ["1w", "1W"], ["1m", "1M"], ["1y", "1Y"]];
+  /* ---------- BITCOIN NETWORK, more: hashrate and difficulty over time. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
+     The part lives in its own element that btcRender only moves into place, so the charts survive the minute refresh. ---------- */
+  var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} } };
+  var BX_HR = [["3m", "Last 3 Months"], ["1y", "Last Year"], ["3y", "Last 3 Years"], ["all", "All Time"]];
   var bxHash = function (v) { return v >= 1e21 ? (v / 1e21).toFixed(2) + " ZH/s" : Math.round(v / 1e18).toLocaleString("en-US") + " EH/s"; };
   var bxDiff = function (v) { return (v / 1e12).toFixed(2) + " T"; };
   var bxInt = function (v) { return Math.round(v).toLocaleString("en-US"); };
   var bxPx = function () { return (pfCoin("BTC") || {}).current_price || 0; };
   var bxDay = function (t, long) { return new Date(t).toLocaleDateString("en-GB", long ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "2-digit" }); };
-  function bxChips(kind, list, on) { return '<span class="bx-chips">' + list.map(function (c) { return '<button type="button" data-bx' + kind + '="' + c[0] + '"' + (c[0] === on ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join("") + '</span>'; }
-  function bxChg(a, b) { if (!a || !b) return ""; var c = (b / a - 1) * 100; return '<span class="bx-chg ' + (c >= 0 ? "up" : "down") + '">' + (c >= 0 ? "▲ +" : "▼ ") + c.toFixed(1) + '%</span>'; }
+  function bxPick(kind, list, on) { /* the same timeframe picker as everywhere on the site */
+    var cur = list.filter(function (c) { return c[0] === on; })[0] || list[0];
+    return '<div class="fg-yr-wrap tf-row bx-tfw"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + cur[1] + ' ▾</button><div class="fg-tf-menu bx-tfm"><div class="fg-tf-col">' + list.map(function (c) { return '<button type="button" data-bx' + kind + '="' + c[0] + '"' + (c[0] === on ? ' class="active"' : '') + '>' + c[1] + '</button>'; }).join("") + '</div></div></div></div>'; }
   function bxLine(id, pts, fy, step) { /* a line over time with a crosshair: pts [{ t, v }] */
     var W = Math.max(280, (bx.el && bx.el.clientWidth || 600)), H = 170, L = 6, R = 64, T = 10, B = 22;
     if (!pts || pts.length < 2) return '<div class="bx-empty">No data for this time range.</div>';
@@ -6910,56 +6908,37 @@
   function bxTip(tip, html, e) { var r = bx.el.getBoundingClientRect(); tip.innerHTML = html; tip.hidden = false; var w = tip.offsetWidth, x = e.clientX - r.left + 14; if (x + w > r.width) x = e.clientX - r.left - w - 14; tip.style.left = Math.max(0, x) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; }
   function bxOut() { if (!bx.el) return; var tip = bx.el.querySelector(".bx-tip"); if (tip) tip.hidden = true; [].forEach.call(bx.el.querySelectorAll("svg[data-bxc]"), function (s) { var a = s.querySelector(".bx-xh"), b = s.querySelector(".bx-dot"); if (a) { a.setAttribute("x1", -9); a.setAttribute("x2", -9); } if (b) b.setAttribute("visibility", "hidden"); }); }
 
-  function bxHr() { var s = bx.el && bx.el.querySelector("#bx-hr"); if (!s) return; var D = bx.hr.d[bx.hr.p], isH = bx.hr.k === "h";
-    var pts = D && D !== "err" ? (isH ? bxMa(D.points.map(function (p) { return { t: p.t, v: p.h }; }), 7) : D.difficulty.map(function (p) { return { t: p.t, v: p.d, note: p.change != null ? "Adjustment " + (p.change >= 0 ? "+" : "") + p.change.toFixed(2) + "% at block " + bxInt(p.height) : "" }; })) : null;
-    if (pts && !isH && pts.length && D.current.d) pts.push({ t: Date.now(), v: pts[pts.length - 1].v }); /* the step runs on to today */
-    var cur = D && D !== "err" ? (isH ? D.current.h || (pts[pts.length - 1] || {}).v : D.current.d || (pts[pts.length - 1] || {}).v) : null, first = pts && pts[0] ? pts[0].v : null, fy = isH ? bxHash : bxDiff;
-    s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs"><button type="button" data-bxhk="h"' + (isH ? ' class="on"' : '') + '>Hashrate</button><button type="button" data-bxhk="d"' + (!isH ? ' class="on"' : '') + '>Difficulty</button></span>' + bxChips("hp", BX_HR, bx.hr.p) + '</div>' +
+  function bxHr() { var s = bx.el && bx.el.querySelector("#bx-hr"); if (!s) return; var D = bx.hr.d[bx.hr.p], K = bx.hr.k === "d" ? "d" : "h", ok = D && D !== "err";
+    var pts = !ok ? null : K === "d" ? D.difficulty.map(function (p) { return { t: p.t, v: p.d, note: p.change != null ? "Adjustment " + (p.change >= 0 ? "+" : "") + p.change.toFixed(2) + "% at block " + bxInt(p.height) : "" }; })
+      : bxMa(D.points.map(function (p) { return { t: p.t, v: p.h }; }), 7);
+    if (pts && K === "d" && pts.length && D.current.d) pts.push({ t: Date.now(), v: pts[pts.length - 1].v }); /* the step runs on to today */
+    var curH = ok ? D.current.h || (D.points[D.points.length - 1] || {}).h : null, cur = !ok ? null : K === "d" ? D.current.d || (pts[pts.length - 1] || {}).v : curH, fy = K === "d" ? bxDiff : bxHash;
+    var tab = function (k, l) { return '<button type="button" data-bxhk="' + k + '"' + (K === k ? ' class="on"' : '') + '>' + l + '</button>'; };
+    var note = K === "h" ? "The computing power securing Bitcoin, estimated from how fast blocks are found. Shown as a 7-day average: the daily value jumps with luck, the average shows the trend."
+      : "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.";
+    s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs">' + tab("h", "Hashrate") + tab("d", "Difficulty") + '</span>' + bxPick("hp", BX_HR, bx.hr.p) + '</div>' +
       (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
-        '<div class="bx-big"><b>' + (cur ? esc(fy(cur)) : "–") + '</b>' + (isH ? '<span class="bx-sub">now</span>' : '') + (first && cur ? bxChg(first, cur) + '<span class="bx-sub">since ' + esc(bxDay(pts[0].t, true)) + '</span>' : '') + '</div>' + bxLine("hr", pts, function (v) { return fy(v); }, !isH) +
-        '<div class="bx-sub">' + (isH ? "The computing power securing Bitcoin, estimated from how fast blocks are found. Shown as a 7-day average: the daily value jumps with luck, the average shows the trend." : "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.") + '</div>') + '</div>';
-  }
-  function bxPl() { var s = bx.el && bx.el.querySelector("#bx-pl"); if (!s) return; var D = bx.pl.d[bx.pl.p], body;
-    if (!D) body = '<div class="bx-empty">Loading…</div>'; else if (D === "err") body = '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>';
-    else { var top = D.pools.slice(0, 9), rest = D.pools.slice(9), oth = rest.reduce(function (a, p) { return a + p.blocks; }, 0), rows = top.concat(oth ? [{ name: "Others (" + rest.length + " pools)", blocks: oth, share: D.blocks ? oth / D.blocks : 0, other: 1 }] : []), mx = rows.reduce(function (a, p) { return Math.max(a, p.share); }, 0) || 1;
-      body = '<div class="bx-pools">' + rows.map(function (p, i) { var pc = (p.share * 100).toFixed(1) + "%", tip = '<b>' + esc(p.name) + '</b>' + bxInt(p.blocks) + ' of ' + bxInt(D.blocks) + ' blocks · ' + pc + (p.empty ? '<br>' + p.empty + ' empty ' + (p.empty === 1 ? 'block' : 'blocks') : '') + (D.hashrate && !p.other ? '<br>About ' + esc(bxHash(D.hashrate * p.share)) : '');
-        return '<div class="bx-pool' + (p.other ? ' oth' : '') + '" data-bxtip="' + esc(tip) + '"><span class="bx-pn"><i>' + (p.other ? '' : i + 1) + '</i>' + esc(p.name) + '</span><span class="bx-pb"><span style="width:' + (p.share / mx * 100).toFixed(2) + '%"></span></span><b>' + pc + '</b><small>' + bxInt(p.blocks) + '</small></div>'; }).join("") + '</div>' +
-        '<div class="bx-sub">' + bxInt(D.blocks) + ' blocks in this time range' + (D.hashrate ? ', network about ' + esc(bxHash(D.hashrate)) : '') + '. A share of the blocks is about the share of the hashrate. The top ' + Math.min(2, D.pools.length) + ' together: ' + ((D.pools[0] ? D.pools[0].share : 0) * 100 + (D.pools[1] ? D.pools[1].share : 0) * 100).toFixed(1) + '%.</div>'; }
-    s.innerHTML = '<h4>Mining Pools</h4><div class="btc-card"><div class="bx-head"><span class="bx-sub">Who found the blocks</span>' + bxChips("pp", BX_PL, bx.pl.p) + '</div>' + body + '</div>';
+        '<div class="bx-big"><b>' + (cur ? esc(fy(cur)) : "–") + '</b>' + (K === "h" ? '<span class="bx-sub">now</span>' : '') + '</div>' + bxLine("hr", pts, function (v) { return fy(v); }, K === "d") +
+        '<div class="bx-sub">' + note + '</div>') + '</div>';
   }
   function bxMa(P, days) { /* the average of the points in the last n days before each point */
     var w = days * 864e5, out = [], j = 0, sum = 0; for (var i = 0; i < P.length; i++) { sum += P[i].v; while (P[i].t - P[j].t >= w) { sum -= P[j].v; j++; } out.push({ t: P[i].t, v: sum / (i - j + 1) }); } return out; }
-  function bxMn() { var s = bx.el && bx.el.querySelector("#bx-mn"); if (!s) return; var D = bx.mn.d, S21 = 200e12;
-    s.innerHTML = '<h4>Mining Hardware</h4><div class="btc-card">' + (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
-      '<div class="bx-mnk"><div class="btc-tile">Hashprice, what mining earns<b>' + (D.usdPhDay != null ? price(D.usdPhDay) + ' <span class="bx-u">per PH/s a day</span>' : (D.btcPhDay * 1e8).toFixed(0) + ' sats <span class="bx-u">per PH/s a day</span>') + '</b>' + (D.usdThDay != null ? '$' + D.usdThDay.toFixed(4) + ' per TH/s a day · ' : '') + Math.round(D.feeShare * 100) + '% of it from fees</div>' +
-      '<div class="btc-tile">The network in machines<b>≈ ' + (D.hashrate / S21 / 1e6).toFixed(1) + ' million <span class="bx-u">Antminer S21</span></b>' + esc(bxHash(D.hashrate)) + ' divided by one S21 (200 TH/s)</div></div>' +
-      '<div class="bx-kwh"><label>Electricity <span>$</span><input type="number" id="bx-kwh" min="0" max="1" step="0.01" value="' + bx.mn.kwh + '"><span>per kWh</span></label><span class="bx-sub">Industrial miners pay about $0.03 to $0.06, at home it is often $0.15 to $0.40.</span></div><div id="bx-mnt"></div>' +
-      '<div class="bx-links"><span class="bx-sub">What 1 TH/s costs to buy:</span> <a href="https://data.hashrateindex.com/chart/asic-price-index" target="_blank" rel="noopener">ASIC Price Index (Hashrate Index)</a> · <a href="https://www.asicminervalue.com/" target="_blank" rel="noopener">ASIC Miner Value</a> · <a href="https://d-central.tech/hashprice/" target="_blank" rel="noopener">D-Central Hashprice</a></div>' +
-      '<div class="bx-sub">How many people mine cannot be counted: a block only shows the pool that found it, not who sent hashrate to the pool. The machine count is the closest honest picture. Hashprice from the rewards of the last 144 blocks (about a day) and the hashrate, both from mempool.space. Machine specs from the makers, rounded.</div>') + '</div>';
-    bxMnT(); }
-  function bxMnT() { var s = bx.el && bx.el.querySelector("#bx-mnt"), D = bx.mn.d; if (!s || !D || D === "err") return; var k = bx.mn.kwh, usd = D.usdThDay, f = function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 0); };
-    s.innerHTML = '<div class="bx-mt"><span>Miner</span><span>TH/s</span><span>J/TH</span><span>Earns a day</span><span>Power a day</span><span>Profit a day</span><span>Break-even</span>' + BX.ASICS.map(function (m) { var kwhDay = m.th * m.jth * 24 / 1000, earn = usd != null ? m.th * usd : null, cost = kwhDay * k, pr = earn != null ? earn - cost : null, be = earn != null ? earn / kwhDay : null;
-      return '<b>' + esc(m.name) + '<small>' + esc(m.kind) + '</small></b><span>' + (m.th < 10 ? m.th.toFixed(1) : bxInt(m.th)) + '</span><span>' + m.jth + '</span><span>' + (earn != null ? f(earn) : "–") + '</span><span>' + f(cost) + '</span><span class="' + (pr == null ? '' : pr >= 0 ? 'up' : 'down') + '">' + (pr != null ? (pr >= 0 ? "▲ " : "▼ ") + f(pr) : "–") + '</span><span>' + (be != null ? '$' + be.toFixed(3) + '/kWh' : "–") + '</span>'; }).join("") + '</div>' +
-      '<div class="bx-sub">Break-even: the electricity price at which a machine earns exactly its power. Below it, it makes money. Pool fees, cooling and the price of the machine are not included.</div>'; }
   function bxLoadAll(force) { if (!BX) return;
-    var hp = bx.hr.p, pp = bx.pl.p;
+    var hp = bx.hr.p;
     if (force || !bx.hr.d[hp] || bx.hr.d[hp] === "err") BX.hashrate(hp).then(function (d) { bx.hr.d[hp] = d; bxHr(); }, function () { if (!bx.hr.d[hp] || bx.hr.d[hp] === "err") { bx.hr.d[hp] = "err"; bxHr(); } });
-    if (force || !bx.pl.d[pp] || bx.pl.d[pp] === "err") BX.pools(pp).then(function (d) { bx.pl.d[pp] = d; bxPl(); }, function () { if (!bx.pl.d[pp] || bx.pl.d[pp] === "err") { bx.pl.d[pp] = "err"; bxPl(); } });
-    BX.hashprice(bxPx()).then(function (d) { var first = !bx.mn.d || bx.mn.d === "err"; bx.mn.d = d; if (first) bxMn(); else bxMnT(); }, function () { if (!bx.mn.d) { bx.mn.d = "err"; bxMn(); } }); /* later only the table, so typing the price is never cut off */
   }
   function bxMount() { /* called by btcRender: puts the part (made once) where the slot is */
     var slot = btcBox.querySelector("#btc-ext-slot"); if (!slot) return;
     if (!bx.el) { bx.el = document.createElement("div"); bx.el.className = "btc-ext";
-      bx.el.innerHTML = (BX ? '' : '<div class="bx-empty">btc-net.js did not load.</div>') + '<div class="btc-sec" id="bx-hr"></div><div class="btc-sec" id="bx-pl"></div><div class="btc-sec" id="bx-mn"></div><div class="bx-tip" hidden></div>';
+      bx.el.innerHTML = (BX ? '' : '<div class="bx-empty">btc-net.js did not load.</div>') + '<div class="btc-sec" id="bx-hr"></div><div class="bx-tip" hidden></div>';
       bx.el.addEventListener("mousemove", bxHover);
       bx.el.addEventListener("mouseleave", bxOut);
-      bx.el.addEventListener("input", function (e) { if (e.target.id !== "bx-kwh") return; var v = parseFloat(e.target.value); if (!(v >= 0)) return; bx.mn.kwh = v; try { localStorage.setItem("coinatlas-kwh", String(v)); } catch (x) {} bxMnT(); });
       bx.el.addEventListener("click", function (e) { var t = e.target, b;
-        if ((b = t.closest("[data-bxhp]"))) { bx.hr.p = b.dataset.bxhp; bxHr(); bxLoadAll(); return; }
+        if ((b = t.closest("[data-bxhp]"))) { bx.hr.p = b.dataset.bxhp; if (document.activeElement) document.activeElement.blur(); bxHr(); bxLoadAll(); return; }
         if ((b = t.closest("[data-bxhk]"))) { bx.hr.k = b.dataset.bxhk; bxHr(); return; }
-        if ((b = t.closest("[data-bxpp]"))) { bx.pl.p = b.dataset.bxpp; bxPl(); bxLoadAll(); return; } });
+ });
       if (typeof ResizeObserver !== "undefined") { var rw = 0; new ResizeObserver(function () { var w = bx.el.clientWidth; if (!w || Math.abs(w - rw) < 8) return; rw = w; bxHr(); }).observe(bx.el); }
-      bxHr(); bxPl(); bxMn(); }
+      bxHr(); }
     slot.replaceWith(bx.el);
   }
   function bxStart() { if (!BX || bx.on) return; bx.on = true; bxLoadAll(); }
@@ -11527,7 +11506,7 @@
     /* the Bottom Popup Window: as tall as its content, at most 40 % of the screen; the pill (a tap or a pull) takes it to two thirds and back */
     var park = $("#mb-park"), BS = (function () { var sh = $("#mb-bs"), bg = $("#mb-bsbg"), slot = $(".mb-bs-in", sh), cur = null, pend = null, MAXF = 0.4;
       function px(h, anim) { sh.style.transition = anim ? "" : "transform .42s cubic-bezier(.22,1,.36,1)"; sh.style.height = Math.round(h) + "px"; }
-      function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * MAXF, need)); } /* the content's height, never more than 40 % */
+      function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * ((cur.o && cur.o.max) || MAXF), need)); } /* the content's height, never more than 40 % */
       function fit(anim) { if (cur && cur.fit) px(fitH(), anim); }
       var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(true); }) : null; /* content that grows after opening (a calendar loading) takes the window along, up to the cap */
       function open(el, o) { o = o || {}; if (cur && cur.el === el) return; if (cur) close(true); if (pend) { var p = pend; pend = null; p(); }
@@ -11537,14 +11516,14 @@
         var put = function () { if (cur && cur.el === c.el) return; if (c.el.parentNode === slot) { if (c.next && c.next.parentNode === c.home) c.home.insertBefore(c.el, c.next); else c.home.appendChild(c.el); } };
         if (quick) put(); else { pend = put; setTimeout(function () { if (pend === put) { pend = null; put(); } }, 430); } if (c.o.onClose) c.o.onClose(); }
       bg.addEventListener("click", function () { close(); });
-      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * 2 / 3, need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
+      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function hiF() { return Math.max(2 / 3, (cur && cur.o.max) || 0); } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * hiF(), need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
       /* the pill: a tap or a pull up = two thirds; again or pulled down = back to its own size; further down closes */
       var top = $(".mb-bs-top", sh), d = null;
       top.addEventListener("pointerdown", function (e) { if (!cur) return; e.preventDefault(); d = { y: e.clientY, h: sh.offsetHeight, t: performance.now(), id: e.pointerId }; try { top.setPointerCapture(e.pointerId); } catch (er) {} sh.style.transition = "none"; });
-      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * 2 / 3, need() + 24, d.h - (e.clientY - d.y))) + "px"; });
+      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * hiF(), need() + 24, d.h - (e.clientY - d.y))) + "px"; });
       function up(e) { if (!d) return; var s = d; d = null; var h = sh.offsetHeight, v = (e.clientY - s.y) / Math.max(1, performance.now() - s.t), base = fitH();
         if (Math.abs(e.clientY - s.y) < 6) { tall(!!cur.fit); return; }
-        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * 2 / 3, need())) / 2); }
+        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * hiF(), need())) / 2); }
       top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
       window.addEventListener("resize", function () { if (cur && !d) { if (cur.fit) fit(true); else tall(true); } });
       return { open: open, close: close, slot: slot, is: function (el) { return !!cur && cur.el === el; }, cls: function (c) { return !!cur && (" " + (cur.o.cls || "") + " ").indexOf(" " + c + " ") > -1; }, on: function () { return !!cur; } }; })();
@@ -11552,7 +11531,7 @@
     /* ---- Time Travel: the clock in the bar opens it in the sheet; a picked day closes it, so the jump is seen ---- */
     var ttB = document.getElementById("tt-btn"), ttC = document.getElementById("tt-container");
     function ttSheet(on) { if (!ttB || !ttC) return; if (!on) { if (BS.is(ttC)) BS.close(); return; }
-      if (!ttB.classList.contains("active")) ttB.click(); BS.open(ttC, { home: park, btn: $("#mb-ttb"), cls: "mb-bs-tt", onClose: function () { if (ttB.classList.contains("active")) ttB.click(); } }); }
+      if (!ttB.classList.contains("active")) ttB.click(); BS.open(ttC, { home: park, btn: $("#mb-ttb"), cls: "mb-bs-tt", max: 0.88, /* the exception: Time Travel opens to its whole calendar, nothing comes below it */ onClose: function () { if (ttB.classList.contains("active")) ttB.click(); } }); }
     $("#mb-ttb").onclick = function () { sheet(null); ttSheet(!BS.is(ttC)); };
     if (ttC) { park.appendChild(ttC); new MutationObserver(function () { if (BS.is(ttC)) { if (ttC.parentNode !== BS.slot) BS.slot.appendChild(ttC); } else if (ttC.parentNode !== park) park.appendChild(ttC); }).observe(col, { childList: true }); /* the desktop sorts its windows into the Landing Area: Time Travel stays in its sheet */
       ttC.addEventListener("click", function (e) { if (e.target.closest("[data-tt-go], [data-tt-live], .tt-cal-g button")) setTimeout(function () { ttSheet(false); }, 120); }); }
