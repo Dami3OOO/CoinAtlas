@@ -256,3 +256,6 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   /* Sentiment Squares -> list: the coin's row lights up light grey, then fades out */
   html.mob tbody tr.mb-hl { background: rgba(255,255,255,.16); transition: background-color .15s ease; }
   html.mob tbody tr.mb-hl.mb-hlo { background: transparent; transition: background-color 1.2s ease; }
+  /* Fear & Greed tab: the Dot Matrix wheel replaces the flat gauge (only in the tab itself, not in pictures made from it) */
+  html.mob .mb-fgw { display: none; } html.mob #fg-chart-container .mb-fgw { display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 300 / 152; margin: 0 auto -12px; }
+  html.mob #fg-chart-container #fg-gauge-container > svg { display: none !important; }
