@@ -675,7 +675,7 @@
       var inc = 0.36 + open * 0.55 + Math.sin(s * 0.6 + o.ph) * 0.04, roll = -0.32 + Math.sin(s * 0.45 + o.ph) * 0.03; /* no tilt with the phone: the planet stays calm */ /* how far the ring is tipped towards us, and its lean */
       var lift = Math.sin(s * 0.9 + o.ph), cx = 170, cy = 150 - lift * 8, Rg = 112, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll);
       var P = function (th, r) { var x = r * Math.cos(th), z = r * Math.sin(th), y = z * si, zz = z * ci; /* a flat ring in the planet's equator, seen in perspective */ return [cx + x * cr - y * sr, cy + x * sr + y * cr, zz]; }; /* a point of the ring: on screen, and how near */
-      fgPlanet(o, s * 0.5, inc, roll);
+      fgPlanet(o, s * 0.5, inc, roll); o.pose = { phi: phi, inc: inc, roll: roll, cx: cx, cy: cy, a: a, ghost: ghost };
       var g = o.cv.getContext("2d"), D = o.D; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, 340, 300); g.lineCap = "butt"; g.lineJoin = "round";
       var quads = [], W2 = 16, seg = function (t0, t1, k, op) { var n = 24; for (var j = 0; j < n; j++) { var u0 = t0 + (t1 - t0) * j / n, u1 = t0 + (t1 - t0) * (j + 1) / n + (op < 1 ? 0 : 0.006);
           quads.push({ p: [P(u0, Rg + W2), P(u1, Rg + W2), P(u1, Rg - W2), P(u0, Rg - W2)], z: Math.sin((u0 + u1) / 2) * ci, k: k, op: op }); } }; /* the ring as a real flat band: wide at the sides, narrow where it runs towards us or away */
@@ -727,6 +727,49 @@
       if (!fgW.dm) { fgW.dm = document.createElement("canvas"); fgW.dm.width = 75; fgW.dm.height = 38; } var dg = fgW.dm.getContext("2d"); dg.clearRect(0, 0, 75, 38); dg.drawImage(cv, 0, 0, 75, 38); var dd = dg.getImageData(0, 0, 75, 38).data;
       g.clearRect(0, 0, W, Hh); for (var yy = 0; yy < 38; yy++) for (var xx = 0; xx < 75; xx++) { var q4 = (yy * 75 + xx) * 4, al = dd[q4 + 3]; if (al < 100) continue; var m4 = Math.min(1, al / 190);
         g.fillStyle = "rgb(" + (dd[q4] * m4 | 0) + "," + (dd[q4 + 1] * m4 | 0) + "," + (dd[q4 + 2] * m4 | 0) + ")"; g.fillRect(xx * 4 + 0.4, yy * 4 + 0.4, 3.2, 3.2); } } /* Dot Matrix, like the preview */
+
+    /* Fear and Greed, opened from its card: the wheel leaves the planet and flies to its place in the tab, turning into the tab's lean on the way (Dot Matrix all along);
+       the planet shrinks away, and once the wheel has landed the chart, the numbers and the history pop up around it */
+    function fgFrame(e1, e2, u0) { var c = Math.cos(u0), s = Math.sin(u0), a = [c * e1[0] + s * e2[0], c * e1[1] + s * e2[1], c * e1[2] + s * e2[2]], b = [-s * e1[0] + c * e2[0], -s * e1[1] + c * e2[1], -s * e1[2] + c * e2[2]];
+      var n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], m = [[a[0], b[0], n[0]], [a[1], b[1], n[1]], [a[2], b[2], n[2]]], tr = m[0][0] + m[1][1] + m[2][2], q;
+      if (tr > 0) { var S = Math.sqrt(tr + 1) * 2; q = [0.25 * S, (m[2][1] - m[1][2]) / S, (m[0][2] - m[2][0]) / S, (m[1][0] - m[0][1]) / S]; }
+      else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { S = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [(m[2][1] - m[1][2]) / S, 0.25 * S, (m[0][1] + m[1][0]) / S, (m[0][2] + m[2][0]) / S]; }
+      else if (m[1][1] > m[2][2]) { S = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[0][2] - m[2][0]) / S, (m[0][1] + m[1][0]) / S, 0.25 * S, (m[1][2] + m[2][1]) / S]; }
+      else { S = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / S, (m[0][2] + m[2][0]) / S, (m[1][2] + m[2][1]) / S, 0.25 * S]; } return q; } /* the ring's turn as a quaternion, so it can turn smoothly from one lean to the other */
+    function fgSlerp(a, b, t) { var d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(function (x) { return -x; }); d = -d; } var k0, k1;
+      if (d > 0.9995) { k0 = 1 - t; k1 = t; } else { var th = Math.acos(d), sn = Math.sin(th); k0 = Math.sin((1 - t) * th) / sn; k1 = Math.sin(t * th) / sn; }
+      var q = [0, 1, 2, 3].map(function (i) { return a[i] * k0 + b[i] * k1; }), l = Math.hypot(q[0], q[1], q[2], q[3]); q = q.map(function (x) { return x / l; });
+      var w = q[0], x = q[1], y = q[2], z = q[3]; return [[1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)], [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)]]; } /* back to the ring's two axes */
+    function fgFly(t) { var o = fgS, P0 = o && o.pose, cr = o && o.cv.getBoundingClientRect(); if (!P0 || !cr.width || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { tabEnter(t); return; }
+      var s0 = cr.width / 340, si = Math.sin(P0.inc), A = { c: [cr.left + P0.cx * s0, cr.top + P0.cy * s0], r: 112 * s0, w: 16 * s0, q: fgFrame([Math.cos(P0.roll), Math.sin(P0.roll), 0], [-si * Math.sin(P0.roll), si * Math.cos(P0.roll), Math.cos(P0.inc)], P0.phi), a: Math.max(0, Math.min(Math.PI, ((P0.a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI))) };
+      var plC = document.createElement("canvas"); plC.width = o.pl.width; plC.height = o.pl.height; plC.getContext("2d").drawImage(o.pl, 0, 0); var PR = o.PR * s0; /* the planet as it was at the tap */
+      H.classList.add("mb-fgfly"); tabEnter(t);
+      var D = Math.min(2, window.devicePixelRatio || 1), VW = innerWidth, VH = innerHeight, ov = document.createElement("canvas"); ov.className = "mb-fgov"; ov.width = Math.round(VW * D); ov.height = Math.round(VH * D); document.body.appendChild(ov);
+      var full = document.createElement("canvas"); full.width = ov.width; full.height = ov.height; var cw = Math.ceil(VW / 4), chh = Math.ceil(VH / 4), sm = document.createElement("canvas"); sm.width = cw; sm.height = chh;
+      var t0 = performance.now(), DUR = 1100, g = full.getContext("2d"), og = ov.getContext("2d"), sg = sm.getContext("2d");
+      function end() { ov.remove(); fgW.t0 = performance.now() - 10000; fgW.seen = performance.now(); H.classList.remove("mb-fgfly"); fgPop(); }
+      function frame(now) { if (!H.classList.contains("mb-tab")) { ov.remove(); H.classList.remove("mb-fgfly"); return; } /* closed halfway */
+        var gw = document.querySelector("#fg-chart-container .mb-fgw"), gr = gw && gw.getBoundingClientRect(), B = null;
+        if (gr && gr.width) { var s1 = gr.width / 300, s = now / 1000, tilt = 0.46 + Math.sin(s * 0.8) * 0.03, yaw = -0.2 + Math.sin(s * 0.55) * 0.07, lift = Math.sin(s * 0.9) * 3, ct = Math.cos(tilt), st = Math.sin(tilt), cw2 = Math.cos(yaw), sw = Math.sin(yaw);
+          B = { c: [gr.left + 150 * s1, gr.top + (128 - lift) * s1], r: 100 * s1, w: 13 * s1, q: fgFrame([cw2, 0, -sw], [-st * sw, ct, -st * cw2], Math.PI), a: fgW.v / 100 * Math.PI }; } /* where the tab's wheel is, in the same pose it is drawn in */
+        else { t0 = now; if (now - fgFly.w > 900) { end(); return; } } /* the tab is not drawn yet: the wheel waits on the planet a moment */
+        var p = B ? Math.min(1, (now - t0) / DUR) : 0, e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, Bq = B || A, M = fgSlerp(A.q, Bq.q, e), L2 = function (x, y) { return x + (y - x) * e; };
+        var c = [L2(A.c[0], Bq.c[0]), L2(A.c[1], Bq.c[1])], r = L2(A.r, Bq.r), w = L2(A.w, Bq.w), sc = r / 100, a = L2(A.a, Bq.a);
+        var pt = function (u, rr) { var x = Math.cos(u) * M[0][0] + Math.sin(u) * M[1][0], y = Math.cos(u) * M[0][1] + Math.sin(u) * M[1][1], z = (Math.cos(u) * M[0][2] + Math.sin(u) * M[1][2]) * rr, f = 520 / (520 - z / sc * e); return [c[0] + x * rr * f, c[1] + y * rr * f, z]; };
+        g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, VW, VH); var quads = [];
+        for (var i = 0; i < 5; i++) for (var j = 0; j < 14; j++) { var u0 = (i + j / 14) / 5 * Math.PI, u1 = (i + (j + 1) / 14) / 5 * Math.PI + 0.004, q4 = [pt(u0, r + w), pt(u1, r + w), pt(u1, r - w), pt(u0, r - w)]; quads.push({ p: q4, z: (q4[0][2] + q4[1][2] + q4[2][2] + q4[3][2]) / 4, k: i }); }
+        var dq = function (qd) { var cc = FGRGB[qd.k], dk = 0.7 + 0.3 * Math.max(-1, Math.min(1, qd.z / r + 0.4)); g.fillStyle = "rgb(" + Math.round(cc[0] * dk) + "," + Math.round(cc[1] * dk) + "," + Math.round(cc[2] * dk) + ")"; g.beginPath(); g.moveTo(qd.p[0][0], qd.p[0][1]); for (var m = 1; m < 4; m++) g.lineTo(qd.p[m][0], qd.p[m][1]); g.closePath(); g.fill(); };
+        quads.sort(function (x, y) { return x.z - y.z; }); quads.filter(function (qd) { return qd.z < 0; }).forEach(dq);
+        var k = Math.max(0, 1 - e / 0.55); if (k > 0) { g.globalAlpha = Math.min(1, k * 1.4); g.drawImage(plC, A.c[0] - PR * k, A.c[1] - PR * k, PR * 2 * k, PR * 2 * k); g.globalAlpha = 1; } /* the planet shrinks away where it was */
+        quads.filter(function (qd) { return qd.z >= 0; }).forEach(dq);
+        var E = pt(a, r + w + 19 * sc), I = pt(a, r + w), sk = Math.max(0, Math.min(4, Math.floor(a / Math.PI * 5))); if (p >= 1) sk = fgW.k; g.save(); g.translate(E[0], E[1]); g.rotate(Math.atan2(I[1] - E[1], I[0] - E[0])); g.scale(sc, sc); g.fillStyle = FGC[sk]; g.beginPath(); g.moveTo(12, 0); g.lineTo(-10, -11); g.lineTo(-10, 11); g.closePath(); g.fill(); g.restore();
+        sg.clearRect(0, 0, cw, chh); sg.drawImage(full, 0, 0, cw, chh); var dd = sg.getImageData(0, 0, cw, chh).data; og.setTransform(D, 0, 0, D, 0, 0); og.clearRect(0, 0, VW, VH);
+        for (var yy = 0; yy < chh; yy++) for (var xx = 0; xx < cw; xx++) { var n4 = (yy * cw + xx) * 4, al = dd[n4 + 3]; if (al < 100) continue; var m4 = Math.min(1, al / 190); og.fillStyle = "rgb(" + (dd[n4] * m4 | 0) + "," + (dd[n4 + 1] * m4 | 0) + "," + (dd[n4 + 2] * m4 | 0) + ")"; og.fillRect(xx * 4 + 0.4, yy * 4 + 0.4, 3.2, 3.2); }
+        if (p >= 1) { end(); return; } requestAnimationFrame(frame); }
+      fgFly.w = t0; requestAnimationFrame(frame); }
+    function fgPop() { var box = document.getElementById("fg-chart-container"); if (!box) return; var list = [["#fg-gauge-container > div", 0], [".fg-header", 90], [".fg-hit-area", 170], [".fg-ax", 170], ["#fg-stats-container", 250], ["#fg-yearly-container", 330], [".fg-credit", 400]], els = [];
+      list.forEach(function (l) { Array.prototype.forEach.call(box.querySelectorAll(l[0]), function (el, n) { el.style.animationDelay = (l[1] + n * 60) + "ms"; el.classList.add("mb-pop"); els.push(el); }); });
+      setTimeout(function () { els.forEach(function (el) { el.classList.remove("mb-pop"); el.style.animationDelay = ""; }); }, 1400); } /* one after the other, the things of the tab pop up around the wheel */
 
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
     var t2S = null;
@@ -788,7 +831,7 @@
       if (!hs.lock && Math.hypot(dx, dy) > 8) { hs.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (hs.lock === "x") try { document.documentElement.setPointerCapture(hs.id); } catch (er) {} }
       if (hs.lock !== "x") return; if ((page === 0 && dx > 0) || (page === TABS.length && dx < 0)) dx *= 0.3; hs.dx = dx; lay(dx); });
     function hEnd(e) { if (!hs) return; var s = hs; hs = null;
-      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); else t.btn.click(); } return; }
+      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; if (t.box) (t.btn.id === "fg-btn" ? fgFly : tabEnter)(t); else t.btn.click(); } return; }
       if (s.lock !== "x") return; hEnd.at = Date.now(); var W = innerWidth, v = s.dx / Math.max(1, performance.now() - s.t);
       if ((s.dx < -W * 0.25 || v < -0.5) && page < TABS.length) page++; else if ((s.dx > W * 0.25 || v > 0.5) && page > 0) page--; lay(0, true); if (navigator.vibrate) navigator.vibrate(8); }
     document.addEventListener("pointerup", hEnd); document.addEventListener("pointercancel", hEnd);
