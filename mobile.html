@@ -12103,13 +12103,13 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
         var lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), sh = 0.16 + 0.95 * lam, limb = 0.55 + 0.45 * Math.pow(nz, 0.5);
         d[i] = c[0] * sh * limb; d[i + 1] = c[1] * sh * limb; d[i + 2] = c[2] * sh * limb; d[i + 3] = 255 * edge; }
       o.pg.putImageData(o.img, 0, 0); }
-    function fgFlip() { var o = fgS; if (!o || o.hold) return; o.hold = { t0: performance.now(), dur: 3400, a0: o.a }; if (navigator.vibrate) navigator.vibrate([10, 40, 10]); }
+    function fgFlip() { var o = fgS; if (!o || o.hold) return; var k = Math.floor(Math.random() * 5); o.hold = { t0: performance.now(), dur: 3400, a0: o.a, to: (k + 0.25 + Math.random() * 0.5) * 20 }; /* it stops on a colour picked by chance */ if (navigator.vibrate) navigator.vibrate([10, 40, 10]); }
     function fgAnim(now, el) { var o = fgScene(el); if (!o) return; var s = now / 1000, dt = Math.min(0.05, (now - (o.last || now)) / 1000); o.last = now;
       if (now > o.next) { o.tgt = 4 + Math.random() * 92; o.next = now + 1400 + Math.random() * 2200; } /* a new mood now and then */
       o.vel += ((o.tgt - o.v) * 7 - o.vel * 4.2) * dt; o.v += o.vel * dt; o.v = Math.max(0, Math.min(100, o.v)); /* a soft spring: it swings a little past and settles */
       var phi = s * 0.32 + o.ph, base = o.v / 100 * Math.PI, a = base, ghost = 0, open = 0, h = o.hold; /* phi: where the half ring stands on its way round */
       if (h) { var p = Math.min(1, (now - h.t0) / h.dur), sp = Math.min(1, p / 0.86), e = sp < .5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
-        a = h.a0 + (base + Math.PI * 4 - h.a0) * e; ghost = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1; var q = Math.max(0, Math.min(1, (p - 0.1) / 0.8)); open = Math.sin(q * Math.PI); if (p >= 1) o.hold = null; }
+        var end = h.to / 100 * Math.PI; a = h.a0 + (end + Math.PI * 4 - h.a0) * e; ghost = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1; var q = Math.max(0, Math.min(1, (p - 0.1) / 0.8)); open = Math.sin(q * Math.PI); if (p >= 1) { o.hold = null; o.v = o.tgt = h.to; o.vel = 0; o.next = now + 2500; a = end; } } /* it stays on that colour for a moment, then wanders on */
       o.a = a;
       var inc = 0.36 + open * 0.55 + Math.sin(s * 0.6 + o.ph) * 0.04, roll = -0.32 + Math.sin(s * 0.45 + o.ph) * 0.03; /* no tilt with the phone: the planet stays calm */ /* how far the ring is tipped towards us, and its lean */
       var lift = Math.sin(s * 0.9 + o.ph), cx = 170, cy = 150 - lift * 8, Rg = 112, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll);
