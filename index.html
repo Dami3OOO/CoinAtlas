@@ -530,6 +530,7 @@
   .bx-chips, .bx-tabs { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .bx-chips button, .bx-tabs button { font: inherit; font-size: 11.5px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; } .bx-chips button:hover, .bx-tabs button:hover { color: var(--fg); } .bx-chips button.on, .bx-tabs button.on { color: var(--fg); background: var(--hover); box-shadow: inset 0 0 0 1px var(--grid); }
   .bx-sub { color: var(--muted); font-size: 12px; } .btc-card > .bx-sub:last-child { margin-top: 8px; } .bx-empty { color: var(--muted); font-size: 12.5px; padding: 26px 0; text-align: center; }
   .bx-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; } .bx-big b { font-size: 22px; }
+  .bx-dev { margin: 6px 0 2px; font-size: 14px; font-weight: 600; color: #f7931a; font-variant-numeric: tabular-nums; }
   .bx-line { display: block; width: 100%; height: auto; overflow: visible; } .bx-line text { font-size: 10.5px; fill: var(--muted); } .bx-line .bx-g { stroke: var(--line); stroke-width: 1; } .bx-line .bx-p { fill: none; stroke: #f7931a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .bx-line .bx-xh { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; } .bx-line .bx-dot { fill: #f7931a; stroke: var(--bg); stroke-width: 2; }
   .bx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 7px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); background: var(--pop); border: 1px solid var(--grid); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); } .bx-tip b { display: block; color: var(--fg); font-size: 13px; } .bx-tip code { color: var(--fg); }
@@ -6572,7 +6573,7 @@
       '<div class="btc-sec btc-t-now"><h4>Bitcoin Development Newsletter <span>Present</span></h4><div class="btc-card">' + news + '</div></div>' +
       '<div class="btc-sec btc-t-next"><h4>Bitcoin Improvement Proposal <span>Future</span></h4>' + bips + '</div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
-      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; hashrate, active miners and mining pools also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
+      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; hashrate and mining pools also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
     bxMount();
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
     var hit = ch && ch.querySelector(".btc-blk.hit"); if (hit && btcCenter) { btcCenter = false; var mx = ch.scrollWidth - ch.clientWidth, to = Math.max(0, Math.min(mx, hit.offsetLeft - ch.offsetLeft - (ch.clientWidth - hit.offsetWidth) / 2)), an = btcAnc && ch.querySelector('[data-btch="' + btcAnc.h + '"]');
@@ -6595,10 +6596,10 @@
   btcBox.addEventListener("click", function (e) { if (e.target.closest("[data-btcfind]")) { btcShowData(); return; } if (e.target.closest(".btc-blk.gen")) { btcQ = "0"; btcFind(); return; } var bk = e.target.closest("[data-btch]"); if (bk) { btcCard = true; btcQ = bk.dataset.btch; btcFind(true); return; } if (e.target.closest("[data-btcfx]")) { btcF = null; btcSel = null; btcShown = null; btcRender(); return; } if (e.target.closest("[data-btcnow]")) { btcF = null; btcFocus = null; btcSel = null; btcShown = null; btcScroll = null; btcRender(); return; } var m = e.target.closest("[data-btcmore]"); if (m) { btcOpen[m.dataset.btcmore] = !btcOpen[m.dataset.btcmore]; btcRender(); } });
   btcBtn.addEventListener("click", function () {
     btcVisible = !btcVisible; btcBtn.classList.toggle("active", btcVisible); clearInterval(btcTimer);
-    if (btcVisible) { btcLoad(true); bxStart(); btcTimer = setInterval(function () { btcLoad(false); bxLoadAll(); }, 60000); } else bxStop();
+    if (btcVisible) { btcLoad(true); bxStart(); btcTimer = setInterval(function () { btcLoad(false); bxLoadAll(true); }, 60000); } else bxStop();
     btcRender();
   });
-  /* ---------- BITCOIN NETWORK, more: hashrate, difficulty and active miners, mining pools. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
+  /* ---------- BITCOIN NETWORK, more: hashrate (with the devices mining), difficulty, mining pools. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
      The part lives in its own element that btcRender only moves into place, so the charts survive the minute refresh. ---------- */
   var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} }, pl: { p: "1w", d: {} } };
   var BX_HR = [["3m", "3M"], ["1y", "1Y"], ["3y", "3Y"], ["all", "All"]], BX_PL = [["24h", "24H"], ["1w", "1W"], ["1m", "1M"], ["1y", "1Y"]];
@@ -6626,29 +6627,26 @@
     if (c) { var r = sv.getBoundingClientRect(), x = (e.clientX - r.left) * c.W / r.width, P = c.pts, lo = 0, hi = P.length - 1, t = P[0].t + (x - c.L) / (c.W - c.L - c.R) * (P[hi].t - P[0].t);
       while (hi - lo > 1) { var m = (lo + hi) >> 1; if (P[m].t < t) lo = m; else hi = m; } var p = Math.abs(P[lo].t - t) < Math.abs(P[hi].t - t) ? P[lo] : P[hi], px = c.sx(p.t), py = c.sy(p.v);
       var xh = sv.querySelector(".bx-xh"), dt = sv.querySelector(".bx-dot"); xh.setAttribute("x1", px); xh.setAttribute("x2", px); dt.setAttribute("cx", px); dt.setAttribute("cy", py); dt.setAttribute("visibility", "visible");
-      bxTip(tip, '<b>' + esc(c.fy(p.v, true)) + '</b>' + esc(bxDay(p.t, true)) + (p.note ? '<br>' + esc(p.note) : '') + (c.avg ? '<br>Average miner then: ' + esc(c.avg(p.t)) : ''), e); return; }
+      bxTip(tip, '<b>' + esc(c.fy(p.v, true)) + '</b>' + esc(bxDay(p.t, true)) + (p.note ? '<br>' + esc(p.note) : ''), e); return; }
     var pb = e.target.closest && e.target.closest("[data-bxtip]"); if (pb) { bxTip(tip, pb.dataset.bxtip, e); return; }
     bxOut();
   }
   function bxTip(tip, html, e) { var r = bx.el.getBoundingClientRect(); tip.innerHTML = html; tip.hidden = false; var w = tip.offsetWidth, x = e.clientX - r.left + 14; if (x + w > r.width) x = e.clientX - r.left - w - 14; tip.style.left = Math.max(0, x) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; }
   function bxOut() { if (!bx.el) return; var tip = bx.el.querySelector(".bx-tip"); if (tip) tip.hidden = true; [].forEach.call(bx.el.querySelectorAll("svg[data-bxc]"), function (s) { var a = s.querySelector(".bx-xh"), b = s.querySelector(".bx-dot"); if (a) { a.setAttribute("x1", -9); a.setAttribute("x2", -9); } if (b) b.setAttribute("visibility", "hidden"); }); }
 
-  var bxRigs = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " million" : v >= 1e3 ? Math.round(v / 1e3).toLocaleString("en-US") + "k" : Math.round(v).toLocaleString("en-US"); };
-  function bxHr() { var s = bx.el && bx.el.querySelector("#bx-hr"); if (!s) return; var D = bx.hr.d[bx.hr.p], K = bx.hr.k, ok = D && D !== "err";
+  function bxHr() { var s = bx.el && bx.el.querySelector("#bx-hr"); if (!s) return; var D = bx.hr.d[bx.hr.p], K = bx.hr.k === "d" ? "d" : "h", ok = D && D !== "err";
     var pts = !ok ? null : K === "d" ? D.difficulty.map(function (p) { return { t: p.t, v: p.d, note: p.change != null ? "Adjustment " + (p.change >= 0 ? "+" : "") + p.change.toFixed(2) + "% at block " + bxInt(p.height) : "" }; })
-      : bxMa(D.points.map(function (p) { return { t: p.t, v: K === "m" ? BX.miners(p.h, p.t) : p.h }; }), 7);
+      : bxMa(D.points.map(function (p) { return { t: p.t, v: p.h }; }), 7);
     if (pts && K === "d" && pts.length && D.current.d) pts.push({ t: Date.now(), v: pts[pts.length - 1].v }); /* the step runs on to today */
-    var curH = ok ? D.current.h || (D.points[D.points.length - 1] || {}).h : null, cur = !ok ? null : K === "d" ? D.current.d || (pts[pts.length - 1] || {}).v : K === "m" ? BX.miners(curH) : curH, first = pts && pts[0] ? pts[0].v : null;
-    var fy = K === "d" ? bxDiff : K === "m" ? function (v, tip) { return !tip ? (v / 1e6).toFixed(v < 1e7 ? 2 : 1) + "M" : "≈ " + bxRigs(v) + (tip === true ? " machines" : ""); } : bxHash, W = bx.pl.d["1w"], pools = W && W !== "err" ? W.pools.filter(function (p) { return p.blocks > 0; }).length : null;
+    var curH = ok ? D.current.h || (D.points[D.points.length - 1] || {}).h : null, cur = !ok ? null : K === "d" ? D.current.d || (pts[pts.length - 1] || {}).v : curH, fy = K === "d" ? bxDiff : bxHash;
+    var dev = K === "h" && curH ? '<div class="bx-dev" title="The hashrate now divided by the average miner of the network, about ' + Math.round(BX.fleetTh()) + ' TH/s (a CoinAtlas estimate from the machine generations still running)">Around ' + Math.round(BX.miners(curH)).toLocaleString("en-US") + ' Devices</div>' : '';
     var tab = function (k, l) { return '<button type="button" data-bxhk="' + k + '"' + (K === k ? ' class="on"' : '') + '>' + l + '</button>'; };
-    var note = { h: "The computing power securing Bitcoin, estimated from how fast blocks are found. Shown as a 7-day average: the daily value jumps with luck, the average shows the trend.",
-      d: "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.",
-      m: "An estimate: the hashrate divided by the average miner of the network, today about " + Math.round(BX.fleetTh()) + " TH/s. The average is a CoinAtlas estimate from the machine generations still running, from the old S9 to the new S23, since no one counts the miners: a block only shows the pool that found it. Every machine is paid in new bitcoin and fees through its pool. 7-day average." }[K];
-    s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs">' + tab("h", "Hashrate") + tab("d", "Difficulty") + tab("m", "Active Miners") + '</span>' + bxChips("hp", BX_HR, bx.hr.p) + '</div>' +
+    var note = K === "h" ? "The computing power securing Bitcoin, estimated from how fast blocks are found. Shown as a 7-day average: the daily value jumps with luck, the average shows the trend. Devices: the hashrate now divided by the average miner of the network, about " + Math.round(BX.fleetTh()) + " TH/s, a CoinAtlas estimate from the machine generations still running."
+      : "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.";
+    s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs">' + tab("h", "Hashrate") + tab("d", "Difficulty") + '</span>' + bxChips("hp", BX_HR, bx.hr.p) + '</div>' +
       (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
-        '<div class="bx-big"><b>' + (cur ? esc(fy(cur, "big")) : "–") + '</b>' + (K === "m" ? '<span class="bx-sub">machines now' + (pools ? ' · ' + pools + ' pools this week' : '') + '</span>' : K === "h" ? '<span class="bx-sub">now</span>' : '') + '</div>' + bxLine("hr", pts, function (v, tip) { return fy(v, tip); }, K === "d") +
+        '<div class="bx-big"><b>' + (cur ? esc(fy(cur)) : "–") + '</b>' + (K === "h" ? '<span class="bx-sub">now</span>' : '') + '</div>' + bxLine("hr", pts, function (v) { return fy(v); }, K === "d") + dev +
         '<div class="bx-sub">' + note + '</div>') + '</div>';
-    if (bx.charts.hr) bx.charts.hr.avg = K === "m" ? function (t) { var v = BX.fleetTh(t); return (v >= 1 ? Math.round(v) : +v.toPrecision(2)) + " TH/s"; } : null;
   }
   function bxPl() { var s = bx.el && bx.el.querySelector("#bx-pl"); if (!s) return; var D = bx.pl.d[bx.pl.p], body;
     if (!D) body = '<div class="bx-empty">Loading…</div>'; else if (D === "err") body = '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>';
@@ -6664,7 +6662,6 @@
     var hp = bx.hr.p, pp = bx.pl.p;
     if (force || !bx.hr.d[hp] || bx.hr.d[hp] === "err") BX.hashrate(hp).then(function (d) { bx.hr.d[hp] = d; bxHr(); }, function () { if (!bx.hr.d[hp] || bx.hr.d[hp] === "err") { bx.hr.d[hp] = "err"; bxHr(); } });
     if (force || !bx.pl.d[pp] || bx.pl.d[pp] === "err") BX.pools(pp).then(function (d) { bx.pl.d[pp] = d; bxPl(); }, function () { if (!bx.pl.d[pp] || bx.pl.d[pp] === "err") { bx.pl.d[pp] = "err"; bxPl(); } });
-    if (!bx.pl.d["1w"]) BX.pools("1w").then(function (d) { bx.pl.d["1w"] = d; bxHr(); }, function () {}); /* the pools of the week, for Active Miners */
   }
   function bxMount() { /* called by btcRender: puts the part (made once) where the slot is */
     var slot = btcBox.querySelector("#btc-ext-slot"); if (!slot) return;
