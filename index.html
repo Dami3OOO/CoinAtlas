@@ -529,7 +529,7 @@
   .btc-ext { position: relative; } .bx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .bx-chips, .bx-tabs { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .bx-chips button, .bx-tabs button { font: inherit; font-size: 11.5px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; } .bx-chips button:hover, .bx-tabs button:hover { color: var(--fg); } .bx-chips button.on, .bx-tabs button.on { color: var(--fg); background: var(--hover); box-shadow: inset 0 0 0 1px var(--grid); }
   .bx-sub { color: var(--muted); font-size: 12px; } .btc-card > .bx-sub:last-child { margin-top: 8px; } .bx-empty { color: var(--muted); font-size: 12.5px; padding: 26px 0; text-align: center; }
-  .bx-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; } .bx-big b { font-size: 22px; } .bx-chg { font-size: 12px; font-weight: 600; } .bx-chg.up { color: var(--up); } .bx-chg.down { color: var(--down); }
+  .bx-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; } .bx-big b { font-size: 22px; }
   .bx-line { display: block; width: 100%; height: auto; overflow: visible; } .bx-line text { font-size: 10.5px; fill: var(--muted); } .bx-line .bx-g { stroke: var(--line); stroke-width: 1; } .bx-line .bx-p { fill: none; stroke: #f7931a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .bx-line .bx-xh { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; } .bx-line .bx-dot { fill: #f7931a; stroke: var(--bg); stroke-width: 2; }
   .bx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 7px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); background: var(--pop); border: 1px solid var(--grid); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); } .bx-tip b { display: block; color: var(--fg); font-size: 13px; } .bx-tip code { color: var(--fg); }
@@ -6608,7 +6608,6 @@
   var bxPx = function () { return (pfCoin("BTC") || {}).current_price || 0; };
   var bxDay = function (t, long) { return new Date(t).toLocaleDateString("en-GB", long ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "2-digit" }); };
   function bxChips(kind, list, on) { return '<span class="bx-chips">' + list.map(function (c) { return '<button type="button" data-bx' + kind + '="' + c[0] + '"' + (c[0] === on ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join("") + '</span>'; }
-  function bxChg(a, b) { if (!a || !b) return ""; var c = (b / a - 1) * 100; return '<span class="bx-chg ' + (c >= 0 ? "up" : "down") + '">' + (c >= 0 ? "▲ +" : "▼ ") + c.toFixed(1) + '%</span>'; }
   function bxLine(id, pts, fy, step) { /* a line over time with a crosshair: pts [{ t, v }] */
     var W = Math.max(280, (bx.el && bx.el.clientWidth || 600)), H = 170, L = 6, R = 64, T = 10, B = 22;
     if (!pts || pts.length < 2) return '<div class="bx-empty">No data for this time range.</div>';
@@ -6648,7 +6647,7 @@
       m: "An estimate: how many people mine cannot be counted, because a block only shows the pool that found it, not who sends hashrate to the pool. So the hashrate is shown as machines of today, one Antminer S21 (200 TH/s) each. Every one of them is paid in new bitcoin and fees through its pool. 7-day average." }[K];
     s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs">' + tab("h", "Hashrate") + tab("d", "Difficulty") + tab("m", "Active Miners") + '</span>' + bxChips("hp", BX_HR, bx.hr.p) + '</div>' +
       (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
-        '<div class="bx-big"><b>' + (cur ? esc(fy(cur, "big")) : "–") + '</b>' + (K === "m" ? '<span class="bx-sub">machines now' + (pools ? ' · ' + pools + ' pools this week' : '') + '</span>' : K === "h" ? '<span class="bx-sub">now</span>' : '') + (first && cur ? bxChg(first, cur) + '<span class="bx-sub">since ' + esc(bxDay(pts[0].t, true)) + '</span>' : '') + '</div>' + bxLine("hr", pts, function (v, tip) { return fy(v, tip); }, K === "d") +
+        '<div class="bx-big"><b>' + (cur ? esc(fy(cur, "big")) : "–") + '</b>' + (K === "m" ? '<span class="bx-sub">machines now' + (pools ? ' · ' + pools + ' pools this week' : '') + '</span>' : K === "h" ? '<span class="bx-sub">now</span>' : '') + '</div>' + bxLine("hr", pts, function (v, tip) { return fy(v, tip); }, K === "d") +
         '<div class="bx-sub">' + note + '</div>') + '</div>';
   }
   function bxPl() { var s = bx.el && bx.el.querySelector("#bx-pl"); if (!s) return; var D = bx.pl.d[bx.pl.p], body;
