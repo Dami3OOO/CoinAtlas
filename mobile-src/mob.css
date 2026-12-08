@@ -264,3 +264,6 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   html.mob.mb-fgfly #fg-chart-container > :not(#fg-details-container), html.mob.mb-fgfly #fg-details-container > :not(.fg-top-row), html.mob.mb-fgfly .fg-top-row > :not(#fg-gauge-container), html.mob.mb-fgfly #fg-gauge-container > * { visibility: hidden; }
   .mb-fgov { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 300; pointer-events: none; }
   html.mob .mb-pop { animation: mbPop .55s cubic-bezier(.34,1.56,.64,1) both; } @keyframes mbPop { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 100% { opacity: 1; transform: none; } }
+  /* Calendar card: the tear-off calendar */
+  .mb-stage.mb-cal { display: block; width: 340px; height: 330px; perspective: none; background: radial-gradient(ellipse 54% 14% at 50% 95%, rgba(255,240,215,.07), rgba(255,240,215,.025) 50%, transparent 100%); }
+  .mb-calcv { position: absolute; left: 0; top: -90px; width: 340px; height: 420px; pointer-events: none; }
