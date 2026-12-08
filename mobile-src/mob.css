@@ -259,3 +259,8 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   /* Fear & Greed tab: the Dot Matrix wheel replaces the flat gauge (only in the tab itself, not in pictures made from it) */
   html.mob .mb-fgw { display: none; } html.mob #fg-chart-container .mb-fgw { display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 300 / 152; margin: 0 auto -12px; }
   html.mob #fg-chart-container #fg-gauge-container > svg { display: none !important; }
+  /* Fear & Greed opened from its card: while the wheel flies in, the tab shows only its empty boxes; then everything pops up around the wheel */
+  html.mob.mb-fgfly .pinned-col { transition: none !important; }
+  html.mob.mb-fgfly #fg-chart-container > :not(#fg-details-container), html.mob.mb-fgfly #fg-details-container > :not(.fg-top-row), html.mob.mb-fgfly .fg-top-row > :not(#fg-gauge-container), html.mob.mb-fgfly #fg-gauge-container > * { visibility: hidden; }
+  .mb-fgov { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 300; pointer-events: none; }
+  html.mob .mb-pop { animation: mbPop .55s cubic-bezier(.34,1.56,.64,1) both; } @keyframes mbPop { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 100% { opacity: 1; transform: none; } }
