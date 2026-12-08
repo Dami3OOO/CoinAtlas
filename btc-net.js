@@ -6,7 +6,6 @@
      tip()                    -> the newest block height
      rewards(blocks)          -> { blocks, reward, fees, tx } over the last n blocks (sats; reward = subsidy + fees)
      hashprice(btcUsd)        -> { usdPhDay, usdThDay, btcPhDay, feeShare, hashrate }: what 1 PH/s (1 TH/s) earns a day now, from the last 144 blocks
-     ASICS                    a few current miners [{ name, th, jth, kind }] (maker specs, approximate; no prices: there is no free live source)
      txStatus(txid)           -> { found, confirmed, height, confirmations, time, fee, vsize, rate } (found false: mempool.space does not know it)
    Every call is cached for a short while, so two views asking the same thing make one request. */
 (function (root) {
@@ -52,10 +51,6 @@
       if (!r.reward || !h) throw new Error("no data"); var btcPh = r.reward / r.blocks * 144 / 1e8 / (h / 1e15);
       return { btcPhDay: btcPh, usdPhDay: btcUsd ? btcPh * btcUsd : null, usdThDay: btcUsd ? btcPh * btcUsd / 1000 : null, feeShare: r.fees / r.reward, hashrate: h }; });
   }
-  var ASICS = [ /* maker specs, rounded; checked Dec 2026 */
-    { name: "Antminer S23 XP Hyd", th: 600, jth: 8.9, kind: "Hydro" }, { name: "Antminer S21 XP Hyd", th: 473, jth: 12, kind: "Hydro" }, { name: "Antminer S21 XP", th: 270, jth: 13.5, kind: "Air" },
-    { name: "Whatsminer M60S++", th: 230, jth: 17, kind: "Air" }, { name: "Antminer S21", th: 200, jth: 17.5, kind: "Air" }, { name: "Whatsminer M50S++", th: 164, jth: 22, kind: "Air" },
-    { name: "Antminer S19 Pro", th: 110, jth: 29.5, kind: "Air, older" }, { name: "Bitaxe Gamma", th: 1.2, jth: 15, kind: "Home, open source" }];
   function txStatus(txid) {
     txid = String(txid || "").trim();
     if (!/^[0-9a-fA-F]{64}$/.test(txid)) return Promise.reject(new Error("Not a Bitcoin transaction ID"));
@@ -65,5 +60,5 @@
     }, function (e) { if (e && (e.status === 404 || e.status === 400)) return { found: false }; throw e; });
   }
 
-  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, ASICS: ASICS, txStatus: txStatus };
+  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, txStatus: txStatus };
 })(typeof window !== "undefined" ? window : this);
