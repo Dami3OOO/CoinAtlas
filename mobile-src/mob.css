@@ -267,3 +267,5 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   /* Calendar card: the tear-off calendar */
   .mb-stage.mb-cal { display: block; width: 340px; height: 330px; perspective: none; background: radial-gradient(ellipse 54% 14% at 50% 95%, rgba(255,240,215,.07), rgba(255,240,215,.025) 50%, transparent 100%); }
   .mb-calcv { position: absolute; left: 0; top: -90px; width: 340px; height: 420px; pointer-events: none; }
+  /* the lore under the calendar */
+  .mb-toast.mb-lore { width: min(310px, 84vw); padding: 12px 14px; } .mb-toast.mb-lore .pf-title { font-size: 15px; } .mb-lore-t { margin-top: 5px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
