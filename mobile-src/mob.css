@@ -148,7 +148,7 @@
   html.mob #chart-screen .cs-bar { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; padding: calc(var(--sat) + 8px) 10px 8px !important; }
   html.mob #chart-screen .cs-bl, html.mob #chart-screen .cs-bm, html.mob #chart-screen .cs-br { display: contents !important; }
   html.mob #chart-screen #cs-info, html.mob #chart-screen #cs-mode, html.mob #chart-screen .cs-bar .kbd-hint { display: none !important; }
-  html.mob #chart-screen .cs-title { order: 0; } html.mob.mb-csc #chart-screen .cs-title { display: none; } html.mob:not(.mb-csc) #chart-screen #cs-asset { display: none !important; }
+  html.mob #chart-screen .cs-title { order: 0; } html.mob.mb-csc #chart-screen .cs-title { display: none; } html.mob:not(.mb-csc) #chart-screen #cs-asset { display: none !important; } html.mob:not(.mb-csc) #chart-screen #cs-wl { display: none !important; } /* the picker has its own filter: the Watchlist button only on a chart */
   html.mob #chart-screen #cs-asset { order: 1; flex: none; width: 33vw; min-width: 0; height: 32px; padding: 0 10px; max-width: none; } html.mob #chart-screen #cs-asset .cs-al { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   html.mob #chart-screen #cs-wl { order: 2; height: 32px; } html.mob #chart-screen #cs-gear { order: 3; margin-left: auto; } html.mob #chart-screen #cs-close { order: 4; }
   /* the picker's search stays at the top while the list scrolls, as in the list of assets */
@@ -243,3 +243,13 @@
   html.mob .mb-yp b { font-weight: 600; color: inherit; } html.mob .mb-yp .st { opacity: 1; font-weight: 600; } html.mob .mb-yp .fg-yr-btn i { font-style: normal; font-size: 11px; text-align: right; }
   html.mob #dom-container .dom-coins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } html.mob #dom-container .dom-c { min-width: 0; overflow: hidden; } html.mob #dom-container .dom-cv { max-width: 100%; height: auto !important; aspect-ratio: 1; }
   html.mob .mb-mcsrc { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); }
+
+/* the watchlist button: a bookmark, right of the filter in the Charts picker and at the top on a chart; the filter itself without "Only my watchlist" */
+html.mob #cs-pick .csn-fpop .csn-fs:has([data-flt="watch"]) { display: none; }
+html.mob #cs-pick .mb-wlb { flex: none; }
+html.mob #chart-screen #cs-wl.mb-wli { width: 32px; padding: 0; display: inline-grid; place-items: center; }
+
+/* Fear and Greed page: Saturn and its Fear and Greed ring float over a softly lit floor */
+.mb-stage.mb-fgs { display: block; width: 340px; height: 330px; perspective: 700px; background: radial-gradient(ellipse 50% 24% at 50% 88%, rgba(255,240,215,.07), rgba(255,240,215,.02) 60%, transparent 78%); }
+.mb-fgcv { position: absolute; left: 0; top: 0; width: 340px; height: 300px; pointer-events: none; }
+html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { color: var(--ink2); border-color: var(--rule); } /* at the top it opens a window, it is not a state: as plain as the gear */

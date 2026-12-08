@@ -68,7 +68,7 @@
     /* the Bottom Popup Window: as tall as its content, at most 40 % of the screen; the pill (a tap or a pull) takes it to two thirds and back */
     var park = $("#mb-park"), BS = (function () { var sh = $("#mb-bs"), bg = $("#mb-bsbg"), slot = $(".mb-bs-in", sh), cur = null, pend = null, MAXF = 0.4;
       function px(h, anim) { sh.style.transition = anim ? "" : "transform .42s cubic-bezier(.22,1,.36,1)"; sh.style.height = Math.round(h) + "px"; }
-      function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * MAXF, need)); } /* the content's height, never more than 40 % */
+      function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * ((cur.o && cur.o.max) || MAXF), need)); } /* the content's height, never more than 40 % */
       function fit(anim) { if (cur && cur.fit) px(fitH(), anim); }
       var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(true); }) : null; /* content that grows after opening (a calendar loading) takes the window along, up to the cap */
       function open(el, o) { o = o || {}; if (cur && cur.el === el) return; if (cur) close(true); if (pend) { var p = pend; pend = null; p(); }
@@ -78,14 +78,14 @@
         var put = function () { if (cur && cur.el === c.el) return; if (c.el.parentNode === slot) { if (c.next && c.next.parentNode === c.home) c.home.insertBefore(c.el, c.next); else c.home.appendChild(c.el); } };
         if (quick) put(); else { pend = put; setTimeout(function () { if (pend === put) { pend = null; put(); } }, 430); } if (c.o.onClose) c.o.onClose(); }
       bg.addEventListener("click", function () { close(); });
-      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * 2 / 3, need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
+      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function hiF() { return Math.max(2 / 3, (cur && cur.o.max) || 0); } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * hiF(), need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
       /* the pill: a tap or a pull up = two thirds; again or pulled down = back to its own size; further down closes */
       var top = $(".mb-bs-top", sh), d = null;
       top.addEventListener("pointerdown", function (e) { if (!cur) return; e.preventDefault(); d = { y: e.clientY, h: sh.offsetHeight, t: performance.now(), id: e.pointerId }; try { top.setPointerCapture(e.pointerId); } catch (er) {} sh.style.transition = "none"; });
-      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * 2 / 3, need() + 24, d.h - (e.clientY - d.y))) + "px"; });
+      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * hiF(), need() + 24, d.h - (e.clientY - d.y))) + "px"; });
       function up(e) { if (!d) return; var s = d; d = null; var h = sh.offsetHeight, v = (e.clientY - s.y) / Math.max(1, performance.now() - s.t), base = fitH();
         if (Math.abs(e.clientY - s.y) < 6) { tall(!!cur.fit); return; }
-        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * 2 / 3, need())) / 2); }
+        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * hiF(), need())) / 2); }
       top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
       window.addEventListener("resize", function () { if (cur && !d) { if (cur.fit) fit(true); else tall(true); } });
       return { open: open, close: close, slot: slot, is: function (el) { return !!cur && cur.el === el; }, cls: function (c) { return !!cur && (" " + (cur.o.cls || "") + " ").indexOf(" " + c + " ") > -1; }, on: function () { return !!cur; } }; })();
@@ -93,7 +93,7 @@
     /* ---- Time Travel: the clock in the bar opens it in the sheet; a picked day closes it, so the jump is seen ---- */
     var ttB = document.getElementById("tt-btn"), ttC = document.getElementById("tt-container");
     function ttSheet(on) { if (!ttB || !ttC) return; if (!on) { if (BS.is(ttC)) BS.close(); return; }
-      if (!ttB.classList.contains("active")) ttB.click(); BS.open(ttC, { home: park, btn: $("#mb-ttb"), cls: "mb-bs-tt", onClose: function () { if (ttB.classList.contains("active")) ttB.click(); } }); }
+      if (!ttB.classList.contains("active")) ttB.click(); BS.open(ttC, { home: park, btn: $("#mb-ttb"), cls: "mb-bs-tt", max: 0.88, /* the exception: Time Travel opens to its whole calendar, nothing comes below it */ onClose: function () { if (ttB.classList.contains("active")) ttB.click(); } }); }
     $("#mb-ttb").onclick = function () { sheet(null); ttSheet(!BS.is(ttC)); };
     if (ttC) { park.appendChild(ttC); new MutationObserver(function () { if (BS.is(ttC)) { if (ttC.parentNode !== BS.slot) BS.slot.appendChild(ttC); } else if (ttC.parentNode !== park) park.appendChild(ttC); }).observe(col, { childList: true }); /* the desktop sorts its windows into the Landing Area: Time Travel stays in its sheet */
       ttC.addEventListener("click", function (e) { if (e.target.closest("[data-tt-go], [data-tt-live], .tt-cal-g button")) setTimeout(function () { ttSheet(false); }, 120); }); }
@@ -261,6 +261,18 @@
       [typeof chSet !== "undefined" && chSet, typeof chDset !== "undefined" && chDset].forEach(function (el) { if (!el) return;
         new MutationObserver(function () { if (!el.hidden && !BS.is(el)) BS.open(el, { bg: csBg(), cls: "mb-bs-cs mb-bs-set", onClose: function () { if (!el.hidden) el.hidden = true; } }); else if (el.hidden && BS.is(el)) BS.close(); })
           .observe(el, { attributes: true, attributeFilter: ["hidden"] }); });
+      /* the watchlist has its own button (a bookmark): right of the filter in the picker, and the same icon at the top on a chart, never lit there; the filter keeps only the kinds of chart, and a pick there closes it */
+      var WL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* a bookmark */
+      var wlTop = document.getElementById("cs-wl"); if (wlTop) { wlTop.innerHTML = WL_ICON; wlTop.classList.add("mb-wli"); wlTop.setAttribute("aria-label", "Watchlist"); wlTop.title = "Watchlist"; }
+      function wlBtn() { var fb = $(".csn-fbtn", pick); if (!fb) return; var b = $(".mb-wlb", pick);
+        if (!b) { fb.insertAdjacentHTML("afterend", '<button type="button" class="csn-fbtn mb-wlb" aria-label="Watchlist" title="Watchlist">' + WL_ICON + '</button>'); b = $(".mb-wlb", pick); }
+        b.classList.toggle("on", !!chnF.watch); b.setAttribute("aria-pressed", chnF.watch ? "true" : "false");
+        var n = chnFOn() - (chnF.watch ? 1 : 0), i = $(".csn-fbtn:not(.mb-wlb) i", pick); if (i) i.textContent = n ? n : ""; fb.classList.toggle("on", !!n); } /* the filter's count without the watchlist */
+      if (typeof chnRender === "function") { var cnr0 = chnRender; chnRender = function () { var r = cnr0.apply(this, arguments); wlBtn(); return r; }; }
+      pick.addEventListener("click", function (e) {
+        if (e.target.closest(".mb-wlb")) { e.stopPropagation(); chnF.watch = !chnF.watch; chnFSave(); var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; chnRender(); pick.scrollTop = 0; return; }
+        if (e.target.closest("[data-flt], [data-fall]")) setTimeout(function () { var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; }, 0); }, true);
+      wlBtn();
       /* chart or picker: the bar shows what fits */
       function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
         var sb = $(".csn-bar", pick); if (sb && !sb._mb) { sb._mb = 1; sb.style.background = csBg(); } }
@@ -597,6 +609,7 @@
     var page = L, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
+      if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><canvas class="mb-fgcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: Saturn with the Fear and Greed half ring going round it */
       if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
       return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph"><div class="pf-title">' + nm + '</div></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
@@ -624,6 +637,48 @@
         var sp = 0; if (o.spin) { var p = (now - o.spin) / 1500; if (p >= 1) o.spin = 0; else sp = (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) * Math.PI * 2; }
         var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, TX_POSE[0] + Math.sin(s * 0.9 + o.ph) * 0.1 + tilt.y * 0.5 + sp, TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.06 - tilt.x * 0.4); }); }
 
+    /* Fear and Greed: Saturn, a real lit sphere that turns, and the Fear and Greed wheel as half of its ring, slowly going round it; the arrow rides the ring at the mood of the moment,
+       wandering between fear and greed. The planet and its ring follow the phone's tilt. Held: the missing half of the ring appears, the ring opens up and the arrow runs twice all the way round */
+    var FGC = ["#f0716a", "#f7a8a3", "#eab308", "#83daa4", "#4cc27a"], FGRGB = FGC.map(function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }), fgS = null;
+    function fgScene(el) { if (fgS) return fgS; var st = $(".mb-fgs", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st), PR = 62;
+      cv.width = Math.round(340 * D); cv.height = Math.round(300 * D); var pl = document.createElement("canvas"); pl.width = pl.height = Math.round(PR * 2 * D);
+      fgS = { st: st, cv: cv, D: D, pl: pl, pg: pl.getContext("2d"), img: null, PR: PR, sh: $(".mb-dsh", st), v: 50, vel: 0, tgt: 30, next: 0, a: 0, hold: null, ph: Math.random() * 6 };
+      fgS.img = fgS.pg.createImageData(pl.width, pl.height); return fgS; }
+    function fgBand(lat, lon) { /* Saturn's bands: pale gold and tan, by latitude, with a slow storm or two that show the turning */
+      var b = 0.52 + 0.2 * Math.sin(lat * 7) + 0.12 * Math.sin(lat * 17 + 1.3) + 0.06 * Math.sin(lat * 31 + 0.4), st = Math.exp(-Math.pow((lat - 0.42) / 0.05, 2) - Math.pow(Math.sin((lon - 1.2) / 2) / 0.12, 2)) * 0.35;
+      b = Math.max(0, Math.min(1, b - st)); return [196 + 50 * b, 150 + 72 * b, 88 + 82 * b]; }
+    function fgPlanet(o, spin, inc, roll) { var W = o.pl.width, R = W / 2, d = o.img.data, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll), L = [-0.55, -0.55, 0.63];
+      for (var y = 0; y < W; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, nx = (x + 0.5 - R) / R, ny = (y + 0.5 - R) / R, rr = nx * nx + ny * ny;
+        if (rr > 1) { d[i + 3] = 0; continue; } var nz = Math.sqrt(1 - rr), edge = Math.min(1, (1 - Math.sqrt(rr)) * R * 0.9); /* a soft rim */
+        var ux = nx * cr + ny * sr, uy = -nx * sr + ny * cr, vy = uy * ci - nz * si, vz = uy * si + nz * ci; /* back into the planet's own frame: its axis leans with the ring */
+        var lat = Math.asin(Math.max(-1, Math.min(1, -vy))), lon = Math.atan2(ux, vz) + spin, c = fgBand(lat, lon);
+        var lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), sh = 0.16 + 0.95 * lam, limb = 0.55 + 0.45 * Math.pow(nz, 0.5);
+        d[i] = c[0] * sh * limb; d[i + 1] = c[1] * sh * limb; d[i + 2] = c[2] * sh * limb; d[i + 3] = 255 * edge; }
+      o.pg.putImageData(o.img, 0, 0); }
+    function fgFlip() { var o = fgS; if (!o || o.hold) return; o.hold = { t0: performance.now(), dur: 3400, a0: o.a }; if (navigator.vibrate) navigator.vibrate([10, 40, 10]); }
+    function fgAnim(now, el) { var o = fgScene(el); if (!o) return; var s = now / 1000, dt = Math.min(0.05, (now - (o.last || now)) / 1000); o.last = now;
+      if (now > o.next) { o.tgt = 4 + Math.random() * 92; o.next = now + 1400 + Math.random() * 2200; } /* a new mood now and then */
+      o.vel += ((o.tgt - o.v) * 7 - o.vel * 4.2) * dt; o.v += o.vel * dt; o.v = Math.max(0, Math.min(100, o.v)); /* a soft spring: it swings a little past and settles */
+      var phi = s * 0.32 + o.ph, base = o.v / 100 * Math.PI, a = base, ghost = 0, open = 0, h = o.hold; /* phi: where the half ring stands on its way round */
+      if (h) { var p = Math.min(1, (now - h.t0) / h.dur), sp = Math.min(1, p / 0.86), e = sp < .5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
+        a = h.a0 + (base + Math.PI * 4 - h.a0) * e; ghost = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1; var q = Math.max(0, Math.min(1, (p - 0.1) / 0.8)); open = Math.sin(q * Math.PI); if (p >= 1) o.hold = null; }
+      o.a = a;
+      var inc = 0.36 + open * 0.55 + tilt.x * 0.22 + Math.sin(s * 0.6 + o.ph) * 0.05, roll = -0.32 + tilt.y * 0.22 + Math.sin(s * 0.45 + o.ph) * 0.04; /* how far the ring is tipped towards us, and its lean */
+      var lift = Math.sin(s * 0.9 + o.ph), cx = 170 + tilt.y * 8, cy = 150 - lift * 8 + tilt.x * 6, Rg = 112, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll);
+      var P = function (th, r) { var x = r * Math.cos(th), z = r * Math.sin(th), y = z * si, zz = z * ci; return [cx + x * cr - y * sr, cy + x * sr + y * cr, zz]; }; /* a point of the ring: on screen, and how near */
+      fgPlanet(o, s * 0.5, inc, roll);
+      var g = o.cv.getContext("2d"), D = o.D; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, 340, 300); g.lineCap = "butt"; g.lineJoin = "round";
+      var runs = [], seg = function (t0, t1, k, op) { var cur = null; for (var j = 0; j <= 28; j++) { var q2 = P(t0 + (t1 - t0) * j / 28, Rg), f = q2[2] >= 0; if (!cur || cur.f !== f) { if (cur) cur.pts.push(q2); cur = { f: f, k: k, op: op, pts: cur ? [cur.pts[cur.pts.length - 1]] : [] }; runs.push(cur); } cur.pts.push(q2); } }; /* each colour as one stroke, split where it passes behind the planet */
+      for (var i = 0; i < 5; i++) seg(phi + i / 5 * Math.PI, phi + (i + 1) / 5 * Math.PI, i, 1); /* the Fear and Greed half: red to green */
+      if (ghost > 0) for (i = 0; i < 5; i++) seg(phi + Math.PI + i / 5 * Math.PI, phi + Math.PI + (i + 1) / 5 * Math.PI, 4 - i, 0.35 * ghost); /* the half that is never there */
+      var draw = function (r) { var c = FGRGB[r.k], dk = r.f ? 1 : 0.72; g.strokeStyle = "rgba(" + Math.round(c[0] * dk) + "," + Math.round(c[1] * dk) + "," + Math.round(c[2] * dk) + "," + r.op.toFixed(3) + ")"; g.lineWidth = r.f ? 17 : 14; g.beginPath(); r.pts.forEach(function (q3, n) { if (n) g.lineTo(q3[0], q3[1]); else g.moveTo(q3[0], q3[1]); }); g.stroke(); }; /* the far side a little darker and thinner */
+      var th = phi + a, tp = P(th, Rg + 20), tc = P(th, Rg + 2), na = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), sk = na < Math.PI ? Math.min(4, Math.floor(na / Math.PI * 5)) : 4 - Math.min(4, Math.floor((na - Math.PI) / Math.PI * 5));
+      var arrow = function () { var ang = Math.atan2(tc[1] - tp[1], tc[0] - tp[0]), sc = 0.85 + 0.25 * (tp[2] / Rg + 1) / 2; g.save(); g.translate(tp[0], tp[1]); g.rotate(ang); g.scale(sc, sc); g.fillStyle = FGC[sk]; g.beginPath(); g.moveTo(10, 0); g.lineTo(-8, -9); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore(); }; /* the arrow outside the ring, pointing at it, in the colour it points to */
+      runs.filter(function (r) { return !r.f; }).forEach(draw); if (tp[2] < 0) arrow(); /* behind the planet first */
+      g.save(); g.shadowColor = "rgba(240,200,120,.18)"; g.shadowBlur = 24; g.drawImage(o.pl, cx - o.PR, cy - o.PR, o.PR * 2, o.PR * 2); g.restore();
+      runs.filter(function (r) { return r.f; }).forEach(draw); if (tp[2] >= 0) arrow();
+      var sw = 200 * (1 - lift * 0.06); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 - lift * 0.15).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + tilt.y * 5).toFixed(1) + "px,292px)"; }
+
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
     var t2S = null;
     function t2Scene(el) { if (t2S) return t2S; var st = $(".mb-t2", el); if (!st || typeof t2Tex !== "function") return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st), S0 = 230; cv.width = cv.height = Math.round(S0 * D); cv.style.width = cv.style.height = S0 + "px";
@@ -644,8 +699,8 @@
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
       setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp); if ((!t2 && !ch) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else chSweep(); }, 480) }; }); /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp); if ((!t2 && !ch && !fg) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else chSweep(); }, 480) }; }); /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
@@ -676,7 +731,7 @@
       var od = chC.old; if (od) { var oa = od.end ? 1 - (now - od.end) / 900 : Math.min(1, (now - od.t0) / 400); if (oa <= 0) chC.old = null; else { var oy = Y(od.lv).toFixed(1), oi = chC.L.indexOf(od.k), ox = (XA(n0 - 1) - cw / 2 - 2).toFixed(1); g += '<line x1="' + (oi > -1 ? Math.max(0, XA(oi)) : 0).toFixed(1) + '" x2="' + ox + '" y1="' + oy + '" y2="' + oy + '" stroke="#e0b04f" stroke-opacity="' + (0.6 * oa).toFixed(2) + '" stroke-width="1" stroke-dasharray="4 3"/>'; } } /* the old level, only while it is being taken */
       svg.innerHTML = g + chC.L.map(function (k, i) { var x = XA(i); if (x < -12) return ""; var up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
         return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - cw / 2).toFixed(1) + '" y="' + t.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join(""); }
-    function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1) return; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
+    function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1) return; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }); }
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
