@@ -261,6 +261,18 @@
       [typeof chSet !== "undefined" && chSet, typeof chDset !== "undefined" && chDset].forEach(function (el) { if (!el) return;
         new MutationObserver(function () { if (!el.hidden && !BS.is(el)) BS.open(el, { bg: csBg(), cls: "mb-bs-cs mb-bs-set", onClose: function () { if (!el.hidden) el.hidden = true; } }); else if (el.hidden && BS.is(el)) BS.close(); })
           .observe(el, { attributes: true, attributeFilter: ["hidden"] }); });
+      /* the watchlist has its own button: right of the filter in the picker, and the same icon at the top on a chart; the filter keeps only the kinds of chart, and a pick there closes it */
+      var WL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var wlTop = document.getElementById("cs-wl"); if (wlTop) { wlTop.innerHTML = WL_ICON; wlTop.classList.add("mb-wli"); wlTop.setAttribute("aria-label", "Watchlist"); wlTop.title = "Watchlist"; }
+      function wlBtn() { var fb = $(".csn-fbtn", pick); if (!fb) return; var b = $(".mb-wlb", pick);
+        if (!b) { fb.insertAdjacentHTML("afterend", '<button type="button" class="csn-fbtn mb-wlb" aria-label="Watchlist" title="Watchlist">' + WL_ICON + '</button>'); b = $(".mb-wlb", pick); }
+        b.classList.toggle("on", !!chnF.watch); b.setAttribute("aria-pressed", chnF.watch ? "true" : "false");
+        var n = chnFOn() - (chnF.watch ? 1 : 0), i = $(".csn-fbtn:not(.mb-wlb) i", pick); if (i) i.textContent = n ? n : ""; fb.classList.toggle("on", !!n); } /* the filter's count without the watchlist */
+      if (typeof chnRender === "function") { var cnr0 = chnRender; chnRender = function () { var r = cnr0.apply(this, arguments); wlBtn(); return r; }; }
+      pick.addEventListener("click", function (e) {
+        if (e.target.closest(".mb-wlb")) { e.stopPropagation(); chnF.watch = !chnF.watch; chnFSave(); var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; chnRender(); pick.scrollTop = 0; return; }
+        if (e.target.closest("[data-flt], [data-fall]")) setTimeout(function () { var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; }, 0); }, true);
+      wlBtn();
       /* chart or picker: the bar shows what fits */
       function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
         var sb = $(".csn-bar", pick); if (sb && !sb._mb) { sb._mb = 1; sb.style.background = csBg(); } }

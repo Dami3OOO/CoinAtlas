@@ -243,3 +243,8 @@
   html.mob .mb-yp b { font-weight: 600; color: inherit; } html.mob .mb-yp .st { opacity: 1; font-weight: 600; } html.mob .mb-yp .fg-yr-btn i { font-style: normal; font-size: 11px; text-align: right; }
   html.mob #dom-container .dom-coins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } html.mob #dom-container .dom-c { min-width: 0; overflow: hidden; } html.mob #dom-container .dom-cv { max-width: 100%; height: auto !important; aspect-ratio: 1; }
   html.mob .mb-mcsrc { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); }
+
+/* the watchlist button: an eye, right of the filter in the Charts picker and at the top on a chart; the filter itself without "Only my watchlist" */
+html.mob #cs-pick .csn-fpop .csn-fs:has([data-flt="watch"]) { display: none; }
+html.mob #cs-pick .mb-wlb { flex: none; }
+html.mob #chart-screen #cs-wl.mb-wli { width: 32px; padding: 0; display: inline-grid; place-items: center; }
