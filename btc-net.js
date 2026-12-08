@@ -8,6 +8,8 @@
      hashprice(btcUsd)        -> { usdPhDay, usdThDay, btcPhDay, feeShare, hashrate }: what 1 PH/s (1 TH/s) earns a day now, from the last 144 blocks
      fleetTh(t)               the average miner of the whole network at time t (ms), in TH/s: an estimate, see FLEET below
      miners(h, t)             about how many machines mine: hashrate h (H/s) / the average miner at time t
+     blockTxs(hash)           every transaction of a mined block: [{ id, value (sats, all outputs), fee, vsize }], the coinbase first
+     txSizes(hashes)          the transactions of these blocks by amount moved -> { blocks, txs, buckets: [{ lo, hi, n, share, sats }] } (coinbase left out)
      txStatus(txid)           -> { found, confirmed, height, confirmations, time, fee, vsize, rate } (found false: mempool.space does not know it)
    Every call is cached for a short while, so two views asking the same thing make one request. */
 (function (root) {
@@ -61,6 +63,15 @@
     if (x <= FLEET[0][0]) return FLEET[0][1]; for (var i = 1; i < FLEET.length; i++) if (x <= FLEET[i][0]) { var a = FLEET[i - 1], b = FLEET[i], f = (x - a[0]) / (b[0] - a[0]); return Math.exp(Math.log(a[1]) + f * (Math.log(b[1]) - Math.log(a[1]))); }
     return FLEET[FLEET.length - 1][1]; }
   function miners(h, t) { return h / (fleetTh(t) * 1e12); }
+  function blockTxs(hash) { /* a mined block never changes: kept for a day */
+    return get("v1/block/" + hash + "/summary", 864e5).then(function (L) { return (L || []).map(function (t) { return { id: t.txid, value: +t.value || 0, fee: +t.fee || 0, vsize: +t.vsize || 0 }; }); });
+  }
+  var SIZES = [0, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, Infinity]; /* sats: < 0.001, 0.001-0.01, 0.01-0.1, 0.1-1, 1-10, 10-100, 100+ BTC */
+  function txSizes(hashes) {
+    return Promise.all(hashes.map(blockTxs)).then(function (all) { var B = SIZES.slice(0, -1).map(function (lo, i) { return { lo: lo, hi: SIZES[i + 1], n: 0, share: 0, sats: 0 }; }), n = 0;
+      all.forEach(function (L) { L.slice(1).forEach(function (t) { for (var i = 0; i < B.length; i++) if (t.value < B[i].hi) { B[i].n++; B[i].sats += t.value; n++; break; } }); });
+      B.forEach(function (b) { b.share = n ? b.n / n : 0; }); return { blocks: hashes.length, txs: n, buckets: B }; });
+  }
   function txStatus(txid) {
     txid = String(txid || "").trim();
     if (!/^[0-9a-fA-F]{64}$/.test(txid)) return Promise.reject(new Error("Not a Bitcoin transaction ID"));
@@ -70,5 +81,5 @@
     }, function (e) { if (e && (e.status === 404 || e.status === 400)) return { found: false }; throw e; });
   }
 
-  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, fleetTh: fleetTh, miners: miners, FLEET: FLEET, txStatus: txStatus };
+  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, fleetTh: fleetTh, blockTxs: blockTxs, txSizes: txSizes, miners: miners, FLEET: FLEET, txStatus: txStatus };
 })(typeof window !== "undefined" ? window : this);
