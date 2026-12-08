@@ -525,6 +525,21 @@
   @keyframes btcIn { from { transform: translateX(-60px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes btcBreath { 50% { filter: brightness(1.15); } }
   .btc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btc-ext { position: relative; } .bx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .bx-chips, .bx-tabs { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; } .bx-chips button, .bx-tabs button { font: inherit; font-size: 11.5px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; } .bx-chips button:hover, .bx-tabs button:hover { color: var(--fg); } .bx-chips button.on, .bx-tabs button.on { color: var(--fg); background: var(--hover); box-shadow: inset 0 0 0 1px var(--grid); }
+  .bx-sub { color: var(--muted); font-size: 12px; } .btc-card > .bx-sub:last-child { margin-top: 8px; } .bx-empty { color: var(--muted); font-size: 12.5px; padding: 26px 0; text-align: center; }
+  .bx-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 4px; } .bx-big b { font-size: 22px; } .bx-chg { font-size: 12px; font-weight: 600; } .bx-chg.up { color: var(--up); } .bx-chg.down { color: var(--down); }
+  .bx-line { display: block; width: 100%; height: auto; overflow: visible; } .bx-line text { font-size: 10.5px; fill: var(--muted); } .bx-line .bx-g { stroke: var(--line); stroke-width: 1; } .bx-line .bx-p { fill: none; stroke: #f7931a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .bx-line .bx-xh { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; } .bx-line .bx-dot { fill: #f7931a; stroke: var(--bg); stroke-width: 2; }
+  .bx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 7px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); background: var(--pop); border: 1px solid var(--grid); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); } .bx-tip b { display: block; color: var(--fg); font-size: 13px; } .bx-tip code { color: var(--fg); }
+  .bx-pools { display: grid; gap: 4px; margin: 4px 0 8px; } .bx-pool { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 52px 48px; align-items: center; gap: 10px; font-size: 12.5px; padding: 2px 4px; border-radius: 6px; } .bx-pool:hover { background: var(--hover); }
+  .bx-pn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bx-pn i { display: inline-block; width: 18px; font-style: normal; color: var(--muted); font-size: 11px; } .bx-pb { height: 10px; } .bx-pb span { display: block; height: 100%; min-width: 2px; background: #f7931a; border-radius: 0 4px 4px 0; } .bx-pool.oth .bx-pb span { background: var(--grid); } .bx-pool b { text-align: right; } .bx-pool small { text-align: right; color: var(--muted); }
+  .bx-lts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; } .bx-lt { font: inherit; font-size: 12px; text-align: left; cursor: pointer; } .bx-lt.on { border-color: #f7931a; box-shadow: inset 0 0 0 1px #f7931a; } .bx-lt small { display: block; margin-top: 2px; } .bx-lt:hover { border-color: var(--grid); } .bx-lt.on:hover { border-color: #f7931a; }
+  .bx-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); } .bx-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); } .bx-live.live i { background: var(--up); animation: bxPulse 2s ease-in-out infinite; } .bx-live.connecting i { background: #f5c451; }
+  @keyframes bxPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(64,200,120,.5); } 50% { box-shadow: 0 0 0 5px rgba(64,200,120,0); } }
+  .bx-mps { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 8px; } .bx-mps b { color: var(--fg); } .bx-mpw { border-radius: 8px; overflow: hidden; background: #0c0b0a; } .bx-mpw canvas { display: block; }
+  .bx-leg { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin: 8px 0 4px; } .bx-leg i { flex: 0 1 220px; height: 8px; border-radius: 4px; }
+  .tx-st { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 7px; border-radius: 9px; border: 1px solid var(--line); margin-right: 4px; color: var(--muted); } .tx-st.ok { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); } .tx-st.wait { color: #f5c451; border-color: rgba(245,196,81,.45); } .tx-st.bad { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent); }
   .btc-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
   .btc-tile b { display: block; font-size: 18px; color: var(--fg); margin: 2px 0; } .btc-tile i { font-style: normal; color: var(--fg); }
   .btc-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .btc-bar span { display: block; height: 100%; background: #f7931a; }
@@ -1538,6 +1553,7 @@
 </div>
 
 <script src="coin-backs.js" charset="utf-8"></script>
+<script src="btc-net.js" charset="utf-8"></script>
 <script>/*! KLineChart 9.8.12 · https://github.com/klinecharts/KLineChart · Apache License 2.0
     NOTICE: KLineChart, Copyright (c) 2019 lihu. Contains code from TradingView Lightweight Charts, Copyright (c) 2019 TradingView, Inc. https://www.tradingview.com
     Embedded unchanged, so the Charts screen does not depend on any outside server. */
@@ -5869,7 +5885,7 @@
       var x = dxFrame("Bitcoin Network", 1400), body = x.querySelector(".dxi-body"); var pt = document.createElement("canvas"); pt.width = pt.height = 16; var pg = pt.getContext("2d"); pg.fillStyle = "rgba(255,255,255,.13)"; pg.beginPath(); pg.arc(8, 8, 2.6, 0, 7); pg.fill(); /* the dot texture as an image: html2canvas cannot draw the gradient */
       var st = document.createElement("style"); st.textContent = '.dxi-btc .btc-blk, .dxi-btc .btc-blk::before, .dxi-btc .btc-blk::after { background-image: url(' + pt.toDataURL() + ') !important; background-size: 4px 4px !important; filter: none !important; animation: none !important; }' +
         '.dxi-btc .btc-blk.past::before { background-color: #3d90e9; } .dxi-btc .btc-blk.past::after { background-color: #204b7a; } .dxi-btc .btc-blk.fut::before { background-color: #8b67d4; } .dxi-btc .btc-blk.fut::after { background-color: #48366f; }'; x.appendChild(st);
-      if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); [].forEach.call(c.querySelectorAll("[data-btcmore], .btc-find, .btc-fcard, .btc-gap, .btc-blk.gen, .btc-back"), function (b) { b.remove(); }); /* nothing more to open or search in an image */
+      if (c) { c.classList.add("dxi-btc"); var tl = c.querySelector(".pf-title"); if (tl) tl.remove(); [].forEach.call(c.querySelectorAll("[data-btcmore], .btc-find, .btc-fcard, .btc-gap, .btc-blk.gen, .btc-back, .btc-ext"), function (b) { b.remove(); }); /* nothing more to open or search in an image */
         [].slice.call(c.querySelectorAll(".btc-blk.past")).slice(5).forEach(function (b) { b.remove(); }); var fb = [].slice.call(c.querySelectorAll(".btc-blk.fut")); fb.slice(0, Math.max(0, fb.length - 5)).forEach(function (b) { b.remove(); }); /* five on each side, as before */ body.appendChild(c); }
       return dxCapture(x, "Bitcoin Network");
     });
@@ -6555,12 +6571,13 @@
       (btcD.err && !B.length ? '<div class="pf-explain">mempool.space could not be reached. The blocks and fees come back on their own.</div>' : '') +
       '<div class="btc-chain">' + (FB ? '<button type="button" class="btc-back" data-btcnow="1">‹ Back to now</button><div class="btc-gap" aria-hidden="true"><i>←</i>…</div>' : fut + '<div class="btc-div"><span>now</span></div>') + past + (/data-btch="0"/.test(past) ? '' : '<div class="btc-gap" aria-hidden="true">…<i>→</i></div><div class="btc-blk past gen" title="The Genesis Block, mined by Satoshi Nakamoto · click for more" style="cursor:pointer"><span class="h">0</span><small>Genesis</small><b>1</b><small>transaction</small><small>3 Jan 2009</small><small>Satoshi</small></div>') + '</div>' +
       '<div class="btc-find' + (btcCard ? ' on' : '') + '"><input type="text" inputmode="numeric" id="btc-q" placeholder="Find a block by its height, e.g. 1" value="' + esc(btcQ) + '" autocomplete="off"><button class="gear" type="button" data-btcfind="1">Show Block Data</button></div>' + btcFound() +
-      '<div class="btc-sec">' + tiles + '</div>' +
+      '<div class="btc-sec">' + tiles + '</div><div id="btc-ext-slot"></div>' +
       '<div class="btc-sec btc-t-past"><h4>Latest Bitcoin Core Release <span>Past</span></h4><div class="btc-card">' + rel + '</div></div>' +
       '<div class="btc-sec btc-t-now"><h4>Bitcoin Development Newsletter <span>Present</span></h4><div class="btc-card">' + news + '</div></div>' +
       '<div class="btc-sec btc-t-next"><h4>Bitcoin Improvement Proposal <span>Future</span></h4>' + bips + '</div>' +
       '<div class="btc-sec"><h4>Learn more</h4><div class="btc-links">' + BTC_LEARN.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener"><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a>'; }).join("") + '</div></div>' +
-      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute. Releases, release notes and the newsletter from GitHub.</div></div>';
+      '<div class="pf-explain" style="margin-top:14px">Blocks, fees and the Difficulty Adjustment from mempool.space, every minute; the mempool live, hashrate, mining pools and Lightning also from mempool.space. Releases, release notes and the newsletter from GitHub.</div></div>';
+    bxMount();
     var ch = btcBox.querySelector(".btc-chain"), dv = btcBox.querySelector(".btc-div"); /* narrow card: scroll so "now" sits in the middle */
     var hit = ch && ch.querySelector(".btc-blk.hit"); if (hit && btcCenter) { btcCenter = false; var mx = ch.scrollWidth - ch.clientWidth, to = Math.max(0, Math.min(mx, hit.offsetLeft - ch.offsetLeft - (ch.clientWidth - hit.offsetWidth) / 2)), an = btcAnc && ch.querySelector('[data-btch="' + btcAnc.h + '"]');
       var from = an ? an.offsetLeft - btcAnc.x : btcAnc && btcAnc.h < btcSel ? mx : btcAnc ? 0 : to; from = Math.max(0, Math.min(mx, from)); btcAnc = null; /* the same block stays under the eye, then everything glides; a far jump comes in from the side it lies on */
@@ -6582,9 +6599,156 @@
   btcBox.addEventListener("click", function (e) { if (e.target.closest("[data-btcfind]")) { btcShowData(); return; } if (e.target.closest(".btc-blk.gen")) { btcQ = "0"; btcFind(); return; } var bk = e.target.closest("[data-btch]"); if (bk) { btcCard = true; btcQ = bk.dataset.btch; btcFind(true); return; } if (e.target.closest("[data-btcfx]")) { btcF = null; btcSel = null; btcShown = null; btcRender(); return; } if (e.target.closest("[data-btcnow]")) { btcF = null; btcFocus = null; btcSel = null; btcShown = null; btcScroll = null; btcRender(); return; } var m = e.target.closest("[data-btcmore]"); if (m) { btcOpen[m.dataset.btcmore] = !btcOpen[m.dataset.btcmore]; btcRender(); } });
   btcBtn.addEventListener("click", function () {
     btcVisible = !btcVisible; btcBtn.classList.toggle("active", btcVisible); clearInterval(btcTimer);
-    if (btcVisible) { btcLoad(true); btcTimer = setInterval(function () { btcLoad(false); }, 60000); }
+    if (btcVisible) { btcLoad(true); bxStart(); btcTimer = setInterval(function () { btcLoad(false); bxLoadAll(); }, 60000); } else bxStop();
     btcRender();
   });
+  /* ---------- BITCOIN NETWORK, more: the live mempool, hashrate, mining pools and Lightning. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
+     The part lives in its own element that btcRender only moves into place, so the live picture and the charts keep running through the minute refresh. ---------- */
+  var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} }, pl: { p: "1w", d: {} }, ln: { p: "1y", k: "capacity", d: {}, cur: null }, mp: { blk: 0, txs: [], status: "offline", blocks: [], rects: [], hot: null, born: {}, sub: null } };
+  var BX_HR = [["3m", "3M"], ["1y", "1Y"], ["3y", "3Y"], ["all", "All"]], BX_PL = [["24h", "24H"], ["1w", "1W"], ["1m", "1M"], ["1y", "1Y"]], BX_LN = [["6m", "6M"], ["1y", "1Y"], ["2y", "2Y"], ["3y", "3Y"]];
+  var bxHash = function (v) { return v >= 1e21 ? (v / 1e21).toFixed(2) + " ZH/s" : Math.round(v / 1e18).toLocaleString("en-US") + " EH/s"; };
+  var bxDiff = function (v) { return (v / 1e12).toFixed(2) + " T"; };
+  var bxBtc = function (s) { return (s / 1e8).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " BTC"; };
+  var bxInt = function (v) { return Math.round(v).toLocaleString("en-US"); };
+  var bxPx = function () { return (pfCoin("BTC") || {}).current_price || 0; };
+  var bxDay = function (t, long) { return new Date(t).toLocaleDateString("en-GB", long ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "2-digit" }); };
+  function bxChips(kind, list, on) { return '<span class="bx-chips">' + list.map(function (c) { return '<button type="button" data-bx' + kind + '="' + c[0] + '"' + (c[0] === on ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join("") + '</span>'; }
+  function bxChg(a, b) { if (!a || !b) return ""; var c = (b / a - 1) * 100; return '<span class="bx-chg ' + (c >= 0 ? "up" : "down") + '">' + (c >= 0 ? "▲ +" : "▼ ") + c.toFixed(1) + '%</span>'; }
+  function bxLine(id, pts, fy, step) { /* a line over time with a crosshair: pts [{ t, v }] */
+    var W = Math.max(280, (bx.el && bx.el.clientWidth || 600)), H = 170, L = 6, R = 64, T = 10, B = 22;
+    if (!pts || pts.length < 2) return '<div class="bx-empty">No data for this time range.</div>';
+    var t0 = pts[0].t, t1 = pts[pts.length - 1].t, vs = pts.map(function (p) { return p.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pad = (hi - lo) * .08 || hi * .05 || 1; lo = Math.max(0, lo - pad); hi += pad;
+    var sx = function (t) { return L + (t - t0) / (t1 - t0 || 1) * (W - L - R); }, sy = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
+    var d = "", prev = null; pts.forEach(function (p, i) { var x = sx(p.t).toFixed(1), y = sy(p.v).toFixed(1); d += i ? (step ? "H" + x + "V" + y : "L" + x + "," + y) : "M" + x + "," + y; prev = y; });
+    var grid = "", k; for (k = 0; k <= 3; k++) { var v = lo + (hi - lo) * k / 3, y = sy(v); grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="bx-g"/><text x="' + (W - R + 6) + '" y="' + (y + 4).toFixed(1) + '">' + esc(fy(v)) + '</text>'; }
+    for (k = 0; k <= 3; k++) { var tt = t0 + (t1 - t0) * k / 3; grid += '<text x="' + sx(tt).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? "start" : k === 3 ? "end" : "middle") + '">' + esc(bxDay(tt)) + '</text>'; }
+    bx.charts[id] = { pts: pts, sx: sx, sy: sy, fy: fy, L: L, R: R, W: W, H: H, T: T, B: B };
+    return '<svg class="bx-line" data-bxc="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><defs><linearGradient id="bxg-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7931a" stop-opacity=".22"/><stop offset="1" stop-color="#f7931a" stop-opacity="0"/></linearGradient></defs>' + grid +
+      '<path d="' + d + 'V' + (H - B) + 'H' + L + 'Z" fill="url(#bxg-' + id + ')"/><path d="' + d + '" class="bx-p"/><line class="bx-xh" y1="' + T + '" y2="' + (H - B) + '" x1="-9" x2="-9"/><circle class="bx-dot" r="4.5" cx="-9" cy="-9" visibility="hidden"/></svg>';
+  }
+  function bxHover(e) { /* crosshair and tooltip on a line, the tooltip on a pool bar */
+    var tip = bx.el && bx.el.querySelector(".bx-tip"); if (!tip) return;
+    var sv = e.target.closest && e.target.closest("svg[data-bxc]"), c = sv && bx.charts[sv.dataset.bxc];
+    if (c) { var r = sv.getBoundingClientRect(), x = (e.clientX - r.left) * c.W / r.width, P = c.pts, lo = 0, hi = P.length - 1, t = P[0].t + (x - c.L) / (c.W - c.L - c.R) * (P[hi].t - P[0].t);
+      while (hi - lo > 1) { var m = (lo + hi) >> 1; if (P[m].t < t) lo = m; else hi = m; } var p = Math.abs(P[lo].t - t) < Math.abs(P[hi].t - t) ? P[lo] : P[hi], px = c.sx(p.t), py = c.sy(p.v);
+      var xh = sv.querySelector(".bx-xh"), dt = sv.querySelector(".bx-dot"); xh.setAttribute("x1", px); xh.setAttribute("x2", px); dt.setAttribute("cx", px); dt.setAttribute("cy", py); dt.setAttribute("visibility", "visible");
+      bxTip(tip, '<b>' + esc(c.fy(p.v, true)) + '</b>' + esc(bxDay(p.t, true)) + (p.note ? '<br>' + esc(p.note) : ''), e); return; }
+    var pb = e.target.closest && e.target.closest("[data-bxtip]"); if (pb) { bxTip(tip, pb.dataset.bxtip, e); return; }
+    bxOut();
+  }
+  function bxTip(tip, html, e) { var r = bx.el.getBoundingClientRect(); tip.innerHTML = html; tip.hidden = false; var w = tip.offsetWidth, x = e.clientX - r.left + 14; if (x + w > r.width) x = e.clientX - r.left - w - 14; tip.style.left = Math.max(0, x) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; }
+  function bxOut() { if (!bx.el) return; var tip = bx.el.querySelector(".bx-tip"); if (tip) tip.hidden = true; [].forEach.call(bx.el.querySelectorAll("svg[data-bxc]"), function (s) { var a = s.querySelector(".bx-xh"), b = s.querySelector(".bx-dot"); if (a) { a.setAttribute("x1", -9); a.setAttribute("x2", -9); } if (b) b.setAttribute("visibility", "hidden"); }); }
+
+  function bxHr() { var s = bx.el && bx.el.querySelector("#bx-hr"); if (!s) return; var D = bx.hr.d[bx.hr.p], isH = bx.hr.k === "h";
+    var pts = D && D !== "err" ? (isH ? D.points.map(function (p) { return { t: p.t, v: p.h }; }) : D.difficulty.map(function (p) { return { t: p.t, v: p.d, note: p.change != null ? "Adjustment " + (p.change >= 0 ? "+" : "") + p.change.toFixed(2) + "% at block " + bxInt(p.height) : "" }; })) : null;
+    if (pts && !isH && pts.length && D.current.d) pts.push({ t: Date.now(), v: pts[pts.length - 1].v }); /* the step runs on to today */
+    var cur = D && D !== "err" ? (isH ? D.current.h || (pts[pts.length - 1] || {}).v : D.current.d || (pts[pts.length - 1] || {}).v) : null, first = pts && pts[0] ? pts[0].v : null, fy = isH ? bxHash : bxDiff;
+    s.innerHTML = '<h4>Hashrate and Difficulty</h4><div class="btc-card"><div class="bx-head"><span class="bx-tabs"><button type="button" data-bxhk="h"' + (isH ? ' class="on"' : '') + '>Hashrate</button><button type="button" data-bxhk="d"' + (!isH ? ' class="on"' : '') + '>Difficulty</button></span>' + bxChips("hp", BX_HR, bx.hr.p) + '</div>' +
+      (!D ? '<div class="bx-empty">Loading…</div>' : D === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' :
+        '<div class="bx-big"><b>' + (cur ? esc(fy(cur)) : "–") + '</b>' + (first && cur ? bxChg(first, cur) + '<span class="bx-sub">since ' + esc(bxDay(pts[0].t, true)) + '</span>' : '') + '</div>' + bxLine("hr", pts, function (v) { return fy(v); }, !isH) +
+        '<div class="bx-sub">' + (isH ? "The computing power securing Bitcoin, estimated from how fast blocks are found. Daily average." : "How hard it is to find a block. It adjusts every 2,016 blocks, about every two weeks, so a block keeps coming about every 10 minutes.") + '</div>') + '</div>';
+  }
+  function bxPl() { var s = bx.el && bx.el.querySelector("#bx-pl"); if (!s) return; var D = bx.pl.d[bx.pl.p], body;
+    if (!D) body = '<div class="bx-empty">Loading…</div>'; else if (D === "err") body = '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>';
+    else { var top = D.pools.slice(0, 9), rest = D.pools.slice(9), oth = rest.reduce(function (a, p) { return a + p.blocks; }, 0), rows = top.concat(oth ? [{ name: "Others (" + rest.length + " pools)", blocks: oth, share: D.blocks ? oth / D.blocks : 0, other: 1 }] : []), mx = rows.reduce(function (a, p) { return Math.max(a, p.share); }, 0) || 1;
+      body = '<div class="bx-pools">' + rows.map(function (p, i) { var pc = (p.share * 100).toFixed(1) + "%", tip = '<b>' + esc(p.name) + '</b>' + bxInt(p.blocks) + ' of ' + bxInt(D.blocks) + ' blocks · ' + pc + (p.empty ? '<br>' + p.empty + ' empty ' + (p.empty === 1 ? 'block' : 'blocks') : '') + (D.hashrate && !p.other ? '<br>About ' + esc(bxHash(D.hashrate * p.share)) : '');
+        return '<div class="bx-pool' + (p.other ? ' oth' : '') + '" data-bxtip="' + esc(tip) + '"><span class="bx-pn"><i>' + (p.other ? '' : i + 1) + '</i>' + esc(p.name) + '</span><span class="bx-pb"><span style="width:' + (p.share / mx * 100).toFixed(2) + '%"></span></span><b>' + pc + '</b><small>' + bxInt(p.blocks) + '</small></div>'; }).join("") + '</div>' +
+        '<div class="bx-sub">' + bxInt(D.blocks) + ' blocks in this time range' + (D.hashrate ? ', network about ' + esc(bxHash(D.hashrate)) : '') + '. A share of the blocks is about the share of the hashrate. The top ' + Math.min(2, D.pools.length) + ' together: ' + ((D.pools[0] ? D.pools[0].share : 0) * 100 + (D.pools[1] ? D.pools[1].share : 0) * 100).toFixed(1) + '%.</div>'; }
+    s.innerHTML = '<h4>Mining Pools</h4><div class="btc-card"><div class="bx-head"><span class="bx-sub">Who found the blocks</span>' + bxChips("pp", BX_PL, bx.pl.p) + '</div>' + body + '</div>';
+  }
+  function bxLn() { var s = bx.el && bx.el.querySelector("#bx-ln"); if (!s) return; var H = bx.ln.d[bx.ln.p], C = bx.ln.cur, k = bx.ln.k, px = bxPx();
+    var first = H && H !== "err" && H[0], last = C || (H && H !== "err" && H[H.length - 1]);
+    var tile = function (key, label, v, fmt, extra) { return '<button type="button" class="btc-tile bx-lt' + (k === key ? ' on' : '') + '" data-bxlk="' + key + '">' + label + '<b>' + (v != null ? esc(fmt(v)) : '–') + '</b>' + (first && v != null ? bxChg(first[key], v) + ' <span class="bx-sub">' + esc(BX_LN.filter(function (x) { return x[0] === bx.ln.p; })[0][1]) + '</span>' : '') + (extra || '') + '</button>'; };
+    var fm = { capacity: function (v) { return bxBtc(v); }, nodes: bxInt, channels: bxInt }, pts = H && H !== "err" ? H.filter(function (x) { return x[k] != null; }).map(function (x) { return { t: x.t, v: x[k] }; }) : null;
+    var tor = last && last.nodes && last.tor != null ? Math.round(last.tor / last.nodes * 100) : null;
+    s.innerHTML = '<h4>Lightning Network</h4><div class="btc-card"><div class="bx-head"><span class="bx-sub">Payments off the chain, settled on Bitcoin</span>' + bxChips("lp", BX_LN, bx.ln.p) + '</div>' +
+      '<div class="bx-lts">' + tile("capacity", "Capacity", last && last.capacity, fm.capacity, last && last.capacity && px ? '<small>' + price(last.capacity / 1e8 * px).replace(/\.\d+$/, "") + '</small>' : '') + tile("nodes", "Nodes", last && last.nodes, fm.nodes, tor != null ? '<small>' + tor + '% only over Tor</small>' : '') + tile("channels", "Channels", last && last.channels, fm.channels, last && last.avgCapacity ? '<small>' + (last.avgCapacity / 1e8).toFixed(3) + ' BTC on average</small>' : '') + '</div>' +
+      (!H ? '<div class="bx-empty">Loading…</div>' : H === "err" ? '<div class="bx-empty">mempool.space could not be reached. It is tried again with the next refresh.</div>' : bxLine("ln", pts, fm[k])) +
+      '<div class="bx-sub">The public channels only: private channels are not announced and not counted.</div></div>';
+  }
+  function bxMpHead() { var s = bx.el && bx.el.querySelector("#bx-mph"); if (!s) return; var M = bx.mp, L = M.txs, b = M.blocks[M.blk], vs = 0, fee = 0, px = bxPx();
+    L.forEach(function (t) { vs += t.vsize; fee += t.fee; }); var rs = L.map(function (t) { return t.rate; }).sort(function (a, c) { return a - c; }), med = rs.length ? rs[rs.length >> 1] : 0;
+    var tabs = (M.blocks.length ? M.blocks : [{}]).slice(0, 4).map(function (x, i) { return '<button type="button" data-bxmb="' + i + '"' + (i === M.blk ? ' class="on"' : '') + '>' + (i === 0 ? "Next block" : "In ~" + (i + 1) * 10 + " min") + '</button>'; }).join("");
+    s.innerHTML = '<div class="bx-head"><span class="bx-tabs">' + tabs + '</span><span class="bx-live ' + M.status + '"><i></i>' + (M.status === "live" ? "Live" : M.status === "connecting" ? "Connecting…" : "Offline") + '</span></div>' +
+      (L.length ? '<div class="bx-mps"><span><b>' + bxInt(L.length) + '</b> transactions</span><span><b>~' + btcFr(med) + '</b> sat/vB median</span><span><b>' + (fee / 1e8).toFixed(3) + ' BTC</b> fees' + (px ? ' (' + price(fee / 1e8 * px).replace(/\.\d+$/, "") + ')' : '') + '</span><span><b>' + Math.min(100, vs / 1e4).toFixed(0) + '%</b> full</span></div>' :
+        '<div class="bx-mps"><span>' + (M.status === "offline" ? "The live connection to mempool.space is closed. It comes back on its own." : "Waiting for the transactions…") + '</span></div>');
+    var lg = bx.el.querySelector("#bx-mpl"); if (lg) { var mx = bxMax(); lg.innerHTML = '<span>' + btcFr(bxLo()) + ' sat/vB</span><i style="background:linear-gradient(90deg,' + [0, .25, .5, .75, 1].map(function (f) { return bxCol(Math.exp(Math.log(bxLo()) + f * (Math.log(mx) - Math.log(bxLo())))); }).join(",") + ')"></i><span>' + btcFr(mx) + '+ sat/vB</span>'; }
+  }
+  /* the treemap: each transaction a square, its area its size in the block, its color its fee rate (dark = cheap, bright = paid more) */
+  function bxLo() { var r = bx.mp.txs.map(function (t) { return t.rate; }).sort(function (a, b) { return a - b; }); return Math.max(.1, r.length ? r[Math.floor(r.length * .02)] : 1); }
+  function bxMax() { var r = bx.mp.txs.map(function (t) { return t.rate; }).sort(function (a, b) { return a - b; }); return Math.max(bxLo() * 2, r.length ? r[Math.floor(r.length * .97)] : 10); }
+  function bxCol(rate, lo, hi) { lo = lo || bxLo(); hi = hi || bxMax(); var f = Math.max(0, Math.min(1, (Math.log(Math.max(rate, .01)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo) || 1)));
+    return "hsl(" + (24 + f * 10).toFixed(0) + "," + (55 + f * 40).toFixed(0) + "%," + (16 + f * 44).toFixed(0) + "%)"; }
+  function bxLayout(W, H) { /* squarified: the biggest first, rows as square as they get; a block not yet full leaves room at the bottom */
+    var L = bx.mp.txs.slice().sort(function (a, b) { return b.vsize - a.vsize; }), tot = L.reduce(function (s, t) { return s + t.vsize; }, 0), out = [];
+    if (!tot) return out; var fill = Math.min(1, tot / 1e6), sc = W * H * fill / tot, x = 0, y = 0, w = W, h = H * fill, i = 0;
+    while (i < L.length && w > .5 && h > .5) { var side = Math.min(w, h), row = [], rs = 0, best = Infinity, mx = 0, mn = Infinity;
+      while (i < L.length) { var a = L[i].vsize * sc, n = rs + a, x2 = Math.max(mx, a), n2 = Math.min(mn, a), worst = Math.max(side * side * x2 / (n * n), n * n / (side * side * n2));
+        if (row.length && worst > best) break; row.push(L[i]); rs = n; best = worst; mx = x2; mn = n2; i++; }
+      var th = rs / side, p = 0; row.forEach(function (t) { var l = t.vsize * sc / th; out.push(w >= h ? { t: t, x: x, y: y + p, w: th, h: l } : { t: t, x: x + p, y: y, w: l, h: th }); p += l; });
+      if (w >= h) { x += th; w -= th; } else { y += th; h -= th; } }
+    return out;
+  }
+  function bxDraw() { var cv = bx.el && bx.el.querySelector("#bx-mpc"); if (!cv) return; var W = cv.parentNode.clientWidth || 600, H = Math.round(Math.min(460, W * .58)), dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
+    var g = cv.getContext("2d"), now = performance.now(), lo = bxLo(), hi = bxMax(), anim = false; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (!bx.mp.rects.length || bx.mp.lw !== W) { bx.mp.rects = bxLayout(W, H); bx.mp.lw = W; }
+    bx.mp.rects.forEach(function (r) { var gap = r.w > 3 && r.h > 3 ? 1 : 0, rw = r.w - gap, rh = r.h - gap; if (rw <= 0 || rh <= 0) return; g.fillStyle = bxCol(r.t.rate, lo, hi);
+      var rad = Math.min(3, rw / 4, rh / 4); g.beginPath(); if (g.roundRect && rad > .6) g.roundRect(r.x, r.y, rw, rh, rad); else g.rect(r.x, r.y, rw, rh); g.fill();
+      var b = bx.mp.born[r.t.id]; if (b) { var k = (now - b) / 1600; if (k < 1) { anim = true; g.fillStyle = "rgba(255,240,215," + (.75 * (1 - k)).toFixed(3) + ")"; g.fill(); } else delete bx.mp.born[r.t.id]; } /* a transaction that just arrived lights up and fades in */
+      if (bx.mp.hot === r.t.id) { g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke(); } });
+    if (!bx.mp.rects.length) { g.fillStyle = "rgba(255,255,255,.35)"; g.font = "13px " + getComputedStyle(document.body).fontFamily; g.textAlign = "center"; g.fillText(bx.mp.status === "live" ? "Waiting for the transactions…" : "No live connection to mempool.space", W / 2, H / 2); }
+    if (anim && !bx.mp.raf) bx.mp.raf = requestAnimationFrame(function () { bx.mp.raf = 0; bxDraw(); });
+  }
+  function bxMpHover(e) { var cv = e.target, r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = null, px = bxPx();
+    for (var i = 0; i < bx.mp.rects.length; i++) { var q = bx.mp.rects[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) { hit = q.t; break; } }
+    if ((hit && hit.id) !== bx.mp.hot) { bx.mp.hot = hit && hit.id; bxDraw(); } cv.style.cursor = hit ? "pointer" : "";
+    if (!hit) { bxOut(); return; } var tip = bx.el.querySelector(".bx-tip");
+    bxTip(tip, '<b>' + btcFr(hit.rate) + ' sat/vB</b>Fee ' + bxInt(hit.fee) + ' sats' + (px ? ' (' + price(hit.fee / 1e8 * px) + ')' : '') + '<br>Size ' + bxInt(hit.vsize) + ' vB' + (hit.value != null ? '<br>Moves ' + (hit.value / 1e8).toLocaleString("en-US", { maximumFractionDigits: 8 }) + ' BTC' : '') + '<br><code>' + esc(hit.id.slice(0, 8) + "…" + hit.id.slice(-6)) + '</code> · click to open', e); }
+
+  function bxLoadAll(force) { if (!BX) return;
+    var hp = bx.hr.p, pp = bx.pl.p, lp = bx.ln.p;
+    if (force || !bx.hr.d[hp] || bx.hr.d[hp] === "err") BX.hashrate(hp).then(function (d) { bx.hr.d[hp] = d; bxHr(); }, function () { if (!bx.hr.d[hp] || bx.hr.d[hp] === "err") { bx.hr.d[hp] = "err"; bxHr(); } });
+    if (force || !bx.pl.d[pp] || bx.pl.d[pp] === "err") BX.pools(pp).then(function (d) { bx.pl.d[pp] = d; bxPl(); }, function () { if (!bx.pl.d[pp] || bx.pl.d[pp] === "err") { bx.pl.d[pp] = "err"; bxPl(); } });
+    if (force || !bx.ln.d[lp] || bx.ln.d[lp] === "err") BX.lightningHistory(lp).then(function (d) { bx.ln.d[lp] = d; bxLn(); }, function () { if (!bx.ln.d[lp] || bx.ln.d[lp] === "err") { bx.ln.d[lp] = "err"; bxLn(); } });
+    if (force || !bx.ln.cur) BX.lightning().then(function (d) { bx.ln.cur = d; bxLn(); }, function () {});
+  }
+  function bxMount() { /* called by btcRender: puts the part (made once) where the slot is */
+    var slot = btcBox.querySelector("#btc-ext-slot"); if (!slot) return;
+    if (!bx.el) { bx.el = document.createElement("div"); bx.el.className = "btc-ext";
+      bx.el.innerHTML = (BX ? '' : '<div class="bx-empty">btc-net.js did not load.</div>') + '<div class="btc-sec" id="bx-mp"><h4>Mempool, live</h4><div class="btc-card"><div id="bx-mph"></div><div class="bx-mpw"><canvas id="bx-mpc"></canvas></div><div class="bx-leg" id="bx-mpl"></div><div class="bx-sub">Every square is a transaction waiting for the block: the bigger, the more space it takes; the brighter, the higher the fee per byte. New ones light up as they arrive.</div></div></div>' +
+        '<div class="btc-sec" id="bx-hr"></div><div class="btc-sec" id="bx-pl"></div><div class="btc-sec" id="bx-ln"></div><div class="bx-tip" hidden></div>';
+      bx.el.addEventListener("mousemove", function (e) { if (e.target.id === "bx-mpc") bxMpHover(e); else { if (bx.mp.hot) { bx.mp.hot = null; bxDraw(); } bxHover(e); } });
+      bx.el.addEventListener("mouseleave", function () { bxOut(); if (bx.mp.hot) { bx.mp.hot = null; bxDraw(); } });
+      bx.el.addEventListener("click", function (e) { var t = e.target, b;
+        if (t.id === "bx-mpc" && bx.mp.hot) { window.open("https://mempool.space/tx/" + bx.mp.hot, "_blank", "noopener"); return; }
+        if ((b = t.closest("[data-bxhp]"))) { bx.hr.p = b.dataset.bxhp; bxHr(); bxLoadAll(); return; }
+        if ((b = t.closest("[data-bxhk]"))) { bx.hr.k = b.dataset.bxhk; bxHr(); return; }
+        if ((b = t.closest("[data-bxpp]"))) { bx.pl.p = b.dataset.bxpp; bxPl(); bxLoadAll(); return; }
+        if ((b = t.closest("[data-bxlp]"))) { bx.ln.p = b.dataset.bxlp; bxLn(); bxLoadAll(); return; }
+        if ((b = t.closest("[data-bxlk]"))) { bx.ln.k = b.dataset.bxlk; bxLn(); return; }
+        if ((b = t.closest("[data-bxmb]"))) { var i = +b.dataset.bxmb; if (i !== bx.mp.blk) { bx.mp.blk = i; bx.mp.txs = []; bx.mp.rects = []; bxMpHead(); bxDraw(); if (bx.mp.sub) bx.mp.sub.track(i); } } });
+      if (typeof ResizeObserver !== "undefined") { var rw = 0; new ResizeObserver(function () { var w = bx.el.clientWidth; if (!w || Math.abs(w - rw) < 8) return; rw = w; bx.mp.rects = []; bxDraw(); bxHr(); bxLn(); }).observe(bx.el); }
+      bxHr(); bxPl(); bxLn(); bxMpHead(); }
+    slot.replaceWith(bx.el); bxDraw();
+  }
+  var bxQ = 0; function bxLive(e) { /* the live data: drawn at most every 1.5 s, so a busy mempool does not keep the page busy */
+    var M = bx.mp; M.status = e.status; M.blocks = e.blocks || []; M.txs = e.txs; Object.keys(e.added || {}).forEach(function (id) { M.born[id] = performance.now(); }); 
+    if (bxQ) return; bxQ = setTimeout(function () { bxQ = 0; M.rects = []; bxMpHead(); bxDraw(); }, 1500); }
+  function bxStart() { if (!BX || bx.on) return; bx.on = true; bxLoadAll(); bx.mp.sub = BX.live(bxLive, { block: bx.mp.blk }); }
+  function bxStop() { if (!bx.on) return; bx.on = false; if (bx.mp.sub) bx.mp.sub.stop(); bx.mp.sub = null; bx.mp.txs = []; bx.mp.rects = []; bx.mp.status = "offline"; }
+
+  /* the status of a Bitcoin transaction in Transactions: confirmed, and how many blocks since */
+  var txSt = {};
+  function txStatusRow(t, rerender) { var h = String(t.hash || "").trim().toLowerCase(); if (!BX || !/^[0-9a-f]{64}$/.test(h) || String(t.sym).toUpperCase() !== "BTC") return "";
+    var s = txSt[h]; if (!s || (!s.busy && Date.now() - s.at > 60e3)) { s = txSt[h] = { at: Date.now(), busy: true, v: s && s.v, err: false };
+      BX.txStatus(h).then(function (v) { s.v = v; s.err = false; }, function () { s.err = true; }).then(function () { s.busy = false; s.at = Date.now(); rerender(); }); }
+    var v = s.v, link = ' <a href="https://mempool.space/tx/' + h + '" target="_blank" rel="noopener">mempool.space</a>';
+    if (!v) return s.err ? '<span class="tx-st">mempool.space could not be reached</span>' : '<span class="tx-st">Checking the chain…</span>';
+    if (!v.found) return '<span class="tx-st bad">✕ Not found</span> The Bitcoin network does not know this transaction (never sent, replaced or dropped).';
+    if (v.confirmed) return '<span class="tx-st ok">✓ Confirmed</span> ' + bxInt(v.confirmations) + (v.confirmations === 1 ? ' confirmation' : ' confirmations') + ' · in block ' + bxInt(v.height) + (v.time ? ', ' + new Date(v.time).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : '') + ' ·' + link;
+    return '<span class="tx-st wait">◷ Unconfirmed</span> Waiting in the mempool' + (v.rate ? ' at ' + btcFr(v.rate) + ' sat/vB' : '') + (bx.mp.blocks.length && v.rate ? (function () { var B = bx.mp.blocks; for (var i = 0; i < B.length; i++) if (B[i].feeRange && v.rate >= B[i].feeRange[0]) return ', likely in about ' + (i + 1) * 10 + ' min'; return ''; })() : '') + ' ·' + link;
+  }
   stkBtn.addEventListener("click", function () { stkVisible = !stkVisible; stkBtn.classList.toggle("active", stkVisible); if (stkVisible && stk.view === "pf" && pfState.status !== "ok") stk.view = "list"; renderStaking(); });
   stkBox.addEventListener("click", function (e) {
     var t = e.target;
@@ -8613,7 +8777,7 @@
       var det = !open ? "" : '<div class="tx-det"><div class="tx-dg">' + row("Type", esc(txTypeName(t.type)) + (t.plan ? " · Purchasing Plan" : "")) + row("Date and time", w.d + ", " + w.h) +
         row("Coin", esc(c.name) + " (" + esc(String(t.sym).toUpperCase()) + ")") + row("Amount", t.amt != null ? pfAmt(+t.amt) + " " + esc(String(t.sym).toUpperCase()) : "") + row("Price per coin", t.px ? price5(+t.px) : "") +
         row(t.type === "swap" ? "Value" : out ? "Received" : "Spent", t.usd != null ? price(+t.usd) : "") + row("Gave", t.psym ? pfAmt(+t.pamt || 0) + " " + esc(t.psym) : "") + row("Exchange or wallet", esc(t.ex || t.wallet || "")) +
-        row("From", t.from ? '<code>' + esc(t.from) + '</code>' : "") + row("To", t.to ? '<code>' + esc(t.to) + '</code>' : "") + row("Hash", t.hash ? '<code>' + esc(t.hash) + '</code>' : "") +
+        row("From", t.from ? '<code>' + esc(t.from) + '</code>' : "") + row("To", t.to ? '<code>' + esc(t.to) + '</code>' : "") + row("Hash", t.hash ? '<code>' + esc(t.hash) + '</code>' : "") + row("Status", txStatusRow(t, txPanelRender)) +
         row("Fee", t.fee ? pfAmt(+t.fee) + " " + esc(t.fsym || "") : t.fusd ? price(+t.fusd) : "") + row("Note", esc(t.note || "")) + '</div>' +
         '<div class="tx-da"><button class="gear" type="button" data-txa="share">' + PF_SHARE_IC + 'Share</button><button class="gear" type="button" data-txa="edit">Edit</button><button class="gear" type="button" data-txa="del">Delete</button></div></div>';
       return '<div class="tx-r' + (open ? ' open' : '') + '" data-id="' + esc(t.id) + '"><div class="tx-rh" data-txa="toggle" role="button" tabindex="0" aria-expanded="' + open + '"><span class="tx-no">#' + no[t.id] + '</span><span class="tx-rd">' + w.d + '</span>' +
