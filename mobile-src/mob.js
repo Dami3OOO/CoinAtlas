@@ -842,7 +842,17 @@
       ["2025-02-21", "The Bybit hack", "About $1.5 billion in ETH is stolen from Bybit, the biggest crypto hack ever."],
       ["2025-03-06", "A Strategic Bitcoin Reserve", "The US President signs an order to create a Strategic Bitcoin Reserve."],
       ["2025-10-06", "$126,000", "Bitcoin sets a new all-time high above $126,000."],
-      ["2025-10-10", "The largest liquidation ever", "A tariff shock wipes out about $19 billion of leveraged positions in a single day."]];
+      ["2025-10-10", "\"Tariff Shock\"", "About $19 billion of leveraged positions wiped out in one day, the largest liquidation ever. *cough* Binance *cough*"],
+      ["2011-06-19", "One cent", "Mt. Gox is hacked and the price on the exchange briefly falls from about $17 to $0.01."],
+      ["2013-12-18", "I AM HODLING", "A slightly drunk forum post with a typo gives crypto its favourite word."],
+      ["2014-03-06", "Not Satoshi", "Newsweek names Dorian Nakamoto as Bitcoin's creator. He is not."],
+      ["2016-08-02", "The Bitfinex hack", "About 120,000 BTC are stolen from Bitfinex."],
+      ["2017-09-04", "China bans ICOs", "China outlaws Initial Coin Offerings and the market drops."],
+      ["2017-11-28", "CryptoKitties", "Digital cats go on sale and soon clog the whole Ethereum network."],
+      ["2017-12-10", "Bitcoin futures", "Cboe launches the first Bitcoin futures."],
+      ["2019-06-18", "Libra", "Facebook unveils its own coin. Regulators make sure it never launches."],
+      ["2020-09-16", "The UNI airdrop", "Uniswap gives every past user 400 UNI out of the blue."],
+      ["2021-05-12", "Tesla stops", "Tesla stops taking bitcoin for cars, citing energy use, and the market falls."]];
     function calTear() { var o = calS; if (!o || performance.now() < o.busy) return; var now = performance.now(), ev = CALEV[Math.floor(Math.random() * CALEV.length)], dp = ev[0].split("-").map(Number);
       var T = Math.round((new Date(dp[0], dp[1] - 1, dp[2], 12).getTime() - calDay(0).getTime()) / 864e5), N = 34, offs = [], last = 0; /* T: how many days back (negative) */
       for (var k = 1; k <= N; k++) { var x = k / N, f = Math.round(T * (1 - Math.cos(Math.PI * x)) / 2); if (f >= last) f = last - 1; if (k === N) f = T; if (f <= T && k < N) f = T + (N - k); offs.push(f); last = f; } /* back in time: a few days, then years, slowing down again just before the day */
