@@ -258,7 +258,6 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   html.mob tbody tr.mb-hl.mb-hlo { background: transparent; transition: background-color 1.2s ease; }
   /* Fear & Greed tab: the Dot Matrix wheel replaces the flat gauge (only in the tab itself, not in pictures made from it) */
   html.mob .mb-fgw { display: none; } html.mob #fg-chart-container .mb-fgw { display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 300 / 128; margin: 0 auto 0; }
-  html.mob #fg-chart-container #fg-gauge-container > svg { display: none !important; }
   /* Fear & Greed opened from its card: while the wheel flies in, the tab shows only its empty boxes; then everything pops up around the wheel */
   html.mob.mb-fgfly .pinned-col { transition: none !important; }
   html.mob.mb-fgfly #fg-chart-container > :not(#fg-details-container), html.mob.mb-fgfly #fg-details-container > :not(.fg-top-row), html.mob.mb-fgfly .fg-top-row > :not(#fg-gauge-container), html.mob.mb-fgfly #fg-gauge-container > * { visibility: hidden; }
