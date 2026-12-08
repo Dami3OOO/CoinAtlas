@@ -1926,8 +1926,8 @@
   var yrPre = {};
   function tfRow(c) { /* same compact picker as the Fear & Greed Index: timeframes on the left, years on the right */
     var tf = cardTf[c.symbol] || "1D", cy = new Date().getFullYear(), yr = /^Y\d{4}$/.test(tf);
-    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All Time" : tf === "1D" ? "Today" : tf);
-    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All Time" : t === "1D" ? "Today" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t === "90D" ? "Last 90 Days" : t) + '</button>'; }).join("");
+    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "YTD" : tf);
+    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "YTD" : t) + '</button>'; }).join("");
     var a = allCache[c.symbol], ys = "";
     if (a && a.d && a.d.times && a.d.times.length) {
       for (var y = cy; y >= new Date(a.d.times[0]).getUTCFullYear(); y--) ys += '<button type="button" class="tf-btn' + ((tf === "Y" + y || (tf === "1Y" && y === cy)) ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="Y' + y + '">' + y + ' · ' + stg(y) + '</button>';
@@ -6053,7 +6053,7 @@
   var sqVisible = false, sqBtn = document.getElementById("sq-btn"), sqBox = document.getElementById("sq-container");
   var SQ_KEY = "coinatlas-squares", sqS = { tf: "today", top: 200 }; try { var sqo = JSON.parse(localStorage.getItem(SQ_KEY) || "{}"); if (sqo.tf && sqo.tf !== "24h" && !/^y\d{4}$/.test(sqo.tf)) sqS.tf = sqo.tf; /* a calendar year chosen while it existed falls back to Today */ if (sqo.top) sqS.top = Math.max(1, Math.min(200, +sqo.top || 200)); } catch (e) {}
   function sqSave() { try { localStorage.setItem(SQ_KEY, JSON.stringify(sqS)); } catch (e) {} }
-  var SQ_TF = [["1h", "1H"], ["4h", "4H"], ["today", "Today"], ["7d", "7D"], ["30d", "30D"], ["1y", "365D"]]; /* shortest first */
+  var SQ_TF = [["1h", "1H"], ["4h", "4H"], ["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["1y", "365D"]]; /* shortest first */
   var SQ_TIER = { today: [1, 3, 6, 10], "1h": [0.5, 1, 2, 4], "4h": [1, 2, 4, 7], "7d": [3, 8, 15, 25], "30d": [5, 15, 30, 50], "1y": [10, 40, 100, 200] };
   var SQ_UP = ["#1d4a31", "#1f6a3e", "#22864b", "#29a25a", "#31c26a"], SQ_DN = ["#4b1f22", "#6c2228", "#8e272f", "#b02d36", "#d2343e"];
   var FX_SKINS = ["gold", "silver", "diamond", "emerald", "ruby", "sapphire"];
@@ -6127,7 +6127,7 @@
     var all = d.items, up = all.filter(function (x) { return x.pc > 0; }).length, dn = all.filter(function (x) { return x.pc < 0; }).length;
     return '<b style="color:var(--up)">' + up + '</b><span>/</span><b style="color:var(--down)">' + dn + '</b><span>/</span><b style="color:var(--stable-blue)" title="Stablecoins, left out of the squares">' + d.stable + '</b>';
   }
-  function sqTfLabel() { var t = SQ_TF.filter(function (t) { return t[0] === sqS.tf; })[0]; return t ? t[1] : "Today"; }
+  function sqTfLabel() { var t = SQ_TF.filter(function (t) { return t[0] === sqS.tf; })[0]; return t ? t[1] : "1D"; }
   function sqCtrlHtml() { /* Top [1-200] on the left, the same timeframe picker as the Locked Hovercharts on the right */
     return '<div class="sqm-ctrl"><label class="sqm-top-in">Top <input type="number" min="1" max="200" step="1" inputmode="numeric" data-sqtop="1" value="' + sqS.top + '" aria-label="How many coins of the list"></label>' +
       (sqSplit != null ? '<button type="button" class="sqm-x sqm-auto" data-sqauto="1" title="Put the Sentiment Front back where the market puts it">Auto</button>' : '') +
@@ -6313,7 +6313,7 @@
   /* ---------- STAKING: a window of its own. A list of every coin with trusted staking, a calculator per coin (Token or $, 1 to 12 months, the top 3 providers),
      the Staking Potential of the Portfolio Manager's holdings, and the rate history (from 30 recorded days on) ---------- */
   var stkVisible = false, stkBtn = document.getElementById("stake-btn"), stkBox = document.getElementById("stake-container");
-  var STK_DUR = [["1M", "1 Month", 30], ["3M", "3 Months", 91], ["6M", "6 Months", 182], ["1Y", "1 Year", 365]];
+  var STK_DUR = [["1M", "1M", 30], ["3M", "3M", 91], ["6M", "6M", 182], ["1Y", "1Y", 365]];
   var stk = { view: "list", sym: null, q: "", amt: "", unit: "token", dur: "1Y", fromPf: false }, stkHist = null, stkHistBusy = false;
   try { var stko = JSON.parse(localStorage.getItem("coinatlas-stake-ui") || "{}"); if (stko.dur) stk.dur = stko.dur; if (stko.unit) stk.unit = stko.unit; } catch (e) {}
   function stkSave() { try { localStorage.setItem("coinatlas-stake-ui", JSON.stringify({ dur: stk.dur, unit: stk.unit })); } catch (e) {} }
@@ -6601,7 +6601,7 @@
   /* ---------- BITCOIN NETWORK, more: hashrate and difficulty over time. Data from btc-net.js (window.CoinAtlasBtc, shared with Mobile), here only the Desktop drawing.
      The part lives in its own element that btcRender only moves into place, so the charts survive the minute refresh. ---------- */
   var BX = window.CoinAtlasBtc, bx = { el: null, on: false, charts: {}, hr: { p: "1y", k: "h", d: {} } };
-  var BX_HR = [["3m", "Last 3 Months"], ["1y", "Last Year"], ["3y", "Last 3 Years"], ["all", "All Time"]];
+  var BX_HR = [["3m", "3M"], ["1y", "1Y"], ["3y", "3Y"], ["all", "All"]];
   var bxHash = function (v) { return v >= 1e21 ? (v / 1e21).toFixed(2) + " ZH/s" : Math.round(v / 1e18).toLocaleString("en-US") + " EH/s"; };
   var bxDiff = function (v) { return (v / 1e12).toFixed(2) + " T"; };
   var bxInt = function (v) { return Math.round(v).toLocaleString("en-US"); };
@@ -7145,8 +7145,8 @@
       svg = svg.replace('<div class="fg-tip" hidden>', '<svg viewBox="0 0 ' + W + ' ' + H + '" class="fg-cmp-svg" preserveAspectRatio="none"><defs><linearGradient id="fg-grad2" gradientUnits="userSpaceOnUse" x1="0" y1="' + H + '" x2="0" y2="0"><stop offset="0%" stop-color="#7e22ce"/><stop offset="25%" stop-color="#c084fc"/><stop offset="50%" stop-color="#22d3ee"/><stop offset="75%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><polyline points="' + cp.join(" ") + '" fill="none" stroke="url(#fg-grad2)" stroke-width="2.5" stroke-opacity=".75" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="fg-cmp-legend"><span><i class="solid"></i>' + fgYear + ' ' + stg(+fgYear) + '</span><span><i class="dash"></i>' + curY + ' ' + stg(curY) + ' (so far)</span></div><div class="fg-tip" hidden>');
     }
     var yrMenu = ""; for (var yy = curY; yy >= 2018; yy--) yrMenu += '<button type="button"' + ((String(yy) === fgYear || (!fgYear && fgTimeframe === "CY" && yy === curY)) ? ' class="active"' : '') + ' onclick="window.setFGYear(' + yy + ')">' + yy + ' · ' + stg(yy) + '</button>';
-    var tfOpts = [["30D", "Last 30 Days"], ["1Y", "Last 365 Days"], ["CY", "Current Year"], ["ALL", "All Time"]].map(function (t) { return '<button type="button"' + (!fgYear && fgTimeframe === t[0] ? ' class="active"' : '') + ' onclick="window.setFGTimeframe(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join("");
-    var tfLabel = fgYear ? fgYear + ' · ' + stg(+fgYear) : ({ "30D": "Last 30 Days", "1Y": "Last 365 Days", "CY": "Current Year", "ALL": "All Time" })[fgTimeframe];
+    var tfOpts = [["30D", "30D"], ["1Y", "365D"], ["CY", "YTD"], ["ALL", "All"]].map(function (t) { return '<button type="button"' + (!fgYear && fgTimeframe === t[0] ? ' class="active"' : '') + ' onclick="window.setFGTimeframe(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join("");
+    var tfLabel = fgYear ? fgYear + ' · ' + stg(+fgYear) : ({ "30D": "30D", "1Y": "365D", "CY": "YTD", "ALL": "All" })[fgTimeframe];
     var yearWrap = '<div class="fg-yr-wrap"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + tfLabel + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfOpts + '</div><div class="fg-tf-col yrs">' + yrMenu + '</div></div></div>' +
       '<button type="button" class="fg-cmp-btn' + (fgCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.fgCompare(true)" onmouseleave="window.fgCompare(false)" onclick="window.fgCmpToggle(this)">Compare</button></div>';
     var valClass = current.value_classification.toLowerCase().replace(" ", "-");
@@ -9193,7 +9193,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var ov = document.getElementById("pf-co"); if (ov) ov.hidden = true; } });
 
   /* ---- CoinAtlas Assets: any coin of the Top 200 as a dot coin, with its price chart over the range you pick ---- */
-  var AS_R = [["today", "Today"], ["7d", "7D"], ["30d", "30D"], ["year", String(new Date().getFullYear())], ["all", "All Time"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
+  var AS_R = [["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["year", String(new Date().getFullYear())], ["all", "All"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
   function asLoad(c, r) { /* closes over the range: Binance first, CoinGecko if Binance has no pair */
     var now = Date.now(), y0 = Date.UTC(new Date().getUTCFullYear(), 0, 1), d0 = nyDay(now).start;
     var cfg = { today: ["15m", 96, d0, 1], "7d": ["1h", 168, now - 7 * 864e5, 7], "30d": ["4h", 180, now - 30 * 864e5, 30], year: ["1d", 366, y0, Math.ceil((now - y0) / 864e5) + 1], all: ["1w", 1000, 0, "max"] }[r];
@@ -9731,7 +9731,7 @@
       return { pseudo: { name: "Total Balance", symbol: "TOTAL", pfLbl: "Current Portfolio Balance", current_price: total, market_cap_rank: 0 }, d: pfSumSeries(ok), missing: list.length - ok.length };
     });
   }
-  var PF_TF = [["1D", "Today"], ["1W", "7D"], ["1M", "30D"], ["365D", "365D"], ["ALL", "All Time"]];
+  var PF_TF = [["1D", "1D"], ["1W", "7D"], ["1M", "30D"], ["365D", "365D"], ["ALL", "All"]];
   function pfTfName(tf) { if (/^Y\d{4}$/.test(tf)) return tf.slice(1) + " · " + cycleStage(+tf.slice(1)); for (var i = 0; i < PF_TF.length; i++) if (PF_TF[i][0] === tf) return PF_TF[i][1]; return tf; }
   function pfGainNow(key) { /* All Time = the gain you have right now: value against what it cost */
     var cost = 0, worth = 0;
@@ -10107,9 +10107,9 @@
   }
   function rtView() {
     var d = RT.data, n = d.t.length, cy = new Date().getFullYear();
-    if (RT.view === "90D") { var i0 = Math.max(0, n - 90); return { i0: i0, i1: n, d0: d.t[i0], d1: d.t[n - 1], label: "Last 90 Days", live: true }; }
-    if (RT.view === "365D") { var j0 = Math.max(0, n - 365); return { i0: j0, i1: n, d0: d.t[j0], d1: d.t[n - 1], label: "Last 365 Days", live: true }; }
-    if (RT.view === "ALL") return { i0: 0, i1: n, d0: d.t[0], d1: d.t[n - 1], label: "All Time", live: true };
+    if (RT.view === "90D") { var i0 = Math.max(0, n - 90); return { i0: i0, i1: n, d0: d.t[i0], d1: d.t[n - 1], label: "90D", live: true }; }
+    if (RT.view === "365D") { var j0 = Math.max(0, n - 365); return { i0: j0, i1: n, d0: d.t[j0], d1: d.t[n - 1], label: "365D", live: true }; }
+    if (RT.view === "ALL") return { i0: 0, i1: n, d0: d.t[0], d1: d.t[n - 1], label: "All", live: true };
     var v = rtYearView(RT.year); v.live = RT.year === cy; return v;
   }
   function rtFair(v, mode) { /* three ways to set the dashed line: this timeframe, the 365 days before the chart ends, or the whole history */
@@ -10231,7 +10231,7 @@
     return ys;
   }
   function rtSelector(v) {
-    var cy = new Date().getFullYear(), tfs = [["90D", "Last 90 Days"], ["365D", "Last 365 Days"], ["1Y", "Current Year"], ["ALL", "All Time"]].map(function (t) { var on = t[0] === "1Y" ? (RT.view === "YEAR" && RT.year === cy) : RT.view === t[0]; return '<button type="button"' + (on ? ' class="active"' : '') + ' data-rt-view="' + t[0] + '">' + t[1] + '</button>'; }).join("");
+    var cy = new Date().getFullYear(), tfs = [["90D", "90D"], ["365D", "365D"], ["1Y", "YTD"], ["ALL", "All"]].map(function (t) { var on = t[0] === "1Y" ? (RT.view === "YEAR" && RT.year === cy) : RT.view === t[0]; return '<button type="button"' + (on ? ' class="active"' : '') + ' data-rt-view="' + t[0] + '">' + t[1] + '</button>'; }).join("");
     var canCmp = RT.view === "YEAR" && RT.year !== cy, on = canCmp && RT.cmp, cyr = canCmp ? rtCmpYear() : 0;
     return '<div class="fg-yr-wrap rt-slots"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn" style="min-width:118px">' + v.label + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfs + '</div><div class="fg-tf-col yrs">' + rtYrMenu("data-rt-year", RT.view === "YEAR" ? RT.year : 0) + '</div></div></div>' +
       '<div class="fg-yr-pick" style="visibility:' + (canCmp ? "visible" : "hidden") + '"><button type="button" class="fg-cmp-btn' + (on ? ' on' : '') + '" style="width:92px;' + (on ? 'background:' + CMP_C + ';border-color:' + CMP_C + ';color:#111' : '') + '" data-rt-cmp="1">' + (on ? 'vs ' + cyr : 'Compare') + ' ▾</button><div class="fg-tf-menu" style="grid-template-columns:210px"><div class="fg-tf-col"><button type="button" data-rt-cmp="0">Off</button>' + rtYrMenu("data-rt-cmpyear", on ? cyr : 0) + '</div></div></div></div>';
