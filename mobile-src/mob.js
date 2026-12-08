@@ -304,8 +304,8 @@
       }, true);
       area.addEventListener("pointermove", function (e) { if (!pg || e.pointerId !== pg.id) return; e.preventDefault(); if (Math.hypot(e.clientX - pg.x0, e.clientY - pg.y0) > 6) pg.moved = true;
         if (pg.kind === "d") { fire("mousemove", e.clientX, e.clientY, pg.z); return; } /* the drawing follows the finger: the box or line is seen while it is sized */
-        if (pg.kind === "x") { var d = e.clientX - pg.lx; pg.lx = e.clientX; if (d) try { chChart.getChartStore().getTimeScaleStore().zoom(-d * 0.05, { x: pg.ax0, y: 0 }); } catch (er) {} return; } /* the bars only get wider or narrower, at the same speed wherever the finger started; the newest bar stays where it is */
-        if (pg.kind === "y" && pg.r0 && pg.ax) { var r0 = pg.r0, S = Math.exp((e.clientY - pg.y0) * 0.006), I = r0.range * S, w = (I - r0.range) / 2, f = r0.from - w, t = r0.to + w, a = pg.ax;
+        if (pg.kind === "x") { var d = e.clientX - pg.lx; pg.lx = e.clientX; if (d) try { chChart.getChartStore().getTimeScaleStore().zoom(-d * 0.037, { x: pg.ax0, y: 0 }); } catch (er) {} return; } /* the bars only get wider or narrower, at the same speed wherever the finger started; the newest bar stays where it is */
+        if (pg.kind === "y" && pg.r0 && pg.ax) { var r0 = pg.r0, S = Math.exp((e.clientY - pg.y0) * 0.0045), I = r0.range * S, w = (I - r0.range) / 2, f = r0.from - w, t = r0.to + w, a = pg.ax;
           try { a.setRange({ from: f, to: t, range: I, realFrom: a.convertToRealValue(f), realTo: a.convertToRealValue(t), realRange: a.convertToRealValue(t) - a.convertToRealValue(f) }); chChart.adjustPaneViewport(false, true, true, true); } catch (er) {} } }, true); /* the scale keeps following when the thumb leaves it */
       function pgEnd(e) { if (!pg || (e.pointerId != null && e.pointerId !== pg.id)) return; var s = pg; pg = null; pgUntil = Date.now() + 350;
         if (s.kind === "d" && s.moved && e.type === "pointerup" && drawing()) { fire("mousemove", e.clientX, e.clientY, s.z); fire("mousedown", e.clientX, e.clientY, s.z, 1); fire("mouseup", e.clientX, e.clientY, s.z); } /* let go: the second point */
@@ -313,7 +313,7 @@
         if (s.kind === "y" && !s.moved && e.type === "pointerup") { if (Date.now() - yTap < 350 && s.ax) { try { s.ax.setAutoCalcTickFlag(true); chChart.adjustPaneViewport(false, true, true, true); } catch (er) {} yTap = 0; } else yTap = Date.now(); } } /* two taps on the price scale: it fits the candles again */
       area.addEventListener("pointerup", pgEnd, true); area.addEventListener("pointercancel", pgEnd, true);
       var pgUntil = 0; /* meanwhile the chart's own touch and mouse handling gets nothing; synthetic events pass */
-      ["touchstart", "touchmove", "touchend", "mousedown", "mousemove", "mouseup", "click", "dblclick", "mouseover", "mouseout", "mouseenter", "mouseleave"].forEach(function (t) { window.addEventListener(t, function (e) { if (!e.isTrusted || (!pg && Date.now() > pgUntil)) return; if (e.target.closest && !e.target.closest("#cs-chart")) return;
+      ["touchstart", "touchmove", "touchend", "mousedown", "mousemove", "mouseup", "click", "dblclick", "mouseover", "mouseout", "mouseenter", "mouseleave"].forEach(function (t) { window.addEventListener(t, function (e) { if (!e.isTrusted || (!pg && (Date.now() > pgUntil || t.indexOf("touch") === 0))) return; /* a new touch goes through at once: only the mouse events a phone sends after a touch are held back */ if (e.target.closest && !e.target.closest("#cs-chart")) return;
         e.stopImmediatePropagation(); if (e.cancelable && t !== "mousemove") e.preventDefault(); }, { capture: true, passive: false }); });
 
       /* the finger (or a mouse in the phone): moved at once = the chart moves; held still = the crosshair, with the time below and the price on the right, until you let go */
