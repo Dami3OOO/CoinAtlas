@@ -773,6 +773,13 @@
       tabCss.textContent = "html.mob.mb-tab .pinned-col > :not(#mb-top):not(#" + t.box.id + ") { display: none !important; } html.mob.mb-tab #" + t.box.id + " { display: block !important; }";
       $("#mb-ttl").textContent = t.btn.textContent.trim(); brandSync(); H.classList.remove("mb-coin", "mb-det"); H.classList.add("mb-land", "mb-tab"); col.scrollTop = 0; }
     function tabClose() { if (openTab && openTab.btn.classList.contains("active")) openTab.btn.click(); openTab = null; }
+    /* Sentiment Squares: a tap on a square closes the tab, slides over to the list and scrolls to that coin's row, which lights up light grey for a moment */
+    document.addEventListener("click", function (e) { var sq = e.target.closest && e.target.closest("#sq-container .sqm-sq"); if (!sq || !H.classList.contains("mb-tab")) return;
+      var c = coins[+sq.dataset.i]; if (!c) return; e.stopImmediatePropagation(); e.preventDefault();
+      var i = displayCoins.findIndex(function (x) { return x.symbol === c.symbol; }); closeLand(); page = L; setTimeout(function () { lay(0, true); }, 120);
+      setTimeout(function () { var tr = i > -1 && rowsEl.querySelector('tr[data-i="' + i + '"]'); if (!tr) return;
+        smoothScrollTo(tr, "center"); Array.prototype.forEach.call(rowsEl.querySelectorAll("tr.mb-hl"), function (r) { r.classList.remove("mb-hl", "mb-hlo"); });
+        setTimeout(function () { tr.classList.add("mb-hl"); void tr.offsetWidth; setTimeout(function () { tr.classList.add("mb-hlo"); setTimeout(function () { tr.classList.remove("mb-hl", "mb-hlo"); }, 1300); }, 700); }, 450); }, 600); }, true);
     lay(0);
     window.CoinAtlasMobile = { tabs: TABS.map(function (t) { return t.btn.id; }), open: function (i) { var t = TABS[i]; if (t.box) tabEnter(t); else t.btn.click(); }, page: function (i) { page = i; lay(0); }, coin: function (i) { openCoin(i); }, chart: function () { return typeof chChart !== "undefined" ? chChart : null; }, card: function () { return chC; } }; /* for checking every page at once */
     /* quick navigation: hold the dots at the bottom, then slide along them to pick a page; letting go stays there */

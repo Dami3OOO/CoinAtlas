@@ -253,3 +253,6 @@ html.mob #chart-screen #cs-wl.mb-wli { width: 32px; padding: 0; display: inline-
 .mb-stage.mb-fgs { display: block; width: 340px; height: 330px; perspective: 700px; background: radial-gradient(ellipse 52% 15% at 50% 84%, rgba(255,240,215,.07), rgba(255,240,215,.025) 50%, transparent 100%); }
 .mb-fgcv { position: absolute; left: 0; top: 0; width: 340px; height: 300px; pointer-events: none; }
 html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { color: var(--ink2); border-color: var(--rule); } /* at the top it opens a window, it is not a state: as plain as the gear */
+  /* Sentiment Squares -> list: the coin's row lights up light grey, then fades out */
+  html.mob tbody tr.mb-hl { background: rgba(255,255,255,.16); transition: background-color .15s ease; }
+  html.mob tbody tr.mb-hl.mb-hlo { background: transparent; transition: background-color 1.2s ease; }
