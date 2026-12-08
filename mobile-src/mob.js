@@ -45,13 +45,15 @@
     /* ---- the Roadmap: the desktop Roadmap itself (ROADMAP_FEATURES), so both stay the same ---- */
     var RM_ADD = { "Statistics in the Profile Tab": ["Shows Hours Spent inside Charts", "Shows Amount of Drawings Placed in Total", "Shows Amount of Coinflips", "Shows the Amount of Heads / Tails as a result", "And More"],
       "Forums": ["A Community Forum. It shows the Total Coinflips of the whole Website: every coinflip anyone makes is saved and shown to every user, with the amount of Heads / Tails under it in low opacity."] };
+    var RM_NEW = [{ after: "Charting History", f: { title: "Real Market Cap history", notes: ["Planned. Today the Market Cap chart of a coin reaches back further than CoinAtlas' own Snapshots only where a real history exists (54 coins, from Coin Metrics and DefiLlama). Every other coin starts on 12 Nov 2026, the first Snapshot, and grows by one day with each Snapshot.", "No estimates: a coin only gets an older Market Cap history from a real, licensed source of its daily circulating supply."], desc: "The real Market Cap of every coin for its whole life, day by day: price times the circulating supply of that day, not today's supply carried back." } }];
+    function rmList() { var L = ROADMAP_FEATURES.slice(); RM_NEW.forEach(function (x) { if (L.some(function (f) { return f.title === x.f.title; })) return; var i = L.findIndex(function (f) { return f.title === x.after; }); L.splice(i < 0 ? L.length : i + 1, 0, x.f); }); return L; }
     var rmOpen = {};
     function rmNotes(f) { var n = (f.notes || []).slice(), add = RM_ADD[f.title] || []; /* the new points, until the desktop Roadmap carries them itself */
       add.forEach(function (a) { var key = a.toLowerCase().slice(0, 24); if (!n.some(function (x) { return x.toLowerCase().indexOf(key) > -1 || (/coinflip/i.test(a) && /coinflip/i.test(x) && f.title === "Forums"); })) n.push(a); }); return n; }
     function rmRender() {
       var rank = function (f) { return f.st === "done" ? 0 : f.st === "wip" ? 1 : 2; };
       $("#mb-rm-in").innerHTML = '<div class="pinned-card chart-container roadmap-card"><div class="roadmap-header"><div class="roadmap-title">Roadmap</div></div><div class="roadmap-timeline">' +
-        ROADMAP_FEATURES.map(function (f, i) { return [f, i]; }).sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; }).map(function (x) { var f = x[0], fold = f.st === "done", open = !fold || rmOpen[f.title];
+        rmList().map(function (f, i) { return [f, i]; }).sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; }).map(function (x) { var f = x[0], fold = f.st === "done", open = !fold || rmOpen[f.title];
           return '<div class="roadmap-item' + (f.st ? " " + f.st : "") + (fold ? " fold" + (open ? " open" : "") : "") + '">' +
             (fold ? '<button type="button" class="roadmap-item-title roadmap-fold" data-mbrm="' + esc(f.title) + '" aria-expanded="' + open + '">' + esc(f.title) + '<span class="roadmap-chev" aria-hidden="true">›</span></button>' : '<div class="roadmap-item-title">' + esc(f.title) + '</div>') +
             (open ? '<div class="roadmap-item-desc">' + esc(f.desc || "").replace(/\n/g, "<br>") + '</div>' + rmNotes(f).map(function (n) { return '<div class="roadmap-item-note">[' + esc(n) + ']</div>'; }).join("") : "") + '</div>'; }).join("") + '</div></div>'; }
@@ -424,12 +426,19 @@
     /* ---- Price or Market Cap: the same chart, its values times the circulating supply (market cap / price), drawn in gold ---- */
     var MC = false, MCF = function (n) { return n == null ? "–" : compact(n); }, MCS = function (n) { return (n >= 0 ? "+" : "−") + compact(Math.abs(n)).slice(1) + "$"; };
     function mcSwap(fn) { var a = price, b = priceSigned, c5 = price5; price = MCF; priceSigned = MCS; price5 = MCF; try { return fn(); } finally { price = a; priceSigned = b; price5 = c5; } }
+    var SNAP0 = Date.UTC(2026, 10, 12); /* the first Snapshot: a coin without a real Market Cap history starts here, nothing estimated before it */
+    function mcNoHist(c) { mcHist(c); var h = mch[String(c.symbol).toUpperCase()]; return !(h && h.d); }
+    function snapCut(d) { var T = d && d.times; if (!T || T.length < 3) return d; var i = 0; while (i < T.length - 2 && T[i] < SNAP0) i++; if (!i) return d;
+      var n = T.length, o = {}; Object.keys(d).forEach(function (k) { o[k] = Array.isArray(d[k]) && d[k].length === n ? d[k].slice(i) : d[k]; }); return o; }
     var chart0 = chart; chart = function (c, d, tag, showClose, refKey) { var k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0, args = [].slice.call(arguments);
       if (d && usdStable(c) && !(MC && k) && !AS_MC) { var one = function (a) { return a && a.map(function () { return 1; }); }; args[1] = d = Object.assign({}, d, { v: one(d.v), hi: one(d.hi), lo: one(d.lo) }); args[0] = Object.assign({}, c, { current_price: 1 }); }
       if (!MC || !k || !d || !/^pinned:/.test(refKey || "")) return chart0.apply(this, args);
       var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d) : null; /* the real market caps of CoinGecko, on the chart's own times; times the supply only until they are there */
       args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k }); args[1] = Object.assign({}, d, real ? { v: real, hi: real.slice(), lo: real.slice() } : { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
+      if (mcNoHist(c)) args[1] = snapCut(args[1]);
       return mcSwap(function () { return chart0.apply(null, args); }); };
+    var asLoadM = asLoad; asLoad = function (c, r) { var p = asLoadM.apply(this, arguments); if (!AS_MC || !p || !p.then) return p; /* the hover chart in Market Cap: the same start */
+      return p.then(function (l) { if (!Array.isArray(l) || !mcNoHist(c)) return l; var f = l.filter(function (x) { return x.t >= SNAP0; }); return f.length >= 2 ? f : l.slice(-2); }); };
     var rmc = {}; /* "id|days": { l: [[t, cap]], at } or { p } */
     function realMC(c, d) { /* the market cap of each point of the chart: its price times the circulating supply of that moment (market cap / price from CoinGecko, else CoinPaprika) */
       var times = d.times, span = (times[times.length - 1] - times[0]) / 864e5, days = span <= 1.05 ? 1 : span <= 89 ? Math.ceil(span) + 1 : "max", k = String(c.symbol).toUpperCase() + "|" + days, h = rmc[k];
