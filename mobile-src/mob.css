@@ -249,7 +249,7 @@ html.mob #cs-pick .csn-fpop .csn-fs:has([data-flt="watch"]) { display: none; }
 html.mob #cs-pick .mb-wlb { flex: none; }
 html.mob #chart-screen #cs-wl.mb-wli { width: 32px; padding: 0; display: inline-grid; place-items: center; }
 
-/* Fear and Greed page: the wheel floats over a softly lit floor */
+/* Fear and Greed page: Saturn and its Fear and Greed ring float over a softly lit floor */
 .mb-stage.mb-fgs { display: block; width: 340px; height: 330px; perspective: 700px; background: radial-gradient(ellipse 50% 24% at 50% 88%, rgba(255,240,215,.07), rgba(255,240,215,.02) 60%, transparent 78%); }
-.mb-fgw { position: absolute; left: 0; top: 0; width: 340px; height: 300px; will-change: transform; pointer-events: none; } .mb-fgw svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.mb-fgcv { position: absolute; left: 0; top: 0; width: 340px; height: 300px; pointer-events: none; }
 html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { color: var(--ink2); border-color: var(--rule); } /* at the top it opens a window, it is not a state: as plain as the gear */

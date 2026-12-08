@@ -609,7 +609,7 @@
     var page = L, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
-      if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><div class="mb-fgw"><svg viewBox="0 0 340 300"></svg></div></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: its wheel floats, the arrow wanders from fear to greed */
+      if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><canvas class="mb-fgcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: Saturn with the Fear and Greed half ring going round it */
       if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
       return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph"><div class="pf-title">' + nm + '</div></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
@@ -637,33 +637,47 @@
         var sp = 0; if (o.spin) { var p = (now - o.spin) / 1500; if (p >= 1) o.spin = 0; else sp = (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) * Math.PI * 2; }
         var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, TX_POSE[0] + Math.sin(s * 0.9 + o.ph) * 0.1 + tilt.y * 0.5 + sp, TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.06 - tilt.x * 0.4); }); }
 
-    /* Fear and Greed: the wheel of the tab floats over the floor and follows the phone's tilt; its arrow wanders between fear and greed.
-       Held: the arrow runs all the way round, through the half of the circle that is never there, and for a moment wheel and that half are the ring of Saturn */
-    var FGC = ["#f0716a", "#f7a8a3", "#eab308", "#83daa4", "#4cc27a"], fgS = null;
-    function fgScene(el) { if (fgS) return fgS; var st = $(".mb-fgs", el); if (!st) return null; fgS = { st: st, w: $(".mb-fgw", st), svg: $("svg", st), sh: $(".mb-dsh", st), v: 50, vel: 0, tgt: 30, next: 0, a: Math.PI * 1.5, hold: null, ph: Math.random() * 6 }; return fgS; }
+    /* Fear and Greed: Saturn, a real lit sphere that turns, and the Fear and Greed wheel as half of its ring, slowly going round it; the arrow rides the ring at the mood of the moment,
+       wandering between fear and greed. The planet and its ring follow the phone's tilt. Held: the missing half of the ring appears, the ring opens up and the arrow runs twice all the way round */
+    var FGC = ["#f0716a", "#f7a8a3", "#eab308", "#83daa4", "#4cc27a"], FGRGB = FGC.map(function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }), fgS = null;
+    function fgScene(el) { if (fgS) return fgS; var st = $(".mb-fgs", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st), PR = 62;
+      cv.width = Math.round(340 * D); cv.height = Math.round(300 * D); var pl = document.createElement("canvas"); pl.width = pl.height = Math.round(PR * 2 * D);
+      fgS = { st: st, cv: cv, D: D, pl: pl, pg: pl.getContext("2d"), img: null, PR: PR, sh: $(".mb-dsh", st), v: 50, vel: 0, tgt: 30, next: 0, a: 0, hold: null, ph: Math.random() * 6 };
+      fgS.img = fgS.pg.createImageData(pl.width, pl.height); return fgS; }
+    function fgBand(lat, lon) { /* Saturn's bands: pale gold and tan, by latitude, with a slow storm or two that show the turning */
+      var b = 0.52 + 0.2 * Math.sin(lat * 7) + 0.12 * Math.sin(lat * 17 + 1.3) + 0.06 * Math.sin(lat * 31 + 0.4), st = Math.exp(-Math.pow((lat - 0.42) / 0.05, 2) - Math.pow(Math.sin((lon - 1.2) / 2) / 0.12, 2)) * 0.35;
+      b = Math.max(0, Math.min(1, b - st)); return [196 + 50 * b, 150 + 72 * b, 88 + 82 * b]; }
+    function fgPlanet(o, spin, inc, roll) { var W = o.pl.width, R = W / 2, d = o.img.data, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll), L = [-0.55, -0.55, 0.63];
+      for (var y = 0; y < W; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, nx = (x + 0.5 - R) / R, ny = (y + 0.5 - R) / R, rr = nx * nx + ny * ny;
+        if (rr > 1) { d[i + 3] = 0; continue; } var nz = Math.sqrt(1 - rr), edge = Math.min(1, (1 - Math.sqrt(rr)) * R * 0.9); /* a soft rim */
+        var ux = nx * cr + ny * sr, uy = -nx * sr + ny * cr, vy = uy * ci - nz * si, vz = uy * si + nz * ci; /* back into the planet's own frame: its axis leans with the ring */
+        var lat = Math.asin(Math.max(-1, Math.min(1, -vy))), lon = Math.atan2(ux, vz) + spin, c = fgBand(lat, lon);
+        var lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), sh = 0.16 + 0.95 * lam, limb = 0.55 + 0.45 * Math.pow(nz, 0.5);
+        d[i] = c[0] * sh * limb; d[i + 1] = c[1] * sh * limb; d[i + 2] = c[2] * sh * limb; d[i + 3] = 255 * edge; }
+      o.pg.putImageData(o.img, 0, 0); }
     function fgFlip() { var o = fgS; if (!o || o.hold) return; o.hold = { t0: performance.now(), dur: 3400, a0: o.a }; if (navigator.vibrate) navigator.vibrate([10, 40, 10]); }
     function fgAnim(now, el) { var o = fgScene(el); if (!o) return; var s = now / 1000, dt = Math.min(0.05, (now - (o.last || now)) / 1000); o.last = now;
       if (now > o.next) { o.tgt = 4 + Math.random() * 92; o.next = now + 1400 + Math.random() * 2200; } /* a new mood now and then */
       o.vel += ((o.tgt - o.v) * 7 - o.vel * 4.2) * dt; o.v += o.vel * dt; o.v = Math.max(0, Math.min(100, o.v)); /* a soft spring: it swings a little past and settles */
-      var base = Math.PI + o.v / 100 * Math.PI, a = base, sat = 0, ghost = 0, h = o.hold;
+      var phi = s * 0.32 + o.ph, base = o.v / 100 * Math.PI, a = base, ghost = 0, open = 0, h = o.hold; /* phi: where the half ring stands on its way round */
       if (h) { var p = Math.min(1, (now - h.t0) / h.dur), sp = Math.min(1, p / 0.86), e = sp < .5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
-        a = h.a0 + (base + Math.PI * 4 - h.a0) * e; /* two full turns, through the missing half too, and back to its mood */
-        ghost = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1; var q = Math.max(0, Math.min(1, (p - 0.18) / 0.62)); sat = Math.sin(q * Math.PI); sat = sat * sat * (3 - 2 * sat); /* Saturn: in, a moment, out */
-        if (p >= 1) o.hold = null; }
+        a = h.a0 + (base + Math.PI * 4 - h.a0) * e; ghost = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1; var q = Math.max(0, Math.min(1, (p - 0.1) / 0.8)); open = Math.sin(q * Math.PI); if (p >= 1) o.hold = null; }
       o.a = a;
-      var cx = 170, cy = 178, r = 92, k = 1 - sat * 0.74, rot = -sat * 18, P = function (ang, rr) { return [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang) * k]; }, f = function (x) { return x.toFixed(1); };
-      var arc = function (a1, a2, col, op, wd, cap) { var d = ""; for (var j = 0; j <= 18; j++) { var q2 = P(a1 + (a2 - a1) * j / 18, r); d += (j ? "L" : "M") + f(q2[0]) + " " + f(q2[1]); } return '<path d="' + d + '" stroke="' + col + '" stroke-opacity="' + op.toFixed(2) + '" stroke-width="' + wd + '" fill="none" stroke-linecap="' + (cap || "round") + '" stroke-linejoin="round"/>'; };
-      var gap = 0.035, back = "", front = "";
-      for (var i = 0; i < 5; i++) back += arc(Math.PI + i / 5 * Math.PI + gap, Math.PI + (i + 1) / 5 * Math.PI - gap, FGC[i], 1, 19); /* the wheel: the upper half; tilted into a ring it is the far side */
-      if (ghost > 0) for (i = 0; i < 5; i++) front += arc(i / 5 * Math.PI + gap, (i + 1) / 5 * Math.PI - gap, FGC[4 - i], 0.16 * ghost + 0.5 * sat, 19, "butt"); /* the half that is never there */
-      var planet = sat > 0.01 ? '<g opacity="' + Math.min(1, sat * 1.6).toFixed(2) + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + f(r * 0.58 * (0.6 + 0.4 * sat)) + '" fill="url(#mb-sat)"/><ellipse cx="' + cx + '" cy="' + f(cy - r * 0.14) + '" rx="' + f(r * 0.5 * (0.6 + 0.4 * sat)) + '" ry="' + f(r * 0.05) + '" fill="#000" opacity=".1"/><ellipse cx="' + cx + '" cy="' + f(cy + r * 0.16) + '" rx="' + f(r * 0.52 * (0.6 + 0.4 * sat)) + '" ry="' + f(r * 0.05) + '" fill="#000" opacity=".12"/></g>' : "";
-      var na = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), seg = Math.max(0, Math.min(4, na >= Math.PI ? Math.floor((na - Math.PI) / Math.PI * 5) : 4 - Math.floor(na / Math.PI * 5))), col = FGC[seg]; /* the colour of the part it points to */
-      var tip = P(a, r + 19), ctr = P(a, r - 10), ang = Math.atan2(ctr[1] - tip[1], ctr[0] - tip[0]) * 180 / Math.PI - 90; /* the arrow sits outside the wheel and points to it */
-      var arrow = '<polygon points="0,11 10,-8 -10,-8" fill="' + col + '" transform="translate(' + f(tip[0]) + "," + f(tip[1]) + ") rotate(" + f(ang) + ')"/>';
-      o.svg.innerHTML = '<defs><radialGradient id="mb-sat" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#f6e3b4"/><stop offset=".55" stop-color="#d8b26a"/><stop offset="1" stop-color="#7a5a2a"/></radialGradient></defs><g transform="rotate(' + f(rot) + " " + cx + " " + cy + ')">' + back + planet + front + arrow + "</g>";
-      var lift = Math.sin(s * 0.9 + o.ph), ry = Math.sin(s * 0.7 + o.ph) * 8 + tilt.y * 20, rx = Math.sin(s * 1.1 + o.ph) * 5 - tilt.x * 16; /* floats and follows the tilt, like the coins */
-      o.w.style.transform = "translate(" + f(tilt.y * 8) + "px," + f(-lift * 9 + tilt.x * 6) + "px) rotateX(" + f(rx) + "deg) rotateY(" + f(ry) + "deg)";
-      var sw = 190 * (1 - lift * 0.06); o.sh.style.width = f(sw) + "px"; o.sh.style.opacity = (0.55 - lift * 0.15).toFixed(2); o.sh.style.transform = "translate(" + f(170 - sw / 2 + tilt.y * 5) + "px,292px)"; }
+      var inc = 0.36 + open * 0.55 + tilt.x * 0.22 + Math.sin(s * 0.6 + o.ph) * 0.05, roll = -0.32 + tilt.y * 0.22 + Math.sin(s * 0.45 + o.ph) * 0.04; /* how far the ring is tipped towards us, and its lean */
+      var lift = Math.sin(s * 0.9 + o.ph), cx = 170 + tilt.y * 8, cy = 150 - lift * 8 + tilt.x * 6, Rg = 112, ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(roll), sr = Math.sin(roll);
+      var P = function (th, r) { var x = r * Math.cos(th), z = r * Math.sin(th), y = z * si, zz = z * ci; return [cx + x * cr - y * sr, cy + x * sr + y * cr, zz]; }; /* a point of the ring: on screen, and how near */
+      fgPlanet(o, s * 0.5, inc, roll);
+      var g = o.cv.getContext("2d"), D = o.D; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, 340, 300); g.lineCap = "butt"; g.lineJoin = "round";
+      var runs = [], seg = function (t0, t1, k, op) { var cur = null; for (var j = 0; j <= 28; j++) { var q2 = P(t0 + (t1 - t0) * j / 28, Rg), f = q2[2] >= 0; if (!cur || cur.f !== f) { if (cur) cur.pts.push(q2); cur = { f: f, k: k, op: op, pts: cur ? [cur.pts[cur.pts.length - 1]] : [] }; runs.push(cur); } cur.pts.push(q2); } }; /* each colour as one stroke, split where it passes behind the planet */
+      for (var i = 0; i < 5; i++) seg(phi + i / 5 * Math.PI, phi + (i + 1) / 5 * Math.PI, i, 1); /* the Fear and Greed half: red to green */
+      if (ghost > 0) for (i = 0; i < 5; i++) seg(phi + Math.PI + i / 5 * Math.PI, phi + Math.PI + (i + 1) / 5 * Math.PI, 4 - i, 0.35 * ghost); /* the half that is never there */
+      var draw = function (r) { var c = FGRGB[r.k], dk = r.f ? 1 : 0.72; g.strokeStyle = "rgba(" + Math.round(c[0] * dk) + "," + Math.round(c[1] * dk) + "," + Math.round(c[2] * dk) + "," + r.op.toFixed(3) + ")"; g.lineWidth = r.f ? 17 : 14; g.beginPath(); r.pts.forEach(function (q3, n) { if (n) g.lineTo(q3[0], q3[1]); else g.moveTo(q3[0], q3[1]); }); g.stroke(); }; /* the far side a little darker and thinner */
+      var th = phi + a, tp = P(th, Rg + 20), tc = P(th, Rg + 2), na = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), sk = na < Math.PI ? Math.min(4, Math.floor(na / Math.PI * 5)) : 4 - Math.min(4, Math.floor((na - Math.PI) / Math.PI * 5));
+      var arrow = function () { var ang = Math.atan2(tc[1] - tp[1], tc[0] - tp[0]), sc = 0.85 + 0.25 * (tp[2] / Rg + 1) / 2; g.save(); g.translate(tp[0], tp[1]); g.rotate(ang); g.scale(sc, sc); g.fillStyle = FGC[sk]; g.beginPath(); g.moveTo(10, 0); g.lineTo(-8, -9); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore(); }; /* the arrow outside the ring, pointing at it, in the colour it points to */
+      runs.filter(function (r) { return !r.f; }).forEach(draw); if (tp[2] < 0) arrow(); /* behind the planet first */
+      g.save(); g.shadowColor = "rgba(240,200,120,.18)"; g.shadowBlur = 24; g.drawImage(o.pl, cx - o.PR, cy - o.PR, o.PR * 2, o.PR * 2); g.restore();
+      runs.filter(function (r) { return r.f; }).forEach(draw); if (tp[2] >= 0) arrow();
+      var sw = 200 * (1 - lift * 0.06); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 - lift * 0.15).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + tilt.y * 5).toFixed(1) + "px,292px)"; }
 
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
     var t2S = null;
