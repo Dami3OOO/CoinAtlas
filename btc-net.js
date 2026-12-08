@@ -6,6 +6,8 @@
      tip()                    -> the newest block height
      rewards(blocks)          -> { blocks, reward, fees, tx } over the last n blocks (sats; reward = subsidy + fees)
      hashprice(btcUsd)        -> { usdPhDay, usdThDay, btcPhDay, feeShare, hashrate }: what 1 PH/s (1 TH/s) earns a day now, from the last 144 blocks
+     fleetTh(t)               the average miner of the whole network at time t (ms), in TH/s: an estimate, see FLEET below
+     miners(h, t)             about how many machines mine: hashrate h (H/s) / the average miner at time t
      txStatus(txid)           -> { found, confirmed, height, confirmations, time, fee, vsize, rate } (found false: mempool.space does not know it)
    Every call is cached for a short while, so two views asking the same thing make one request. */
 (function (root) {
@@ -51,6 +53,14 @@
       if (!r.reward || !h) throw new Error("no data"); var btcPh = r.reward / r.blocks * 144 / 1e8 / (h / 1e15);
       return { btcPhDay: btcPh, usdPhDay: btcUsd ? btcPh * btcUsd : null, usdThDay: btcUsd ? btcPh * btcUsd / 1000 : null, feeShare: r.fees / r.reward, hashrate: h }; });
   }
+  /* The average machine in the whole network, not the newest one: the fleet is a mix of new and years-old miners.
+     CoinAtlas estimate from the machine generations (S9 13.5 TH/s from 2016, S17 56, S19 95 to 140, S21 200 to 270, S23 up to 600) and how long they stay in use;
+     nobody publishes a measured average. Between the points it grows evenly on a log scale. [year, TH/s] */
+  var FLEET = [[2010, 0.0003], [2013, 0.01], [2014, 0.8], [2016, 8], [2018, 14], [2020, 35], [2022, 80], [2024, 110], [2025, 135], [2026, 160], [2027, 185], [2028, 210]];
+  function fleetTh(t) { var y = new Date(t || Date.now()), x = y.getUTCFullYear() + (y - Date.UTC(y.getUTCFullYear(), 0, 1)) / 31557600000;
+    if (x <= FLEET[0][0]) return FLEET[0][1]; for (var i = 1; i < FLEET.length; i++) if (x <= FLEET[i][0]) { var a = FLEET[i - 1], b = FLEET[i], f = (x - a[0]) / (b[0] - a[0]); return Math.exp(Math.log(a[1]) + f * (Math.log(b[1]) - Math.log(a[1]))); }
+    return FLEET[FLEET.length - 1][1]; }
+  function miners(h, t) { return h / (fleetTh(t) * 1e12); }
   function txStatus(txid) {
     txid = String(txid || "").trim();
     if (!/^[0-9a-fA-F]{64}$/.test(txid)) return Promise.reject(new Error("Not a Bitcoin transaction ID"));
@@ -60,5 +70,5 @@
     }, function (e) { if (e && (e.status === 404 || e.status === 400)) return { found: false }; throw e; });
   }
 
-  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, txStatus: txStatus };
+  root.CoinAtlasBtc = { source: "mempool.space", api: API, hashrate: hashrate, pools: pools, tip: tip, rewards: rewards, hashprice: hashprice, fleetTh: fleetTh, miners: miners, FLEET: FLEET, txStatus: txStatus };
 })(typeof window !== "undefined" ? window : this);
