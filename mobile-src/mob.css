@@ -244,7 +244,12 @@
   html.mob #dom-container .dom-coins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } html.mob #dom-container .dom-c { min-width: 0; overflow: hidden; } html.mob #dom-container .dom-cv { max-width: 100%; height: auto !important; aspect-ratio: 1; }
   html.mob .mb-mcsrc { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); }
 
-/* the watchlist button: an eye, right of the filter in the Charts picker and at the top on a chart; the filter itself without "Only my watchlist" */
+/* the watchlist button: a bookmark, right of the filter in the Charts picker and at the top on a chart; the filter itself without "Only my watchlist" */
 html.mob #cs-pick .csn-fpop .csn-fs:has([data-flt="watch"]) { display: none; }
 html.mob #cs-pick .mb-wlb { flex: none; }
 html.mob #chart-screen #cs-wl.mb-wli { width: 32px; padding: 0; display: inline-grid; place-items: center; }
+
+/* Fear and Greed page: the wheel floats over a softly lit floor */
+.mb-stage.mb-fgs { display: block; width: 340px; height: 330px; perspective: 700px; background: radial-gradient(ellipse 50% 24% at 50% 88%, rgba(255,240,215,.07), rgba(255,240,215,.02) 60%, transparent 78%); }
+.mb-fgw { position: absolute; left: 0; top: 0; width: 340px; height: 300px; will-change: transform; pointer-events: none; } .mb-fgw svg { width: 100%; height: 100%; display: block; overflow: visible; }
+html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { color: var(--ink2); border-color: var(--rule); } /* at the top it opens a window, it is not a state: as plain as the gear */

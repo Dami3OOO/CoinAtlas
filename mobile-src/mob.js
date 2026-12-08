@@ -261,8 +261,8 @@
       [typeof chSet !== "undefined" && chSet, typeof chDset !== "undefined" && chDset].forEach(function (el) { if (!el) return;
         new MutationObserver(function () { if (!el.hidden && !BS.is(el)) BS.open(el, { bg: csBg(), cls: "mb-bs-cs mb-bs-set", onClose: function () { if (!el.hidden) el.hidden = true; } }); else if (el.hidden && BS.is(el)) BS.close(); })
           .observe(el, { attributes: true, attributeFilter: ["hidden"] }); });
-      /* the watchlist has its own button: right of the filter in the picker, and the same icon at the top on a chart; the filter keeps only the kinds of chart, and a pick there closes it */
-      var WL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      /* the watchlist has its own button (a bookmark): right of the filter in the picker, and the same icon at the top on a chart, never lit there; the filter keeps only the kinds of chart, and a pick there closes it */
+      var WL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* a bookmark */
       var wlTop = document.getElementById("cs-wl"); if (wlTop) { wlTop.innerHTML = WL_ICON; wlTop.classList.add("mb-wli"); wlTop.setAttribute("aria-label", "Watchlist"); wlTop.title = "Watchlist"; }
       function wlBtn() { var fb = $(".csn-fbtn", pick); if (!fb) return; var b = $(".mb-wlb", pick);
         if (!b) { fb.insertAdjacentHTML("afterend", '<button type="button" class="csn-fbtn mb-wlb" aria-label="Watchlist" title="Watchlist">' + WL_ICON + '</button>'); b = $(".mb-wlb", pick); }
@@ -609,6 +609,7 @@
     var page = L, hs = null, openTab = null;
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
+      if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><div class="mb-fgw"><svg viewBox="0 0 340 300"></svg></div></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: its wheel floats, the arrow wanders from fear to greed */
       if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
       return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph"><div class="pf-title">' + nm + '</div></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
@@ -636,6 +637,34 @@
         var sp = 0; if (o.spin) { var p = (now - o.spin) / 1500; if (p >= 1) o.spin = 0; else sp = (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) * Math.PI * 2; }
         var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, TX_POSE[0] + Math.sin(s * 0.9 + o.ph) * 0.1 + tilt.y * 0.5 + sp, TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.06 - tilt.x * 0.4); }); }
 
+    /* Fear and Greed: the wheel of the tab floats over the floor and follows the phone's tilt; its arrow wanders between fear and greed.
+       Held: the arrow runs all the way round, through the half of the circle that is never there, and for a moment wheel and that half are the ring of Saturn */
+    var FGC = ["#f0716a", "#f7a8a3", "#eab308", "#83daa4", "#4cc27a"], fgS = null;
+    function fgScene(el) { if (fgS) return fgS; var st = $(".mb-fgs", el); if (!st) return null; fgS = { st: st, w: $(".mb-fgw", st), svg: $("svg", st), sh: $(".mb-dsh", st), v: 50, vel: 0, tgt: 30, next: 0, a: Math.PI * 1.5, hold: null, ph: Math.random() * 6 }; return fgS; }
+    function fgFlip() { var o = fgS; if (!o || o.hold) return; o.hold = { t0: performance.now(), dur: 3400, a0: o.a }; if (navigator.vibrate) navigator.vibrate([10, 40, 10]); }
+    function fgAnim(now, el) { var o = fgScene(el); if (!o) return; var s = now / 1000, dt = Math.min(0.05, (now - (o.last || now)) / 1000); o.last = now;
+      if (now > o.next) { o.tgt = 4 + Math.random() * 92; o.next = now + 1400 + Math.random() * 2200; } /* a new mood now and then */
+      o.vel += ((o.tgt - o.v) * 7 - o.vel * 4.2) * dt; o.v += o.vel * dt; o.v = Math.max(0, Math.min(100, o.v)); /* a soft spring: it swings a little past and settles */
+      var base = Math.PI + o.v / 100 * Math.PI, a = base, sat = 0, ghost = 0, h = o.hold;
+      if (h) { var p = Math.min(1, (now - h.t0) / h.dur), sp = Math.min(1, p / 0.86), e = sp < .5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
+        a = h.a0 + (base + Math.PI * 4 - h.a0) * e; /* two full turns, through the missing half too, and back to its mood */
+        ghost = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1; var q = Math.max(0, Math.min(1, (p - 0.18) / 0.62)); sat = Math.sin(q * Math.PI); sat = sat * sat * (3 - 2 * sat); /* Saturn: in, a moment, out */
+        if (p >= 1) o.hold = null; }
+      o.a = a;
+      var cx = 170, cy = 178, r = 92, k = 1 - sat * 0.74, rot = -sat * 18, P = function (ang, rr) { return [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang) * k]; }, f = function (x) { return x.toFixed(1); };
+      var arc = function (a1, a2, col, op, wd, cap) { var d = ""; for (var j = 0; j <= 18; j++) { var q2 = P(a1 + (a2 - a1) * j / 18, r); d += (j ? "L" : "M") + f(q2[0]) + " " + f(q2[1]); } return '<path d="' + d + '" stroke="' + col + '" stroke-opacity="' + op.toFixed(2) + '" stroke-width="' + wd + '" fill="none" stroke-linecap="' + (cap || "round") + '" stroke-linejoin="round"/>'; };
+      var gap = 0.035, back = "", front = "";
+      for (var i = 0; i < 5; i++) back += arc(Math.PI + i / 5 * Math.PI + gap, Math.PI + (i + 1) / 5 * Math.PI - gap, FGC[i], 1, 19); /* the wheel: the upper half; tilted into a ring it is the far side */
+      if (ghost > 0) for (i = 0; i < 5; i++) front += arc(i / 5 * Math.PI + gap, (i + 1) / 5 * Math.PI - gap, FGC[4 - i], 0.16 * ghost + 0.5 * sat, 19, "butt"); /* the half that is never there */
+      var planet = sat > 0.01 ? '<g opacity="' + Math.min(1, sat * 1.6).toFixed(2) + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + f(r * 0.58 * (0.6 + 0.4 * sat)) + '" fill="url(#mb-sat)"/><ellipse cx="' + cx + '" cy="' + f(cy - r * 0.14) + '" rx="' + f(r * 0.5 * (0.6 + 0.4 * sat)) + '" ry="' + f(r * 0.05) + '" fill="#000" opacity=".1"/><ellipse cx="' + cx + '" cy="' + f(cy + r * 0.16) + '" rx="' + f(r * 0.52 * (0.6 + 0.4 * sat)) + '" ry="' + f(r * 0.05) + '" fill="#000" opacity=".12"/></g>' : "";
+      var na = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), seg = Math.max(0, Math.min(4, na >= Math.PI ? Math.floor((na - Math.PI) / Math.PI * 5) : 4 - Math.floor(na / Math.PI * 5))), col = FGC[seg]; /* the colour of the part it points to */
+      var tip = P(a, r + 19), ctr = P(a, r - 10), ang = Math.atan2(ctr[1] - tip[1], ctr[0] - tip[0]) * 180 / Math.PI - 90; /* the arrow sits outside the wheel and points to it */
+      var arrow = '<polygon points="0,11 10,-8 -10,-8" fill="' + col + '" transform="translate(' + f(tip[0]) + "," + f(tip[1]) + ") rotate(" + f(ang) + ')"/>';
+      o.svg.innerHTML = '<defs><radialGradient id="mb-sat" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#f6e3b4"/><stop offset=".55" stop-color="#d8b26a"/><stop offset="1" stop-color="#7a5a2a"/></radialGradient></defs><g transform="rotate(' + f(rot) + " " + cx + " " + cy + ')">' + back + planet + front + arrow + "</g>";
+      var lift = Math.sin(s * 0.9 + o.ph), ry = Math.sin(s * 0.7 + o.ph) * 8 + tilt.y * 20, rx = Math.sin(s * 1.1 + o.ph) * 5 - tilt.x * 16; /* floats and follows the tilt, like the coins */
+      o.w.style.transform = "translate(" + f(tilt.y * 8) + "px," + f(-lift * 9 + tilt.x * 6) + "px) rotateX(" + f(rx) + "deg) rotateY(" + f(ry) + "deg)";
+      var sw = 190 * (1 - lift * 0.06); o.sh.style.width = f(sw) + "px"; o.sh.style.opacity = (0.55 - lift * 0.15).toFixed(2); o.sh.style.transform = "translate(" + f(170 - sw / 2 + tilt.y * 5) + "px,292px)"; }
+
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
     var t2S = null;
     function t2Scene(el) { if (t2S) return t2S; var st = $(".mb-t2", el); if (!st || typeof t2Tex !== "function") return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st), S0 = 230; cv.width = cv.height = Math.round(S0 * D); cv.style.width = cv.style.height = S0 + "px";
@@ -656,8 +685,8 @@
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
       setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp); if ((!t2 && !ch) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else chSweep(); }, 480) }; }); /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp); if ((!t2 && !ch && !fg) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else chSweep(); }, 480) }; }); /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
@@ -688,7 +717,7 @@
       var od = chC.old; if (od) { var oa = od.end ? 1 - (now - od.end) / 900 : Math.min(1, (now - od.t0) / 400); if (oa <= 0) chC.old = null; else { var oy = Y(od.lv).toFixed(1), oi = chC.L.indexOf(od.k), ox = (XA(n0 - 1) - cw / 2 - 2).toFixed(1); g += '<line x1="' + (oi > -1 ? Math.max(0, XA(oi)) : 0).toFixed(1) + '" x2="' + ox + '" y1="' + oy + '" y2="' + oy + '" stroke="#e0b04f" stroke-opacity="' + (0.6 * oa).toFixed(2) + '" stroke-width="1" stroke-dasharray="4 3"/>'; } } /* the old level, only while it is being taken */
       svg.innerHTML = g + chC.L.map(function (k, i) { var x = XA(i); if (x < -12) return ""; var up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
         return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - cw / 2).toFixed(1) + '" y="' + t.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join(""); }
-    function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1) return; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
+    function sway(now) { var s = now / 1000; $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1) return; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }); }
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
