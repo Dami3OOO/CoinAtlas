@@ -644,9 +644,9 @@
       cv.width = Math.round(340 * D); cv.height = Math.round(300 * D); var pl = document.createElement("canvas"); pl.width = pl.height = Math.round(PR * 2 * D);
       fgS = { st: st, cv: cv, D: D, pl: pl, pg: pl.getContext("2d"), img: null, PR: PR, sh: $(".mb-dsh", st), v: 50, vel: 0, tgt: 30, next: 0, a: 0, hold: null, ph: Math.random() * 6 };
       fgS.img = fgS.pg.createImageData(pl.width, pl.height); return fgS; }
-    function fgBand(lat, lon) { /* the Bitcoin planet: deep reds in soft bands, with a darker storm or two that show the turning */
+    function fgBand(lat, lon) { /* the Bitcoin planet: Bitcoin orange in soft bands, with a darker storm or two that show the turning */
       var b = 0.52 + 0.18 * Math.sin(lat * 7) + 0.1 * Math.sin(lat * 17 + 1.3) + 0.06 * Math.sin(lat * 31 + 0.4), st = Math.exp(-Math.pow((lat + 0.35) / 0.06, 2) - Math.pow(Math.sin((lon - 1.2) / 2) / 0.12, 2)) * 0.35;
-      b = Math.max(0, Math.min(1, b - st)); return [150 + 90 * b, 34 + 40 * b, 30 + 30 * b]; }
+      b = Math.max(0, Math.min(1, b - st)); return [205 + 50 * b, 112 + 50 * b, 10 + 22 * b]; } /* Bitcoin orange (#F7931A) in soft bands */
     var FGB = null; function fgB() { if (FGB) return FGB; var c = document.createElement("canvas"), n = 96; c.width = c.height = n; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.strokeStyle = "#fff";
       g.font = "900 80px Inter, Helvetica, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic"; var mt = g.measureText("B"), asc = mt.actualBoundingBoxAscent || 58, sc = 62 / asc; g.save(); g.translate(n / 2 + 2, 79); g.scale(sc, sc); g.fillText("B", 0, 0); g.restore(); /* a B exactly 62 high, from 17 to 79 */ g.lineWidth = 7; g.lineCap = "butt"; [n / 2 - 9, n / 2 + 7].forEach(function (x) { g.beginPath(); g.moveTo(x, 5); g.lineTo(x, 19); g.moveTo(x, 77); g.lineTo(x, 91); g.stroke(); }); /* the Bitcoin B: a B with its two strokes above and below */
       var d = g.getImageData(0, 0, n, n).data, a = new Float32Array(n * n); for (var k = 0; k < n * n; k++) a[k] = d[k * 4 + 3] / 255; return (FGB = { n: n, a: a }); }
