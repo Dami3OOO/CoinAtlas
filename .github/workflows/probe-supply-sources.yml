@@ -1,0 +1,22 @@
+name: Probe supply sources
+
+# Run once by hand: writes nothing, only prints which free source could give each missing coin its circulating supply over time. Removed after.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get the open unlock schedules
+        run: git clone --depth 1 https://github.com/DefiLlama/emissions-adapters ea || true
+      - name: Probe
+        run: node scripts/probe-supply-sources.mjs
