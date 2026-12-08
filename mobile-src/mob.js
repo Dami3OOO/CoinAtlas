@@ -76,16 +76,16 @@
         var put = function () { if (cur && cur.el === c.el) return; if (c.el.parentNode === slot) { if (c.next && c.next.parentNode === c.home) c.home.insertBefore(c.el, c.next); else c.home.appendChild(c.el); } };
         if (quick) put(); else { pend = put; setTimeout(function () { if (pend === put) { pend = null; put(); } }, 430); } if (c.o.onClose) c.o.onClose(); }
       bg.addEventListener("click", function () { close(); });
-      function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(innerHeight * 2 / 3, true); else fit(true); }
+      function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * 2 / 3, need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
       /* the pill: a tap or a pull up = two thirds; again or pulled down = back to its own size; further down closes */
       var top = $(".mb-bs-top", sh), d = null;
       top.addEventListener("pointerdown", function (e) { if (!cur) return; e.preventDefault(); d = { y: e.clientY, h: sh.offsetHeight, t: performance.now(), id: e.pointerId }; try { top.setPointerCapture(e.pointerId); } catch (er) {} sh.style.transition = "none"; });
-      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * 0.9, d.h - (e.clientY - d.y))) + "px"; });
+      top.addEventListener("pointermove", function (e) { if (!d) return; sh.style.height = Math.max(60, Math.min(innerHeight * 2 / 3, need() + 24, d.h - (e.clientY - d.y))) + "px"; });
       function up(e) { if (!d) return; var s = d; d = null; var h = sh.offsetHeight, v = (e.clientY - s.y) / Math.max(1, performance.now() - s.t), base = fitH();
         if (Math.abs(e.clientY - s.y) < 6) { tall(!!cur.fit); return; }
-        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + innerHeight * 2 / 3) / 2); }
+        if (h < base * 0.7 || (v > 0.8 && h < innerHeight * 0.5)) { px(h, true); close(); return; } tall(v < -0.5 ? true : v > 0.5 ? false : h > (base + Math.min(innerHeight * 2 / 3, need())) / 2); }
       top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
-      window.addEventListener("resize", function () { if (cur && !d) { if (cur.fit) fit(true); else px(innerHeight * 2 / 3, true); } });
+      window.addEventListener("resize", function () { if (cur && !d) { if (cur.fit) fit(true); else tall(true); } });
       return { open: open, close: close, slot: slot, is: function (el) { return !!cur && cur.el === el; }, cls: function (c) { return !!cur && (" " + (cur.o.cls || "") + " ").indexOf(" " + c + " ") > -1; }, on: function () { return !!cur; } }; })();
 
     /* ---- Time Travel: the clock in the bar opens it in the sheet; a picked day closes it, so the jump is seen ---- */
