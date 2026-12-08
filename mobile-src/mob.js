@@ -789,29 +789,76 @@
        Held: the sheets fly off one after the other, faster and faster, up to the next Fed decision (FOMC), circled in gold; then today's sheet drops back onto the pad */
     var CALM = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"], CALW = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"], calS = null, CSW = 190, CSH = 196;
     function calDay(off) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; }
-    function calSheet(off) { var o = calS, key = off + (off === o.fomc ? "F" : ""); if (o.sc[key]) return o.sc[key]; if (Object.keys(o.sc).length > 90) o.sc = {};
+    function calSheet(off) { var o = calS, key = off + (off === o.evOff ? "E" : ""); if (o.sc[key]) return o.sc[key]; if (Object.keys(o.sc).length > 90) o.sc = {};
       var c = document.createElement("canvas"), K = 2; c.width = CSW * K; c.height = CSH * K; var g = c.getContext("2d"), d = calDay(off); g.scale(K, K);
       g.fillStyle = "#d6cfc3"; g.beginPath(); g.moveTo(0, 0); g.lineTo(CSW, 0); g.lineTo(CSW, CSH - 8); g.quadraticCurveTo(CSW, CSH, CSW - 8, CSH); g.lineTo(8, CSH); g.quadraticCurveTo(0, CSH, 0, CSH - 8); g.closePath(); g.fill(); /* the paper */
       g.fillStyle = "#c9392f"; g.fillRect(0, 0, CSW, 44); g.fillStyle = "#fff4ea"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "900 24px Inter, Helvetica, Arial, sans-serif"; g.fillText(CALM[d.getMonth()], CSW / 2, 24); /* the red band with the month */
-      g.fillStyle = "#1c1b19"; g.font = "900 104px Inter, Helvetica, Arial, sans-serif"; g.fillText(String(d.getDate()), CSW / 2, 112);
-      g.fillStyle = "#3f3b35"; g.font = "900 22px Inter, Helvetica, Arial, sans-serif"; if (off !== o.fomc) g.fillText(CALW[d.getDay()], CSW / 2, 174);
-      if (off === o.fomc) { g.strokeStyle = "#e0b04f"; g.lineWidth = 7; g.beginPath(); g.ellipse(CSW / 2, 110, 66, 54, -0.12, 0.2, Math.PI * 2 + 0.05); g.stroke(); g.fillStyle = "#e0b04f"; g.fillRect(CSW / 2 - 40, 154, 80, 30); g.fillStyle = "#1c1b19"; g.font = "900 21px Inter, Helvetica, Arial, sans-serif"; g.fillText("FOMC", CSW / 2, 170); } /* the Fed day, circled in gold */
+      g.fillStyle = "#b5352c"; g.font = "900 25px Inter, Helvetica, Arial, sans-serif"; g.fillText(String(d.getFullYear()), CSW / 2, 66); /* the year: for the journey back in time */
+      g.fillStyle = "#1c1b19"; g.font = "900 86px Inter, Helvetica, Arial, sans-serif"; g.fillText(String(d.getDate()), CSW / 2, 126);
+      g.fillStyle = "#3f3b35"; g.font = "900 22px Inter, Helvetica, Arial, sans-serif"; g.fillText(CALW[d.getDay()], CSW / 2, 178);
+      if (off === o.evOff) { g.strokeStyle = "#e0b04f"; g.lineWidth = 7; g.beginPath(); g.ellipse(CSW / 2, 124, 70, 46, -0.12, 0.2, Math.PI * 2 + 0.05); g.stroke(); } /* the day in history, circled in gold */
       return (o.sc[key] = c); }
     function calScene(el) { if (calS) return calS; var st = $(".mb-cal", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(340 * D); cv.height = Math.round(420 * D); /* 90 px more on top: room for the sheets flying off */
       var bk = document.createElement("canvas"); bk.width = CSW; bk.height = CSH; var bg = bk.getContext("2d"); bg.fillStyle = "#b7b0a4"; bg.fillRect(0, 0, CSW, CSH); bg.fillStyle = "rgba(0,0,0,.06)"; for (var k = 0; k < 8; k++) bg.fillRect(0, k * 26, CSW, 2); /* the back of a sheet */
-      calS = { st: st, cv: cv, D: D, sh: $(".mb-dsh", st), sc: {}, bk: bk, cur: 0, tears: [], seen: 0, busy: 0, fomc: null, drop: null }; return calS; }
-    function calTear() { var o = calS; if (!o || performance.now() < o.busy) return; var now = performance.now(), t0 = calDay(0).getTime(), n = 0;
-      for (var i = 0; i < FOMC.length && !n; i++) { var dd = Math.round((new Date(FOMC[i][1] + "T12:00:00").getTime() - t0) / 864e5); if (dd >= 3) n = dd; } /* the next Fed decision at least a few days away */
-      n = Math.max(4, Math.min(60, n || 30)); o.fomc = n; o.sc = {}; var at = now, iv = 230;
-      for (var k = o.cur; k < n; k++) { o.tears.push({ off: k, t0: at, dur: 620, dir: Math.random() < 0.5 ? -1 : 1, sp: 0.8 + Math.random() * 0.4 }); at += iv; iv = Math.max(50, iv * 0.86); } /* faster and faster */
-      o.cur = n; o.drop = { t0: at + 2600 }; o.busy = at + 3500; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); }
+      calS = { st: st, cv: cv, D: D, sh: $(".mb-dsh", st), sc: {}, bk: bk, cur: 0, tears: [], seen: 0, busy: 0, evOff: null, drop: null }; return calS; }
+    var CALEV = [ /* the easter egg: held, the calendar goes back in time to one of these days */
+      ["2008-10-31", "The Bitcoin Whitepaper", "Satoshi Nakamoto sends \"Bitcoin: A Peer-to-Peer Electronic Cash System\" to a cryptography mailing list."],
+      ["2009-01-03", "The Genesis Block", "Block 0 is mined, with a headline in it: \"Chancellor on brink of second bailout for banks\"."],
+      ["2009-01-12", "The first transaction", "Satoshi sends 10 BTC to Hal Finney in block 170."],
+      ["2009-10-05", "The first price", "New Liberty Standard prices Bitcoin for the first time: $1 buys 1,309.03 BTC."],
+      ["2010-05-22", "Bitcoin Pizza Day", "Laszlo Hanyecz pays 10,000 BTC for two pizzas."],
+      ["2010-08-15", "184 billion BTC", "A bug creates 184 billion bitcoin out of thin air. A fix and a fork undo it within hours."],
+      ["2010-12-12", "Satoshi's last post", "Satoshi Nakamoto writes on the forum for the last time, then disappears."],
+      ["2011-02-09", "Parity with the dollar", "One bitcoin is worth one US dollar for the first time."],
+      ["2012-11-28", "The first Halving", "Block 210,000: the reward drops from 50 to 25 BTC."],
+      ["2013-10-02", "Silk Road shut down", "The FBI closes the Silk Road marketplace and seizes its bitcoin."],
+      ["2013-12-06", "Dogecoin is born", "A joke coin with a Shiba Inu on it goes live."],
+      ["2014-02-24", "Mt. Gox goes dark", "The biggest exchange goes offline. About 850,000 BTC are missing."],
+      ["2015-07-30", "Ethereum goes live", "The Frontier release starts the Ethereum mainnet."],
+      ["2016-06-17", "The DAO hack", "3.6 million ETH are drained from The DAO, which leads to the ETH and ETC split."],
+      ["2016-07-09", "The second Halving", "Block 420,000: the reward drops from 25 to 12.5 BTC."],
+      ["2017-08-01", "Bitcoin Cash forks off", "The block size war ends in a split: Bitcoin Cash goes its own way."],
+      ["2017-08-24", "SegWit activates", "Segregated Witness locks in on Bitcoin at block 481,824."],
+      ["2017-12-17", "Almost $20,000", "Bitcoin peaks just under $20,000 at the top of the 2017 mania."],
+      ["2018-12-15", "The bear market bottom", "Bitcoin bottoms out around $3,200, down over 80 % from the top."],
+      ["2020-03-12", "Black Thursday", "Covid panic: Bitcoin loses about half its value in two days."],
+      ["2020-05-11", "The third Halving", "Block 630,000: the reward drops from 12.5 to 6.25 BTC."],
+      ["2020-08-11", "MicroStrategy buys in", "The first company to put its treasury into bitcoin: 21,454 BTC."],
+      ["2021-02-08", "Tesla buys bitcoin", "Tesla discloses a $1.5 billion bitcoin purchase."],
+      ["2021-03-11", "The $69 million JPEG", "Beeple's NFT sells for $69 million at Christie's."],
+      ["2021-04-14", "Coinbase goes public", "Coinbase lists on Nasdaq as Bitcoin reaches a new high."],
+      ["2021-09-07", "Legal tender", "El Salvador becomes the first country to make Bitcoin legal tender."],
+      ["2021-11-10", "The $69,000 top", "Bitcoin reaches its 2021 all-time high near $69,000."],
+      ["2022-05-09", "Terra breaks", "UST loses its peg. Within days LUNA collapses and about $40 billion are gone."],
+      ["2022-06-12", "Celsius freezes", "Celsius halts all withdrawals. The crypto lending crisis begins."],
+      ["2022-09-15", "The Merge", "Ethereum switches to Proof of Stake and cuts its energy use by about 99.9 %."],
+      ["2022-11-11", "FTX collapses", "FTX files for bankruptcy days after a bank run."],
+      ["2023-01-21", "Ordinals", "Inscriptions bring NFTs to Bitcoin itself."],
+      ["2023-06-15", "BlackRock files", "The world's largest asset manager files for a spot Bitcoin ETF."],
+      ["2024-01-10", "Spot ETFs approved", "The SEC approves the first spot Bitcoin ETFs in the US."],
+      ["2024-04-20", "The fourth Halving", "Block 840,000: the reward drops from 6.25 to 3.125 BTC."],
+      ["2024-07-23", "Ether ETFs", "Spot Ether ETFs start trading in the US."],
+      ["2024-12-05", "$100,000", "Bitcoin crosses $100,000 for the first time."],
+      ["2025-02-21", "The Bybit hack", "About $1.5 billion in ETH is stolen from Bybit, the biggest crypto hack ever."],
+      ["2025-03-06", "A Strategic Bitcoin Reserve", "The US President signs an order to create a Strategic Bitcoin Reserve."],
+      ["2025-10-06", "$126,000", "Bitcoin sets a new all-time high above $126,000."],
+      ["2025-10-10", "The largest liquidation ever", "A tariff shock wipes out about $19 billion of leveraged positions in a single day."]];
+    function calTear() { var o = calS; if (!o || performance.now() < o.busy) return; var now = performance.now(), ev = CALEV[Math.floor(Math.random() * CALEV.length)], dp = ev[0].split("-").map(Number);
+      var T = Math.round((new Date(dp[0], dp[1] - 1, dp[2], 12).getTime() - calDay(0).getTime()) / 864e5), N = 34, offs = [], last = 0; /* T: how many days back (negative) */
+      for (var k = 1; k <= N; k++) { var x = k / N, f = Math.round(T * (1 - Math.cos(Math.PI * x)) / 2); if (f >= last) f = last - 1; if (k === N) f = T; if (f <= T && k < N) f = T + (N - k); offs.push(f); last = f; } /* back in time: a few days, then years, slowing down again just before the day */
+      o.ev = ev; o.evOff = T; o.sc = {}; var at = now, iv = 260, prev = o.cur;
+      offs.forEach(function (f, k) { o.tears.push({ off: prev, t0: at, dur: 620, dir: Math.random() < 0.5 ? -1 : 1, sp: 0.8 + Math.random() * 0.4 }); prev = f; var mid = Math.abs(k - N / 2) / (N / 2); at += 60 + 200 * mid * mid; iv = 0; });
+      o.cur = T; o.drop = { t0: at + 6200 }; o.busy = at + 7000; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); /* fast in the middle of the journey, slow at both ends */
+      setTimeout(function () { var t = $("#mb-toast"), r = o.st.getBoundingClientRect(); if (!H.classList.contains("mb-onpage") || H.classList.contains("mb-land")) return; t.style.top = Math.round(r.bottom + 18) + "px"; t.classList.add("mb-lore");
+        t.innerHTML = '<div class="pf-title" style="margin:0">' + esc(ev[1]) + '</div><div class="mb-lore-t">' + esc(ev[2]) + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30);
+        setTimeout(function () { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); }, 5600); }, at - now + 250); } /* the lore, as a little popup under the calendar */
     function calAnim(now, el) { var o = calScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < innerWidth * 0.5;
       if (vis) { if (now - o.seen > 1500 && now > o.busy) { o.tears.push({ off: -1, t0: now + 650, dur: 1050, dir: Math.random() < 0.5 ? -1 : 1, sp: 1 }); o.cur = 0; o.busy = now + 1800; } o.seen = now; } /* arriving here: yesterday is torn off */
-      var lift = Math.sin(s * 0.9) * 6, px = 170 + tilt.y * 6, py = 62 - lift + tilt.x * 5, y0 = py + 22, g = o.cv.getContext("2d"), D = o.D, sx = 0.6 + tilt.y * 0.8;
-      g.setTransform(D, 0, 0, D, 0, 90 * D); g.clearRect(0, -90, 340, 420);
+      var lift = Math.sin(s * 0.9) * 6, px = 170 + tilt.y * 6, py = 62 - lift + tilt.x * 5, y0 = py + 22, g = o.cv.getContext("2d"), D = o.D, sx = 1.5 + tilt.y * 0.8;
+      g.setTransform(D, 0, 0, D, 0, 90 * D); g.clearRect(0, -90, 340, 420); var tw = -0.075 + tilt.y * 0.05; g.translate(170, 180); g.transform(1 - Math.abs(tw) * 0.6, tw, 0, 1, 0, 0); g.rotate(-0.035); g.translate(-170, -180); /* turned a little, not looking straight at us */
       for (var k = 8; k >= 1; k--) { g.fillStyle = k % 2 ? "#a59e93" : "#bdb6aa"; g.fillRect(px - CSW / 2 + k * sx, y0 + k * 1.5, CSW, CSH - 6); } /* the pad: the edges of the sheets below */
-      var drop = o.drop, dy = 0; if (drop && now >= drop.t0) { var q = Math.min(1, (now - drop.t0) / 700); dy = q < 0.72 ? -300 * (1 - Math.pow(q / 0.72, 2)) : -Math.sin((q - 0.72) / 0.28 * Math.PI) * 10; if (q >= 1) { o.drop = null; o.cur = 0; o.fomc = null; } }
-      g.drawImage(calSheet(drop && now >= drop.t0 ? o.fomc : o.cur), px - CSW / 2, y0, CSW, CSH); /* the sheet of the day */
+      var drop = o.drop, dy = 0; if (drop && now >= drop.t0) { var q = Math.min(1, (now - drop.t0) / 700); dy = q < 0.72 ? -300 * (1 - Math.pow(q / 0.72, 2)) : -Math.sin((q - 0.72) / 0.28 * Math.PI) * 10; if (q >= 1) { o.drop = null; o.cur = 0; o.evOff = null; o.sc = {}; } }
+      g.drawImage(calSheet(o.cur), px - CSW / 2, y0, CSW, CSH); /* the sheet of the day */
       if (drop && now >= drop.t0) g.drawImage(calSheet(0), px - CSW / 2, y0 + dy, CSW, CSH); /* today's sheet falls back onto the pad */
       for (var n0 = 0; n0 < o.tears.length; n0++) if (o.tears[n0].t0 > now) { g.drawImage(calSheet(o.tears[n0].off), px - CSW / 2, y0, CSW, CSH); break; } /* the next sheet to go still lies on top */
       g.fillStyle = "#bdb6aa"; g.beginPath(); g.moveTo(px - CSW / 2, y0); for (var z = 0; z <= 19; z++) g.lineTo(px - CSW / 2 + z * 10, y0 + (z % 2 ? 7 : 3)); g.lineTo(px + CSW / 2, y0); g.closePath(); g.fill(); /* what is left of the torn sheets */
