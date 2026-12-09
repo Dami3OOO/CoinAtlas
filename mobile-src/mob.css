@@ -295,3 +295,8 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
 
 /* Transactions: Share only as the small icon in the row, not again in the details */
 html.mob .tx-da [data-txa="share"] { display: none !important; }
+
+/* tab title: line 1 logo + CoinAtlas, line 2 the tab's name, centred, no icon */
+#mb-tsub { display: none; }
+html.mob.mb-tab #mb-top .mb-brandt { flex-wrap: wrap; row-gap: 5px; }
+html.mob.mb-tab #mb-tsub { display: block; flex-basis: 100%; text-align: center; font: 600 16px/1.2 var(--font); letter-spacing: 0; color: var(--fg); opacity: .85; }

@@ -16,7 +16,7 @@
     function stick() { if (sbx) sbx.style.top = hdr.offsetHeight + "px"; } stick(); window.addEventListener("resize", stick); setTimeout(stick, 500);
 
     /* the Landing Area: a top bar, then the coin, then the real Locked Hoverchart */
-    col.insertAdjacentHTML("afterbegin", '<div id="mb-top"><span></span><div class="mb-ttl mb-brandt"><svg class="mb-brand" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="mb-ttl">CoinAtlas Assets</span></div><button class="gear mb-ib" type="button" id="mb-back" aria-label="Close">' + IC.x + '</button></div>' +
+    col.insertAdjacentHTML("afterbegin", '<div id="mb-top"><span></span><div class="mb-ttl mb-brandt"><svg class="mb-brand" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="mb-ttl">CoinAtlas Assets</span><span id="mb-tsub"></span></div><button class="gear mb-ib" type="button" id="mb-back" aria-label="Close">' + IC.x + '</button></div>' +
       '<div id="mb-coin"><div id="mb-stage"></div><div id="mb-name"></div><div id="mb-price"></div><div id="mb-sub"></div><div id="mb-hold"></div></div>');
     document.body.insertAdjacentHTML("beforeend", '<div class="mb-toast pinned-card" id="mb-toast"></div><div id="mb-tabs"></div>' +
       '<div class="mb-sheet" id="mb-rm"><div class="mb-shtop"><span></span><div class="mb-ttl">' + IC.journal + 'Roadmap</div><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button></div><div id="mb-rm-in"></div></div>' +
@@ -1034,7 +1034,7 @@
     var tabCss = document.createElement("style"); document.head.appendChild(tabCss);
     function tabEnter(t) { tabClose(); openTab = t; if (t.btn.classList.contains("active")) t.btn.click(); t.btn.click(); /* laid out again for the phone */
       tabCss.textContent = "html.mob.mb-tab .pinned-col > :not(#mb-top):not(#" + t.box.id + ") { display: none !important; } html.mob.mb-tab #" + t.box.id + " { display: block !important; }";
-      $("#mb-ttl").textContent = t.btn.textContent.trim(); brandSync(); H.classList.remove("mb-coin", "mb-det"); H.classList.add("mb-land", "mb-tab"); col.scrollTop = 0; }
+      $("#mb-ttl").textContent = "CoinAtlas"; $("#mb-tsub").textContent = t.btn.textContent.trim(); brandSync(); /* in a tab: logo + CoinAtlas, the tab's name centred below */ H.classList.remove("mb-coin", "mb-det"); H.classList.add("mb-land", "mb-tab"); col.scrollTop = 0; }
     function tabClose() { if (openTab && openTab.btn.classList.contains("active")) openTab.btn.click(); openTab = null; }
     /* Sentiment Squares: a tap on a square closes the tab, slides over to the list and scrolls to that coin's row, which lights up light grey for a moment */
     document.addEventListener("click", function (e) { var sq = e.target.closest && e.target.closest("#sq-container .sqm-sq"); if (!sq || !H.classList.contains("mb-tab")) return;
