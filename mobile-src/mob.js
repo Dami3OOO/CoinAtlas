@@ -402,12 +402,20 @@
     /* ---- the coin export's head as in the coin view: CoinAtlas Assets in the app's font, under the price the ticker and the asset's tag ---- */
     var tokFrameA = tokFrame; tokFrame = function (o, th, K) { if (!o || o.title !== "CoinAtlas Assets" || expWide) return tokFrameA.apply(this, arguments);
       var c = asC, tg = ""; if (c) { var i0 = document.createElement("i"); try { i0.innerHTML = catLabel(c) || ""; } catch (er) {} tg = i0.textContent.trim(); o = Object.assign({}, o, { sub: String(c.symbol).toUpperCase() + (tg ? "  ·  " + tg : "") }); }
-      var cv = tokFrameA.call(this, o, th, K), g = cv.getContext("2d"), W = cv.width / K, px = g.getImageData(Math.round(4 * K), Math.round(36 * K), 1, 1).data;
-      g.save(); g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = "rgb(" + px[0] + "," + px[1] + "," + px[2] + ")"; g.fillRect(30, 14, W - 60, 42);
-      g.font = "700 21px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#e8e2da"; g.textAlign = "left"; g.textBaseline = "alphabetic"; var tw = g.measureText("CoinAtlas Assets").width, x0 = (W - tw - 34) / 2;
-      if (asLogo) g.drawImage(asLogo, x0, 23, 26, 26); g.fillText("CoinAtlas Assets", x0 + 34, 44); g.restore(); return cv; };
+      return tokFrameA.call(this, o, th, K); };
     /* ---- Staking export: the asset's name under the coin as in the coin exports, under the rate only the kind (no provider); switching assets never shows the last one's chart ---- */
     var tokFrame1 = tokFrame; tokFrame = function (o, th, K) { if (o && o.title === "CoinAtlas Staking" && o.sub && !o.name) { var ps = String(o.sub).split(" · "); if (ps.length >= 3) o = Object.assign({}, o, { name: ps[ps.length - 1], sub: ps.slice(1, -1).join(" · ") }); } return tokFrame1.call(this, o, th, K); };
+    /* ---- every export's head: logo + CoinAtlas, under it the title centred (Coin Of The Day: and "Voted by 0 People") ---- */
+    var tokFrameH = tokFrame; tokFrame = function (o, th, K) { var t = o && o.title; if (!t || expWide || !/^CoinAtlas\s+\S/.test(t)) return tokFrameH.apply(this, arguments);
+      var cotd = t === "CoinAtlas Assets" && asC && asC._cotd, l2 = cotd ? "Coin Of The Day" : t.replace(/^CoinAtlas\s+/, ""), l3 = cotd ? "Voted by 0 People" : "", EX = l3 ? 46 : 26;
+      var cv = tokFrameH.apply(this, arguments), W = cv.width / K, H = cv.height / K, g0 = cv.getContext("2d"), px = g0.getImageData(Math.round(W / 2 * K), Math.round(16 * K), 1, 1).data, bg = "rgb(" + px[0] + "," + px[1] + "," + px[2] + ")";
+      var o2 = document.createElement("canvas"); o2.width = cv.width; o2.height = Math.round((H + EX) * K); var g = o2.getContext("2d");
+      g.drawImage(cv, 0, 0, cv.width, Math.round(20 * K), 0, 0, cv.width, Math.round(20 * K)); /* the rounded top corners stay at the top */
+      g.drawImage(cv, 0, Math.round(20 * K), cv.width, cv.height - Math.round(20 * K), 0, Math.round((20 + EX) * K), cv.width, cv.height - Math.round(20 * K));
+      g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = bg; g.fillRect(16, 12, W - 32, 46 + EX); var FFm = getComputedStyle(document.body).fontFamily;
+      g.textBaseline = "alphabetic"; g.font = "700 21px " + FFm; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, x0 = (W - tw - 34) / 2; if (asLogo) g.drawImage(asLogo, x0, 22, 26, 26); g.fillText("CoinAtlas", x0 + 34, 43);
+      g.textAlign = "center"; g.font = "600 16px " + FFm; g.fillStyle = cotd ? "#e0b04f" : "rgba(232,226,218,.85)"; g.fillText(l2, W / 2, 68);
+      if (l3) { g.font = "500 12px " + FFm; g.fillStyle = "#9b8f83"; g.fillText(l3, W / 2, 88); } return o2; };
     /* ---- the export title: CoinAtlas with its logo at the top, under it only the tab's name (Sentiment Squares, not CoinAtlas Sentiment Squares) ---- */
     new MutationObserver(function () { $$(".snx-t > b").forEach(function (b) { if (/^CoinAtlas\s+\S/.test(b.textContent)) b.textContent = b.textContent.replace(/^CoinAtlas\s+/, ""); }); }).observe(document.body, { childList: true, subtree: true });
 
@@ -571,7 +579,7 @@
       setWords(animate && !SET.slide, oldP); place(0, animate); /* sliding in, the new price needs no turning numbers */ [i - 1, i, i + 1].forEach(function (k) { if (CLs()[k]) texOf(CLs()[k]); });
     }
     var coinSrc = null, coinFrom = null; function CLs() { return coinSrc || displayCoins; } /* the coins the coin view swipes through: the list, or the Portfolio's own coins */
-    function openCoin(i, list, from) { coinSrc = list || null; coinFrom = from || null; brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
+    function openCoin(i, list, from) { coinSrc = list || null; coinFrom = from || null; brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas"; $("#mb-tsub").textContent = "Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = function () { if (coinFrom && H.classList.contains("mb-coin")) { var t = coinFrom; coinFrom = coinSrc = null; pinnedCoins.length = 0; renderPinned(); tabEnter(t); col.scrollTop = t._top || 0; return; } coinSrc = null; closeLand(); }; /* from the Portfolio: back to it */
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
@@ -945,7 +953,7 @@
       var d = dxToday(), h = 0; for (var i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) % 100003; return L[h % L.length]; } /* random, the same one all day */
     function dxHold() { var o = dxS; if (!o || o.gim) return; o.gim = performance.now(); o.out = []; o.gn = 0; o.win = 0; o.ready = 0; o.minis = []; o.lock = 0; o.glow = 0; o.tgt = o.sc = DXB; o.v = 0; o.bump = 0; if (navigator.vibrate) navigator.vibrate(20);
       var c = dxCotdPick(); o.cotd = c; if (!c) return; var p = asLoad(c, "today"); dxPre = { c: c, r: "today", p: p }; Promise.all([p, txCoinLoad(c)]).then(function () { o.ready = 1; }, function () { o.ready = 1; }); setTimeout(function () { o.ready = 1; }, 9000); }
-    function dxCotd(c) { if (!c) return; asC = c; asR = "today"; asOpen(2); var ov = document.getElementById("as-sh"), bx = ov && $(".pf-sh-box", ov); if (!bx) return; ov.classList.add("mb-cotdo"); bx.classList.add("mb-cotd"); var b = $(".pf-sh-head b", bx); if (b) b.textContent = "Coin Of The Day";
+    function dxCotd(c) { if (!c) return; asC = Object.assign({}, c, { _cotd: 1 }); asR = "today"; asOpen(2); var ov = document.getElementById("as-sh"), bx = ov && $(".pf-sh-box", ov); if (!bx) return; ov.classList.add("mb-cotdo"); bx.classList.add("mb-cotd"); var b = $(".pf-sh-head b", bx); if (b) b.textContent = "Coin Of The Day";
       setTimeout(function () { ov.classList.remove("mb-cotdo"); }, 900); }
     function dxGim(o, g, now, s) { var t = now - o.gim, D = o.D, list = (typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 200), LIE = 1.08, FL = 118; /* the floor: right on its shadow */
       var cx = DXX, cy = DXY, ay = TX_POSE[0], ax = TX_POSE[1], lay = 0;
