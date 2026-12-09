@@ -292,3 +292,6 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   /* Add Transaction: the window slides up from the bottom */
   html.mob #tx-ov.mb-up .pf-sh-box { animation: mbTxUp .42s cubic-bezier(.22,1,.36,1); } html.mob #tx-ov.mb-up { animation: mbTxFade .3s ease; }
   @keyframes mbTxUp { from { transform: translateY(100vh); } to { transform: none; } } @keyframes mbTxFade { from { background: rgba(0,0,0,0); } }
+
+/* Transactions: Share only as the small icon in the row, not again in the details */
+html.mob .tx-da [data-txa="share"] { display: none !important; }
