@@ -12017,6 +12017,9 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
     /* experiment: the name, the price and the ticker with its tag move with the coin, and the next coin's come in with it */
     function wordsAt(x, anim) { if (!SET.slide) x = 0; ["#mb-name", "#mb-price", "#mb-sub", "#mb-hold"].forEach(function (q) { var el = $(q); if (!el) return; if (anim) void el.offsetWidth;
       el.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1), opacity .45s" : "none"; el.style.transform = x ? "translateX(" + x + "px)" : ""; el.style.opacity = x ? Math.max(0, 1 - Math.abs(x) / SP).toFixed(3) : ""; }); }
+    (function () { var pc = document.getElementById("pinned-container"); if (!pc) return; /* the coin view's time picker: 1D is called Today (the Charts tab keeps 1D) */
+      function fix() { $$(".fg-yr-btn, .fg-tf-menu [data-tf='1D']", pc).forEach(function (b) { var n = b.firstChild; if (n && n.nodeType === 3 && /^1D\b/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/^1D/, "Today"); }); }
+      new MutationObserver(fix).observe(pc, { childList: true, subtree: true, characterData: true }); fix(); })();
     function tfLabel() { var b = $("#pinned-container .fg-yr-btn"); return b ? b.textContent.replace(/[▾\s]+$/, "").trim() : "Today"; } /* the timeframe the user picked, nothing else */
     function setWords(anim, old) { var c = CLs()[idx]; if (!c) return; var S = String(c.symbol).toUpperCase(), p = price(c.current_price);
       $("#mb-name").textContent = c.name; var tg = document.createElement("i"); tg.innerHTML = catLabel(c) || ""; tg = tg.textContent.trim(); /* the asset's tag, moved here out of the Locked Hoverchart */
