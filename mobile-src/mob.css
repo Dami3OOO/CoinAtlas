@@ -342,3 +342,10 @@ html.mob .pf-sh:has(.pf-sh-img) { padding-top: calc(var(--sat, 0px) + 4px) !impo
 .mb-fgx-h > span { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; color: rgba(232,226,218,.85); }
 .mb-fgx-f { text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
 .mb-fgx #fg-chart-container { max-height: none !important; overflow: visible !important; }
+
+/* TOTAL 200 export: the year picker in the picture (Dami 12-09), no frame around the chart, tapped in the preview */
+.tok-shot .mb-t2yp { display: flex !important; justify-content: center; width: 100%; margin: 0 0 12px; }
+html.mob #tk-sh.mb-tkpo .as-foot { display: none !important; }
+html.mob #tk-img .mb-tkp { position: absolute; inset: 0; margin: 0; pointer-events: none; display: block !important; }
+html.mob #tk-img .mb-tkp .fg-yr-pick { position: absolute !important; pointer-events: auto; } html.mob #tk-img .mb-tkp .fg-yr-btn { opacity: 0; width: 100% !important; height: 100%; padding: 0; min-width: 0; }
+html.mob #tk-img .mb-tkp .fg-yr-menu { top: calc(100% + 4px); }
