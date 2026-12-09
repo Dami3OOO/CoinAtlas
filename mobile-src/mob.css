@@ -328,3 +328,17 @@ html.mob #as-img .mb-asp .fg-tf-menu { top: calc(100% + 4px) !important; bottom:
 html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > b, html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > .pf-sh-mode { display: none !important; }
 html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head { justify-content: flex-end; }
 html.mob .pf-sh:has(.pf-sh-img) { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; }
+
+/* F&G export header: CoinAtlas, then the title centred (Dami 12-09) */
+.fgp .mb-fgp-l2 { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; color: rgba(232,226,218,.85); }
+/* export windows: no window title (the picture has it), clear of the notch */
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > b, html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > .pf-sh-mode { display: none !important; }
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head { justify-content: flex-end; }
+html.mob .pf-sh:has(.pf-sh-img) { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; }
+
+/* F&G export = the tab (Dami 12-09) */
+.mb-fgx { position: fixed; left: -10000px; top: 0; padding: 20px 17px 16px; background: var(--bg, #121211); box-sizing: border-box; }
+.mb-fgx-h { text-align: center; margin-bottom: 16px; } .mb-fgx-t { display: flex; align-items: center; justify-content: center; gap: 8px; } .mb-fgx-t b { font-size: 21px; font-weight: 700; color: #e8e2da; }
+.mb-fgx-h > span { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; color: rgba(232,226,218,.85); }
+.mb-fgx-f { text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.mb-fgx #fg-chart-container { max-height: none !important; overflow: visible !important; }
