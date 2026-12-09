@@ -396,6 +396,9 @@
       else { AS_MC = a.dataset.mbas === "m"; asFrame.k = asFrame0.k = null; var id0 = asId; if (asC) asLoad(asC, asR).then(function (l) { if (id0 === asId) asPts = l; }, function () { if (id0 === asId) asPts = []; }); }
       $$(".mb-asp", ov).forEach(function (x) { x.remove(); }); asPick(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); hovOff(); }, true);
 
+    /* ---- the coin export is a snapshot of the moment it was opened: price and chart stay as they were, only the coin moves (also in the GIF) ---- */
+    var asOpenS = asOpen; asOpen = function (step) { if (step === 2 && asC && !asC._snap) asC = Object.assign({}, asC, { _snap: Date.now() }); return asOpenS.apply(this, arguments); };
+    var asLoadS = asLoad; asLoad = function (c, r) { var k = c && c._snap ? c.symbol + "|" + r + "|" + c._snap : null; if (!k) return asLoadS.apply(this, arguments); asLoad._c = asLoad._c || {}; return asLoad._c[k] || (asLoad._c[k] = asLoadS.apply(this, arguments).catch(function (er) { delete asLoad._c[k]; throw er; })); };
     /* ---- the coin export's head as in the coin view: CoinAtlas Assets in the app's font, under the price the ticker and the asset's tag ---- */
     var tokFrameA = tokFrame; tokFrame = function (o, th, K) { if (!o || o.title !== "CoinAtlas Assets" || expWide) return tokFrameA.apply(this, arguments);
       var c = asC, tg = ""; if (c) { var i0 = document.createElement("i"); try { i0.innerHTML = catLabel(c) || ""; } catch (er) {} tg = i0.textContent.trim(); o = Object.assign({}, o, { sub: String(c.symbol).toUpperCase() + (tg ? "  ·  " + tg : "") }); }
@@ -936,7 +939,7 @@
         o.minis.push({ c: c, t0: now + 300 + k * 190 + Math.random() * 90, dur: 4800 + Math.random() * 2200, sx: sx, sy: sy, cx: (sx + DXX) / 2 + (Math.random() - 0.5) * 320, cy: (sy + DXY) / 2 + (Math.random() - 0.5) * 160, sz: 50 + Math.random() * 10, sp: (Math.random() - 0.5) * 0.6, /* only a slight turn: the logo never shows its mirrored back */ in: false }); if (k < 60) dxTexOf(c); } /* about 20 s in all: one after the other, each on its own curve */
       o.total = n; }
     function dxMini(mg, MW, c, ay, ax) { mg.clearRect(0, 0, MW, MW); var T = dxTexOf(c); txDrawCoin(mg, MW, 20, T, ay, ax, false, true); mg.globalCompositeOperation = "source-atop"; mg.fillStyle = "rgba(20,20,22,0.45)"; mg.fillRect(0, 0, MW, MW); mg.globalCompositeOperation = "source-over"; txDrawCoin(mg, MW, 20, T, ay, ax); } /* solid: no see-through gaps */
-    var dxPre = null; (function () { var a0 = asLoad; asLoad = function (c, r) { if (dxPre && dxPre.c === c && dxPre.r === r) { var p = dxPre.p; dxPre = null; return p; } return a0.apply(this, arguments); }; })(); /* the Coin Of The Day: its chart is loaded before the window shows */
+    var dxPre = null; (function () { var a0 = asLoad; asLoad = function (c, r) { if (dxPre && c && dxPre.c.symbol === c.symbol && dxPre.r === r) { var p = dxPre.p; dxPre = null; return p; } return a0.apply(this, arguments); }; })(); /* the Coin Of The Day: its chart is loaded before the window shows */
     if (typeof AS_R !== "undefined" && AS_R[0] && AS_R[0][0] === "today") AS_R[0][1] = "Today";
     function dxCotdPick() { var L = (typeof coins !== "undefined" ? coins : []).slice(0, 200).filter(function (c) { return !(typeof pfStable === "function" && pfStable(String(c.symbol).toUpperCase())); }); if (!L.length) return null;
       var d = dxToday(), h = 0; for (var i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) % 100003; return L[h % L.length]; } /* random, the same one all day */
