@@ -912,7 +912,7 @@
       o.tex[S] = { t: f }; txCoinLoad(c).then(function (t) { if (t) o.tex[S].t = t; }); } return o.tex[S].t; } /* its logo; until it is there, a coloured coin with its first letter */
     function dxStart(now) { var o = dxS, list = (typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 200), n = 112; o.minis = []; o.arrived = 0; o.lock = 0; o.pulse = 0; o.tgt = DXB; o.sc = DXB; o.v = 0; o.glow = 0; /* 1 % per coin: 1.01^112 = about 3x */
       for (var k = 0; k < n && list.length; k++) { var c = list[k % list.length], side = Math.random(), sx = side < 0.6 ? Math.random() * DXCW : side < 0.8 ? -30 : DXCW + 30, sy = side < 0.6 ? -30 - Math.random() * 60 : 120 + Math.random() * 300;
-        o.minis.push({ c: c, t0: now + 300 + k * 190 + Math.random() * 90, dur: 4800 + Math.random() * 2200, sx: sx, sy: sy, cx: (sx + DXX) / 2 + (Math.random() - 0.5) * 320, cy: (sy + DXY) / 2 + (Math.random() - 0.5) * 160, sz: 50 + Math.random() * 10, sp: (Math.random() - 0.5) * 2, in: false }); if (k < 60) dxTexOf(c); } /* about 20 s in all: one after the other, each on its own curve */
+        o.minis.push({ c: c, t0: now + 300 + k * 190 + Math.random() * 90, dur: 4800 + Math.random() * 2200, sx: sx, sy: sy, cx: (sx + DXX) / 2 + (Math.random() - 0.5) * 320, cy: (sy + DXY) / 2 + (Math.random() - 0.5) * 160, sz: 50 + Math.random() * 10, sp: (Math.random() - 0.5) * 0.6, /* only a slight turn: the logo never shows its mirrored back */ in: false }); if (k < 60) dxTexOf(c); } /* about 20 s in all: one after the other, each on its own curve */
       o.total = n; }
     function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < innerWidth * 0.5;
       if (vis) { if (now - o.seen > 1500) dxStart(now); o.seen = now; } /* arriving here: the coins fall in again */
@@ -925,8 +925,8 @@
       var lift = Math.sin(s * 0.9 + o.ph) * 5, cx = DXX + tilt.y * 6, size = 150 * o.sc * mul * (1 + o.bump), cy = DXY + 75 * DXB - 75 * o.sc - lift + tilt.x * 5 + dy; /* grows upwards, its foot stays over the shadow */
       var mg = o.mini.getContext("2d"), MW = o.mini.width, fly = []; for (var k = 0; k < o.minis.length; k++) { var m = o.minis[k], p = (now - m.t0) / m.dur; if (p < 0 || m.in) continue;
         var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, q = 1 - e, x = q * q * m.sx + 2 * q * e * m.cx + e * e * cx, y = q * q * m.sy + 2 * q * e * m.cy + e * e * cy;
-        if (p >= 1 || (p > 0.3 && Math.hypot(x - cx, y - cy) < size * 0.36)) { m.in = true; o.arrived++; o.bump = 0.035; o.tgt = DXB * Math.pow(1.01, o.arrived); if (o.arrived === o.total) o.lock = now + 200; continue; } /* a coin counts the moment it touches the coin's edge (scales with its size): 1 % bigger, right then */
-        var z = m.sz * (1 - Math.max(0, (p - 0.8) / 0.2) * 0.5); /* flown in on a calm curve, smaller as it goes in */
+        var z = m.sz * (1 - Math.max(0, (p - 0.85) / 0.15) * 0.3);
+        if (p >= 1 || (p > 0.3 && Math.hypot(x - cx, y - cy) + z * 0.4 < size * 0.36)) { m.in = true; o.arrived++; o.bump = 0.035; o.tgt = DXB * Math.pow(1.01, o.arrived); if (o.arrived === o.total) o.lock = now + 200; continue; } /* it flies in behind the coin and counts once it is fully hidden behind it: 1 % bigger, right then */ /* flown in on a calm curve, smaller as it goes in */
         fly.push([m, p, x, y, z]); }
       if (o.lock && now > o.lock + 370 && !o.clk) { o.clk = 1; if (navigator.vibrate) navigator.vibrate(12); } if (!o.lock) o.clk = 0;
       var BW = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== BW) o.big.width = o.big.height = BW; /* whole pixels per cell, then scaled to its size: it grows smoothly, never in cell steps */ var bg = o.big.getContext("2d"); bg.clearRect(0, 0, o.big.width, o.big.height);
@@ -936,8 +936,8 @@
       if (o.glow > 0) { var cl = o.big.width / 56, gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, wr = Math.ceil(o.glow * 30); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "#fff";
         for (var yy = 0; yy < 56; yy++) for (var xx = 0; xx < 56; xx++) { var dd = Math.hypot(xx - 27.5, yy - 27.5); if (dd < wr) bg.fillRect(xx * cl + gp, yy * cl + gp, cl - gp, cl - gp); }
         bg.globalCompositeOperation = "source-over"; } /* only the pixels turn white, cell by cell from the middle out; no light around it */
+      fly.forEach(function (f) { mg.clearRect(0, 0, MW, MW); txDrawCoin(mg, MW, 20, dxTexOf(f[0].c), TX_POSE[0] + f[0].sp * f[1], TX_POSE[1]); g.drawImage(o.mini, f[2] - f[4] / 2, f[3] - f[4] / 2, f[4], f[4]); }); /* the minis fly in behind it */
       if (size > 0.5) g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
-      fly.forEach(function (f) { mg.clearRect(0, 0, MW, MW); txDrawCoin(mg, MW, 20, dxTexOf(f[0].c), TX_POSE[0] + f[0].sp * f[1], TX_POSE[1]); g.drawImage(o.mini, f[2] - f[4] / 2, f[3] - f[4] / 2, f[4], f[4]); }); /* the minis fly in front of it */
       var sw = size * (0.78 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,300px)"; }
 
     /* the Transactions tab: Add Transaction and "Move Data to Portfolio Manager" on top; the window to add one slides up from the bottom */
