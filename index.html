@@ -3632,7 +3632,7 @@
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
         tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
-      xAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } },
+      xAxis: { size: document.documentElement.classList.contains("mob") ? "auto" : 34, axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } }, /* the date row a bit taller on the desktop: easy to grab without touching the Windows taskbar */
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
@@ -4267,7 +4267,7 @@
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
   function chFindAsset(id) { return chAssetById(id); }
-  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio", st = chStyles(line, a); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
+  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio", st = chStyles(line, a); st.xAxis.size = "auto"; st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
     chMinis = chMinis.filter(function (m) { return chFindAsset(m.id); });
