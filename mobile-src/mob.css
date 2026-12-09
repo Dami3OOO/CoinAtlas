@@ -300,3 +300,11 @@ html.mob .tx-da [data-txa="share"] { display: none !important; }
 #mb-tsub { display: none; }
 html.mob.mb-tab #mb-top .mb-brandt { flex-wrap: wrap; row-gap: 5px; }
 html.mob.mb-tab #mb-tsub { display: block; flex-basis: 100%; text-align: center; font: 600 16px/1.2 var(--font); letter-spacing: 0; color: var(--fg); opacity: .85; }
+
+/* Coin Of The Day (Data Export preview, hold): the window rises in, it does not just pop up */
+@keyframes mbCotdIn { 0% { opacity: 0; transform: translateY(70px) scale(.7); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes mbCotdBg { from { background-color: transparent; backdrop-filter: none; } }
+html.mob #as-sh.mb-cotdo { animation: mbCotdBg .6s ease both; }
+html.mob #as-sh .mb-cotd { animation: mbCotdIn .8s cubic-bezier(.2,.9,.25,1.12) both; transform-origin: 50% 80%; }
+html.mob #as-sh .mb-cotd #as-back { display: none; }
+html.mob #as-sh .mb-cotd::before { content: "Coin Of The Day"; display: block; text-align: center; font: 700 18px/1.2 var(--font); color: #e0b04f; letter-spacing: .01em; margin: 2px 0 10px; }
