@@ -308,3 +308,4 @@ html.mob #as-sh.mb-cotdo { animation: mbCotdBg .6s ease both; }
 html.mob #as-sh .mb-cotd { animation: mbCotdIn .8s cubic-bezier(.2,.9,.25,1.12) both; transform-origin: 50% 80%; }
 html.mob #as-sh .mb-cotd #as-back { display: none; }
 html.mob #as-sh .mb-cotd::before { content: "Coin Of The Day"; display: block; text-align: center; font: 700 18px/1.2 var(--font); color: #e0b04f; letter-spacing: .01em; margin: 2px 0 10px; }
+html.mob #as-sh .mb-cotd { margin-top: calc(var(--sat, 0px) + 14px); } /* clear of the notch */

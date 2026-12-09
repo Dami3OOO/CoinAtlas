@@ -370,6 +370,10 @@
       try { return mcSwap(function () { return asFrame0(th, K); }); } finally { asC = keep; } };
     tokFrame = function (o, th, K) { if (AS_MC && o && o.title === "CoinAtlas Assets") { o.shotCls = (o.shotCls || "") + " mb-mc"; if (o.shotKey) o.shotKey += "|mc"; } return tokFrame0.apply(this, arguments); };
     tokShot = function (o, w) { var r = tokShot0(o, w), key = o.shotKey + "|" + w, x = document.body.lastElementChild;
+      if (!r && x && x.classList.contains("tok-shot") && o.title === "CoinAtlas Assets" && !x._cv) { x._cv = 1; x.classList.add("mb-cv"); var pk = function (t, cls) { return '<div class="fg-yr-wrap tf-row' + (cls || "") + '"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + esc(t) + ' ▾</button></div></div>'; };
+        var l1 = x.querySelector(".t > div:first-child"), a1 = x.querySelector(".chart-h-actions"), rn = (AS_R.filter(function (y) { return y[0] === asR; })[0] || [])[1] || "";
+        if (l1) l1.insertAdjacentHTML("beforeend", pk(AS_MC ? "Market Cap" : "Price", " mb-mcw")); if (a1) a1.insertAdjacentHTML("beforeend", pk(rn));
+        var sb = x.querySelector(".chart-h-actions .v > .m:last-child"); if (sb) { var pp = sb.textContent.replace(/^\s*·\s*/, "").split(" · "); if (pp.length > 1) sb.textContent = "· " + pp.slice(1).join(" · "); else sb.style.display = "none"; } } /* Price and the timeframe, as in the coin view */
       if (!r && x && x.classList.contains("tok-shot") && !shotPlot[key]) { var hs = x.querySelector(".chart-hit-area svg, .chart-hit-area"), xr = x.getBoundingClientRect(); if (hs) { var rr = hs.getBoundingClientRect(); shotPlot[key] = { l: (rr.left - xr.left) / xr.width, t: (rr.top - xr.top) / xr.height, w: rr.width / xr.width, h: rr.height / xr.height, bg: getComputedStyle(x).backgroundColor }; } }
       var seg = String(o.shotKey || "").split("|"), lk = (o.title || "") + "|" + seg.slice(0, seg[0] === "sk" ? 3 : 2).join("|") + "|" + w; /* the last chart of the same asset only: another asset never shows the one before */
       if (r) { if (shotLast[lk] !== r) { shotLast[lk] = r; shotAnim[lk] = { t0: performance.now(), key: key }; } }
@@ -392,6 +396,13 @@
       else { AS_MC = a.dataset.mbas === "m"; asFrame.k = asFrame0.k = null; var id0 = asId; if (asC) asLoad(asC, asR).then(function (l) { if (id0 === asId) asPts = l; }, function () { if (id0 === asId) asPts = []; }); }
       $$(".mb-asp", ov).forEach(function (x) { x.remove(); }); asPick(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); hovOff(); }, true);
 
+    /* ---- the coin export's head as in the coin view: CoinAtlas Assets in the app's font, under the price the ticker and the asset's tag ---- */
+    var tokFrameA = tokFrame; tokFrame = function (o, th, K) { if (!o || o.title !== "CoinAtlas Assets" || expWide) return tokFrameA.apply(this, arguments);
+      var c = asC, tg = ""; if (c) { var i0 = document.createElement("i"); try { i0.innerHTML = catLabel(c) || ""; } catch (er) {} tg = i0.textContent.trim(); o = Object.assign({}, o, { sub: String(c.symbol).toUpperCase() + (tg ? "  ·  " + tg : "") }); }
+      var cv = tokFrameA.call(this, o, th, K), g = cv.getContext("2d"), W = cv.width / K, px = g.getImageData(Math.round(4 * K), Math.round(36 * K), 1, 1).data;
+      g.save(); g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = "rgb(" + px[0] + "," + px[1] + "," + px[2] + ")"; g.fillRect(30, 14, W - 60, 42);
+      g.font = "700 21px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#e8e2da"; g.textAlign = "left"; g.textBaseline = "alphabetic"; var tw = g.measureText("CoinAtlas Assets").width, x0 = (W - tw - 34) / 2;
+      if (asLogo) g.drawImage(asLogo, x0, 23, 26, 26); g.fillText("CoinAtlas Assets", x0 + 34, 44); g.restore(); return cv; };
     /* ---- Staking export: the asset's name under the coin as in the coin exports, under the rate only the kind (no provider); switching assets never shows the last one's chart ---- */
     var tokFrame1 = tokFrame; tokFrame = function (o, th, K) { if (o && o.title === "CoinAtlas Staking" && o.sub && !o.name) { var ps = String(o.sub).split(" · "); if (ps.length >= 3) o = Object.assign({}, o, { name: ps[ps.length - 1], sub: ps.slice(1, -1).join(" · ") }); } return tokFrame1.call(this, o, th, K); };
     /* ---- the export title: CoinAtlas with its logo at the top, under it only the tab's name (Sentiment Squares, not CoinAtlas Sentiment Squares) ---- */
@@ -418,8 +429,17 @@
       function fix(root) { [root].concat($$("*", root)).forEach(function (n) { var cs = getComputedStyle(n); P.forEach(function (k) { var v = cs.getPropertyValue(k); if (v && v.indexOf("color(") > -1) n.style.setProperty(k, v.replace(RX, cv), "important"); }); }); }
       var lh0 = loadH2C; loadH2C = function () { return lh0.apply(this, arguments).then(function (h) { return function (x, o) { try { fix(x); } catch (er) {} return h(x, o); }; }); }; })();
     /* ---- the coin export's Today: the very same data as the coin view (same exchange, 5-minute steps, from the day's open), so the change, Low and High agree ---- */
-    var asLoadT = asLoad; asLoad = function (c, r) { if (AS_MC || r !== "today" || typeof fetchChart !== "function") return asLoadT.apply(this, arguments);
-      return fetchChart(c).then(function (d) { var tt = d && (d.times || d.t), v = d && d.v; if (!tt || !v || v.length < 2) throw 0; return v.map(function (x, i) { return { t: tt[i], v: x }; }); }).catch(function () { return asLoadT(c, r); }); };
+    var asLoadT = asLoad, asFull = {}, AS_TF = { today: "1D", "7d": "1W", "30d": "1M", year: "1Y", all: "ALL" }; /* every coin export: the very same data, chart and look as the coin view */
+    asLoad = function (c, r) { if (AS_MC || !AS_TF[r] || typeof fetchChart !== "function") return asLoadT.apply(this, arguments);
+      var pr = r === "today" ? fetchChart(c).then(function (d) { return { d: d, tag: d && d.tag }; }) : fetchAll(c, AS_TF[r]).then(function (d) { if (!d) throw 0; var sl = sliceTf(d, AS_TF[r]); if (sl.empty) throw 0; return { d: sl, tag: d.tag }; });
+      return pr.then(function (q) { var d = q.d, tt = d && d.times, v = d && d.v; if (!tt || !v || v.length < 2 || !d.hi || !d.lo) throw 0; asFull[c.symbol + "|" + r] = q; return v.map(function (x, i) { return { t: tt[i], v: x }; }); }).catch(function () { delete asFull[c.symbol + "|" + r]; return asLoadT(c, r); }); };
+    var asFrameV = asFrame; asFrame = function (th, K) { var c = asC, L = asPts || [], q = c && !AS_MC && asFull[c.symbol + "|" + asR];
+      if (q && L.length > 1 && L.length === q.d.v.length) { var hk = c.symbol + "|" + asR + "|" + L.length + "|" + L[L.length - 1].t; if (asFrame.k !== hk) { var h = chart(c, q.d, q.tag, true, null, asR === "today" ? undefined : "ALL"); asFrame.k = hk; asFrame.h = h.replace(/<div class="mid">[\s\S]*?<\/div>/, "<div></div>"); } }
+      return asFrameV.apply(this, arguments); };
+    if (typeof AS_R !== "undefined") AS_R.forEach(function (x) { var L = { today: "Today", "7d": "1W", "30d": "1M", year: "Current Year", all: "All" }[x[0]]; if (L) x[1] = L; }); /* the timeframes named as in the coin view */
+    (function () { var done = 0; function css() { if (done) return; var add = []; [].forEach.call(document.styleSheets, function (sh) { var rs; try { rs = sh.cssRules; } catch (er) { return; } [].forEach.call(rs || [], function (r) { var sel = r.selectorText; if (!sel || sel.indexOf("#pinned-container") < 0 || sel.indexOf("html.mob.mb-coin") < 0) return;
+        var ns = sel.split(",").filter(function (x) { return x.indexOf("html.mob.mb-coin") > -1 && x.indexOf("#pinned-container") > -1; }).map(function (x) { return x.replace(/html\.mob\.mb-coin(:not\(\.mb-det\))?\s+#pinned-container/, "html.mob .tok-shot.mb-cv"); }).join(", "); if (ns) add.push(ns + " { " + r.style.cssText + " }"); }); });
+        if (add.length) { done = 1; var st = document.createElement("style"); st.textContent = add.join("\n"); document.head.appendChild(st); } } css(); setTimeout(css, 1500); })(); /* the export card gets the coin view's own styles */
     /* ---- a stablecoin of another currency (EURC and the like) is worth more or fewer dollars every day: its real price history, not a flat line ---- */
     function ownCur(fn) { return function (c) { var S = c && String(c.symbol || "").toUpperCase(), i = S ? STABLECOINS.indexOf(S) : -1; if (i < 0 || usdStable(c)) return fn.apply(this, arguments);
       STABLECOINS.splice(i, 1); try { return fn.apply(this, arguments); } finally { STABLECOINS.splice(i, 0, S); } }; }
@@ -924,7 +944,7 @@
       var c = dxCotdPick(); o.cotd = c; if (!c) return; var p = asLoad(c, "today"); dxPre = { c: c, r: "today", p: p }; Promise.all([p, txCoinLoad(c)]).then(function () { o.ready = 1; }, function () { o.ready = 1; }); setTimeout(function () { o.ready = 1; }, 9000); }
     function dxCotd(c) { if (!c) return; asC = c; asR = "today"; asOpen(2); var ov = document.getElementById("as-sh"), bx = ov && $(".pf-sh-box", ov); if (!bx) return; ov.classList.add("mb-cotdo"); bx.classList.add("mb-cotd"); var b = $(".pf-sh-head b", bx); if (b) b.textContent = "Coin Of The Day";
       setTimeout(function () { ov.classList.remove("mb-cotdo"); }, 900); }
-    function dxGim(o, g, now, s) { var t = now - o.gim, D = o.D, list = (typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 200), LIE = 1.08, FL = 38;
+    function dxGim(o, g, now, s) { var t = now - o.gim, D = o.D, list = (typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 200), LIE = 1.08, FL = 118; /* the floor: right on its shadow */
       var cx = DXX, cy = DXY, ay = TX_POSE[0], ax = TX_POSE[1], lay = 0;
       if (t < 650) { var f = t / 650, hop = Math.sin(Math.min(1, f / 0.35) * Math.PI / 2) * (1 - Math.max(0, (f - 0.35) / 0.65)); cy = DXY - 26 * hop + FL * Math.pow(Math.max(0, (f - 0.35) / 0.65), 2); lay = f * f; ax = TX_POSE[1] + lay * (LIE - TX_POSE[1]); ay = TX_POSE[0] * (1 - lay * 0.85) + f * 0.6; } /* a little hop, then it falls over */
       else if (!o.up) { var w = (t - 650) / 1000, dmp = Math.exp(-w * 2.6), wob = t < 2100 ? dmp : 0; cy = DXY + FL - Math.abs(Math.sin(w * 15)) * 7 * dmp * dmp; ax = LIE - Math.abs(Math.sin(w * 13)) * 0.32 * wob; ay = TX_POSE[0] * 0.15 + Math.sin(w * 17) * 0.4 * wob; cx = DXX + Math.sin(w * 6) * 14 * wob; lay = 1; } /* on the ground: it rattles, rolls a little and settles on its back */
@@ -984,10 +1004,13 @@
           else if (t.type === "sell") sub(S, amt);
           else if (t.type === "swap") { if (t.psym) sub(U(t.psym), +t.pamt || 0); q[S] = (q[S] || 0) + amt; c[S] = (c[S] || 0) + usd; } }); /* transfers only move coins between your wallets */
         var syms = Object.keys(q).filter(function (S) { return q[S] > 1e-12; }); if (!syms.length) { btn.textContent = "Nothing left to move"; setTimeout(function () { btn.textContent = "Move Data to Portfolio Manager"; }, 1800); return; }
-        var w = pfWallets.filter(function (x) { return x.manual && x.fromTx; })[0]; if (!w) { w = { manual: true, fromTx: true, id: "m" + Date.now(), def: pfNextManual(), name: "Transactions", on: true, holdings: [] }; pfWallets.push(w); }
+        var w = pfWallets.filter(function (x) { return x.manual && x.fromTx; })[0]; if (!w) { w = { manual: true, fromTx: true, id: "m" + Date.now(), def: pfNextManual(), name: "From Transactions", on: true, holdings: [] }; pfWallets.push(w); } if (w.name === "Transactions") w.name = "From Transactions";
         w.on = true; w.holdings = syms.map(function (S) { return { sym: S, amount: +q[S].toPrecision(10), chains: [] }; }); pfWalletsSave();
         var k = pfKey(); pfAvg[k] = pfAvg[k] || {}; syms.forEach(function (S) { if (!pfStable(S) && c[S] > 0) pfAvg[k][S] = +(c[S] / q[S]).toPrecision(8); }); pfSaveAvg();
-        try { pfLoadAll(); } catch (er) {} btn.textContent = "Moved to \"Transactions\" ✓"; setTimeout(function () { btn.textContent = "Move Data to Portfolio Manager"; }, 2200); }
+        try { pfLoadAll(); } catch (er) {} btn.textContent = "Move Data to Portfolio Manager";
+        var pt = (typeof TABS !== "undefined" ? TABS : []).filter(function (x) { return x.btn && x.btn.id === "pf-btn"; })[0]; if (!pt) return; H.classList.remove("mb-txtab"); tabEnter(pt); /* straight to the Portfolio Manager, on the new wallet */
+        var k2 = 0; (function find() { var el = $$("#portfolio-container *").filter(function (n) { return !n.children.length && n.textContent.trim() === w.name && n.offsetParent; })[0];
+          if (!el) { if (++k2 < 30) setTimeout(find, 150); return; } var row = el.closest(".pf-row, .pf-wl-row, .pf-wallet, li, tr") || el; row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("mb-hl"); setTimeout(function () { row.classList.add("mb-hlo"); }, 1200); setTimeout(function () { row.classList.remove("mb-hl", "mb-hlo"); }, 2400); })(); }
     })();
 
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
