@@ -189,6 +189,8 @@
         '<div class="mb-pfw" id="mb-pfamt" hidden><div class="mb-pfw-box"><div class="mb-pfw-h"><b>Amounts</b><button type="button" class="gear mb-ib" data-pfw="x" aria-label="Close">' + IC.x + '</button></div><div class="mb-pfw-l" id="mb-pfal"></div>' +
         '<div class="mb-pfw-f"><button type="button" class="mb-pfw-go" data-pfw="save">Save</button></div></div></div>');
       var pick = $("#mb-pfpick"), amt = $("#mb-pfamt");
+      $("#mb-pfq").addEventListener("keydown", function (e) { if (e.key !== "Enter") return; e.preventDefault(); var b = $("#mb-pfl [data-pfs]"); if (!b || !q.trim()) return;
+        var S = b.dataset.pfs; if (sel.indexOf(S) < 0) sel.push(S); q = ""; this.value = ""; list(); $("#mb-pfl").scrollTop = 0; }); /* Enter: the top match is picked, the search is empty again for the next coin */
       function list() { var t = q.trim().toLowerCase(), l = coins.slice(0, 200).filter(function (c) { return !t || String(c.symbol).toLowerCase().indexOf(t) === 0 || String(c.name).toLowerCase().indexOf(t) > -1; });
         $("#mb-pfl").innerHTML = l.length ? l.map(function (c) { var S = String(c.symbol).toUpperCase(), on = sel.indexOf(S) > -1;
           return '<button type="button" class="mb-pfc' + (on ? ' on' : '') + '" data-pfs="' + esc(S) + '">' + logoHtml(c) + '<span><b>' + esc(c.name) + '</b><i>' + esc(S) + '</i></span><em>' + (on ? '✓' : '+') + '</em></button>'; }).join("") : '<div class="pf-msg">No coin found.</div>';
