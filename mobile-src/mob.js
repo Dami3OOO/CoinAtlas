@@ -21,7 +21,7 @@
     document.body.insertAdjacentHTML("beforeend", '<div class="mb-toast pinned-card" id="mb-toast"></div><div id="mb-tabs"></div>' +
       '<div class="mb-sheet" id="mb-rm"><div class="mb-shtop"><span></span><div class="mb-ttl">' + IC.journal + 'Roadmap</div><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button></div><div id="mb-rm-in"></div></div>' +
       '<div class="mb-sheet" id="mb-set"><div class="mb-shtop"><span></span><div class="mb-ttl">' + IC.gear + 'Mobile Settings</div><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button></div><div id="mb-set-in"></div></div>' +
-      '<div id="mb-bar"><button class="gear mb-ib" type="button" id="mb-rmb" aria-label="Roadmap">' + IC.journal + '</button><button class="gear mb-ib" type="button" id="mb-ttb" aria-label="Time Travel">' + IC.clock + '</button><div id="mb-dots"></div><button class="gear mb-ib" type="button" id="mb-setb" aria-label="Mobile Settings">' + IC.gear + '</button></div>');
+      '<div id="mb-bar"><button class="gear mb-ib" type="button" id="mb-rmb" aria-label="Roadmap">' + IC.journal + '</button><button class="gear mb-ib" type="button" id="mb-ttb" aria-label="Time Travel">' + IC.clock + '</button><div id="mb-dots"></div><span class="mb-rgrp"><button class="gear mb-ib" type="button" id="mb-dxb" aria-label="Export this screen">' + SV('<path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"/>', 1.8) + '</button><button class="gear mb-ib" type="button" id="mb-setb" aria-label="Mobile Settings">' + IC.gear + '</button></span></div>');
 
     /* ---- gyroscope: the phone's tilt, eased; iOS asks once ---- */
     var tilt = { x: 0, y: 0, tx: 0, ty: 0, on: false, b: null };
@@ -412,7 +412,7 @@
       var o2 = document.createElement("canvas"); o2.width = cv.width; o2.height = Math.round((H + EX) * K); var g = o2.getContext("2d");
       g.drawImage(cv, 0, 0, cv.width, Math.round(20 * K), 0, 0, cv.width, Math.round(20 * K)); /* the rounded top corners stay at the top */
       g.drawImage(cv, 0, Math.round(20 * K), cv.width, cv.height - Math.round(20 * K), 0, Math.round((20 + EX) * K), cv.width, cv.height - Math.round(20 * K));
-      g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = bg; g.fillRect(16, 12, W - 32, 46 + EX); var FFm = getComputedStyle(document.body).fontFamily;
+      g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = bg; g.fillRect(0, 20, W, EX + 2); g.fillRect(16, 12, W - 32, 46 + EX); /* the edges of the added band too, no empty corners */ var FFm = getComputedStyle(document.body).fontFamily;
       g.textBaseline = "alphabetic"; g.font = "700 21px " + FFm; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, x0 = (W - tw - 34) / 2; if (asLogo) g.drawImage(asLogo, x0, 22, 26, 26); g.fillText("CoinAtlas", x0 + 34, 43);
       g.textAlign = "center"; g.font = "600 16px " + FFm; g.fillStyle = cotd ? "#e0b04f" : "rgba(232,226,218,.85)"; g.fillText(l2, W / 2, 68);
       if (l3) { g.font = "500 12px " + FFm; g.fillStyle = "#9b8f83"; g.fillText(l3, W / 2, 88); } return o2; };
@@ -946,29 +946,42 @@
       for (var k = 0; k < n && list.length; k++) { var c = list[k % list.length], side = Math.random(), sx = side < 0.6 ? Math.random() * DXCW : side < 0.8 ? -30 : DXCW + 30, sy = side < 0.6 ? -30 - Math.random() * 60 : 120 + Math.random() * 300;
         o.minis.push({ c: c, t0: now + 300 + k * 190 + Math.random() * 90, dur: 4800 + Math.random() * 2200, sx: sx, sy: sy, cx: (sx + DXX) / 2 + (Math.random() - 0.5) * 320, cy: (sy + DXY) / 2 + (Math.random() - 0.5) * 160, sz: 50 + Math.random() * 10, sp: (Math.random() - 0.5) * 0.6, /* only a slight turn: the logo never shows its mirrored back */ in: false }); if (k < 60) dxTexOf(c); } /* about 20 s in all: one after the other, each on its own curve */
       o.total = n; }
+    var dxSpr = {}; function dxSprite(c, ay, MW) { var T = dxTexOf(c), q = Math.round(ay * 24), k = c.symbol + "|" + q + "|" + MW, e = dxSpr[k]; if (e && e.T === T) return e.cv;
+      var cv = e ? e.cv : document.createElement("canvas"); cv.width = cv.height = MW; dxMini(cv.getContext("2d"), MW, c, q / 24, TX_POSE[1]); dxSpr[k] = { cv: cv, T: T }; return cv; } /* drawn once, then only copied: no frame drops with many coins */
     function dxMini(mg, MW, c, ay, ax) { mg.clearRect(0, 0, MW, MW); var T = dxTexOf(c); txDrawCoin(mg, MW, 20, T, ay, ax, false, true); mg.globalCompositeOperation = "source-atop"; mg.fillStyle = "rgba(20,20,22,0.45)"; mg.fillRect(0, 0, MW, MW); mg.globalCompositeOperation = "source-over"; txDrawCoin(mg, MW, 20, T, ay, ax); } /* solid: no see-through gaps */
     var dxPre = null; (function () { var a0 = asLoad; asLoad = function (c, r) { if (dxPre && c && dxPre.c.symbol === c.symbol && dxPre.r === r) { var p = dxPre.p; dxPre = null; return p; } return a0.apply(this, arguments); }; })(); /* the Coin Of The Day: its chart is loaded before the window shows */
     if (typeof AS_R !== "undefined" && AS_R[0] && AS_R[0][0] === "today") AS_R[0][1] = "Today";
     function dxCotdPick() { var L = (typeof coins !== "undefined" ? coins : []).slice(0, 200).filter(function (c) { return !(typeof pfStable === "function" && pfStable(String(c.symbol).toUpperCase())); }); if (!L.length) return null;
       var d = dxToday(), h = 0; for (var i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) % 100003; return L[h % L.length]; } /* random, the same one all day */
-    function dxHold() { var o = dxS; if (!o || o.gim) return; o.gim = performance.now(); o.out = []; o.gn = 0; o.win = 0; o.ready = 0; o.minis = []; o.lock = 0; o.glow = 0; o.tgt = o.sc = DXB; o.v = 0; o.bump = 0; if (navigator.vibrate) navigator.vibrate(20);
-      var c = dxCotdPick(); o.cotd = c; if (!c) return; var p = asLoad(c, "today"); dxPre = { c: c, r: "today", p: p }; Promise.all([p, txCoinLoad(c)]).then(function () { o.ready = 1; }, function () { o.ready = 1; }); setTimeout(function () { o.ready = 1; }, 9000); }
-    function dxCotd(c) { if (!c) return; asC = Object.assign({}, c, { _cotd: 1 }); asR = "today"; asOpen(2); var ov = document.getElementById("as-sh"), bx = ov && $(".pf-sh-box", ov); if (!bx) return; ov.classList.add("mb-cotdo"); bx.classList.add("mb-cotd"); var b = $(".pf-sh-head b", bx); if (b) b.textContent = "Coin Of The Day";
+    function dxHold() { var o = dxS; if (!o || o.gim) return; var n0 = performance.now(); o.drift = o.minis.filter(function (m) { var p = (n0 - m.t0) / m.dur; return !m.in && p > 0 && p < 1; }).map(function (m) { var p = (n0 - m.t0) / m.dur, e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, q = 1 - e;
+        return { c: m.c, x: q * q * m.sx + 2 * q * e * m.cx + e * e * DXX, y: q * q * m.sy + 2 * q * e * m.cy + e * e * DXY, z: m.sz * (1 - Math.max(0, (p - 0.85) / 0.15) * 0.3), ay: TX_POSE[0] + m.sp * p, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 5, d: Math.random() * 260 }; }); /* the coins still in the air stay where they are and drift */
+      o.gim = n0; o.out = []; o.gn = 0; o.win = 0; o.ready = 0; o.minis = []; o.lock = 0; o.glow = 0; o.tgt = o.sc = DXB; o.v = 0; o.bump = 0; if (navigator.vibrate) navigator.vibrate(20);
+      o.pts = null; o.shot = 0; o.spAt = 0; o.warm = ((typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 60)).slice();
+      var c = dxCotdPick(); if (!c) { o.pts = []; return; } var cs = Object.assign({}, c, { _cotd: 1, _snap: Date.now() }); o.cotd = cs; /* the snapshot the window will show, loaded now */
+      Promise.all([asLoad(cs, "today"), txCoinLoad(c)]).then(function (a) { o.pts = a[0] || []; }, function () { o.pts = []; }); setTimeout(function () { if (!o.pts) o.pts = []; }, 9000); }
+    function dxShotDone(cs) { try { return Object.keys(tokShots).some(function (k) { return k.indexOf("as|" + cs.symbol + "|today") === 0 && tokShots[k].cv; }); } catch (er) { return true; } }
+    function dxCotd(c) { if (!c) return; asC = c; asR = "today"; asOpen(2); var ov = document.getElementById("as-sh"), bx = ov && $(".pf-sh-box", ov); if (!bx) return; ov.classList.add("mb-cotdo"); bx.classList.add("mb-cotd"); var b = $(".pf-sh-head b", bx); if (b) b.textContent = "Coin Of The Day";
       setTimeout(function () { ov.classList.remove("mb-cotdo"); }, 900); }
     function dxGim(o, g, now, s) { var t = now - o.gim, D = o.D, list = (typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 200), LIE = 1.08, FL = 118; /* the floor: right on its shadow */
       var cx = DXX, cy = DXY, ay = TX_POSE[0], ax = TX_POSE[1], lay = 0;
       if (t < 650) { var f = t / 650, hop = Math.sin(Math.min(1, f / 0.35) * Math.PI / 2) * (1 - Math.max(0, (f - 0.35) / 0.65)); cy = DXY - 26 * hop + FL * Math.pow(Math.max(0, (f - 0.35) / 0.65), 2); lay = f * f; ax = TX_POSE[1] + lay * (LIE - TX_POSE[1]); ay = TX_POSE[0] * (1 - lay * 0.85) + f * 0.6; } /* a little hop, then it falls over */
       else if (!o.up) { var w = (t - 650) / 1000, dmp = Math.exp(-w * 2.6), wob = t < 2100 ? dmp : 0; cy = DXY + FL - Math.abs(Math.sin(w * 15)) * 7 * dmp * dmp; ax = LIE - Math.abs(Math.sin(w * 13)) * 0.32 * wob; ay = TX_POSE[0] * 0.15 + Math.sin(w * 17) * 0.4 * wob; cx = DXX + Math.sin(w * 6) * 14 * wob; lay = 1; } /* on the ground: it rattles, rolls a little and settles on its back */
       if (o.up) { var u = Math.min(1, (now - o.up) / 800), eu = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; lay = 1 - eu; cy = DXY + FL * lay; ax = TX_POSE[1] + lay * (LIE - TX_POSE[1]); ay = TX_POSE[0] * (1 - lay * 0.85); } /* stands up again */
-      var size = 150 * DXB, ts = t - 2200; if (ts > 0 && ts < 3000 && !o.up) { var vb = Math.min(1, ts / 200) * Math.min(1, (3000 - ts) / 300); cx += Math.sin(now * 0.09) * 1.6 * vb + (Math.random() - 0.5) * 1.4 * vb; cy += Math.sin(now * 0.13 + 1) * 1.3 * vb; ax += Math.sin(now * 0.07) * 0.03 * vb; ay += Math.sin(now * 0.11) * 0.03 * vb; } /* it shakes a little from the force while it spits */
-      if (ts > 0 && ts < 3000 && list.length) while (o.gn < ts / 32) { o.gn++; o.out.push({ c: list[Math.floor(Math.random() * list.length)], t0: now, ox: cx, oy: cy, vx: (Math.random() - 0.5) * 190, vy: -(430 + Math.random() * 420), sz: 36 + Math.random() * 16, sp: (Math.random() - 0.5) * 0.6 }); } /* then it spits the coins out, back out of the top */
+      var LS = o.drift && o.drift.length ? 2900 : 2100, size = 150 * DXB;
+      if (o.warm && o.warm.length) for (var wi = 0; wi < 3 && o.warm.length; wi++) dxSprite(o.warm.shift(), TX_POSE[0], o.mini.width); /* the coins it will shoot: drawn ahead, a few per frame */
+      if (t > LS && !o.shot && o.pts) { o.shot = now; if (o.cotd && o.pts.length > 1) { asC = o.cotd; asR = "today"; asPts = o.pts; try { asFrame(0, 1); } catch (er) {} } } /* the export picture is built while the coin lies still */
+      if (o.shot && !o.spAt && (!o.cotd || !o.pts.length || dxShotDone(o.cotd) || now - o.shot > 6000)) o.spAt = now + 120;
+      var SP = o.spAt ? o.spAt - o.gim : 1e9, ts = t - SP; if (ts > 0 && ts < 3000 && !o.up) { var vb = Math.min(1, ts / 200) * Math.min(1, (3000 - ts) / 300); cx += Math.sin(now * 0.09) * 0.7 * vb + (Math.random() - 0.5) * 0.5 * vb; cy += Math.sin(now * 0.13 + 1) * 0.5 * vb; ax += Math.sin(now * 0.07) * 0.012 * vb; ay += Math.sin(now * 0.11) * 0.012 * vb; } /* it shakes a little from the force while it spits */
+      list = list.slice(0, 60); if (ts > 0 && ts < 3000 && list.length) while (o.gn < ts / 32) { o.gn++; o.out.push({ c: list[Math.floor(Math.random() * list.length)], t0: now, ox: cx, oy: cy, vx: (Math.random() - 0.5) * 190, vy: -(430 + Math.random() * 420), sz: 36 + Math.random() * 16, sp: 0 }); } /* then it spits the coins out, back out of the top */
       var bw = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== bw) o.big.width = o.big.height = bw; var bg = o.big.getContext("2d"); bg.clearRect(0, 0, bw, bw);
       txDrawCoin(bg, bw, 56, o.T, ay, ax, false, true); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "rgba(20,20,22,0.6)"; bg.fillRect(0, 0, bw, bw); bg.globalCompositeOperation = "source-over"; txDrawCoin(bg, bw, 56, o.T, ay, ax);
+      var MW = o.mini.width; if (o.drift && o.drift.length) o.drift = o.drift.filter(function (m) { var dt = (now - o.gim) / 1000, x = m.x + m.vx * dt, y = m.y + m.vy * dt, z = m.z, k = (t - 2150 - m.d) / 520;
+        if (k >= 1) return false; if (k > 0) { var e2 = k * k * k; x += (cx - x) * e2; y += (cy - y) * e2; z *= 1 - 0.7 * e2; } g.drawImage(dxSprite(m.c, m.ay, MW), x - z / 2, y - z / 2, z, z); return true; }); /* the coin lies still: it sucks them in, then it shoots */
       g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
-      var mg = o.mini.getContext("2d"), MW = o.mini.width; o.out = o.out.filter(function (m) { var p = (now - m.t0) / 1000, x = m.ox + m.vx * p, y = m.oy - 6 + m.vy * p + 120 * p * p; if (y < -70) return false;
-        var z = m.sz * Math.min(1, 0.25 + p * 5); dxMini(mg, MW, m.c, TX_POSE[0] + m.sp, TX_POSE[1]); g.drawImage(o.mini, x - z / 2, y - z / 2, z, z); return true; });
-      if (!o.win && o.ready && t > 3900) { o.win = now; dxCotd(o.cotd); } /* the window, once its Today chart is loaded */
-      if (!o.up && o.win && t > 5400 && now - o.win > 900) o.up = now;
+      var mg = o.mini.getContext("2d"); o.out = o.out.filter(function (m) { var p = (now - m.t0) / 1000, x = m.ox + m.vx * p, y = m.oy - 6 + m.vy * p + 120 * p * p; if (y < -70) return false;
+        var z = m.sz * Math.min(1, 0.25 + p * 5); g.drawImage(dxSprite(m.c, TX_POSE[0] + m.sp, MW), x - z / 2, y - z / 2, z, z); return true; });
+      if (!o.win && ts > 1700) { o.win = now; dxCotd(o.cotd); } /* the window, once its Today chart is loaded */
+      if (!o.up && o.win && ts > 3200 && now - o.win > 900) o.up = now;
       var sw = size * 0.78 * (1 + lay * 0.15); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 + lay * 0.2).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + (cx - DXX)).toFixed(1) + "px,300px)";
       if (o.up && now - o.up > 850) { o.gim = 0; o.up = 0; o.out = []; dxStart(now); } }
     function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < innerWidth * 0.5;
@@ -993,7 +1006,7 @@
       if (o.glow > 0) { var cl = o.big.width / 56, gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, wr = Math.ceil(o.glow * 30); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "#fff";
         for (var yy = 0; yy < 56; yy++) for (var xx = 0; xx < 56; xx++) { var dd = Math.hypot(xx - 27.5, yy - 27.5); if (dd < wr) bg.fillRect(xx * cl + gp, yy * cl + gp, cl - gp, cl - gp); }
         bg.globalCompositeOperation = "source-over"; } /* only the pixels turn white, cell by cell from the middle out; no light around it */
-      fly.forEach(function (f) { dxMini(mg, MW, f[0].c, TX_POSE[0] + f[0].sp * f[1], TX_POSE[1]); g.drawImage(o.mini, f[2] - f[4] / 2, f[3] - f[4] / 2, f[4], f[4]); }); /* the minis fly in behind it */
+      fly.forEach(function (f) { g.drawImage(dxSprite(f[0].c, TX_POSE[0] + f[0].sp * f[1], MW), f[2] - f[4] / 2, f[3] - f[4] / 2, f[4], f[4]); }); /* the minis fly in behind it */
       if (size > 0.5) g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
       var sw = size * (0.78 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,300px)"; }
 
@@ -1108,7 +1121,20 @@
     /* quick navigation: hold the dots at the bottom, then slide along them to pick a page; letting go stays there */
     var qn = null, dotsEl = $("#mb-dots"), qnLbl = document.createElement("div"); qnLbl.className = "mb-qnl pinned-card"; document.body.appendChild(qnLbl);
     var pageName = function (i) { var t = tabAt(i); return t ? t.btn.textContent.trim() : "Asset List"; };
-    function qnStrip() { var a = $("#mb-ttb").getBoundingClientRect(), b = $("#mb-setb").getBoundingClientRect(); return [a.right + 10, b.left - 10]; } /* the whole bar between its two buttons */
+    /* ---- the Export button in the bar: every screen has a name (Portfolio Manager, Sentiment Squares, Asset:RENDER); the button opens that screen's own export ---- */
+    function screenId() { var cs = document.getElementById("chart-screen"); if (cs && !cs.hidden && cs.offsetParent) return "charts-btn"; if (H.classList.contains("mb-coin")) { var c = CLs()[idx]; return c ? "Asset:" + String(c.symbol).toUpperCase() : "List"; } var t = H.classList.contains("mb-tab") ? openTab : tabAt(page); return t ? t.btn.id : "List"; }
+    function screenName() { var id = screenId(); if (/^Asset:/.test(id) || id === "List") return id; var t = TABS.filter(function (x) { return x.btn.id === id; })[0]; return t ? t.btn.textContent.trim() : id; }
+    function dxRun(id) { expWide = false; dxPending(((DX.filter(function (d) { return d[0] === id; })[0] || [])[1] || "Export") + " Image"); Promise.resolve(dxGo(id, "live", "day")).catch(function () {}); }
+    function exportHere() { var id = screenId(); hovOff();
+      if (/^Asset:/.test(id)) { var c = CLs()[idx]; if (c) { asC = c; asR = "today"; asOpen(2); var bx = $("#as-sh .pf-sh-box"); if (bx) bx.classList.add("mb-nob"); } return; } /* straight to this coin: no Back to the coin picker */
+      var go = { "t200-btn": t2Share, "dom-btn": domShare, "fg-btn": function () { expWide = true; fgShare(); }, "fomc-btn": fomcShare, "stake-btn": function () { stkShareOpen(null); }, "mb-txtab-btn": function () { txPickOpen(); },
+        "btc-btn": function () { dxPending("Bitcoin Network Image", "Loading blocks, release and newsletter…"); dxBtcImg(); }, "sq-btn": function () { dxRun("sq"); }, "ratio-btn": function () { dxRun("ratio"); }, "List": function () { dxRun("default"); },
+        "pf-btn": function () { var tile = document.querySelector('#dx-container [data-dxx="portfolio"]'); if (!tile || !tile.offsetParent) { var dt0 = TABS.filter(function (x) { return x.btn.id === "dx-btn"; })[0]; if (dt0) { tabEnter(dt0); setTimeout(function () { var t2 = document.querySelector('#dx-container [data-dxx="portfolio"]'); if (t2) { t2.scrollIntoView({ block: "center" }); t2.click(); } }, 450); } return; } tile.click(); /* the Portfolio tile of Data Export, its four choices */ var m = document.getElementById("dx-pf-m"); if (m && !m.hidden) { var bb = $("#mb-bar").getBoundingClientRect(); m.style.left = Math.max(8, (innerWidth - m.offsetWidth) / 2) + "px"; m.style.top = Math.max(8, bb.top - m.offsetHeight - 10) + "px"; } } }[id];
+      if (go) { expWide = id === "fg-btn"; go(); return; }
+      var dt = TABS.filter(function (x) { return x.btn.id === "dx-btn"; })[0]; if (dt && id !== "dx-btn") tabEnter(dt); } /* Charts, Snapshots, Data Export: no export of their own, the Data Export tab */
+    $("#mb-dxb").onclick = exportHere;
+    if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
+    function qnStrip() { var a = $("#mb-ttb").getBoundingClientRect(), b = $("#mb-dxb").getBoundingClientRect(); return [a.right + 10, b.left - 10]; } /* the whole bar between its two buttons */
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
     document.addEventListener("dragstart", function (e) { e.preventDefault(); }); /* a native drag (an image, selected text) cancels the finger or mouse halfway */
