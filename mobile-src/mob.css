@@ -321,3 +321,10 @@ html.mob #as-img .mb-asp { position: absolute; inset: 0; pointer-events: none; d
 html.mob #as-img .mb-asp .fg-yr-wrap { position: static; } html.mob #as-img .mb-asp .fg-yr-pick { position: absolute !important; pointer-events: auto; }
 html.mob #as-img .mb-asp .fg-yr-btn { opacity: 0; width: 100% !important; height: 100%; padding: 0; display: block; }
 html.mob #as-img .mb-asp .fg-tf-menu { top: calc(100% + 4px) !important; bottom: auto !important; }
+
+/* F&G export header: CoinAtlas, then the title centred (Dami 12-09) */
+.fgp .mb-fgp-l2 { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; color: rgba(232,226,218,.85); }
+/* export windows: no window title (the picture has it), clear of the notch */
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > b, html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > .pf-sh-mode { display: none !important; }
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head { justify-content: flex-end; }
+html.mob .pf-sh:has(.pf-sh-img) { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; }
