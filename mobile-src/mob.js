@@ -1032,7 +1032,7 @@
         w.on = true; w.holdings = syms.map(function (S) { return { sym: S, amount: +q[S].toPrecision(10), chains: [] }; }); pfWalletsSave();
         var k = pfKey(); pfAvg[k] = pfAvg[k] || {}; syms.forEach(function (S) { if (!pfStable(S) && c[S] > 0) pfAvg[k][S] = +(c[S] / q[S]).toPrecision(8); }); pfSaveAvg();
         try { pfLoadAll(); } catch (er) {} btn.textContent = "Move Data to Portfolio Manager";
-        var pt = (typeof TABS !== "undefined" ? TABS : []).filter(function (x) { return x.btn && x.btn.id === "pf-btn"; })[0]; if (!pt) return; H.classList.remove("mb-txtab"); tabEnter(pt); /* straight to the Portfolio Manager, on the new wallet */
+        var pt = (typeof TABS !== "undefined" ? TABS : []).filter(function (x) { return x.btn && x.btn.id === "pf-btn"; })[0]; if (!pt) return; H.classList.remove("mb-txtab"); var pj = TABS.indexOf(pt); if (pj > -1 && window.CoinAtlasMobile && window.CoinAtlasMobile.page) window.CoinAtlasMobile.page(pj < L ? pj : pj + 1); tabEnter(pt); /* X then lands on the Portfolio Manager preview */ /* straight to the Portfolio Manager, on the new wallet */
         var k2 = 0; (function find() { var el = $$("#portfolio-container *").filter(function (n) { return !n.children.length && n.textContent.trim() === w.name && n.offsetParent; })[0];
           if (!el) { if (++k2 < 30) setTimeout(find, 150); return; } var row = el.closest(".pf-row, .pf-wl-row, .pf-wallet, li, tr") || el; row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("mb-hl"); setTimeout(function () { row.classList.add("mb-hlo"); }, 1200); setTimeout(function () { row.classList.remove("mb-hl", "mb-hlo"); }, 2400); })(); }
     })();
