@@ -424,6 +424,27 @@
       .observe(document.body, { childList: true });
 
     /* ---- the F&G export is the F&G tab as it looks (Dami 12-09): badge, timeframe, chart, gauge, History, Past Years, under the CoinAtlas header; only the live countdown and Compare stay out ---- */
+    /* ---- export = the tab as it looks (Dami 12-09): its container cloned at phone width under the CoinAtlas header; canvases as pictures, what the tab hides stays hidden, live bits (drop) left out ---- */
+    function tabShot(cid, name, file, drop) { var real = document.getElementById(cid); if (!real || real.offsetWidth < 200) return false;
+      dxPending(name + " Image", "Drawing the tab…");
+      loadH2C().then(function (h2c) { var RW = real.offsetWidth, W = RW + 34, sv0 = document.getElementById("logo-svg");
+        var logo = sv0 ? '<img alt="" width="26" height="26" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#e8e2da" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv0.innerHTML.replace(/var\(--fg\)/g, "#e8e2da").replace(/var\(--bg\)/g, "#121211") + '</svg>') + '">' : "";
+        var x = document.createElement("div"); x.className = "mb-fgx"; x.style.width = W + "px"; x.innerHTML = '<div class="mb-fgx-h"><div class="mb-fgx-t">' + logo + '<b>CoinAtlas</b></div><span>' + esc(name) + '</span></div>';
+        var box = real.cloneNode(true), RA = real.querySelectorAll("*"), CA = box.querySelectorAll("*"), gone = [];
+        for (var ri = 0; ri < RA.length; ri++) { if (!CA[ri]) continue; var rcs = getComputedStyle(RA[ri]); if (rcs.display === "none") { gone.push(CA[ri]); continue; } if (/inset/.test(rcs.boxShadow)) { var shc = rcs.boxShadow.match(/^(rgba?\([^)]*\))/); CA[ri].style.boxShadow = "none"; if (shc) CA[ri].style.borderColor = shc[1]; } /* html2canvas fills an inset ring */ if (RA[ri].tagName === "CANVAS" && RA[ri].width) { var im = new Image(), cs = getComputedStyle(RA[ri]); try { im.src = RA[ri].toDataURL(); } catch (er) {} im.style.cssText = "display:block;width:" + cs.width + ";height:" + cs.height + ";margin:" + cs.margin; CA[ri].parentNode.replaceChild(im, CA[ri]); } }
+        gone.forEach(function (n) { if (n.parentNode) n.remove(); }); box.style.width = RW + "px"; box.style.margin = "0"; x.appendChild(box);
+        x.insertAdjacentHTML("beforeend", '<div class="mb-fgx-f">' + esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + ' · coinatlas</div>'); document.body.appendChild(x);
+        (drop || []).concat([".chart-close-btn", ".fg-tf-menu", ".fg-yr-menu"]).forEach(function (q) { [].forEach.call(box.querySelectorAll(q), function (n) { n.remove(); }); });
+        [].forEach.call(x.querySelectorAll("svg, svg *"), function (n) { ["fill", "stroke", "stop-color", "color"].forEach(function (at) { var v = n.getAttribute && n.getAttribute(at); if (v && v.indexOf("var(") > -1) n.setAttribute(at, v.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); }); });
+        dxStep("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 300); }).then(function () { return h2c(x, { backgroundColor: getComputedStyle(document.body).backgroundColor || "#121211", scale: 4, useCORS: true, logging: false }); }).then(function (shot) { dxStep("Done", 100);
+          x.remove(); var Hh = shot.height / 4, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
+          tkOpen({ title: name, still: true, baseW: W, gifK: 1, frame: function (th, K) { var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); c.getContext("2d").drawImage(shot, 0, 0, c.width, c.height); return c; },
+            name: function (ext) { return "coinatlas-" + file + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); }, function (er) { x.remove(); throw er; });
+      }).catch(function () { var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; });
+      return true; }
+    var fomcShareD = fomcShare; fomcShare = function () { if (expWide || !tabShot("fomc-container", "Calendar", "calendar")) return fomcShareD.apply(this, arguments); };
+    var domShareD = domShare; domShare = function () { if (expWide || !tabShot("dom-container", "Dominance", "dominance")) return domShareD.apply(this, arguments); };
+
     var fgShareD = fgShare; fgShare = function () { if (expWide) return fgShareD.apply(this, arguments);
       var ready = fgData && fgData.length ? Promise.resolve() : (fgLoading || loadFGData(), snapWait(function () { return fgData && fgData.length; }, 15000));
       dxPending("Fear & Greed Image", "Loading the Fear & Greed data…");
