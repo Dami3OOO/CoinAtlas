@@ -792,6 +792,7 @@
   .csn-bar { position: relative; display: flex; gap: 8px; max-width: 560px; margin: 0 auto 18px; } .csn-bar .csn-sw { flex: 1; width: auto; } .csn-bar .csn-search { width: 100%; max-width: none; margin: 0; padding-right: 40px; } .csn-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
   #chart-screen.atlas .csn-sw .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); } #chart-screen.atlas .csn-sw .q-clear { color: var(--ink2); } #chart-screen.atlas .csn-sw .q-clear:hover { color: var(--brass); background: transparent; }
   .csn-fbtn { position: relative; flex: none; width: 40px; display: grid; place-items: center; color: var(--ink2); background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; } .csn-fbtn:hover, .csn-fbtn.on { color: var(--brass); border-color: var(--brass); }
+  html:not(.mob) .csn-bar .csn-fpop { right: 48px; } html.mob #cs-pick .csn-wlb { display: none; } /* the watchlist button right of the filter (Mobile brings its own) */
   .csn-fbtn i { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--brass); color: var(--paper); font-style: normal; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; } .csn-fbtn i:empty { display: none; }
   .csn-fpop { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 240px; padding: 8px 0; background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.5); } .csn-fpop[hidden] { display: none; }
   .csn-fs { padding: 2px 0 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; } .csn-ft { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); padding: 4px 14px; }
@@ -3649,6 +3650,33 @@
     var d = -e.deltaY / (e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 1 : 100), s = Math.sign(d) * Math.min(1, Math.abs(d));
     chChart.zoomAtCoordinate(1 + 0.12 * s, { x: sz.width, y: sz.height / 2 });
   }, { capture: true, passive: false });
+  /* the price scale and the date row dragged with the mouse, as on Mobile: the drag keeps going when the mouse leaves the scale, at the same speed wherever it started.
+     The price scale grows or shrinks around its middle; the date row only makes the candles wider or narrower and keeps the newest one in place; a double click on the price scale fits the candles again.
+     (Mobile has its own handling for fingers, so this stays out of mobile.html) */
+  if (!document.documentElement.classList.contains("mob")) (function () {
+    var area = chEl.chart, pg = null, yTap = 0, eatUntil = 0;
+    function zone(x, y) { try { var r = area.getBoundingClientRect(), px = x - r.left, py = y - r.top, m = chChart.getSize("candle_pane", "main"), ya = chChart.getSize("candle_pane", "yAxis"), xa = chChart.getSize("x_axis_pane");
+        var onY = ya && ya.width && px >= ya.left && px <= ya.left + ya.width;
+        if (onY && py >= ya.top && py <= ya.top + ya.height) return { z: "y", m: m };
+        if (xa && xa.height && !onY && py >= xa.top && py <= xa.top + xa.height) return { z: "x", m: m }; } catch (e) {} return null; }
+    area.addEventListener("pointerdown", function (e) {
+      if (pg || !chChart || e.pointerType !== "mouse" || e.button !== 0 || e.ctrlKey || e.metaKey) return; var z = zone(e.clientX, e.clientY); if (!z || !z.m) return;
+      pg = { kind: z.z, id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, moved: false }; try { area.setPointerCapture(e.pointerId); } catch (er) {}
+      if (pg.kind === "y") { try { var ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), r0 = ax.getRange(); pg.ax = ax; pg.r0 = r0 ? Object.assign({}, r0) : null; } catch (er) { pg.r0 = null; } }
+      if (pg.kind === "x") { try { var dl = chChart.getDataList(), lx = chChart.convertToPixel({ dataIndex: dl.length - 1 }, { paneId: "candle_pane" }).x; pg.ax0 = Math.max(1, Math.min(z.m.width - 1, lx)); } catch (er) { pg.ax0 = z.m.width - 1; } } /* the newest candle (or the edge, when it is off screen) stays where it is */
+    }, true);
+    area.addEventListener("pointermove", function (e) { if (!pg || e.pointerId !== pg.id) return; e.preventDefault(); if (Math.hypot(e.clientX - pg.x0, e.clientY - pg.y0) > 4) pg.moved = true;
+      if (pg.kind === "x") { var d = e.clientX - pg.lx; pg.lx = e.clientX; if (d) try { chChart.getChartStore().getTimeScaleStore().zoom(-d * 0.037, { x: pg.ax0, y: 0 }); } catch (er) {} return; }
+      if (pg.kind === "y" && pg.r0 && pg.ax && pg.moved) { var r0 = pg.r0, S = Math.exp((e.clientY - pg.y0) * 0.0045), I = r0.range * S, w = (I - r0.range) / 2, f = r0.from - w, t = r0.to + w, a = pg.ax;
+        try { a.setAutoCalcTickFlag(false); a.setRange({ from: f, to: t, range: I, realFrom: a.convertToRealValue(f), realTo: a.convertToRealValue(t), realRange: a.convertToRealValue(t) - a.convertToRealValue(f) }); chChart.adjustPaneViewport(false, true, true, true); } catch (er) {} } }, true);
+    function pgEnd(e) { if (!pg || (e.pointerId != null && e.pointerId !== pg.id)) return; var s = pg; pg = null; eatUntil = Date.now() + 80; /* only the mouseup and click of this press are held back */
+      if (s.kind === "y" && !s.moved && e.type === "pointerup") { if (Date.now() - yTap < 400) { chResetScale(); yTap = 0; } else yTap = Date.now(); } }
+    area.addEventListener("pointerup", pgEnd, true); area.addEventListener("pointercancel", pgEnd, true);
+    /* meanwhile the chart's own mouse handling gets nothing, so it does not pan or scale on top of this */
+    ["mousedown", "mousemove", "mouseup", "click", "dblclick"].forEach(function (t) { window.addEventListener(t, function (e) {
+      if (!e.isTrusted || !(pg || (Date.now() < eatUntil && t !== "mousedown" && t !== "mousemove"))) return; if (e.target.closest && !e.target.closest("#cs-chart")) return;
+      e.stopImmediatePropagation(); if (e.cancelable && t !== "mousemove") e.preventDefault(); }, { capture: true, passive: false }); });
+  })();
   /* the price scale menu, on a right click */
   var chMenu = document.createElement("div"); chMenu.className = "cs-menu"; chMenu.hidden = true; chScreen.appendChild(chMenu);
   function chMenuHtml() {
@@ -3747,6 +3775,7 @@
   /* the last price on the axis as a label with the time left until the candle closes, instead of a line across the chart */
   var chBadge = document.createElement("div"); chBadge.className = "cs-badge"; chBadge.hidden = true; document.getElementById("cs-chart").appendChild(chBadge);
   var CH_MS = { "1m": 6e4, "3m": 18e4, "5m": 3e5, "15m": 9e5, "1h": 36e5, "4h": 144e5, "1D": 864e5 };
+  var chBadgeYc = null, chBadgeHtml = "", chBadgeBg = "", chBadgeTop = "";
   function chBadgeTick() {
     if (chScreen.hidden || !chChart || !chAsset) { chBadge.hidden = true; return; }
     var dl = chChart.getDataList(), x = dl[dl.length - 1], ax = chChart.getSize("candle_pane", "yAxis"), mn = chChart.getSize("candle_pane", "main");
@@ -3760,15 +3789,17 @@
       var s = Math.max(0, Math.round((end - now) / 1000)), dd = Math.floor(s / 86400), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
       left = dd ? dd + "d " + p2(Math.floor(s % 86400 / 3600)) + "h" : (s >= 3600 ? p2(Math.floor(s / 3600)) + ":" : "") + p2(Math.floor(s % 3600 / 60)) + ":" + p2(s % 60);
     }
-    chBadge.innerHTML = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : '');
-    var E = chEff(chAsset); chBadge.style.background = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn;
+    /* every frame only the position changes: the text, the colour and the place in the page are touched only when they change, so the label moves with the scale like the crosshair's own */
+    var h = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : ''); if (h !== chBadgeHtml) { chBadgeHtml = h; chBadge.innerHTML = h; }
+    var E = chEff(chAsset), bg = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn; if (bg !== chBadgeBg) { chBadgeBg = bg; chBadge.style.background = bg; }
     /* the badge sits inside the price axis, between its scale and the crosshair layer, so the crosshair's price label stays on top where they overlap */
-    var pane = chEl.chart.querySelector(":scope > div > div"), yc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0];
-    if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); chBadge.style.left = "0px"; chBadge.style.width = "100%"; }
+    var yc = chBadgeYc; if (!yc || !yc.isConnected || yc.offsetLeft !== ax.left || yc.offsetWidth !== ax.width) { var pane = chEl.chart.querySelector(":scope > div > div"); yc = chBadgeYc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0] || null; }
+    if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); if (chBadge.style.left !== "0px") { chBadge.style.left = "0px"; chBadge.style.width = "100%"; } }
     else { chBadge.style.left = ax.left + "px"; chBadge.style.width = ax.width + "px"; }
-    chBadge.style.top = y + "px"; chBadge.hidden = false;
+    var tp = y + "px"; if (tp !== chBadgeTop) { chBadgeTop = tp; chBadge.style.top = tp; } chBadge.hidden = false;
   }
-  (function loop() { chBadgeTick(); setTimeout(function () { requestAnimationFrame(loop); }, 80); })();
+  /* every frame while the chart is open (it used to wait 80 ms between updates, so the label trailed behind the scale when dragging or zooming); a slow check while it is closed */
+  (function loop() { chBadgeTick(); if (chScreen.hidden || document.hidden) setTimeout(loop, 250); else requestAnimationFrame(loop); })();
   var chScope = "all"; /* "one": changes only the open asset, "all": every asset */
   chSet.addEventListener("input", function (e) {
     var k = e.target.dataset.cs; if (!k) return; var v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -4852,23 +4883,26 @@
   function chnFOn() { var n = 0; Object.keys(chnF).forEach(function (k) { if (chnF[k]) n++; }); return n; }
   function chnFShow(k) { var any = CHN_CATS.some(function (C) { return C[1].some(function (x) { return chnF[x[0]]; }); }); return !any || chnF[k]; }
   var CHN_FICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>';
+  var CHN_WICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* the watchlist: a bookmark, as on Mobile */
   function chnFHtml() {
     var b = function (k, label) { return '<button type="button" data-flt="' + k + '"' + (chnF[k] ? ' class="on"' : '') + '><span>' + (chnF[k] ? "✓" : "") + '</span>' + label + '</button>'; };
-    return '<div class="csn-fs"><div class="csn-ft">Show</div>' + b("watch", "Only my watchlist") + '</div>' + CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
-      (chnFOn() ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
+    return CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
+      (chnFOn() - (chnF.watch ? 1 : 0) ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
   }
   function chnHead() { /* built once, so the search field never moves or loses focus */
     chEl.pick.innerHTML = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
       '<div class="csn-bar"><div class="search csn-sw"><input class="csn-search" type="search" placeholder="Search everything: a coin, a stock, Gold, CPI…" autocomplete="off" spellcheck="false" aria-label="Search"><span class="kbd-hint" aria-hidden="true" title="Press T to search">T</span><button type="button" class="q-clear" data-qclear="1" aria-label="Clear the search" title="Clear" hidden>✕</button></div>' + /* the same search field as on the home screen: T to jump in, ✕ to clear */
-      '<button type="button" class="csn-fbtn" data-fbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i></i></button><div class="csn-fpop" hidden></div></div><div class="csn-res"></div></div>';
+      '<button type="button" class="csn-fbtn" data-fbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i></i></button><div class="csn-fpop" hidden></div>' +
+      '<button type="button" class="csn-fbtn csn-wlb" data-wlbtn="1" aria-label="Watchlist" title="Watchlist" aria-pressed="false">' + CHN_WICON + '</button></div><div class="csn-res"></div></div>';
     chEl.pick.querySelector(".csn-search").value = chnQ; chnQState();
   }
   function chnQState() { var w = chEl.pick.querySelector(".csn-sw"); if (!w) return; w.classList.toggle("has-q", !!chnQ); w.querySelector(".q-clear").hidden = !chnQ; }
   function chnRender() {
     if (chnModeNow !== "new" || !chEl.pick) return;
     if (!chEl.pick.querySelector(".csn-res")) chnHead();
-    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOn(), html = "", total = 0;
+    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOn() - (chnF.watch ? 1 : 0), html = "", total = 0; /* the filter counts only the kinds of chart; the watchlist has its own button */
     fb.textContent = off ? off : ""; chEl.pick.querySelector(".csn-fbtn").classList.toggle("on", !!off);
+    var wb = chEl.pick.querySelector("[data-wlbtn]"); if (wb) { wb.classList.toggle("on", !!chnF.watch); wb.setAttribute("aria-pressed", chnF.watch ? "true" : "false"); }
     var pop = chEl.pick.querySelector(".csn-fpop"); if (!pop.hidden) pop.innerHTML = chnFHtml();
     var blocks = function (B, wl) { return B.map(function (b) {
       if (!b[1].length && (q || !wl)) return "";
@@ -4907,8 +4941,9 @@
     if (e.target.closest("[data-qclear]")) { chnQ = ""; var si = chEl.pick.querySelector(".csn-search"); si.value = ""; chnQState(); chnRender(); si.focus(); return; }
     var fbtn = e.target.closest("[data-fbtn]"), flt = e.target.closest("[data-flt]"), pop = chEl.pick.querySelector(".csn-fpop");
     if (fbtn) { pop.hidden = !pop.hidden; if (!pop.hidden) pop.innerHTML = chnFHtml(); return; }
-    if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); chnRender(); return; }
-    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { chnF[k] = false; }); chnFSave(); chnRender(); return; }
+    if (e.target.closest("[data-wlbtn]")) { chnF.watch = !chnF.watch; chnFSave(); pop.hidden = true; chnRender(); chEl.pick.scrollTop = 0; return; } /* the watchlist on its own button, as on Mobile */
+    if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); pop.hidden = true; chnRender(); return; } /* a pick closes the filter */
+    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); pop.hidden = true; chnRender(); return; }
     if (e.target.closest("[data-gnew]")) { chnNewGroup(null); return; }
     if (rn) { var g = chnGroups[+rn.dataset.gren], n = window.prompt("New name of the section:", g.n); if (n && n.trim()) { g.n = n.trim().slice(0, 40); chnGSave(); chnRender(); } return; }
     if (dl) { var g2 = chnGroups[+dl.dataset.gdel]; if (window.confirm('Delete the section "' + g2.n + '"' + (g2.ids.length ? " and its " + g2.ids.length + " assets" : "") + "?")) { chnGroups.splice(+dl.dataset.gdel, 1); chnGSave(); chnRender(); } }
