@@ -406,6 +406,20 @@
       else { AS_MC = a.dataset.mbas === "m"; asFrame.k = asFrame0.k = null; var id0 = asId; if (asC) asLoad(asC, asR).then(function (l) { if (id0 === asId) asPts = l; }, function () { if (id0 === asId) asPts = []; }); }
       $$(".mb-asp", ov).forEach(function (x) { x.remove(); }); asPick(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); hovOff(); }, true);
 
+    /* ---- the F&G export (Dami 12-09): the header as everywhere (logo + CoinAtlas, the title centred below), the zone names readable above the line ---- */
+    new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (!x.classList || !x.classList.contains("fgp") || x._mbh) return; x._mbh = 1;
+      var b = x.querySelector(".fgp-t b"), sp = x.querySelector(".fgp-h > span"); if (b) b.textContent = "CoinAtlas"; if (sp) { sp.className = "mb-fgp-l2"; sp.textContent = "Fear & Greed Index"; }
+      setTimeout(function () { [].forEach.call(x.querySelectorAll("svg"), function (sv) { var L = sv.querySelectorAll("text.fg-zone-label"); [].forEach.call(L, function (t) { t.textContent = t.textContent.toUpperCase(); t.setAttribute("stroke", "#121211"); t.setAttribute("stroke-width", "3.5"); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke"); t.setAttribute("opacity", "0.85"); t.style.paintOrder = "stroke"; sv.appendChild(t); }); }); }, 0); /* on top of the line, with a dark rim */ }); }); })
+      .observe(document.body, { childList: true });
+
+    /* ---- Copy: the clipboard is asked right on the tap (iPhone allows it only then), the picture follows once it is built ---- */
+    document.addEventListener("click", function (e) { var d = e.target.closest('[data-expdo="copy"]'); if (!d || !navigator.clipboard || !window.ClipboardItem) return; var m = document.getElementById("exp-m");
+      if (d.dataset.expdo && m && m._b && m._b.dataset.exp === "gif") return; var CB = navigator.clipboard, w0 = CB.write, ok, no, pr = new Promise(function (a, b) { ok = a; no = b; }), real;
+      try { real = w0.call(CB, [new ClipboardItem({ "image/png": pr })]); } catch (er) { return; }
+      var tm = setTimeout(function () { no(new Error("no picture")); }, 30000), done = function () { clearTimeout(tm); try { delete CB.write; } catch (er) {} if (CB.write !== w0) CB.write = w0; };
+      CB.write = function (items) { done(); var it = items && items[0]; if (!it) return real; Promise.resolve(it.getType("image/png")).then(ok, no); return real; };
+      real.then(done, done); }, true);
+
     /* ---- the coin export is a snapshot of the moment it was opened: price and chart stay as they were, only the coin moves (also in the GIF) ---- */
     var asOpenS = asOpen; asOpen = function (step) { if (step === 2 && asC && !asC._snap) asC = Object.assign({}, asC, { _snap: Date.now() }); return asOpenS.apply(this, arguments); };
     var asLoadS = asLoad; asLoad = function (c, r) { var k = c && c._snap ? c.symbol + "|" + r + "|" + c._snap : null; if (!k) return asLoadS.apply(this, arguments); asLoad._c = asLoad._c || {}; return asLoad._c[k] || (asLoad._c[k] = asLoadS.apply(this, arguments).catch(function (er) { delete asLoad._c[k]; throw er; })); };
@@ -1138,10 +1152,10 @@
     function dxRun(id) { expWide = false; dxPending(((DX.filter(function (d) { return d[0] === id; })[0] || [])[1] || "Export") + " Image"); Promise.resolve(dxGo(id, "live", "day")).catch(function () {}); }
     function exportHere() { var id = screenId(); hovOff();
       if (/^Asset:/.test(id)) { var c = CLs()[idx]; if (c) { asC = c; asR = "today"; asOpen(2); var bx = $("#as-sh .pf-sh-box"); if (bx) bx.classList.add("mb-nob"); } return; } /* straight to this coin: no Back to the coin picker */
-      var go = { "t200-btn": t2Share, "dom-btn": domShare, "fg-btn": function () { expWide = true; fgShare(); }, "fomc-btn": fomcShare, "stake-btn": function () { stkShareOpen(null); }, "mb-txtab-btn": function () { txPickOpen(); },
+      var go = { "t200-btn": t2Share, "dom-btn": domShare, "fg-btn": function () { expWide = false; fgShare(); }, "fomc-btn": fomcShare, "stake-btn": function () { stkShareOpen(null); }, "mb-txtab-btn": function () { txPickOpen(); },
         "btc-btn": function () { dxPending("Bitcoin Network Image", "Loading blocks, release and newsletter…"); dxBtcImg(); }, "sq-btn": function () { dxRun("sq"); }, "ratio-btn": function () { dxRun("ratio"); }, "List": function () { dxRun("default"); },
         "pf-btn": function () { var tile = document.querySelector('#dx-container [data-dxx="portfolio"]'); if (!tile || !tile.offsetParent) { var dt0 = TABS.filter(function (x) { return x.btn.id === "dx-btn"; })[0]; if (dt0) { tabEnter(dt0); setTimeout(function () { var t2 = document.querySelector('#dx-container [data-dxx="portfolio"]'); if (t2) { t2.scrollIntoView({ block: "center" }); t2.click(); } }, 450); } return; } tile.click(); /* the Portfolio tile of Data Export, its four choices */ var m = document.getElementById("dx-pf-m"); if (m && !m.hidden) { var bb = $("#mb-bar").getBoundingClientRect(); m.style.left = Math.max(8, (innerWidth - m.offsetWidth) / 2) + "px"; m.style.top = Math.max(8, bb.top - m.offsetHeight - 10) + "px"; } } }[id];
-      if (go) { expWide = id === "fg-btn"; go(); return; }
+      if (go) { expWide = false; go(); return; }
       var dt = TABS.filter(function (x) { return x.btn.id === "dx-btn"; })[0]; if (dt && id !== "dx-btn") tabEnter(dt); } /* Charts, Snapshots, Data Export: no export of their own, the Data Export tab */
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
