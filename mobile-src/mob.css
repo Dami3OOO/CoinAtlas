@@ -311,6 +311,13 @@ html.mob #as-sh .mb-cotd::before { display: none !important; content: "Coin Of T
 html.mob #as-sh { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; } /* clear of the notch, the bottom corners on screen */
 /* Portfolio Manager: no Share here, a portfolio is shared from the Data Export tab (Portfolio tile) */
 html.mob #portfolio-container .pf-share-w { display: none !important; }
-.mb-rgrp { display: flex; gap: 8px; align-items: center; } /* the Export button left of the gear */
+.mb-rgrp { display: flex; gap: 8px; align-items: center; justify-self: end; grid-column: 3; } /* the Export button left of the gear */
 html.mob .pf-sh .pf-sh-head .chart-close-btn { width: 34px !important; height: 34px !important; display: flex !important; align-items: center; justify-content: center; background: rgb(30,30,28) !important; border: 1px solid rgb(35,35,33) !important; border-radius: 8px !important; z-index: 2; opacity: 1 !important; } html.mob .pf-sh .pf-sh-head .chart-close-btn svg { width: 16px; height: 16px; }
 html.mob #as-sh .mb-nob #as-back { display: none !important; } /* the export's X: a plain button like on every tab, nothing of the picture behind it */
+
+/* Coin exports: no Price/Today buttons under the picture, the pills in the picture itself are tapped (Dami 12-09) */
+html.mob #as-sh .as-foot { display: none !important; } html.mob #as-img { position: relative; }
+html.mob #as-img .mb-asp { position: absolute; inset: 0; pointer-events: none; display: block; }
+html.mob #as-img .mb-asp .fg-yr-wrap { position: static; } html.mob #as-img .mb-asp .fg-yr-pick { position: absolute !important; pointer-events: auto; }
+html.mob #as-img .mb-asp .fg-yr-btn { opacity: 0; width: 100% !important; height: 100%; padding: 0; display: block; }
+html.mob #as-img .mb-asp .fg-tf-menu { top: calc(100% + 4px) !important; bottom: auto !important; }

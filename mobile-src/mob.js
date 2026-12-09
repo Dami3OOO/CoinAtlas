@@ -369,13 +369,20 @@
     asFrame = function (th, K) { if (!AS_MC || !asC) return asFrame0.apply(this, arguments); var keep = asC; asC = Object.assign({}, keep, { current_price: keep.market_cap || keep.current_price });
       try { return mcSwap(function () { return asFrame0(th, K); }); } finally { asC = keep; } };
     tokFrame = function (o, th, K) { if (AS_MC && o && o.title === "CoinAtlas Assets") { o.shotCls = (o.shotCls || "") + " mb-mc"; if (o.shotKey) o.shotKey += "|mc"; } return tokFrame0.apply(this, arguments); };
+    var shotPills = {}, dI = CanvasRenderingContext2D.prototype.drawImage; /* a canvas carrying the pill spots hands them on to every canvas it is drawn onto (frame, head band, live preview) */
+    CanvasRenderingContext2D.prototype.drawImage = function (im) { var r = dI.apply(this, arguments); if (im && im._pills && im.width) { var A = arguments, sx = 0, sy = 0, sw = im.width, sh = im.height, dx, dy, dw, dh;
+        if (A.length >= 9) { sx = A[1]; sy = A[2]; sw = A[3]; sh = A[4]; dx = A[5]; dy = A[6]; dw = A[7]; dh = A[8]; } else { dx = A[1]; dy = A[2]; dw = A.length >= 5 ? A[3] : sw; dh = A.length >= 5 ? A[4] : sh; }
+        var m = this.getTransform(), fx = dw / sw, fy = dh / sh; this.canvas._pills = im._pills.map(function (q) { var x = dx + (q.x - sx) * fx, y = dy + (q.y - sy) * fy; return { k: q.k, x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, w: q.w * fx * m.a, h: q.h * fy * m.d }; }); }
+      return r; };
     tokShot = function (o, w) { var r = tokShot0(o, w), key = o.shotKey + "|" + w, x = document.body.lastElementChild;
       if (!r && x && x.classList.contains("tok-shot") && o.title === "CoinAtlas Assets" && !x._cv) { x._cv = 1; x.classList.add("mb-cv"); var pk = function (t, cls) { return '<div class="fg-yr-wrap tf-row' + (cls || "") + '"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + esc(t) + ' ▾</button></div></div>'; };
         var l1 = x.querySelector(".t > div:first-child"), a1 = x.querySelector(".chart-h-actions"), rn = (AS_R.filter(function (y) { return y[0] === asR; })[0] || [])[1] || "";
         if (l1) l1.insertAdjacentHTML("beforeend", pk(AS_MC ? "Market Cap" : "Price", " mb-mcw")); if (a1) a1.insertAdjacentHTML("beforeend", pk(rn));
+        var xr0 = x.getBoundingClientRect(); x._pills = [].map.call(x.querySelectorAll(".fg-yr-btn"), function (bt, i) { var q = bt.getBoundingClientRect(); return { k: i ? "r" : "p", l: (q.left - xr0.left) / xr0.width, t: (q.top - xr0.top) / xr0.height, w: q.width / xr0.width, h: q.height / xr0.height }; }); shotPills[key] = x._pills; /* where Price and the timeframe sit: they are tapped right in the preview */
         var sb = x.querySelector(".chart-h-actions .v > .m:last-child"); if (sb) { var pp = sb.textContent.replace(/^\s*·\s*/, "").split(" · "); if (pp.length > 1) sb.textContent = "· " + pp.slice(1).join(" · "); else sb.style.display = "none"; } } /* Price and the timeframe, as in the coin view */
       if (!r && x && x.classList.contains("tok-shot") && !shotPlot[key]) { var hs = x.querySelector(".chart-hit-area svg, .chart-hit-area"), xr = x.getBoundingClientRect(); if (hs) { var rr = hs.getBoundingClientRect(); shotPlot[key] = { l: (rr.left - xr.left) / xr.width, t: (rr.top - xr.top) / xr.height, w: rr.width / xr.width, h: rr.height / xr.height, bg: getComputedStyle(x).backgroundColor }; } }
       var seg = String(o.shotKey || "").split("|"), lk = (o.title || "") + "|" + seg.slice(0, seg[0] === "sk" ? 3 : 2).join("|") + "|" + w; /* the last chart of the same asset only: another asset never shows the one before */
+      if (r && shotPills[key] && !r._pills) r._pills = shotPills[key].map(function (q) { return { k: q.k, x: q.l * r.width, y: q.t * r.height, w: q.w * r.width, h: q.h * r.height }; });
       if (r) { if (shotLast[lk] !== r) { shotLast[lk] = r; shotAnim[lk] = { t0: performance.now(), key: key }; } }
       else r = shotLast[lk] || null; /* a new timeframe still rendering: the last chart stays, same size, no jump */
       var an = shotAnim[lk], pl = an && shotPlot[an.key]; if (!r || !an || !pl || animOff > Date.now()) return r;
@@ -383,14 +390,17 @@
       var e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, c = document.createElement("canvas"); c.width = r.width; c.height = r.height; var g = c.getContext("2d"); g.drawImage(r, 0, 0);
       var x0 = (pl.l + pl.w * e) * r.width; g.fillStyle = pl.bg && pl.bg !== "rgba(0, 0, 0, 0)" ? pl.bg : "#1c1c1b"; g.fillRect(x0, pl.t * r.height - 2, (pl.l + pl.w) * r.width - x0 + 2, pl.h * r.height + 4); return c; };
     document.addEventListener("click", function (e) { if (e.target.closest("#as-dl, #as-cp, #as-gif, [data-exp]")) { animOff = Date.now() + 90000; setTimeout(function () { animOff = 0; }, 400); } }, true); /* a saved picture always has the whole chart */
-    function asPick() { var ov = document.getElementById("as-sh"), ft = ov && $(".as-foot", ov); if (!ft || $(".mb-asp", ft)) return;
+    function asPick() { var ov = document.getElementById("as-sh"), ft = ov && $("#as-img", ov); if (!ft || $(".mb-asp", ft)) return;
       var rn = function () { return (AS_R.filter(function (x) { return x[0] === asR; })[0] || [])[1]; };
       ft.insertAdjacentHTML("afterbegin", '<div class="mb-asp"><div class="fg-yr-wrap tf-row"><div class="fg-yr-pick mb-asl"><button type="button" class="fg-yr-btn">' + (AS_MC ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' +
         '<button type="button" data-mbas="p"' + (AS_MC ? '' : ' class="active"') + '>Price</button><button type="button" data-mbas="m"' + (AS_MC ? ' class="active"' : '') + '>Market Cap</button></div></div></div></div>' +
         '<div class="fg-yr-wrap tf-row"><div class="fg-yr-pick mb-asr"><button type="button" class="fg-yr-btn">' + esc(rn()) + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' +
         AS_R.map(function (r) { return '<button type="button" data-mbasr="' + r[0] + '"' + (r[0] === asR ? ' class="active"' : '') + '>' + r[1] + '</button>'; }).join("") + '</div></div></div></div></div>'); }
-    new MutationObserver(function () { asPick(); var pv = document.getElementById("as-img"); if (pv && !pv._mb) { pv._mb = 1; (function keep() { if (!pv.isConnected) return; var h = pv.offsetHeight; if (h > (pv._mh || 0)) { pv._mh = h; pv.style.minHeight = h + "px"; } requestAnimationFrame(keep); })(); } })
+    new MutationObserver(function () { asPick(); var pv = document.getElementById("as-img"); if (pv && !pv._mb) { pv._mb = 1; (function keep() { if (!pv.isConnected) return; var h = pv.offsetHeight; if (h > (pv._mh || 0)) { pv._mh = h; pv.style.minHeight = h + "px"; } asPlace(pv); requestAnimationFrame(keep); })(); } })
       .observe(document.body, { childList: true, subtree: true });
+    function asPlace(pv) { var cv = pv.querySelector("canvas.pf-co-live"), ps = cv && cv._pills, bx = pv.querySelector(".mb-asp"); if (!bx) return; if (!ps || !cv.width) { bx.style.display = "none"; return; } bx.style.display = "";
+      var cr = cv.getBoundingClientRect(), pr = pv.getBoundingClientRect(), f = cr.width / cv.width; ps.forEach(function (q) { var el = bx.querySelector(q.k === "p" ? ".mb-asl" : ".mb-asr"); if (!el) return; var st = el.style;
+        st.left = (cr.left - pr.left + q.x * f).toFixed(1) + "px"; st.top = (cr.top - pr.top + q.y * f).toFixed(1) + "px"; st.width = (q.w * f).toFixed(1) + "px"; st.height = (q.h * f).toFixed(1) + "px"; }); } /* the pickers sit invisibly right on the pills of the picture */
     document.addEventListener("click", function (e) { var a = e.target.closest("[data-mbas], [data-mbasr]"); if (!a) return; e.stopPropagation(); var ov = document.getElementById("as-sh"); if (!ov) return;
       if (a.dataset.mbasr) { var b = ov.querySelector('.as-seg [data-asr="' + a.dataset.mbasr + '"]'); if (b) b.click(); }
       else { AS_MC = a.dataset.mbas === "m"; asFrame.k = asFrame0.k = null; var id0 = asId; if (asC) asLoad(asC, asR).then(function (l) { if (id0 === asId) asPts = l; }, function () { if (id0 === asId) asPts = []; }); }
@@ -972,16 +982,16 @@
       if (t > LS && !o.shot && o.pts) { o.shot = now; if (o.cotd && o.pts.length > 1) { asC = o.cotd; asR = "today"; asPts = o.pts; try { asFrame(0, 1); } catch (er) {} } } /* the export picture is built while the coin lies still */
       if (o.shot && !o.spAt && (!o.cotd || !o.pts.length || dxShotDone(o.cotd) || now - o.shot > 6000)) o.spAt = now + 120;
       var SP = o.spAt ? o.spAt - o.gim : 1e9, ts = t - SP; if (ts > 0 && ts < 3000 && !o.up) { var vb = Math.min(1, ts / 200) * Math.min(1, (3000 - ts) / 300); cx += Math.sin(now * 0.09) * 0.7 * vb + (Math.random() - 0.5) * 0.5 * vb; cy += Math.sin(now * 0.13 + 1) * 0.5 * vb; ax += Math.sin(now * 0.07) * 0.012 * vb; ay += Math.sin(now * 0.11) * 0.012 * vb; } /* it shakes a little from the force while it spits */
-      list = list.slice(0, 60); if (ts > 0 && ts < 3000 && list.length) while (o.gn < ts / 32) { o.gn++; o.out.push({ c: list[Math.floor(Math.random() * list.length)], t0: now, ox: cx, oy: cy, vx: (Math.random() - 0.5) * 190, vy: -(430 + Math.random() * 420), sz: 36 + Math.random() * 16, sp: 0 }); } /* then it spits the coins out, back out of the top */
+      list = list.slice(0, 60); if (ts > 0 && ts < 3000 && list.length) while (o.gn < ts / 32) { o.gn++; o.out.push({ c: list[Math.floor(Math.random() * list.length)], t0: now, ox: cx, oy: cy, vx: (Math.random() - 0.5) * 190, vy: -(620 + Math.random() * 330), sz: 36 + Math.random() * 16, sp: 0 }); } /* then it spits the coins out, back out of the top */
       var bw = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== bw) o.big.width = o.big.height = bw; var bg = o.big.getContext("2d"); bg.clearRect(0, 0, bw, bw);
       txDrawCoin(bg, bw, 56, o.T, ay, ax, false, true); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "rgba(20,20,22,0.6)"; bg.fillRect(0, 0, bw, bw); bg.globalCompositeOperation = "source-over"; txDrawCoin(bg, bw, 56, o.T, ay, ax);
       var MW = o.mini.width; if (o.drift && o.drift.length) o.drift = o.drift.filter(function (m) { var dt = (now - o.gim) / 1000, x = m.x + m.vx * dt, y = m.y + m.vy * dt, z = m.z, k = (t - 2150 - m.d) / 520;
         if (k >= 1) return false; if (k > 0) { var e2 = k * k * k; x += (cx - x) * e2; y += (cy - y) * e2; z *= 1 - 0.7 * e2; } g.drawImage(dxSprite(m.c, m.ay, MW), x - z / 2, y - z / 2, z, z); return true; }); /* the coin lies still: it sucks them in, then it shoots */
       g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
-      var mg = o.mini.getContext("2d"); o.out = o.out.filter(function (m) { var p = (now - m.t0) / 1000, x = m.ox + m.vx * p, y = m.oy - 6 + m.vy * p + 120 * p * p; if (y < -70) return false;
+      var mg = o.mini.getContext("2d"); o.out = o.out.filter(function (m) { var p = (now - m.t0) / 1000, x = m.ox + m.vx * p, y = m.oy - 6 + m.vy * p + 120 * p * p; if (y < -70 || (p > 1 && y > DXCH + 70)) return false;
         var z = m.sz * Math.min(1, 0.25 + p * 5); g.drawImage(dxSprite(m.c, TX_POSE[0] + m.sp, MW), x - z / 2, y - z / 2, z, z); return true; });
-      if (!o.win && ts > 1700) { o.win = now; dxCotd(o.cotd); } /* the window, once its Today chart is loaded */
-      if (!o.up && o.win && ts > 3200 && now - o.win > 900) o.up = now;
+      if (!o.win && ts > 3000 && (!o.out.length || ts > 7000)) { o.win = now; dxCotd(o.cotd); } /* the window only once the shooting is over and the last coin has left the top */
+      if (!o.up && o.win && now - o.win > 900) o.up = now;
       var sw = size * 0.78 * (1 + lay * 0.15); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 + lay * 0.2).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + (cx - DXX)).toFixed(1) + "px,300px)";
       if (o.up && now - o.up > 850) { o.gim = 0; o.up = 0; o.out = []; dxStart(now); } }
     function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < innerWidth * 0.5;
@@ -1138,7 +1148,7 @@
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
     document.addEventListener("dragstart", function (e) { e.preventDefault(); }); /* a native drag (an image, selected text) cancels the finger or mouse halfway */
-    $("#mb-bar").addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; e.preventDefault(); qn = { id: e.pointerId, tm: setTimeout(function () { if (!qn) return; qn.on = true; qn.x0 = qn.x; qn.p0 = page; H.classList.add("mb-qn"); try { $("#mb-bar").setPointerCapture(qn.id); } catch (er) {} qnPick(qn.x); if (navigator.vibrate) navigator.vibrate(12); }, 320), x: e.clientX }; });
+    $("#mb-bar").addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; e.preventDefault(); qn = { id: e.pointerId, tm: setTimeout(function () { if (!qn) return; qn.on = true; qn.x0 = qn.x; qn.p0 = page; var st0 = qnStrip(); H.style.setProperty("--qnl", st0[0] + "px"); H.style.setProperty("--qnr", (innerWidth - st0[1]) + "px"); H.classList.add("mb-qn"); try { $("#mb-bar").setPointerCapture(qn.id); } catch (er) {} qnPick(qn.x); if (navigator.vibrate) navigator.vibrate(12); }, 320), x: e.clientX }; });
     $("#mb-bar").addEventListener("pointermove", function (e) { if (!qn) return; if (e.pointerType === "mouse" && !e.buttons) return qnEnd(); qn.x = e.clientX; if (qn.on) { e.preventDefault(); qnPick(e.clientX); } });
     function qnEnd() { if (!qn) return; clearTimeout(qn.tm); qn = null; H.classList.remove("mb-qn"); }
     $("#mb-bar").addEventListener("pointerup", qnEnd); $("#mb-bar").addEventListener("pointercancel", qnEnd);
