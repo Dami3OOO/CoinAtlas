@@ -412,6 +412,45 @@
       setTimeout(function () { [].forEach.call(x.querySelectorAll("svg"), function (sv) { var L = sv.querySelectorAll("text.fg-zone-label"); [].forEach.call(L, function (t) { t.textContent = t.textContent.toUpperCase(); t.setAttribute("stroke", "#121211"); t.setAttribute("stroke-width", "3.5"); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke"); t.setAttribute("opacity", "0.85"); t.style.paintOrder = "stroke"; sv.appendChild(t); }); }); }, 0); /* on top of the line, with a dark rim */ }); }); })
       .observe(document.body, { childList: true });
 
+    /* ---- the F&G export is the F&G tab as it looks (Dami 12-09): badge, timeframe, chart, gauge, History, Past Years, under the CoinAtlas header; only the live countdown and Compare stay out ---- */
+    var fgShareD = fgShare; fgShare = function () { if (expWide) return fgShareD.apply(this, arguments);
+      var ready = fgData && fgData.length ? Promise.resolve() : (fgLoading || loadFGData(), snapWait(function () { return fgData && fgData.length; }, 15000));
+      dxPending("Fear & Greed Image", "Loading the Fear & Greed data…");
+      ready.then(function () { dxStep("Loading the drawing tool…", 35); return loadH2C(); }).then(function (h2c) { dxStep("Drawing the tab…", 50);
+        var real = document.getElementById("fg-chart-container"), RW = real && real.offsetWidth > 200 ? real.offsetWidth : 366, W = RW + 34, sv0 = document.getElementById("logo-svg");
+        var logo = sv0 ? '<img alt="" width="26" height="26" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#e8e2da" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv0.innerHTML.replace(/var\(--fg\)/g, "#e8e2da").replace(/var\(--bg\)/g, "#121211") + '</svg>') + '">' : "";
+        var x = document.createElement("div"); x.className = "mb-fgx"; x.style.width = W + "px";
+        x.innerHTML = '<div class="mb-fgx-h"><div class="mb-fgx-t">' + logo + '<b>CoinAtlas</b></div><span>Fear &amp; Greed Index</span></div>';
+        var box; if (real && real.offsetWidth > 200 && real.children.length) { box = real.cloneNode(true); var RA = real.querySelectorAll("*"), CA = box.querySelectorAll("*"), gone = []; for (var ri = 0; ri < RA.length; ri++) if (CA[ri] && getComputedStyle(RA[ri]).display === "none") gone.push(CA[ri]); gone.forEach(function (n) { n.remove(); }); } /* what the tab hides stays hidden */
+        else { box = document.createElement("div"); box.className = real ? real.className : "pinned-card chart-container"; var ids = real ? [real].concat([].slice.call(real.querySelectorAll("[id]"))) : []; ids.forEach(function (n) { n.id = "keep-" + n.id; }); box.id = "fg-chart-container"; x.appendChild(box); document.body.appendChild(x);
+          try { fgContainer = box; renderFGChart(); } finally { fgContainer = real || fgContainer; ids.forEach(function (n) { n.id = n.id.slice(5); }); } }
+        box.style.width = RW + "px"; box.style.margin = "0"; if (!box.parentNode) x.appendChild(box); x.insertAdjacentHTML("beforeend", '<div class="mb-fgx-f">' + esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + ' · coinatlas</div>'); if (!x.parentNode) document.body.appendChild(x);
+        ["#fg-timer", ".fg-cmp-btn", ".fg-tf-menu", ".mb-fgw", ".chart-close-btn"].forEach(function (q) { [].forEach.call(box.querySelectorAll(q), function (n) { n.remove(); }); });
+        [].forEach.call(x.querySelectorAll("svg, svg *"), function (n) { ["fill", "stroke", "stop-color", "color"].forEach(function (at) { var v = n.getAttribute && n.getAttribute(at); if (v && v.indexOf("var(") > -1) n.setAttribute(at, v.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); });
+          var st = n.getAttribute && n.getAttribute("style"); if (st && st.indexOf("var(") > -1) n.setAttribute("style", st.replace(/var\((--[\w-]+)\)/g, function (m, nm) { return pfCss(nm); })); });
+        [].forEach.call(box.querySelectorAll("text.fg-zone-label"), function (t) { var sv = t.ownerSVGElement; t.textContent = t.textContent.toUpperCase(); t.setAttribute("stroke", "#121211"); t.setAttribute("stroke-width", "3.5"); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke"); t.style.paintOrder = "stroke"; if (sv) sv.appendChild(t); }); /* the zone names over the line */
+        [].forEach.call(box.querySelectorAll(".fg-gauge-col svg"), function (sv) { var b = sv.getBoundingClientRect(), c = sv.cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", Math.round(b.width)); c.setAttribute("height", Math.round(b.height)); c.removeAttribute("style");
+          var im = new Image(); im.width = Math.round(b.width); im.height = Math.round(b.height); im.style.display = "block"; im.style.margin = getComputedStyle(sv).margin; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); sv.parentNode.replaceChild(im, sv); }); /* html2canvas draws an svg reliably only as an image */
+        dxStep("Rendering the image…", 72); return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return h2c(x, { backgroundColor: getComputedStyle(document.body).backgroundColor || "#121211", scale: 4, useCORS: true, logging: false }); }).then(function (shot) { dxStep("Done", 100);
+          x.remove(); var Hh = shot.height / 4, o = document.getElementById("pf-sh"); if (o) o.hidden = true;
+          tkOpen({ title: "Fear & Greed Index", still: true, baseW: W, gifK: 1, frame: function (th, K) { var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); c.getContext("2d").drawImage(shot, 0, 0, c.width, c.height); return c; },
+            name: function (ext) { return "coinatlas-fear-greed-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); });
+      }).catch(function () { if (document.querySelector(".mb-fgx")) document.querySelector(".mb-fgx").remove(); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; }); };
+
+    /* ---- Copy: the clipboard is asked right on the tap (iPhone allows it only then), the picture follows once it is built ---- */
+    document.addEventListener("click", function (e) { var d = e.target.closest('[data-expdo="copy"]'); if (!d || !navigator.clipboard || !window.ClipboardItem) return; var m = document.getElementById("exp-m");
+      if (d.dataset.expdo && m && m._b && m._b.dataset.exp === "gif") return; var CB = navigator.clipboard, w0 = CB.write, ok, no, pr = new Promise(function (a, b) { ok = a; no = b; }), real;
+      try { real = w0.call(CB, [new ClipboardItem({ "image/png": pr })]); } catch (er) { return; }
+      var tm = setTimeout(function () { no(new Error("no picture")); }, 30000), done = function () { clearTimeout(tm); try { delete CB.write; } catch (er) {} if (CB.write !== w0) CB.write = w0; };
+      CB.write = function (items) { done(); var it = items && items[0]; if (!it) return real; Promise.resolve(it.getType("image/png")).then(ok, no); return real; };
+      real.then(done, done); }, true);
+
+    /* ---- the F&G export (Dami 12-09): the header as everywhere (logo + CoinAtlas, the title centred below), the zone names readable above the line ---- */
+    new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (!x.classList || !x.classList.contains("fgp") || x._mbh) return; x._mbh = 1;
+      var b = x.querySelector(".fgp-t b"), sp = x.querySelector(".fgp-h > span"); if (b) b.textContent = "CoinAtlas"; if (sp) { sp.className = "mb-fgp-l2"; sp.textContent = "Fear & Greed Index"; }
+      setTimeout(function () { [].forEach.call(x.querySelectorAll("svg"), function (sv) { var L = sv.querySelectorAll("text.fg-zone-label"); [].forEach.call(L, function (t) { t.textContent = t.textContent.toUpperCase(); t.setAttribute("stroke", "#121211"); t.setAttribute("stroke-width", "3.5"); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke"); t.setAttribute("opacity", "0.85"); t.style.paintOrder = "stroke"; sv.appendChild(t); }); }); }, 0); /* on top of the line, with a dark rim */ }); }); })
+      .observe(document.body, { childList: true });
+
     /* ---- Copy: the clipboard is asked right on the tap (iPhone allows it only then), the picture follows once it is built ---- */
     document.addEventListener("click", function (e) { var d = e.target.closest('[data-expdo="copy"]'); if (!d || !navigator.clipboard || !window.ClipboardItem) return; var m = document.getElementById("exp-m");
       if (d.dataset.expdo && m && m._b && m._b.dataset.exp === "gif") return; var CB = navigator.clipboard, w0 = CB.write, ok, no, pr = new Promise(function (a, b) { ok = a; no = b; }), real;
