@@ -271,3 +271,7 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   /* the floor light under F&G and the Calendar: its own layer, larger than the stage and centred on the shadow, so it fades out everywhere */
   .mb-stage.mb-fgs::before, .mb-stage.mb-cal::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 190px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(255,240,215,.075), rgba(255,240,215,.025) 55%, transparent 100%); }
   .mb-stage.mb-cal::before { top: 218px; }
+  /* Data Export card: the download coin; its canvas reaches far above the stage, where the small coins come from */
+  .mb-stage.mb-dxs { display: block; width: 340px; height: 330px; perspective: none; }
+  .mb-dxcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
+  .mb-stage.mb-dxs::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 198px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(255,240,215,.075), rgba(255,240,215,.025) 55%, transparent 100%); }
