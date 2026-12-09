@@ -285,3 +285,10 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   html.mob .tx-rh > .tx-no { grid-column: 1; grid-row: 1 / span 2; } html.mob .tx-rh > .tx-ra { grid-column: 2; grid-row: 1; } html.mob .tx-rh > .tx-rd { grid-column: 2; grid-row: 2; font-size: 11px; padding-left: 27px; }
   html.mob .tx-rh > .tx-ru { grid-column: 3; grid-row: 1 / span 2; text-align: right; white-space: nowrap; } html.mob .tx-rh > .tx-rs { grid-column: 4; grid-row: 1 / span 2; } html.mob .tx-rh > .tx-car { grid-column: 5; grid-row: 1 / span 2; }
   html.mob .tx-ra b, html.mob .tx-ra i { white-space: nowrap; } html.mob .tx-det { padding: 4px 6px 12px 36px; } html.mob .tx-dg { column-gap: 12px; } html.mob .tx-da { flex-wrap: wrap; } html.mob .tx-exp { flex-wrap: wrap; }
+  /* the Transactions tab: only the Transactions of the Portfolio Manager's window; the Portfolio Manager tab without them */
+  html.mob.mb-txtab #portfolio-container .pf-card > :not(#tx-panel):not(.mb-txbar):not(.mb-txnone) { display: none !important; }
+  html.mob:not(.mb-txtab) #portfolio-container #tx-panel, html.mob:not(.mb-txtab) .mb-txbar, html.mob:not(.mb-txtab) .mb-txnone { display: none !important; }
+  .mb-txbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .mb-txbar .gear { height: 40px; font-size: 12.5px; font-weight: 600; white-space: normal; line-height: 1.2; } .mb-txbar .gear:disabled { opacity: .45; } .mb-txnone[hidden] { display: none !important; }
+  /* Add Transaction: the window slides up from the bottom */
+  html.mob #tx-ov.mb-up .pf-sh-box { animation: mbTxUp .42s cubic-bezier(.22,1,.36,1); } html.mob #tx-ov.mb-up { animation: mbTxFade .3s ease; }
+  @keyframes mbTxUp { from { transform: translateY(100vh); } to { transform: none; } } @keyframes mbTxFade { from { background: rgba(0,0,0,0); } }
