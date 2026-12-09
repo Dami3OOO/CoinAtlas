@@ -728,6 +728,8 @@
   .cs-tools button:hover { color: var(--fg); background: var(--hover); } .cs-tools button.on { color: #111; background: var(--fg); }
   .cs-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .cs-tools hr { flex: none; width: 24px; border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
   .cs-dbar { position: absolute; z-index: 4; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); } .cs-dbar[hidden] { display: none; }
+  .cs-marq { position: absolute; z-index: 3; pointer-events: none; border: 1px solid #2962FF; background: rgba(41,98,255,.12); } .cs-marq[hidden] { display: none; }
+  .cs-msel { position: absolute; z-index: 3; pointer-events: none; } .cs-msel[hidden] { display: none; } .cs-dbar .cs-dn { font-size: 12px; color: #e5e5e5; padding: 0 4px; white-space: nowrap; }
   .cs-dbar input[type=color] { width: 30px; height: 26px; padding: 2px; background: #111; border: 1px solid #444; border-radius: 5px; cursor: pointer; }
   .cs-dbar select, .cs-dbar button { font: inherit; font-size: 12px; color: #e5e5e5; background: #111; border: 1px solid #444; border-radius: 5px; padding: 4px 8px; cursor: pointer; } .cs-dbar button:hover { background: #2c2c2c; } .cs-dbar button.on { color: #111; background: #e5e5e5; }
   .cs-dbar button:has(svg) { width: 30px; height: 28px; padding: 0; display: grid; place-items: center; } .cs-dbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -3787,7 +3789,7 @@
   /* ---------- DRAWING TOOLS, modelled on TradingView's: trend line, horizontal line, vertical line, rectangle, Fib retracement and price label.
      Each has the settings of its TradingView counterpart (double click or the gear in the bar that appears when one is selected).
      Stored per asset in this browser as time and price, so a drawing stays in place on every timeframe ---------- */
-  var chCtrl = false, CH_PLACE = "#2962FF", CH_DKEY = "coinatlas-drawings", chDraw = {}, chDrawRec = {}, chDrawBusy = false, chPending = null, chSel = null, chTool = "cursor", chLockAll = false, chHideAll = false;
+  var chCtrl = false, CH_PLACE = "#2962FF", CH_DKEY = "coinatlas-drawings", chDraw = {}, chDrawRec = {}, chDrawBusy = false, chPending = null, chSel = null, chMulti = [], chTool = "cursor", chLockAll = false, chHideAll = false;
   try { chDraw = JSON.parse(localStorage.getItem(CH_DKEY) || "{}") || {}; } catch (e) {}
   var CH_FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
   /* TradingView's Fib levels and colours: the first eleven are on, the others can be switched on in the settings */
@@ -3935,7 +3937,7 @@
     caPrice: '<path d="M4 4h16v11h-9l-3 5v-5H4z"/>', caRange: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 7.5v9M9.5 10L12 7.5l2.5 2.5M9.5 14L12 16.5l2.5-2.5"/>', mag: '<path d="M6 3v8a6 6 0 0012 0V3h-4v8a2 2 0 01-4 0V3zM6 7h4M14 7h4"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     hide: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', trash: '<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/>' };
   var CH_TOOLS = [["cursor", "Cursor"], ["caTrend", "Trend line"], ["caHLine", "Horizontal line"], ["caVLine", "Vertical line"], ["caRect", "Rectangle"], ["caFib", "Fib retracement"], ["caRange", "Date and price range: move in price and %, bars and time"], 0,
-    ["mag", "Magnet: the crosshair and drawings only sit on open, high, low or close (or hold Ctrl)"], ["lock", "Lock all drawings"], ["hide", "Hide all drawings"], ["trash", "Remove all drawings of this asset"]];
+    ["mag", "Magnet: the crosshair and drawings only sit on open, high, low or close (or hold Ctrl while drawing). Ctrl + drag without a drawing tool selects several drawings"], ["lock", "Lock all drawings"], ["hide", "Hide all drawings"], ["trash", "Remove all drawings of this asset"]];
   var CH_HOT = CH_TOOLS.filter(function (t) { return t && /^ca/.test(t[0]); }).map(function (t) { return t[0]; }); /* keys 1 to 6 pick the drawing tools */
   var chTools = document.getElementById("cs-tools"), chDbar = document.getElementById("cs-dbar");
   var chDset = document.createElement("div"); chDset.className = "cs-set cs-dset"; chDset.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chDset);
@@ -3950,7 +3952,7 @@
     var up = function () { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); chDset.classList.remove("drag"); };
     h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
   function chToolsHtml() {
-    var on = { mag: chS.mag || chCtrl, lock: chLockAll, hide: chHideAll };
+    var on = { mag: chMagOn(), lock: chLockAll, hide: chHideAll };
     chTools.innerHTML = CH_TOOLS.map(function (t) { if (!t) return "<hr>"; var a = t[0] in on ? on[t[0]] : chTool === t[0], k = CH_HOT.indexOf(t[0]) + 1;
       return '<button type="button" data-dt="' + t[0] + '" title="' + t[1] + (k ? " (" + k + ")" : "") + '" aria-label="' + t[1] + '"' + (a ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CH_ICON[t[0]] + '</svg>' + (k ? '<i class="cs-hk">' + k + '</i>' : '') + '</button>'; }).join("");
   }
@@ -4004,14 +4006,14 @@
       onPressedMoveEnd: function (e) { var q = chDrawRec[e.overlay.id]; if (q) { q.p = chPts(e.overlay); chDrawSave(); if (chSel === e.overlay.id && !chDset.hidden) chDsetShow(); } return false; },
       onDoubleClick: function (e) { var q = chDrawRec[e.overlay.id]; if (!q) return false; chSel = e.overlay.id;
         if (q.o) chDsetShow(); else if (q.n === "caText") { var t = window.prompt("Text", q.x || ""); if (t) { q.x = t; chChart.overrideOverlay({ id: e.overlay.id, extendData: t }); chDrawSave(); } } return false; },
-      onSelected: function (e) { chSel = e.overlay.id; chDbarShow(); return false; },
+      onSelected: function (e) { if (chMulti.length) chMultiSet([]); chSel = e.overlay.id; chDbarShow(); return false; },
       onDeselected: function (e) { if (chSel === e.overlay.id) { chSel = null; chDbar.hidden = true; chDset.hidden = true; } return false; },
-      onRemoved: function (e) { delete chSquares[e.overlay.id]; chCursor(""); if (chDrawBusy) return false; if (chSel === e.overlay.id) { chSel = null; chDbar.hidden = true; chDset.hidden = true; } if (chDrawRec[e.overlay.id]) { delete chDrawRec[e.overlay.id]; chDrawSave(); } return false; } });
+      onRemoved: function (e) { delete chSquares[e.overlay.id]; chCursor(""); var mi = chMulti.indexOf(e.overlay.id); if (mi >= 0) { chMulti.splice(mi, 1); if (!chDrawBusy) { if (chMulti.length) chDbarShow(); else chMultiSet([]); } } if (chDrawBusy) return false; if (chSel === e.overlay.id) { chSel = null; chDbar.hidden = true; chDset.hidden = true; } if (chDrawRec[e.overlay.id]) { delete chDrawRec[e.overlay.id]; chDrawSave(); } return false; } });
   }
   function chMode() { return "normal"; } /* the magnet is done here (chSnap), with a pull like a real magnet */
   /* magnet, like TradingView's: the crosshair and the drawing point only ever sit on the open, high, low or close of the candle under the mouse, whichever is nearest; they never leave the candles */
   var chSnapState = null;
-  function chMagOn() { return !!(chS.mag || chCtrl); }
+  function chMagOn() { return !!(chS.mag || (chCtrl && chTool !== "cursor")); } /* Ctrl is the magnet only while drawing; with the cursor it selects several drawings (Ctrl + drag) */
   function chSnap(idx, y) {
     var dl = chChart.getDataList(), k = dl[idx]; if (!k) { chSnapState = null; return null; }
     var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
@@ -4028,14 +4030,14 @@
   }
   function chModeAll() { if (!chChart) return; Object.keys(chDrawRec).concat(chPending ? [chPending] : []).forEach(function (id) { chChart.overrideOverlay({ id: id, mode: chMode() }); }); chToolsHtml(); }
   function chCursor(c) { var m = chEl.chart.querySelector(":scope > div > div > div"); if (m) m.style.cursor = c || "crosshair"; }
-  function chDrawClear() { if (!chChart) return; chSquares = {}; chDrawBusy = true; try { chChart.removeOverlay({ groupId: "ca" }); } catch (e) {} chDrawBusy = false; chDrawRec = {}; chPending = null; chSel = null; chDbar.hidden = true; chDset.hidden = true; }
+  function chDrawClear() { if (!chChart) return; chSquares = {}; chDrawBusy = true; try { chChart.removeOverlay({ groupId: "ca" }); } catch (e) {} chDrawBusy = false; chDrawRec = {}; chPending = null; chSel = null; chMulti = []; chDbar.hidden = true; chDset.hidden = true; }
   function chDrawLoad() {
     if (!chChart || !chAsset) return; chDrawClear(); var l = (chDraw[chAsset.id] || []).map(chMigrate);
     l.forEach(function (r) { var id = chOv(r); if (id) chDrawRec[id] = r; });
   }
   function chSetTool(t) {
     if (chPending) { chDrawBusy = true; chChart.removeOverlay(chPending); chDrawBusy = false; chPending = null; }
-    chTool = t; chToolsHtml(); if (!chChart) return; chCursor("");
+    if (chMulti.length) chMultiSet([]); chTool = t; chToolsHtml(); if (!chChart) return; chCursor("");
     var cc = t !== "cursor" ? CH_PLACE : chS.cross; chChart.setStyles({ crosshair: { horizontal: { line: { color: cc } }, vertical: { line: { color: cc } } } });
     if (t !== "cursor" && chAsset) chPending = chOv(null);
   }
@@ -4044,6 +4046,7 @@
   var CH_STY = [["solid", "────"], ["dashed", "- - - -"], ["dotted", "·······"]];
   function chOpts(list, cur) { return list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + l + '</option>'; }).join(""); }
   function chDbarShow() {
+    if (chMulti.length) { chMultiBar(); return; }
     var r = chDrawRec[chSel]; if (!r) { chDbar.hidden = true; return; } var o = r.o, h = "";
     if (o) {
       h += '<input type="color" data-o="color" value="' + o.color + '" title="' + (r.n === "caPrice" ? "Background" : r.n === "caRange" ? "Rising" : r.n === "caFib" ? "Trend line" : r.n === "caRect" ? "Border" : "Line colour") + '">';
@@ -4106,12 +4109,12 @@
     } else return;
     chOvUpdate(chSel); if (e.currentTarget === chDbar && !chDset.hidden) chDsetShow(); if (e.currentTarget === chDset && /color|width|style/.test(t.dataset.o || "")) chDbarShow();
   }
-  chDbar.addEventListener("input", chOptIn); chDset.addEventListener("input", chOptIn);
+  chDbar.addEventListener("input", function (e) { if (chMulti.length) chMultiIn(e); else chOptIn(e); }); chDset.addEventListener("input", chOptIn);
   chDset.addEventListener("click", function (e) { var b = e.target.closest("[data-ds]"), r = chDrawRec[chSel]; if (!b) return;
     if (b.dataset.ds === "close") { chDset.hidden = true; return; } if (!r || !r.o) return;
     if (b.dataset.ds === "reset") { r.o = chCopy(CH_TDEF[r.n]); chOvUpdate(chSel); chDsetShow(); chDbarShow(); }
     if (b.dataset.ds === "def") { chS.tdef = chCopy(chS.tdef || {}); chS.tdef[r.n] = chCopy(r.o); chSave(); b.textContent = "Saved"; } });
-  chDbar.addEventListener("click", function (e) { var b = e.target.closest("button[data-db]"), r = chDrawRec[chSel]; if (!b || !r) return;
+  chDbar.addEventListener("click", function (e) { var b = e.target.closest("button[data-db]"); if (b && chMulti.length) { chMultiClick(b.dataset.db); return; } var r = chDrawRec[chSel]; if (!b || !r) return;
     if (b.dataset.db === "del") { chChart.removeOverlay(chSel); return; }
     if (b.dataset.db === "set") { if (chDset.hidden) chDsetShow(); else chDset.hidden = true; return; }
     if (b.dataset.db === "l") { r.l = !r.l; chChart.overrideOverlay({ id: chSel, lock: chLockAll || r.l }); }
@@ -4126,16 +4129,105 @@
   });
   document.addEventListener("keydown", function (e) {
     if (chScreen.hidden || !chChart) return;
-    if ((e.key === "Control" || e.key === "Meta") && !chCtrl) { chCtrl = true; chModeAll(); return; } /* hold Ctrl for the magnet */
+    if ((e.key === "Control" || e.key === "Meta") && !chCtrl) { chCtrl = true; chModeAll(); if (chTool === "cursor") chCursor("cell"); return; } /* hold Ctrl: the magnet while drawing, otherwise drag a box to select several drawings */
     if (/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
     var hk = !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key) ? CH_HOT[+e.key - 1] : null;
     if (hk && chAsset && chEl.pick.hidden) { e.preventDefault(); chSetTool(hk); return; }
-    if ((e.key === "Delete" || e.key === "Backspace") && chSel) { e.preventDefault(); chChart.removeOverlay(chSel); }
+    if ((e.key === "Delete" || e.key === "Backspace") && chMulti.length) { e.preventDefault(); chMultiClick("del"); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && chSel) { e.preventDefault(); chChart.removeOverlay(chSel); }
+    else if (e.key === "Escape" && chMulti.length) { e.stopImmediatePropagation(); chMultiSet([]); }
     else if (e.key === "Escape" && !chDset.hidden) { e.stopImmediatePropagation(); chDset.hidden = true; }
     else if (e.key === "Escape" && chTool !== "cursor") { e.stopImmediatePropagation(); chSetTool("cursor"); }
   }, true);
-  document.addEventListener("keyup", function (e) { if ((e.key === "Control" || e.key === "Meta") && chCtrl) { chCtrl = false; chModeAll(); } });
-  window.addEventListener("blur", function () { if (chCtrl) { chCtrl = false; chModeAll(); } });
+  document.addEventListener("keyup", function (e) { if ((e.key === "Control" || e.key === "Meta") && chCtrl) { chCtrl = false; chModeAll(); if (!chMarq.on) chCursor(""); } });
+  window.addEventListener("blur", function () { if (chCtrl) { chCtrl = false; chModeAll(); if (!chMarq.on) chCursor(""); } });
+
+  /* ---------- SEVERAL DRAWINGS AT ONCE: with the cursor tool, Ctrl (Cmd on a Mac) + drag draws a box; every drawing that lies in it or touches it is selected.
+     The bar above the chart then changes all of them together (colour, width, style, lock) or removes them (also Delete). A click on the chart or Escape ends it ---------- */
+  var chMarqEl = document.createElement("div"); chMarqEl.className = "cs-marq"; chMarqEl.hidden = true;
+  var chMselEl = document.createElement("canvas"); chMselEl.className = "cs-msel"; chMselEl.hidden = true;
+  chEl.chart.parentNode.appendChild(chMarqEl); chEl.chart.parentNode.appendChild(chMselEl);
+  var chMarq = { on: false, x0: 0, y0: 0, x1: 0, y1: 0 }, chMselRaf = 0;
+  function chPaneBox() { /* the candle pane's drawing area, relative to the chart element */
+    var cr = chEl.chart.getBoundingClientRect(), cv = chEl.chart.querySelectorAll("canvas"), best = null;
+    for (var i = 0; i < cv.length; i++) { var r = cv[i].getBoundingClientRect(); if (r.width > 50 && r.height > 50 && (!best || r.width * r.height > best.width * best.height)) best = r; }
+    if (!best) return { left: 0, top: 0, width: cr.width, height: cr.height };
+    return { left: best.left - cr.left, top: best.top - cr.top, width: best.width, height: best.height };
+  }
+  function chRecPx(r) { /* a drawing's points in pixels of the candle pane */
+    var P = r.n === "caRect" ? [{ timestamp: r.p[0][0], value: r.p[0][1] }, { timestamp: r.p[1][0], value: r.p[1][1] }] : r.p.map(function (x) { return { timestamp: x[0], value: x[1] }; });
+    try { return chChart.convertToPixel(P, { paneId: "candle_pane" }); } catch (e) { return []; }
+  }
+  function chSegHit(a, b, B) { /* does the segment a-b touch the box B {l,t,r,b}? */
+    var inB = function (p) { return p.x >= B.l && p.x <= B.r && p.y >= B.t && p.y <= B.b; }; if (inB(a) || inB(b)) return true;
+    var cr = function (p, q, r2, s) { var d = (q.x - p.x) * (s.y - r2.y) - (q.y - p.y) * (s.x - r2.x); if (!d) return false; var u = ((r2.x - p.x) * (s.y - r2.y) - (r2.y - p.y) * (s.x - r2.x)) / d, v = ((r2.x - p.x) * (q.y - p.y) - (r2.y - p.y) * (q.x - p.x)) / d; return u >= 0 && u <= 1 && v >= 0 && v <= 1; };
+    var c = [{ x: B.l, y: B.t }, { x: B.r, y: B.t }, { x: B.r, y: B.b }, { x: B.l, y: B.b }];
+    for (var i = 0; i < 4; i++) if (cr(a, b, c[i], c[(i + 1) % 4])) return true; return false;
+  }
+  function chInBox(r, B, W, H) {
+    var px = chRecPx(r).filter(function (p) { return p.x != null && p.y != null; }); if (!px.length) return false;
+    if (r.n === "caHLine") { var o = r.o || {}, x = px[0].x, L = o.extend === "right" ? x : 0, R = o.extend === "left" ? x : W; return px[0].y >= B.t && px[0].y <= B.b && R >= B.l && L <= B.r; }
+    if (r.n === "caVLine") { var ov = r.o || {}, y = px[0].y, T = ov.extend === "down" ? y : 0, Bo = ov.extend === "up" ? y : H; return px[0].x >= B.l && px[0].x <= B.r && Bo >= B.t && T <= B.b; }
+    if ((r.n === "caTrend" || !/^ca(Rect|Fib|Range|Price)$/.test(r.n)) && px.length >= 2) { for (var i = 0; i + 1 < px.length; i++) if (chSegHit(px[i], px[i + 1], B)) return true; return false; }
+    var xs = px.map(function (p) { return p.x; }), ys = px.map(function (p) { return p.y; });
+    return Math.max.apply(null, xs) >= B.l && Math.min.apply(null, xs) <= B.r && Math.max.apply(null, ys) >= B.t && Math.min.apply(null, ys) <= B.b;
+  }
+  function chMultiSet(ids) {
+    chMulti = ids.slice(); chDset.hidden = true;
+    if (chMulti.length) { chSel = null; chDbarShow(); } else chDbar.hidden = true;
+    chMselEl.hidden = !chMulti.length; if (chMulti.length && !chMselRaf) chMselRaf = requestAnimationFrame(chMselDraw);
+  }
+  function chMselDraw() { /* the selected drawings get their handles drawn over the chart, every frame so they follow a scroll or zoom */
+    chMselRaf = 0; if (!chMulti.length || !chChart) { chMselEl.hidden = true; return; }
+    var pb = chPaneBox(), cr = chEl.chart.getBoundingClientRect(), br = chEl.chart.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    chMselEl.style.left = (cr.left - br.left + pb.left) + "px"; chMselEl.style.top = (cr.top - br.top + pb.top) + "px"; chMselEl.style.width = pb.width + "px"; chMselEl.style.height = pb.height + "px";
+    if (chMselEl.width !== Math.round(pb.width * dpr) || chMselEl.height !== Math.round(pb.height * dpr)) { chMselEl.width = Math.round(pb.width * dpr); chMselEl.height = Math.round(pb.height * dpr); }
+    var g = chMselEl.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, pb.width, pb.height);
+    chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r) return; var c = (r.o && r.o.color) || r.c || "#2962FF", px = chRecPx(r);
+      if (r.n === "caRect" && px.length === 2) px = [px[0], { x: px[1].x, y: px[0].y }, px[1], { x: px[0].x, y: px[1].y }];
+      px.forEach(function (p) { if (p.x == null || p.y == null) return; g.beginPath(); g.arc(p.x, p.y, 5, 0, Math.PI * 2); g.fillStyle = "#FFFFFF"; g.fill(); g.lineWidth = 2; g.strokeStyle = c; g.stroke(); }); });
+    chMselRaf = requestAnimationFrame(chMselDraw);
+  }
+  function chMultiCommon(k) { var v = null, same = true; chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r || !r.o || !(k in r.o)) return; if (v === null) v = r.o[k]; else if (String(v) !== String(r.o[k])) same = false; }); return { v: v, same: same }; }
+  function chMultiBar() {
+    var n = chMulti.length, col = chMultiCommon("color"), wd = chMultiCommon("width"), st = chMultiCommon("style"), allL = chMulti.every(function (id) { return chDrawRec[id] && chDrawRec[id].l; }), h = '<span class="cs-dn">' + n + ' selected</span>';
+    if (col.v !== null) h += '<input type="color" data-m="color" value="' + col.v + '" title="Colour of all selected drawings">';
+    if (wd.v !== null) h += '<select data-m="width" title="Line width of all selected drawings">' + (wd.same ? '' : '<option value="" selected>Width</option>') + chOpts([[1, "1px"], [2, "2px"], [3, "3px"], [4, "4px"]], wd.same ? wd.v : "") + '</select>';
+    if (st.v !== null) h += '<select data-m="style" title="Line style of all selected drawings">' + (st.same ? '' : '<option value="" selected>Style</option>') + chOpts(CH_STY, st.same ? st.v : "") + '</select>';
+    h += '<button type="button" data-db="l"' + (allL ? ' class="on"' : '') + ' title="' + (allL ? 'Unlock all' : 'Lock all') + '" aria-label="Lock"><svg viewBox="0 0 24 24">' + (allL ? CH_ICON.lock : '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/>') + '</svg></button>' +
+      '<button type="button" data-db="del" title="Remove all ' + n + ' (Delete)" aria-label="Remove"><svg viewBox="0 0 24 24">' + CH_ICON.trash + '</svg></button>';
+    chDbar.innerHTML = h; chDbar.hidden = false;
+  }
+  function chMultiIn(e) { /* one colour, width or style for every selected drawing that has it */
+    var t = e.target, k = t.dataset.m; if (!k || t.value === "") return; var v = k === "width" ? +t.value : t.value;
+    chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r || !r.o || !(k in r.o)) return; r.o[k] = v;
+      if (k === "color" && r.n === "caRect") r.o.fill = v; if (k === "color" && r.n === "caPrice") r.o.border = v;
+      chOvUpdate(id); });
+    if (t.tagName === "SELECT") chMultiBar();
+  }
+  function chMultiClick(a) {
+    if (a === "del") { var ids = chMulti.slice(); chMulti = []; chDrawBusy = true; ids.forEach(function (id) { try { chChart.removeOverlay(id); } catch (x) {} delete chDrawRec[id]; }); chDrawBusy = false; chSel = null; chDrawSave(); chMultiSet([]); return; }
+    if (a === "l") { var lock = !chMulti.every(function (id) { return chDrawRec[id] && chDrawRec[id].l; }); chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r) return; r.l = lock; chChart.overrideOverlay({ id: id, lock: chLockAll || lock }); }); chDrawSave(); chMultiBar(); }
+  }
+  /* the box is caught before the chart sees the mouse, so it neither scrolls nor moves a drawing */
+  chEl.chart.addEventListener("mousedown", function (e) {
+    if (!chChart || !chAsset || e.button !== 0) return;
+    if (!(e.ctrlKey || e.metaKey) || chTool !== "cursor" || chHideAll) { if (chMulti.length) chMultiSet([]); return; }
+    e.stopPropagation(); e.preventDefault();
+    var cr = chEl.chart.getBoundingClientRect(), br = chEl.chart.parentNode.getBoundingClientRect();
+    if (chSel) { var old = chSel; chSel = null; chDbar.hidden = true; chDset.hidden = true; }
+    chMarq = { on: true, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY };
+    var draw = function () { var l = Math.min(chMarq.x0, chMarq.x1), t = Math.min(chMarq.y0, chMarq.y1);
+      chMarqEl.style.left = (l - br.left) + "px"; chMarqEl.style.top = (t - br.top) + "px"; chMarqEl.style.width = Math.abs(chMarq.x1 - chMarq.x0) + "px"; chMarqEl.style.height = Math.abs(chMarq.y1 - chMarq.y0) + "px"; chMarqEl.hidden = false; };
+    var mv = function (ev) { ev.stopPropagation(); chMarq.x1 = Math.max(cr.left, Math.min(cr.right, ev.clientX)); chMarq.y1 = Math.max(cr.top, Math.min(cr.bottom, ev.clientY)); draw(); };
+    var up = function (ev) { ev.stopPropagation(); window.removeEventListener("mousemove", mv, true); window.removeEventListener("mouseup", up, true);
+      chMarq.on = false; chMarqEl.hidden = true; if (!chCtrl) chCursor("");
+      var pb = chPaneBox(), ox = cr.left + pb.left, oy = cr.top + pb.top,
+        B = { l: Math.min(chMarq.x0, chMarq.x1) - ox, r: Math.max(chMarq.x0, chMarq.x1) - ox, t: Math.min(chMarq.y0, chMarq.y1) - oy, b: Math.max(chMarq.y0, chMarq.y1) - oy };
+      if (B.r - B.l < 3 && B.b - B.t < 3) { B.l -= 4; B.r += 4; B.t -= 4; B.b += 4; } /* a Ctrl click picks what is right under the mouse */
+      chMultiSet(Object.keys(chDrawRec).filter(function (id) { return chInBox(chDrawRec[id], B, pb.width, pb.height); })); };
+    window.addEventListener("mousemove", mv, true); window.addEventListener("mouseup", up, true); draw();
+  }, true);
 
   /* ---------- MINI CHARTS: "Move to Landing Area" puts the open chart into the Landing Area, small and live, with its drawings. A click opens it full screen again ---------- */
   var CH_MKEY = "coinatlas-minicharts", chMinis = [], chMiniLive = [];
