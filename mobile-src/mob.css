@@ -280,3 +280,8 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   html.mob #portfolio-container .pf-row:has(> .pf-x) > .pf-x { grid-column: 1; grid-row: 1 / span 2; justify-self: start; align-self: center; margin: 0; }
   html.mob #portfolio-container .pf-row:has(> .pf-x) > .pf-asset { grid-column: 2; } html.mob #portfolio-container .pf-row:has(> .pf-x) > .pf-price { grid-column: 3; }
   html.mob #portfolio-container .pf-row:has(> .pf-x) > div:nth-child(2) { grid-column: 2 / -1; }
+  /* Portfolio Transactions on the phone: two lines per entry (coin and type on top, the date below), nothing squeezed together */
+  html.mob .tx-rh { grid-template-columns: 26px minmax(0, 1fr) auto 28px 18px; grid-template-rows: auto auto; row-gap: 2px; column-gap: 8px; padding: 9px 2px; }
+  html.mob .tx-rh > .tx-no { grid-column: 1; grid-row: 1 / span 2; } html.mob .tx-rh > .tx-ra { grid-column: 2; grid-row: 1; } html.mob .tx-rh > .tx-rd { grid-column: 2; grid-row: 2; font-size: 11px; padding-left: 27px; }
+  html.mob .tx-rh > .tx-ru { grid-column: 3; grid-row: 1 / span 2; text-align: right; white-space: nowrap; } html.mob .tx-rh > .tx-rs { grid-column: 4; grid-row: 1 / span 2; } html.mob .tx-rh > .tx-car { grid-column: 5; grid-row: 1 / span 2; }
+  html.mob .tx-ra b, html.mob .tx-ra i { white-space: nowrap; } html.mob .tx-det { padding: 4px 6px 12px 36px; } html.mob .tx-dg { column-gap: 12px; } html.mob .tx-da { flex-wrap: wrap; } html.mob .tx-exp { flex-wrap: wrap; }

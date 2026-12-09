@@ -216,7 +216,8 @@
         if (t.closest(".mb-pfamtb")) { if (pfManEd()) openAmt((pfEditW.holdings || []).map(function (h) { return String(h.sym).toUpperCase(); })); return; } });
       $("#mb-pfq").addEventListener("input", function (e) { q = e.target.value; list(); });
       /* in the window of the Portfolio Manager: the buttons in place of "click a coin in the list on the left" */
-      new MutationObserver(function () { var med = false; try { med = pfManEd(); } catch (er) {} if (!med) { autoW = null; return; }
+      new MutationObserver(function () { $$(".pf-foot", pb).forEach(function (n) { if (!/Hover an asset/.test(n.textContent)) return; n.innerHTML = n.innerHTML.replace(/(<br>)?Hover an asset[^<]*/, ""); if (!n.textContent.trim()) n.style.display = "none"; }); /* no hover on a phone: that hint goes */
+        var med = false; try { med = pfManEd(); } catch (er) {} if (!med) { autoW = null; return; }
         var bar = $(".pf-bar", pb); if (bar && !$(".mb-pfadd", pb)) bar.insertAdjacentHTML("afterend", '<div class="mb-pfbtns"><button type="button" class="gear mb-pfadd">+ Add Coins</button>' + ((pfEditW.holdings || []).length ? '<button type="button" class="gear mb-pfamtb">Amounts &amp; Avg. Entry</button>' : '') + '</div>');
         $$(".pf-msg, .pf-foot", pb).forEach(function (n) { if (/list on the left/.test(n.textContent)) n.textContent = /empty|Click a coin/.test(n.textContent) ? "Press Add Coins to pick the coins of " + pfWName(pfEditW) + "." : "Edit mode: Add Coins picks the coins, Amounts & Avg. Entry sets them. Press Done when finished."; });
         if (autoW !== pfEditW) { autoW = pfEditW; if (!(pfEditW.holdings || []).length) setTimeout(openPick, 250); } /* a new, empty Manual Wallet: the coins to pick at once */ })
