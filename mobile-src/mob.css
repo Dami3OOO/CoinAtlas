@@ -349,3 +349,8 @@ html.mob #tk-sh.mb-tkpo .as-foot { display: none !important; }
 html.mob #tk-img .mb-tkp { position: absolute; inset: 0; margin: 0; pointer-events: none; display: block !important; }
 html.mob #tk-img .mb-tkp .fg-yr-pick { position: absolute !important; pointer-events: auto; } html.mob #tk-img .mb-tkp .fg-yr-btn { opacity: 0; width: 100% !important; height: 100%; padding: 0; min-width: 0; }
 html.mob #tk-img .mb-tkp .fg-yr-menu { top: calc(100% + 4px); }
+
+/* coin view chart: the value moves to the big number, no tooltip box under the thumb (Dami 12-10) */
+html.mob #pinned-container .price-tooltip { visibility: hidden !important; }
+html.mob #pinned-container .hover-dot { display: none; } html.mob #pinned-container .chart-hit-area { position: relative; }
+html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none; z-index: 3; box-shadow: 0 0 0 2px rgba(18,18,17,.9); }
