@@ -775,6 +775,25 @@
     var L = 0; TABS.forEach(function (t) { if (ORDER.indexOf(t.btn.id) < ORDER.indexOf("LIST")) L++; }); /* where the list sits */
     var posOf = function (i) { return i < L ? i : i + 1; }, tabAt = function (pg) { return pg === L ? null : TABS[pg < L ? pg : pg - 1]; };
     var page = L, hs = null, openTab = null;
+    /* ---- the slab cards (Dami 12-10): a small, still version of their tab with the Top 5 of 9 Dec 2026, frozen into the file (logos and Today charts), never live ---- */
+    var PREV5 = /*PREV5*/null;
+    function pvLine(p, w, h, col, fill) { var lo = Math.min.apply(null, p), hi = Math.max.apply(null, p), r = hi - lo || 1, pts = p.map(function (v, k) { return (k / (p.length - 1) * w).toFixed(1) + "," + (h - 2 - (v - lo) / r * (h - 4)).toFixed(1); });
+      return '<svg class="mb-pvl" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">' + (fill ? '<polygon points="0,' + h + ' ' + pts.join(" ") + ' ' + w + ',' + h + '" fill="' + col + '" opacity=".14"/>' : '') + '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+    function pvChg(c) { var a = c.p[0], z = c.p[c.p.length - 1]; return (z / a - 1) * 100; }
+    function pvPct(x) { return (x >= 0 ? "+" : "") + x.toFixed(2) + "%"; }
+    function pvCol(x) { return x >= 0 ? "#4cc27a" : "#f0716a"; }
+    function pvUsd(v) { return "$" + (v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(v >= 1 ? 2 : 4)); }
+    function pvRow(c, right) { var ch = pvChg(c); return '<div class="mb-pvr"><img alt="" src="' + c.logo + '"><div class="mb-pvn"><b>' + esc(c.n) + '</b><span>' + c.s + '</span></div>' + pvLine(c.p, 74, 22, pvCol(ch)) + '<div class="mb-pvv">' + (right ? right(c, ch) : '<b>' + pvUsd(c.p[c.p.length - 1]) + '</b><span style="color:' + pvCol(ch) + '">' + pvPct(ch) + '</span>') + '</div></div>'; }
+    function prevFace(id, nm) { var P = PREV5 || []; if (!P.length) return '<div class="pinned-card chart-container mb-ph"><div class="pf-title">' + nm + '</div></div>';
+      var hd = "", body = "";
+      if (id === "ratio-btn") { var r = P[0].p.map(function (v, k) { return v / (P[1].p[k] || P[1].p[P[1].p.length - 1]); }), ch = (r[r.length - 1] / r[0] - 1) * 100;
+        body = '<div class="mb-pvbig"><img alt="" src="' + P[0].logo + '"><span>|</span><img alt="" src="' + P[1].logo + '"><b>' + r[r.length - 1].toFixed(2) + '</b><i style="color:' + pvCol(ch) + '">' + pvPct(ch) + '</i></div>' + pvLine(r, 300, 92, "#e0b04f", true); }
+      else if (id === "btc-btn") { var c0 = P[0], cb = pvChg(c0); body = '<div class="mb-pvbig"><img alt="" src="' + c0.logo + '"><b>' + pvUsd(c0.p[c0.p.length - 1]) + '</b><i style="color:' + pvCol(cb) + '">' + pvPct(cb) + '</i></div>' + pvLine(c0.p, 300, 92, "#f7931a", true); }
+      else if (id === "sq-btn") body = '<div class="mb-pvsq">' + P.map(function (c) { var ch = pvChg(c), a = Math.min(1, Math.abs(ch) / 4); return '<div style="background:' + (ch >= 0 ? "rgba(76,194,122," : "rgba(240,113,106,") + (0.18 + a * 0.5).toFixed(2) + ')"><img alt="" src="' + c.logo + '"><b>' + c.s + '</b><span>' + pvPct(ch) + '</span></div>'; }).join("") + '</div>';
+      else if (id === "mb-txtab-btn") body = P.slice(0, 4).map(function (c, k) { return pvRow(c, function (c2) { var buy = k % 3 !== 2; return '<b style="color:' + (buy ? "#4cc27a" : "#f0716a") + '">' + (buy ? "Buy" : "Sell") + '</b><span>' + pvUsd(c2.p[Math.floor(c2.p.length * (0.2 + k * 0.18))]) + '</span>'; }); }).join("");
+      else if (id === "stake-btn") { var apy = { ETH: "2.9%", SOL: "6.8%", BNB: "1.6%", XRP: "-", BTC: "-" }; body = P.filter(function (c) { return apy[c.s] !== "-"; }).map(function (c) { return pvRow(c, function () { return '<b style="color:#4cc27a">' + apy[c.s] + '</b><span>APY</span>'; }); }).join(""); }
+      else body = P.slice(0, 4).map(function (c) { return pvRow(c); }).join(""); /* Portfolio Manager, Snapshots */
+      return '<div class="pinned-card chart-container mb-ph mb-pv">' + hd + body + '</div>'; }
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
       if (id === "dx-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dxs"><i class="mb-dsh"></i><canvas class="mb-dxcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Data Export: the download coin that swallows the Top 200 */
@@ -782,7 +801,7 @@
       if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><canvas class="mb-fgcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: Saturn with the Fear and Greed half ring going round it */
       if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
-      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph"><div class="pf-title">' + nm + '</div></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
+      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? prevFace(id, nm) : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     function lay(dx, anim) { var W = innerWidth, tr = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       mainEl.style.transition = tr; mainEl.style.transform = page !== L || dx ? "translateX(" + ((L - page) * W + dx) + "px)" : "";
