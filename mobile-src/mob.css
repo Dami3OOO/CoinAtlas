@@ -398,10 +398,24 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
   /* Time Travel jump (Dami 12-10): no clock, the date counts in gold in the middle, slower; the dim lifts while the golden blob spreads under the date */
   html.mob .tt-warp.mb-ttw { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: opacity .7s ease, background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
   html.mob .tt-warp.mb-ttw.on { background: rgba(16,15,12,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color 1.2s ease, -webkit-backdrop-filter 1.2s ease, backdrop-filter 1.2s ease; }
-  html.mob .mb-ttw .tt-warp-in { transition: opacity 1s ease, transform 1s ease; }
-  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); transition-delay: 1.3s; }
+  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
+  html.mob .mb-ttw .tt-warp-in { transition: opacity .9s ease, transform .9s ease; }
+  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); } /* the date and the blur leave together: never sharp list text under a still visible date (Dami 12-10) */
   html.mob .mb-ttw .tt-warp-d { margin-top: 0; font-size: 34px; font-weight: 700; color: #e0b04f; text-shadow: 0 0 26px rgba(224,176,79,.45); transition: text-shadow .6s ease; }
   html.mob .mb-ttw.land .tt-warp-d { text-shadow: 0 0 34px rgba(224,176,79,.7); }
   html.mob .mb-ttw .tt-warp-s { margin-top: 8px; color: rgba(224,176,79,.62); letter-spacing: .16em; }
   html.mob .mb-tt-edge { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 9401; pointer-events: none; overflow: visible; }
+
+/* Dami 12-10: Coming Soon is the card itself; the cards stay in their page while swiping (Data Export's coins never fly over the next page) */
+.mb-ph.mb-soonc { display: flex !important; align-items: center; justify-content: center; height: 200px; background: #0b0b0a !important; border-color: #1f1f1d !important; box-sizing: border-box; }
+.mb-soonc span { font: 700 15px/1 var(--font); letter-spacing: .22em; text-transform: uppercase; color: #e8e2da; opacity: .8; }
+html.mob .mb-tp { overflow: hidden; }
+#mb-xdone { position: fixed; inset: 0; z-index: 2147483100; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0); transition: background .35s; }
+#mb-xdone.on { display: flex; background: rgba(0,0,0,.35); } #mb-xdone.out { background: rgba(0,0,0,0); }
+.mb-xd-card { min-width: 220px; padding: 26px 26px 22px; border-radius: 22px; background: rgba(28,28,26,.94); border: 1px solid #2c2c29; box-shadow: 0 24px 60px rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transform: scale(.86); opacity: 0; transition: transform .45s cubic-bezier(.22,1.4,.36,1), opacity .3s; }
+#mb-xdone.on .mb-xd-card { transform: scale(1); opacity: 1; } #mb-xdone.out .mb-xd-card { transform: scale(.94); opacity: 0; transition: transform .4s, opacity .35s; }
+.mb-xd-card svg { width: 58px; height: 58px; margin-bottom: 6px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mb-xd-card circle { stroke: #4cc27a; stroke-width: 3; stroke-dasharray: 145; stroke-dashoffset: 145; } .mb-xd-card path { stroke: #4cc27a; stroke-width: 3.6; stroke-dasharray: 40; stroke-dashoffset: 40; }
+#mb-xdone.on circle { animation: mbXd .55s .1s ease-out forwards; } #mb-xdone.on path { animation: mbXd .35s .55s ease-out forwards; } @keyframes mbXd { to { stroke-dashoffset: 0; } }
+.mb-xd-card b { font: 700 18px/1.2 var(--font); color: #e8e2da; } .mb-xd-card span { font: 500 13px/1.3 var(--font); color: var(--muted); }

@@ -147,7 +147,7 @@
         if (x < 1) { requestAnimationFrame(step); return; }
         ov.classList.add("land");
         setTimeout(function () { try { done(); } catch (err) { console.error(err); } /* whatever happens, the overlay always goes away */
-          ov.classList.add("out"); setTimeout(function () { ov.remove(); }, 2600); }, reduce ? 0 : 380);
+          ov.classList.add("out"); setTimeout(function () { ov.remove(); }, 1200); }, reduce ? 0 : 380);
       })(t0);
     }
     ttWarp = ttWarp2; ttReveal = ttReveal2;
@@ -535,14 +535,19 @@
     new MutationObserver(function () { $$('[data-exp="png"]').forEach(function (b) { if (b.textContent !== "Export Image") b.textContent = "Export Image"; }); }).observe(document.body, { childList: true, subtree: true }); /* Dami 12-10: Image on a phone, PNG is for desktops */
     function xToast(msg, bad) { var t = document.getElementById("mb-xtoast"); if (!t) { t = document.createElement("div"); t.id = "mb-xtoast"; t.className = "pinned-card"; document.body.appendChild(t); }
       t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("on"); void t.offsetWidth; t.classList.add("on"); clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove("on"); }, bad ? 3200 : 1800); if (navigator.vibrate) navigator.vibrate(bad ? [20, 60, 20] : 15); }
+    /* ---- Dami 12-10: a finished export says so in the middle of the screen: a check that draws itself, "Export Successful" and where it went ---- */
+    function xDone(sub) { var o = document.getElementById("mb-xdone"); if (!o) { o = document.createElement("div"); o.id = "mb-xdone"; document.body.appendChild(o); }
+      o.innerHTML = '<div class="mb-xd-card"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg><b>Export Successful</b><span>' + esc(sub || "") + '</span></div>';
+      o.classList.remove("on", "out"); void o.offsetWidth; o.classList.add("on"); clearTimeout(o._tm); clearTimeout(o._tm2); if (navigator.vibrate) navigator.vibrate([12, 50, 18]);
+      o._tm = setTimeout(function () { o.classList.add("out"); o._tm2 = setTimeout(function () { o.classList.remove("on", "out"); }, 450); }, 1900); o.onclick = function () { o.classList.add("out"); setTimeout(function () { o.classList.remove("on", "out"); }, 450); }; }
     function holdSave(url, nm) { /* no share sheet and no downloads (an in-app viewer): the picture itself, to press and hold and save */ var o = document.getElementById("mb-holdsv"); if (o) o.remove(); o = document.createElement("div"); o.id = "mb-holdsv";
       o.innerHTML = '<div class="mb-hs-t">Press and hold the picture, then "Save to Photos"</div><img alt="" src="' + url + '"><button type="button" class="gear">Done</button>'; document.body.appendChild(o); o.querySelector("button").onclick = function () { o.remove(); }; }
     var aClick = HTMLAnchorElement.prototype.click, coarse = matchMedia("(pointer: coarse)").matches, inFrame = (function () { try { return window.self !== window.top; } catch (er) { return true; } })(); /* inside a viewer (an app showing the file in a frame): no share sheet, no downloads */
-    HTMLAnchorElement.prototype.click = function () { var a = this, nm = a.download, href = a.href; if (!nm || !/\.(png|gif)$/i.test(nm) || !/^(blob:|data:)/.test(href) || !coarse) return aClick.apply(a, arguments);
+    HTMLAnchorElement.prototype.click = function () { var a = this, nm = a.download, href = a.href; if (!nm || !/\.(png|gif)$/i.test(nm) || !/^(blob:|data:)/.test(href) || !coarse) { var rr = aClick.apply(a, arguments); if (nm && /\.(png|gif)$/i.test(nm) && /^(blob:|data:)/.test(href)) xDone(/\.gif$/i.test(nm) ? "Your GIF was downloaded" : "Your image was downloaded"); return rr; }
       var gif = /\.gif$/i.test(nm);
       fetch(href).then(function (r) { return r.blob(); }).then(function (b) { var f = new File([b], nm, { type: gif ? "image/gif" : "image/png" });
         if (inFrame || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [f] })) { var rd = new FileReader(); rd.onload = function () { holdSave(rd.result, nm); }; rd.readAsDataURL(b); return; }
-        var go = function () { return navigator.share({ files: [f] }).then(function () { xToast("Saved"); }); };
+        var go = function () { return navigator.share({ files: [f] }).then(function () { xDone(gif ? "The GIF is in your Camera Roll" : "The image is in your Camera Roll"); }); };
         go().catch(function (er) { if (er && er.name === "AbortError") return; if (er && er.name !== "NotAllowedError") { var rd2 = new FileReader(); rd2.onload = function () { holdSave(rd2.result, nm); }; rd2.readAsDataURL(b); return; }
           var bt = document.getElementById("mb-savep"); if (bt) bt.remove(); bt = document.createElement("button"); bt.id = "mb-savep"; bt.type = "button"; bt.className = "gear pf-sh-dl"; bt.textContent = "Save to Camera Roll"; document.body.appendChild(bt);
           var tm = setTimeout(function () { bt.remove(); }, 12000); bt.onclick = function () { clearTimeout(tm); bt.remove(); go().catch(function (e2) { if (!e2 || e2.name !== "AbortError") { var rd3 = new FileReader(); rd3.onload = function () { holdSave(rd3.result, nm); }; rd3.readAsDataURL(b); } }); }; }); /* the GIF took a while: the phone wants a new tap for the sheet */
@@ -554,7 +559,7 @@
       try { real = w0.call(CB, [new ClipboardItem({ "image/png": pr })]); } catch (er) { return; }
       var tm = setTimeout(function () { no(new Error("no picture")); }, 30000), done = function () { clearTimeout(tm); try { delete CB.write; } catch (er) {} if (CB.write !== w0) CB.write = w0; };
       CB.write = function (items) { done(); var it = items && items[0]; if (!it) return real; Promise.resolve(it.getType("image/png")).then(ok, no); return real; };
-      real.then(function () { done(); xToast("Copied"); }, function () { done(); xToast("Copy did not work here. Use Save to Camera Roll", true); }); }, true);
+      real.then(function () { done(); xDone("Copied. Paste it anywhere"); }, function () { done(); xToast("Copy did not work here. Use Save to Camera Roll", true); }); }, true);
 
     /* ---- the F&G export (Dami 12-09): the header as everywhere (logo + CoinAtlas, the title centred below), the zone names readable above the line ---- */
     new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (!x.classList || !x.classList.contains("fgp") || x._mbh) return; x._mbh = 1;
@@ -912,7 +917,7 @@
       if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><canvas class="mb-fgcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: Saturn with the Fear and Greed half ring going round it */
       if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
-      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? prevFace(id, nm) : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div>' + (t.box ? '<div class="mb-soon">Coming Soon</div>' : '') + '</div>'; }).join(""); /* Dami 12-10: a card without its own animation yet says so */
+      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph mb-soonc"><span>Coming Soon</span></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div>' + "" + '</div>'; }).join(""); /* Dami 12-10: a card without its own animation yet says so */
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     function lay(dx, anim) { var W = innerWidth, tr = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       mainEl.style.transition = tr; mainEl.style.transform = page !== L || dx ? "translateX(" + ((L - page) * W + dx) + "px)" : "";
