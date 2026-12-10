@@ -1622,7 +1622,7 @@ html.mob #tk-img .mb-tkp .fg-yr-menu { top: calc(100% + 4px); }
 /* coin view chart: the value moves to the big number, no tooltip box under the thumb (Dami 12-10) */
 html.mob #pinned-container .price-tooltip { visibility: hidden !important; }
 html.mob #pinned-container .hover-dot { display: none; } html.mob #pinned-container .chart-hit-area { position: relative; }
-html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none; z-index: 3; box-shadow: 0 0 0 2px rgba(18,18,17,.9); }
+html.mob .mb-hdot { display: none; position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none; z-index: 3; background: rgba(255,255,255,.55) !important; box-shadow: 0 0 0 1.5px rgba(18,18,17,.7); } /* Dami 12-10: neutral, not the chart colour, a little smaller */
 
 #mb-savep { position: fixed; left: 50%; bottom: calc(var(--bar, 70px) + 24px); transform: translateX(-50%); z-index: 2147483000; padding: 12px 22px !important; font-size: 15px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 
@@ -11759,7 +11759,7 @@ html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true;
     function setApply() { H.classList.toggle("mb-noname", !SET.names); if (idx >= 0) { setWords(false); cardFix(); } }
-    var MB_BUILD = "10 Dec 2026 12:14 UTC \u00b7 32b3a79"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "10 Dec 2026 19:17 UTC \u00b7 da375c3"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12370,7 +12370,7 @@ html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px
         if (!scr) scr = { p: pe.textContent, s: se ? se.innerHTML : "", v: null, tm: null }; else if (pe.textContent !== scr.v) scr.p = pe.textContent; /* a live tick while scrubbing: the value to go back to */
         if (pe.textContent !== v) pe.textContent = v; scr.v = v; if (se && scr.tm !== tm) { se.textContent = tm.replace(/^\[([^\]]*)\]\s*/, "Today · $1 "); scr.tm = tm; } pe.classList.add("mb-scrub");
         var ha = tp.closest(".chart-hit-area"), dot = ha && ha.querySelector(".hover-dot"), pl = ha && ha.querySelector("polyline"); if (dot && pl) { var sv = dot.ownerSVGElement, m = sv && sv.getScreenCTM(), hr = ha.getBoundingClientRect(), hd = ha.querySelector(".mb-hdot"); if (!hd) { hd = document.createElement("i"); hd.className = "mb-hdot"; ha.appendChild(hd); }
-          if (m) { var q = sv.createSVGPoint(); q.x = +dot.getAttribute("cx"); q.y = +dot.getAttribute("cy"); q = q.matrixTransform(m); hd.style.left = (q.x - hr.left) + "px"; hd.style.top = (q.y - hr.top) + "px"; hd.style.background = getComputedStyle(pl).stroke; hd.style.display = "block"; } } } /* a round dot where the line meets the graph, whatever the chart's stretch */
+          if (m) { var q = sv.createSVGPoint(); q.x = +dot.getAttribute("cx"); q.y = +dot.getAttribute("cy"); q = q.matrixTransform(m); hd.style.left = (q.x - hr.left) + "px"; hd.style.top = (q.y - hr.top) + "px"; hd.style.display = "block"; } } } /* a round dot where the line meets the graph, whatever the chart's stretch */
       else if (scr) { $$("#pinned-container .mb-hdot").forEach(function (d) { d.style.display = "none"; }); if (pe) { pe.textContent = scr.p; pe.classList.remove("mb-scrub"); } if (se) se.innerHTML = scr.s; scr = null; } })();
     /* ---- the time axis under the coin chart: labels never run into each other; the session opens (London, New York) win over the plain hours ---- */
     (function axisFit() { requestAnimationFrame(axisFit); $$("#pinned-container .chart-axis").forEach(fitAx); })();
