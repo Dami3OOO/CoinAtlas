@@ -1,4 +1,4 @@
-{"date":"2026-12-08","taken":"2026-12-10T21:03:10.788Z","source":"CoinGecko hourly history · end of day","total":1701779227320,"btc":56.191,"eth":10.217,"stable":15.394,"alts":18.198,"ratio":33.4219,"fields":["symbol","name","price","market cap","24h volume","circulating supply"],"backfilled":true,"at":"2026-12-09T05:00:00.000Z","fg":7,"coins":[
+{"date":"2026-12-08","taken":"2026-12-10T22:12:47.783Z","source":"CoinGecko hourly history · backfilled","total":1701817161497,"btc":56.19,"eth":10.217,"stable":15.393,"alts":18.2,"ratio":33.4219,"fields":["symbol","name","price","market cap","24h volume","circulating supply"],"backfilled":true,"at":"2026-12-09T05:00:00.000Z","fg":7,"coins":[
 ["BTC","Bitcoin",47520.696819263365,956255269540,29647461196,20122922],
 ["ETH","Ethereum",1421.8423931368634,173874271496,9973918685,122288006],
 ["USDT","Tether",0.9993897039238487,171788410175,41136079480,171893315992],
@@ -152,6 +152,7 @@
 ["SYRUP","Maple Finance",0.07807525448409613,91135055,7093076,1167271959],
 ["A","Vaulta",0.053970185866370646,90929147,5144055,1684803298],
 ["AXS","Axie Infinity",0.5153552706631506,90495149,17433784,175597600],
+["FLUID","Fluid",1.0777754089863674,90206565,1245497,83696997],
 ["B","BUILDon",0.08991360741788577,89913607,3441751,1000000000],
 ["TRAC","OriginTrail",0.20059542366696972,89721141,1685917,447274118],
 ["PROM","Prometeus",4.805239541358848,87695622,1842538,18250000],
