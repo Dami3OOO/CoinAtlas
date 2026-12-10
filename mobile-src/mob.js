@@ -147,7 +147,7 @@
         if (x < 1) { requestAnimationFrame(step); return; }
         ov.classList.add("land");
         setTimeout(function () { try { done(); } catch (err) { console.error(err); } /* whatever happens, the overlay always goes away */
-          ov.classList.add("out"); setTimeout(function () { ov.remove(); }, 2600); }, reduce ? 0 : 380);
+          ov.classList.add("out"); setTimeout(function () { ov.remove(); }, 1200); }, reduce ? 0 : 380);
       })(t0);
     }
     ttWarp = ttWarp2; ttReveal = ttReveal2;
