@@ -695,12 +695,13 @@
       function fix() { $$(".fg-yr-btn, .fg-tf-menu [data-tf='1D']", pc).forEach(function (b) { var n = b.firstChild; if (n && n.nodeType === 3 && /^1D\b/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/^1D/, "Today"); }); }
       new MutationObserver(fix).observe(pc, { childList: true, subtree: true, characterData: true }); fix(); })();
     function tfLabel() { var b = $("#pinned-container .fg-yr-btn"); return b ? b.textContent.replace(/[▾\s]+$/, "").trim() : "Today"; } /* the timeframe the user picked, nothing else */
-    function setWords(anim, old) { var c = CLs()[idx]; if (!c) return; var S = String(c.symbol).toUpperCase(), p = price(c.current_price);
+    function bigOf(c) { return MC && c.market_cap ? MCF(c.market_cap) : price(c.current_price); } /* Dami 12-10: the big number under the name follows the chart: the market cap when the chart shows Market Cap */
+    function setWords(anim, old) { var c = CLs()[idx]; if (!c) return; var S = String(c.symbol).toUpperCase(), p = bigOf(c);
       $("#mb-name").textContent = c.name; var tg = document.createElement("i"); tg.innerHTML = catLabel(c) || ""; tg = tg.textContent.trim(); /* the asset's tag, moved here out of the Locked Hoverchart */
       $("#mb-sub").textContent = (SET.names ? "" : c.name + "  ·  ") + S + (tg ? "  ·  " + tg : ""); $("#mb-hold").innerHTML = holdHtml(c);
       if (anim && old) roll($("#mb-price"), old, p); else if (!$(".mb-roll", $("#mb-price"))) $("#mb-price").textContent = p; }
     function setCoin(i, animate) {
-      var c = CLs()[i]; if (!c) return; var oldP = idx >= 0 && CLs()[idx] ? price(CLs()[idx].current_price) : null, card = $(".pinned-card", cont);
+      var c = CLs()[i]; if (!c) return; var oldP = idx >= 0 && CLs()[idx] ? bigOf(CLs()[idx]) : null, card = $(".pinned-card", cont);
       if (animate && card) { rollNext = numTexts(card).map(function (n) { return n.nodeValue; }); drawNext = true; }
       var tf = idx >= 0 && CLs()[idx] && cardTf[CLs()[idx].symbol] || "1D"; /* the next coin keeps the timeframe */
       var left = cvs[idx]; if (left && idx !== i) setTimeout(function () { if (!left.flip) left.face = 0; }, 450); /* swiped away: back on Heads when you return */
