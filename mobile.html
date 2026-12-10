@@ -11785,7 +11785,7 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); cardFix(); } }
-    var MB_BUILD = "10 Dec 2026 19:57 UTC \u00b7 77d8428"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "10 Dec 2026 20:14 UTC \u00b7 d6c0610"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12399,8 +12399,8 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
     new MutationObserver(function () { var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden && !H.classList.contains("mb-txtab")) ov.hidden = true; }).observe(H, { attributes: true, attributeFilter: ["class"] }); /* out of the Transactions tab: its Add window does not stay open over another tab */ window.addEventListener("resize", tsubFit); (function () { var s3 = document.getElementById("mb-tsub"); if (s3) new MutationObserver(tsubFit).observe(s3, { childList: true, characterData: true, subtree: true }); })();
     /* ---- Dami 12-10 (USDC at $5475287402T): a stablecoin's line is drawn at the coin's price, and in Market Cap the chart hands on a copy whose "price" is the market cap.
        That copy reached fetchAll (the year picker loads the years), the flat line was cached at the market cap and then multiplied by the supply once more. The loaders always get the real price. ---- */
-    function realPx(fn) { return function (c) { if (c && STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1) { var o = coins.filter(function (x) { return x.symbol === c.symbol; })[0];
-      if (o && o.current_price !== c.current_price) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } } return fn.apply(this, arguments); }; }
+    function realPx(fn) { return function (c) { var o = c && coins.filter(function (x) { return x.symbol === c.symbol; })[0]; /* Dami 12-10 (ETH 90D "No all-time data"): every coin, not only stablecoins; a "price" 50 times the real one is the Market Cap copy */
+      if (o && o.current_price > 0 && c.current_price !== o.current_price && (STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1 || c.current_price > o.current_price * 50)) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } return fn.apply(this, arguments); }; }
     fetchChart = realPx(fetchChart); fetchAll = realPx(fetchAll); fetchRange = realPx(fetchRange);
 
     /* ---- numbers that turn like a combination lock ---- */

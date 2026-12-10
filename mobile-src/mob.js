@@ -649,8 +649,8 @@
     new MutationObserver(function () { var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden && !H.classList.contains("mb-txtab")) ov.hidden = true; }).observe(H, { attributes: true, attributeFilter: ["class"] }); /* out of the Transactions tab: its Add window does not stay open over another tab */ window.addEventListener("resize", tsubFit); (function () { var s3 = document.getElementById("mb-tsub"); if (s3) new MutationObserver(tsubFit).observe(s3, { childList: true, characterData: true, subtree: true }); })();
     /* ---- Dami 12-10 (USDC at $5475287402T): a stablecoin's line is drawn at the coin's price, and in Market Cap the chart hands on a copy whose "price" is the market cap.
        That copy reached fetchAll (the year picker loads the years), the flat line was cached at the market cap and then multiplied by the supply once more. The loaders always get the real price. ---- */
-    function realPx(fn) { return function (c) { if (c && STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1) { var o = coins.filter(function (x) { return x.symbol === c.symbol; })[0];
-      if (o && o.current_price !== c.current_price) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } } return fn.apply(this, arguments); }; }
+    function realPx(fn) { return function (c) { var o = c && coins.filter(function (x) { return x.symbol === c.symbol; })[0]; /* Dami 12-10 (ETH 90D "No all-time data"): every coin, not only stablecoins; a "price" 50 times the real one is the Market Cap copy */
+      if (o && o.current_price > 0 && c.current_price !== o.current_price && (STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1 || c.current_price > o.current_price * 50)) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } return fn.apply(this, arguments); }; }
     fetchChart = realPx(fetchChart); fetchAll = realPx(fetchAll); fetchRange = realPx(fetchRange);
 
     /* ---- numbers that turn like a combination lock ---- */
