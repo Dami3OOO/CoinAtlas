@@ -356,3 +356,9 @@ html.mob #pinned-container .hover-dot { display: none; } html.mob #pinned-contai
 html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none; z-index: 3; box-shadow: 0 0 0 2px rgba(18,18,17,.9); }
 
 #mb-savep { position: fixed; left: 50%; bottom: calc(var(--bar, 70px) + 24px); transform: translateX(-50%); z-index: 2147483000; padding: 12px 22px !important; font-size: 15px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+
+#mb-xtoast { position: fixed; left: 50%; top: calc(var(--sat, 0px) + 18px); transform: translate(-50%, -12px); opacity: 0; z-index: 2147483001; padding: 10px 18px !important; font-size: 15px; font-weight: 700; pointer-events: none; transition: all .3s cubic-bezier(.22,1,.36,1); white-space: nowrap; max-width: 92vw; text-overflow: ellipsis; overflow: hidden; }
+#mb-xtoast.on { opacity: 1; transform: translate(-50%, 0); } #mb-xtoast.bad { color: #f0716a; white-space: normal; text-align: center; }
+#mb-holdsv { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(var(--sat, 0px) + 16px) 16px calc(var(--sab, 0px) + 16px); }
+#mb-holdsv img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; pointer-events: auto; }
+#mb-holdsv .mb-hs-t { color: #e8e2da; font-weight: 700; font-size: 15px; text-align: center; } #mb-holdsv .gear { padding: 10px 26px; font-size: 15px; }

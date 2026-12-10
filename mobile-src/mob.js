@@ -470,23 +470,29 @@
       }).catch(function () { if (document.querySelector(".mb-fgx")) document.querySelector(".mb-fgx").remove(); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; }); };
 
     /* ---- Download on a phone (Dami 12-10): PNG and GIF go through the share sheet, where "Save Image" puts them in the photos; where the sheet needs a fresh tap, a button asks for it; elsewhere the normal download ---- */
-    var aClick = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () { var a = this, nm = a.download, href = a.href; if (!nm || !/\.(png|gif)$/i.test(nm) || !navigator.canShare || !/^(blob:|data:)/.test(href)) return aClick.apply(a, arguments);
-      fetch(href).then(function (r) { return r.blob(); }).then(function (b) { var f = new File([b], nm, { type: /\.gif$/i.test(nm) ? "image/gif" : "image/png" }); if (!navigator.canShare({ files: [f] })) return aClick.call(a);
-        var go = function () { return navigator.share({ files: [f] }); };
-        go().catch(function (er) { if (er && er.name === "AbortError") return; if (er && er.name !== "NotAllowedError") return aClick.call(a);
+    new MutationObserver(function () { $$('[data-exp="png"]').forEach(function (b) { if (b.textContent !== "Export Image") b.textContent = "Export Image"; }); }).observe(document.body, { childList: true, subtree: true }); /* Dami 12-10: Image on a phone, PNG is for desktops */
+    function xToast(msg, bad) { var t = document.getElementById("mb-xtoast"); if (!t) { t = document.createElement("div"); t.id = "mb-xtoast"; t.className = "pinned-card"; document.body.appendChild(t); }
+      t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("on"); void t.offsetWidth; t.classList.add("on"); clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove("on"); }, bad ? 3200 : 1800); if (navigator.vibrate) navigator.vibrate(bad ? [20, 60, 20] : 15); }
+    function holdSave(url, nm) { /* no share sheet and no downloads (an in-app viewer): the picture itself, to press and hold and save */ var o = document.getElementById("mb-holdsv"); if (o) o.remove(); o = document.createElement("div"); o.id = "mb-holdsv";
+      o.innerHTML = '<div class="mb-hs-t">Press and hold the picture, then "Save to Photos"</div><img alt="" src="' + url + '"><button type="button" class="gear">Done</button>'; document.body.appendChild(o); o.querySelector("button").onclick = function () { o.remove(); }; }
+    var aClick = HTMLAnchorElement.prototype.click, coarse = matchMedia("(pointer: coarse)").matches;
+    HTMLAnchorElement.prototype.click = function () { var a = this, nm = a.download, href = a.href; if (!nm || !/\.(png|gif)$/i.test(nm) || !/^(blob:|data:)/.test(href) || !coarse) return aClick.apply(a, arguments);
+      var gif = /\.gif$/i.test(nm);
+      fetch(href).then(function (r) { return r.blob(); }).then(function (b) { var f = new File([b], nm, { type: gif ? "image/gif" : "image/png" });
+        if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [f] })) { var rd = new FileReader(); rd.onload = function () { holdSave(rd.result, nm); }; rd.readAsDataURL(b); return; }
+        var go = function () { return navigator.share({ files: [f] }).then(function () { xToast("Saved"); }); };
+        go().catch(function (er) { if (er && er.name === "AbortError") return; if (er && er.name !== "NotAllowedError") { var rd2 = new FileReader(); rd2.onload = function () { holdSave(rd2.result, nm); }; rd2.readAsDataURL(b); return; }
           var bt = document.getElementById("mb-savep"); if (bt) bt.remove(); bt = document.createElement("button"); bt.id = "mb-savep"; bt.type = "button"; bt.className = "gear pf-sh-dl"; bt.textContent = "Save to Camera Roll"; document.body.appendChild(bt);
-          var tm = setTimeout(function () { bt.remove(); }, 12000); bt.onclick = function () { clearTimeout(tm); bt.remove(); go().catch(function (e2) { if (!e2 || e2.name !== "AbortError") aClick.call(a); }); }; }); /* the GIF took a while: the phone wants a new tap for the sheet */
-      }, function () { aClick.call(a); }); };
-
+          var tm = setTimeout(function () { bt.remove(); }, 12000); bt.onclick = function () { clearTimeout(tm); bt.remove(); go().catch(function (e2) { if (!e2 || e2.name !== "AbortError") { var rd3 = new FileReader(); rd3.onload = function () { holdSave(rd3.result, nm); }; rd3.readAsDataURL(b); } }); }; }); /* the GIF took a while: the phone wants a new tap for the sheet */
+      }, function () { xToast("The picture could not be saved", true); }); };
     document.addEventListener("click", function () { var d = document.querySelector('#exp-m [data-expdo="dl"]'); if (d && !d._cr) { d._cr = 1; d.innerHTML = '<b>Save to Camera Roll</b><span>Into your photos</span>'; } }); /* Dami 12-10: the phone's words */
     /* ---- Copy: the clipboard is asked right on the tap (iPhone allows it only then), the picture follows once it is built ---- */
-    document.addEventListener("click", function (e) { var d = e.target.closest('[data-expdo="copy"]'); if (!d || !navigator.clipboard || !window.ClipboardItem) return; var m = document.getElementById("exp-m");
+    document.addEventListener("click", function (e) { var d = e.target.closest('[data-expdo="copy"]'); if (!d) return; if (!navigator.clipboard || !window.ClipboardItem) { xToast("Copying is blocked here. Use Save to Camera Roll", true); return; } var m = document.getElementById("exp-m");
       if (d.dataset.expdo && m && m._b && m._b.dataset.exp === "gif") return; var CB = navigator.clipboard, w0 = CB.write, ok, no, pr = new Promise(function (a, b) { ok = a; no = b; }), real;
       try { real = w0.call(CB, [new ClipboardItem({ "image/png": pr })]); } catch (er) { return; }
       var tm = setTimeout(function () { no(new Error("no picture")); }, 30000), done = function () { clearTimeout(tm); try { delete CB.write; } catch (er) {} if (CB.write !== w0) CB.write = w0; };
       CB.write = function (items) { done(); var it = items && items[0]; if (!it) return real; Promise.resolve(it.getType("image/png")).then(ok, no); return real; };
-      real.then(done, done); }, true);
+      real.then(function () { done(); xToast("Copied"); }, function () { done(); xToast("Copy did not work here. Use Save to Camera Roll", true); }); }, true);
 
     /* ---- the F&G export (Dami 12-09): the header as everywhere (logo + CoinAtlas, the title centred below), the zone names readable above the line ---- */
     new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (!x.classList || !x.classList.contains("fgp") || x._mbh) return; x._mbh = 1;
