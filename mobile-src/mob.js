@@ -469,6 +469,16 @@
             name: function (ext) { return "coinatlas-fear-greed-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); });
       }).catch(function () { if (document.querySelector(".mb-fgx")) document.querySelector(".mb-fgx").remove(); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; }); };
 
+    /* ---- Download on a phone (Dami 12-10): PNG and GIF go through the share sheet, where "Save Image" puts them in the photos; where the sheet needs a fresh tap, a button asks for it; elsewhere the normal download ---- */
+    var aClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { var a = this, nm = a.download, href = a.href; if (!nm || !/\.(png|gif)$/i.test(nm) || !navigator.canShare || !/^(blob:|data:)/.test(href)) return aClick.apply(a, arguments);
+      fetch(href).then(function (r) { return r.blob(); }).then(function (b) { var f = new File([b], nm, { type: /\.gif$/i.test(nm) ? "image/gif" : "image/png" }); if (!navigator.canShare({ files: [f] })) return aClick.call(a);
+        var go = function () { return navigator.share({ files: [f] }); };
+        go().catch(function (er) { if (er && er.name === "AbortError") return; if (er && er.name !== "NotAllowedError") return aClick.call(a);
+          var bt = document.getElementById("mb-savep"); if (bt) bt.remove(); bt = document.createElement("button"); bt.id = "mb-savep"; bt.type = "button"; bt.className = "gear pf-sh-dl"; bt.textContent = "Save " + (/\.gif$/i.test(nm) ? "GIF" : "Image") + " to Photos"; document.body.appendChild(bt);
+          var tm = setTimeout(function () { bt.remove(); }, 12000); bt.onclick = function () { clearTimeout(tm); bt.remove(); go().catch(function (e2) { if (!e2 || e2.name !== "AbortError") aClick.call(a); }); }; }); /* the GIF took a while: the phone wants a new tap for the sheet */
+      }, function () { aClick.call(a); }); };
+
     /* ---- Copy: the clipboard is asked right on the tap (iPhone allows it only then), the picture follows once it is built ---- */
     document.addEventListener("click", function (e) { var d = e.target.closest('[data-expdo="copy"]'); if (!d || !navigator.clipboard || !window.ClipboardItem) return; var m = document.getElementById("exp-m");
       if (d.dataset.expdo && m && m._b && m._b.dataset.exp === "gif") return; var CB = navigator.clipboard, w0 = CB.write, ok, no, pr = new Promise(function (a, b) { ok = a; no = b; }), real;
