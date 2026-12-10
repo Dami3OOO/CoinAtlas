@@ -23,6 +23,8 @@ js = js.replace('/*BUILD*/""', _json.dumps(datetime.datetime.now(datetime.timezo
 js = back + js                                                                       # the back of the coins, then the mobile layer
 i = s.index('</style>'); s = s[:i] + css + s[i:]                                   # mobile CSS at the end of the first style block
 i = s.index('<meta charset'); i = s.index('>', i) + 1; s = s[:i] + '\n' + head + s[i:]  # the iPhone frame on wide screens
+h2c = open(os.path.join(S, 'vendor', 'html2canvas.min.js')).read(); assert '</script' not in h2c
+i = s.rindex('</head>'); s = s[:i] + '<script>/* html2canvas inside the file: exports work without a network (an app viewer) */\n' + h2c + '\n</script>\n' + s[i:]
 end = '})();\n</script>'; i = s.rindex(end); s = s[:i] + js + s[i:]               # the mobile layer inside the app's own scope
 s = s.replace('<title>', '<title>Mobile · ', 1)
 open(os.path.join(R, 'mobile.html'), 'w').write(s)
