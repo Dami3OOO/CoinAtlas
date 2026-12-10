@@ -688,7 +688,7 @@
       if (d && usdStable(c) && !(MC && k) && !AS_MC) { var one = function (a) { return a && a.map(function () { return 1; }); }; args[1] = d = Object.assign({}, d, { v: one(d.v), hi: one(d.hi), lo: one(d.lo) }); args[0] = Object.assign({}, c, { current_price: 1 }); }
       if (!MC || !k || !d || !/^pinned:/.test(refKey || "")) return chart0.apply(this, args);
       var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d) : null; /* the real market caps of CoinGecko, on the chart's own times; times the supply only until they are there */
-      args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k }); args[1] = Object.assign({}, d, real ? { v: real, hi: real.slice(), lo: real.slice() } : { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
+      args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k }); var V = real || (d.times ? mcPast(c, d.times, m(d.v), Infinity) : m(d.v)); args[1] = Object.assign({}, d, { v: V, hi: V.slice(), lo: V.slice() }); /* Dami 12-10: Low and High are the lowest and highest point of the line itself, never a candle's wick times the supply */
       if (mcNoHist(c)) args[1] = snapCut(args[1], mcStart(c));
       args[1] = mcSane(args[1], c.market_cap); if (!args[1]) return placeholder(c, "No market cap data", true);
       return mcSwap(function () { return chart0.apply(null, args); }); };
