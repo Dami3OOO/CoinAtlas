@@ -398,9 +398,9 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
   /* Time Travel jump (Dami 12-10): no clock, the date counts in gold in the middle, slower; the dim lifts while the golden blob spreads under the date */
   html.mob .tt-warp.mb-ttw { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: opacity .7s ease, background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
   html.mob .tt-warp.mb-ttw.on { background: rgba(16,15,12,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color 1.2s ease, -webkit-backdrop-filter 1.2s ease, backdrop-filter 1.2s ease; }
-  html.mob .mb-ttw .tt-warp-in { transition: opacity 1s ease, transform 1s ease; }
-  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); transition-delay: 1.3s; }
+  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
+  html.mob .mb-ttw .tt-warp-in { transition: opacity .9s ease, transform .9s ease; }
+  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); } /* the date and the blur leave together: never sharp list text under a still visible date (Dami 12-10) */
   html.mob .mb-ttw .tt-warp-d { margin-top: 0; font-size: 34px; font-weight: 700; color: #e0b04f; text-shadow: 0 0 26px rgba(224,176,79,.45); transition: text-shadow .6s ease; }
   html.mob .mb-ttw.land .tt-warp-d { text-shadow: 0 0 34px rgba(224,176,79,.7); }
   html.mob .mb-ttw .tt-warp-s { margin-top: 8px; color: rgba(224,176,79,.62); letter-spacing: .16em; }
