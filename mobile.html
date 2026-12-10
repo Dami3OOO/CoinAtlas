@@ -1664,9 +1664,9 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
   /* Time Travel jump (Dami 12-10): no clock, the date counts in gold in the middle, slower; the dim lifts while the golden blob spreads under the date */
   html.mob .tt-warp.mb-ttw { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: opacity .7s ease, background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
   html.mob .tt-warp.mb-ttw.on { background: rgba(16,15,12,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color 1.2s ease, -webkit-backdrop-filter 1.2s ease, backdrop-filter 1.2s ease; }
-  html.mob .mb-ttw .tt-warp-in { transition: opacity 1s ease, transform 1s ease; }
-  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); transition-delay: 1.3s; }
+  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
+  html.mob .mb-ttw .tt-warp-in { transition: opacity .9s ease, transform .9s ease; }
+  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); } /* the date and the blur leave together: never sharp list text under a still visible date (Dami 12-10) */
   html.mob .mb-ttw .tt-warp-d { margin-top: 0; font-size: 34px; font-weight: 700; color: #e0b04f; text-shadow: 0 0 26px rgba(224,176,79,.45); transition: text-shadow .6s ease; }
   html.mob .mb-ttw.land .tt-warp-d { text-shadow: 0 0 34px rgba(224,176,79,.7); }
   html.mob .mb-ttw .tt-warp-s { margin-top: 8px; color: rgba(224,176,79,.62); letter-spacing: .16em; }
@@ -11785,7 +11785,7 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); cardFix(); } }
-    var MB_BUILD = "10 Dec 2026 19:54 UTC \u00b7 fc53215"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "10 Dec 2026 20:12 UTC \u00b7 b0d716b"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -11897,7 +11897,7 @@ html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
         if (x < 1) { requestAnimationFrame(step); return; }
         ov.classList.add("land");
         setTimeout(function () { try { done(); } catch (err) { console.error(err); } /* whatever happens, the overlay always goes away */
-          ov.classList.add("out"); setTimeout(function () { ov.remove(); }, 2600); }, reduce ? 0 : 380);
+          ov.classList.add("out"); setTimeout(function () { ov.remove(); }, 1200); }, reduce ? 0 : 380);
       })(t0);
     }
     ttWarp = ttWarp2; ttReveal = ttReveal2;
