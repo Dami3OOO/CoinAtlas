@@ -728,6 +728,8 @@
   .cs-tools button:hover { color: var(--fg); background: var(--hover); } .cs-tools button.on { color: #111; background: var(--fg); }
   .cs-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .cs-tools hr { flex: none; width: 24px; border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
   .cs-dbar { position: absolute; z-index: 4; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); } .cs-dbar[hidden] { display: none; }
+  .cs-marq { position: absolute; z-index: 3; pointer-events: none; border: 1px solid #2962FF; background: rgba(41,98,255,.12); } .cs-marq[hidden] { display: none; }
+  .cs-msel { position: absolute; z-index: 3; pointer-events: none; } .cs-msel[hidden] { display: none; } .cs-dbar .cs-dn { font-size: 12px; color: #e5e5e5; padding: 0 4px; white-space: nowrap; }
   .cs-dbar input[type=color] { width: 30px; height: 26px; padding: 2px; background: #111; border: 1px solid #444; border-radius: 5px; cursor: pointer; }
   .cs-dbar select, .cs-dbar button { font: inherit; font-size: 12px; color: #e5e5e5; background: #111; border: 1px solid #444; border-radius: 5px; padding: 4px 8px; cursor: pointer; } .cs-dbar button:hover { background: #2c2c2c; } .cs-dbar button.on { color: #111; background: #e5e5e5; }
   .cs-dbar button:has(svg) { width: 30px; height: 28px; padding: 0; display: grid; place-items: center; } .cs-dbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -790,6 +792,7 @@
   .csn-bar { position: relative; display: flex; gap: 8px; max-width: 560px; margin: 0 auto 18px; } .csn-bar .csn-sw { flex: 1; width: auto; } .csn-bar .csn-search { width: 100%; max-width: none; margin: 0; padding-right: 40px; } .csn-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
   #chart-screen.atlas .csn-sw .kbd-hint { border-color: var(--rule); background: var(--paper); color: var(--ink2); } #chart-screen.atlas .csn-sw .q-clear { color: var(--ink2); } #chart-screen.atlas .csn-sw .q-clear:hover { color: var(--brass); background: transparent; }
   .csn-fbtn { position: relative; flex: none; width: 40px; display: grid; place-items: center; color: var(--ink2); background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; } .csn-fbtn:hover, .csn-fbtn.on { color: var(--brass); border-color: var(--brass); }
+  html:not(.mob) .csn-bar .csn-fpop { right: 48px; } html.mob #cs-pick .csn-wlb { display: none; } /* the watchlist button right of the filter (Mobile brings its own) */
   .csn-fbtn i { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--brass); color: var(--paper); font-style: normal; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; } .csn-fbtn i:empty { display: none; }
   .csn-fpop { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 240px; padding: 8px 0; background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.5); } .csn-fpop[hidden] { display: none; }
   .csn-fs { padding: 2px 0 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; } .csn-ft { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); padding: 4px 14px; }
@@ -3629,7 +3632,7 @@
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
         tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
-      xAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } },
+      xAxis: { size: document.documentElement.classList.contains("mob") ? "auto" : 34, axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } }, /* the date row a bit taller on the desktop: easy to grab without touching the Windows taskbar */
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
@@ -3647,6 +3650,33 @@
     var d = -e.deltaY / (e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 1 : 100), s = Math.sign(d) * Math.min(1, Math.abs(d));
     chChart.zoomAtCoordinate(1 + 0.12 * s, { x: sz.width, y: sz.height / 2 });
   }, { capture: true, passive: false });
+  /* the price scale and the date row dragged with the mouse, as on Mobile: the drag keeps going when the mouse leaves the scale, at the same speed wherever it started.
+     The price scale grows or shrinks around its middle; the date row only makes the candles wider or narrower and keeps the newest one in place; a double click on the price scale fits the candles again.
+     (Mobile has its own handling for fingers, so this stays out of mobile.html) */
+  if (!document.documentElement.classList.contains("mob")) (function () {
+    var area = chEl.chart, pg = null, yTap = 0, eatUntil = 0;
+    function zone(x, y) { try { var r = area.getBoundingClientRect(), px = x - r.left, py = y - r.top, m = chChart.getSize("candle_pane", "main"), ya = chChart.getSize("candle_pane", "yAxis"), xa = chChart.getSize("x_axis_pane");
+        var onY = ya && ya.width && px >= ya.left && px <= ya.left + ya.width;
+        if (onY && py >= ya.top && py <= ya.top + ya.height) return { z: "y", m: m };
+        if (xa && xa.height && !onY && py >= xa.top && py <= xa.top + xa.height) return { z: "x", m: m }; } catch (e) {} return null; }
+    area.addEventListener("pointerdown", function (e) {
+      if (pg || !chChart || e.pointerType !== "mouse" || e.button !== 0 || e.ctrlKey || e.metaKey) return; var z = zone(e.clientX, e.clientY); if (!z || !z.m) return;
+      pg = { kind: z.z, id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, moved: false }; try { area.setPointerCapture(e.pointerId); } catch (er) {}
+      if (pg.kind === "y") { try { var ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), r0 = ax.getRange(); pg.ax = ax; pg.r0 = r0 ? Object.assign({}, r0) : null; } catch (er) { pg.r0 = null; } }
+      if (pg.kind === "x") { try { var dl = chChart.getDataList(), lx = chChart.convertToPixel({ dataIndex: dl.length - 1 }, { paneId: "candle_pane" }).x; pg.ax0 = Math.max(1, Math.min(z.m.width - 1, lx)); } catch (er) { pg.ax0 = z.m.width - 1; } } /* the newest candle (or the edge, when it is off screen) stays where it is */
+    }, true);
+    area.addEventListener("pointermove", function (e) { if (!pg || e.pointerId !== pg.id) return; e.preventDefault(); if (Math.hypot(e.clientX - pg.x0, e.clientY - pg.y0) > 4) pg.moved = true;
+      if (pg.kind === "x") { var d = e.clientX - pg.lx; pg.lx = e.clientX; if (d) try { chChart.getChartStore().getTimeScaleStore().zoom(-d * 0.037, { x: pg.ax0, y: 0 }); } catch (er) {} return; }
+      if (pg.kind === "y" && pg.r0 && pg.ax && pg.moved) { var r0 = pg.r0, S = Math.exp((e.clientY - pg.y0) * 0.0045), I = r0.range * S, w = (I - r0.range) / 2, f = r0.from - w, t = r0.to + w, a = pg.ax;
+        try { a.setAutoCalcTickFlag(false); a.setRange({ from: f, to: t, range: I, realFrom: a.convertToRealValue(f), realTo: a.convertToRealValue(t), realRange: a.convertToRealValue(t) - a.convertToRealValue(f) }); chChart.adjustPaneViewport(false, true, true, true); } catch (er) {} } }, true);
+    function pgEnd(e) { if (!pg || (e.pointerId != null && e.pointerId !== pg.id)) return; var s = pg; pg = null; eatUntil = Date.now() + 80; /* only the mouseup and click of this press are held back */
+      if (s.kind === "y" && !s.moved && e.type === "pointerup") { if (Date.now() - yTap < 400) { chResetScale(); yTap = 0; } else yTap = Date.now(); } }
+    area.addEventListener("pointerup", pgEnd, true); area.addEventListener("pointercancel", pgEnd, true);
+    /* meanwhile the chart's own mouse handling gets nothing, so it does not pan or scale on top of this */
+    ["mousedown", "mousemove", "mouseup", "click", "dblclick"].forEach(function (t) { window.addEventListener(t, function (e) {
+      if (!e.isTrusted || !(pg || (Date.now() < eatUntil && t !== "mousedown" && t !== "mousemove"))) return; if (e.target.closest && !e.target.closest("#cs-chart")) return;
+      e.stopImmediatePropagation(); if (e.cancelable && t !== "mousemove") e.preventDefault(); }, { capture: true, passive: false }); });
+  })();
   /* the price scale menu, on a right click */
   var chMenu = document.createElement("div"); chMenu.className = "cs-menu"; chMenu.hidden = true; chScreen.appendChild(chMenu);
   function chMenuHtml() {
@@ -3745,6 +3775,7 @@
   /* the last price on the axis as a label with the time left until the candle closes, instead of a line across the chart */
   var chBadge = document.createElement("div"); chBadge.className = "cs-badge"; chBadge.hidden = true; document.getElementById("cs-chart").appendChild(chBadge);
   var CH_MS = { "1m": 6e4, "3m": 18e4, "5m": 3e5, "15m": 9e5, "1h": 36e5, "4h": 144e5, "1D": 864e5 };
+  var chBadgeYc = null, chBadgeHtml = "", chBadgeBg = "", chBadgeTop = "";
   function chBadgeTick() {
     if (chScreen.hidden || !chChart || !chAsset) { chBadge.hidden = true; return; }
     var dl = chChart.getDataList(), x = dl[dl.length - 1], ax = chChart.getSize("candle_pane", "yAxis"), mn = chChart.getSize("candle_pane", "main");
@@ -3758,15 +3789,17 @@
       var s = Math.max(0, Math.round((end - now) / 1000)), dd = Math.floor(s / 86400), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
       left = dd ? dd + "d " + p2(Math.floor(s % 86400 / 3600)) + "h" : (s >= 3600 ? p2(Math.floor(s / 3600)) + ":" : "") + p2(Math.floor(s % 3600 / 60)) + ":" + p2(s % 60);
     }
-    chBadge.innerHTML = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : '');
-    var E = chEff(chAsset); chBadge.style.background = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn;
+    /* every frame only the position changes: the text, the colour and the place in the page are touched only when they change, so the label moves with the scale like the crosshair's own */
+    var h = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : ''); if (h !== chBadgeHtml) { chBadgeHtml = h; chBadge.innerHTML = h; }
+    var E = chEff(chAsset), bg = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn; if (bg !== chBadgeBg) { chBadgeBg = bg; chBadge.style.background = bg; }
     /* the badge sits inside the price axis, between its scale and the crosshair layer, so the crosshair's price label stays on top where they overlap */
-    var pane = chEl.chart.querySelector(":scope > div > div"), yc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0];
-    if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); chBadge.style.left = "0px"; chBadge.style.width = "100%"; }
+    var yc = chBadgeYc; if (!yc || !yc.isConnected || yc.offsetLeft !== ax.left || yc.offsetWidth !== ax.width) { var pane = chEl.chart.querySelector(":scope > div > div"); yc = chBadgeYc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0] || null; }
+    if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); if (chBadge.style.left !== "0px") { chBadge.style.left = "0px"; chBadge.style.width = "100%"; } }
     else { chBadge.style.left = ax.left + "px"; chBadge.style.width = ax.width + "px"; }
-    chBadge.style.top = y + "px"; chBadge.hidden = false;
+    var tp = y + "px"; if (tp !== chBadgeTop) { chBadgeTop = tp; chBadge.style.top = tp; } chBadge.hidden = false;
   }
-  (function loop() { chBadgeTick(); setTimeout(function () { requestAnimationFrame(loop); }, 80); })();
+  /* every frame while the chart is open (it used to wait 80 ms between updates, so the label trailed behind the scale when dragging or zooming); a slow check while it is closed */
+  (function loop() { chBadgeTick(); if (chScreen.hidden || document.hidden) setTimeout(loop, 250); else requestAnimationFrame(loop); })();
   var chScope = "all"; /* "one": changes only the open asset, "all": every asset */
   chSet.addEventListener("input", function (e) {
     var k = e.target.dataset.cs; if (!k) return; var v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -3787,7 +3820,7 @@
   /* ---------- DRAWING TOOLS, modelled on TradingView's: trend line, horizontal line, vertical line, rectangle, Fib retracement and price label.
      Each has the settings of its TradingView counterpart (double click or the gear in the bar that appears when one is selected).
      Stored per asset in this browser as time and price, so a drawing stays in place on every timeframe ---------- */
-  var chCtrl = false, CH_PLACE = "#2962FF", CH_DKEY = "coinatlas-drawings", chDraw = {}, chDrawRec = {}, chDrawBusy = false, chPending = null, chSel = null, chTool = "cursor", chLockAll = false, chHideAll = false;
+  var chCtrl = false, CH_PLACE = "#2962FF", CH_DKEY = "coinatlas-drawings", chDraw = {}, chDrawRec = {}, chDrawBusy = false, chPending = null, chSel = null, chMulti = [], chTool = "cursor", chLockAll = false, chHideAll = false;
   try { chDraw = JSON.parse(localStorage.getItem(CH_DKEY) || "{}") || {}; } catch (e) {}
   var CH_FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
   /* TradingView's Fib levels and colours: the first eleven are on, the others can be switched on in the settings */
@@ -3935,7 +3968,7 @@
     caPrice: '<path d="M4 4h16v11h-9l-3 5v-5H4z"/>', caRange: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 7.5v9M9.5 10L12 7.5l2.5 2.5M9.5 14L12 16.5l2.5-2.5"/>', mag: '<path d="M6 3v8a6 6 0 0012 0V3h-4v8a2 2 0 01-4 0V3zM6 7h4M14 7h4"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     hide: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', trash: '<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/>' };
   var CH_TOOLS = [["cursor", "Cursor"], ["caTrend", "Trend line"], ["caHLine", "Horizontal line"], ["caVLine", "Vertical line"], ["caRect", "Rectangle"], ["caFib", "Fib retracement"], ["caRange", "Date and price range: move in price and %, bars and time"], 0,
-    ["mag", "Magnet: the crosshair and drawings only sit on open, high, low or close (or hold Ctrl)"], ["lock", "Lock all drawings"], ["hide", "Hide all drawings"], ["trash", "Remove all drawings of this asset"]];
+    ["mag", "Magnet: the crosshair and drawings only sit on open, high, low or close (or hold Ctrl while drawing). Ctrl + drag without a drawing tool selects several drawings"], ["lock", "Lock all drawings"], ["hide", "Hide all drawings"], ["trash", "Remove all drawings of this asset"]];
   var CH_HOT = CH_TOOLS.filter(function (t) { return t && /^ca/.test(t[0]); }).map(function (t) { return t[0]; }); /* keys 1 to 6 pick the drawing tools */
   var chTools = document.getElementById("cs-tools"), chDbar = document.getElementById("cs-dbar");
   var chDset = document.createElement("div"); chDset.className = "cs-set cs-dset"; chDset.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chDset);
@@ -3950,7 +3983,7 @@
     var up = function () { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); chDset.classList.remove("drag"); };
     h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
   function chToolsHtml() {
-    var on = { mag: chS.mag || chCtrl, lock: chLockAll, hide: chHideAll };
+    var on = { mag: chMagOn(), lock: chLockAll, hide: chHideAll };
     chTools.innerHTML = CH_TOOLS.map(function (t) { if (!t) return "<hr>"; var a = t[0] in on ? on[t[0]] : chTool === t[0], k = CH_HOT.indexOf(t[0]) + 1;
       return '<button type="button" data-dt="' + t[0] + '" title="' + t[1] + (k ? " (" + k + ")" : "") + '" aria-label="' + t[1] + '"' + (a ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CH_ICON[t[0]] + '</svg>' + (k ? '<i class="cs-hk">' + k + '</i>' : '') + '</button>'; }).join("");
   }
@@ -4004,14 +4037,14 @@
       onPressedMoveEnd: function (e) { var q = chDrawRec[e.overlay.id]; if (q) { q.p = chPts(e.overlay); chDrawSave(); if (chSel === e.overlay.id && !chDset.hidden) chDsetShow(); } return false; },
       onDoubleClick: function (e) { var q = chDrawRec[e.overlay.id]; if (!q) return false; chSel = e.overlay.id;
         if (q.o) chDsetShow(); else if (q.n === "caText") { var t = window.prompt("Text", q.x || ""); if (t) { q.x = t; chChart.overrideOverlay({ id: e.overlay.id, extendData: t }); chDrawSave(); } } return false; },
-      onSelected: function (e) { chSel = e.overlay.id; chDbarShow(); return false; },
+      onSelected: function (e) { if (chMulti.length) chMultiSet([]); chSel = e.overlay.id; chDbarShow(); return false; },
       onDeselected: function (e) { if (chSel === e.overlay.id) { chSel = null; chDbar.hidden = true; chDset.hidden = true; } return false; },
-      onRemoved: function (e) { delete chSquares[e.overlay.id]; chCursor(""); if (chDrawBusy) return false; if (chSel === e.overlay.id) { chSel = null; chDbar.hidden = true; chDset.hidden = true; } if (chDrawRec[e.overlay.id]) { delete chDrawRec[e.overlay.id]; chDrawSave(); } return false; } });
+      onRemoved: function (e) { delete chSquares[e.overlay.id]; chCursor(""); var mi = chMulti.indexOf(e.overlay.id); if (mi >= 0) { chMulti.splice(mi, 1); if (!chDrawBusy) { if (chMulti.length) chDbarShow(); else chMultiSet([]); } } if (chDrawBusy) return false; if (chSel === e.overlay.id) { chSel = null; chDbar.hidden = true; chDset.hidden = true; } if (chDrawRec[e.overlay.id]) { delete chDrawRec[e.overlay.id]; chDrawSave(); } return false; } });
   }
   function chMode() { return "normal"; } /* the magnet is done here (chSnap), with a pull like a real magnet */
   /* magnet, like TradingView's: the crosshair and the drawing point only ever sit on the open, high, low or close of the candle under the mouse, whichever is nearest; they never leave the candles */
   var chSnapState = null;
-  function chMagOn() { return !!(chS.mag || chCtrl); }
+  function chMagOn() { return !!(chS.mag || (chCtrl && chTool !== "cursor")); } /* Ctrl is the magnet only while drawing; with the cursor it selects several drawings (Ctrl + drag) */
   function chSnap(idx, y) {
     var dl = chChart.getDataList(), k = dl[idx]; if (!k) { chSnapState = null; return null; }
     var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
@@ -4028,14 +4061,14 @@
   }
   function chModeAll() { if (!chChart) return; Object.keys(chDrawRec).concat(chPending ? [chPending] : []).forEach(function (id) { chChart.overrideOverlay({ id: id, mode: chMode() }); }); chToolsHtml(); }
   function chCursor(c) { var m = chEl.chart.querySelector(":scope > div > div > div"); if (m) m.style.cursor = c || "crosshair"; }
-  function chDrawClear() { if (!chChart) return; chSquares = {}; chDrawBusy = true; try { chChart.removeOverlay({ groupId: "ca" }); } catch (e) {} chDrawBusy = false; chDrawRec = {}; chPending = null; chSel = null; chDbar.hidden = true; chDset.hidden = true; }
+  function chDrawClear() { if (!chChart) return; chSquares = {}; chDrawBusy = true; try { chChart.removeOverlay({ groupId: "ca" }); } catch (e) {} chDrawBusy = false; chDrawRec = {}; chPending = null; chSel = null; chMulti = []; chDbar.hidden = true; chDset.hidden = true; }
   function chDrawLoad() {
     if (!chChart || !chAsset) return; chDrawClear(); var l = (chDraw[chAsset.id] || []).map(chMigrate);
     l.forEach(function (r) { var id = chOv(r); if (id) chDrawRec[id] = r; });
   }
   function chSetTool(t) {
     if (chPending) { chDrawBusy = true; chChart.removeOverlay(chPending); chDrawBusy = false; chPending = null; }
-    chTool = t; chToolsHtml(); if (!chChart) return; chCursor("");
+    if (chMulti.length) chMultiSet([]); chTool = t; chToolsHtml(); if (!chChart) return; chCursor("");
     var cc = t !== "cursor" ? CH_PLACE : chS.cross; chChart.setStyles({ crosshair: { horizontal: { line: { color: cc } }, vertical: { line: { color: cc } } } });
     if (t !== "cursor" && chAsset) chPending = chOv(null);
   }
@@ -4044,6 +4077,7 @@
   var CH_STY = [["solid", "────"], ["dashed", "- - - -"], ["dotted", "·······"]];
   function chOpts(list, cur) { return list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + l + '</option>'; }).join(""); }
   function chDbarShow() {
+    if (chMulti.length) { chMultiBar(); return; }
     var r = chDrawRec[chSel]; if (!r) { chDbar.hidden = true; return; } var o = r.o, h = "";
     if (o) {
       h += '<input type="color" data-o="color" value="' + o.color + '" title="' + (r.n === "caPrice" ? "Background" : r.n === "caRange" ? "Rising" : r.n === "caFib" ? "Trend line" : r.n === "caRect" ? "Border" : "Line colour") + '">';
@@ -4106,12 +4140,12 @@
     } else return;
     chOvUpdate(chSel); if (e.currentTarget === chDbar && !chDset.hidden) chDsetShow(); if (e.currentTarget === chDset && /color|width|style/.test(t.dataset.o || "")) chDbarShow();
   }
-  chDbar.addEventListener("input", chOptIn); chDset.addEventListener("input", chOptIn);
+  chDbar.addEventListener("input", function (e) { if (chMulti.length) chMultiIn(e); else chOptIn(e); }); chDset.addEventListener("input", chOptIn);
   chDset.addEventListener("click", function (e) { var b = e.target.closest("[data-ds]"), r = chDrawRec[chSel]; if (!b) return;
     if (b.dataset.ds === "close") { chDset.hidden = true; return; } if (!r || !r.o) return;
     if (b.dataset.ds === "reset") { r.o = chCopy(CH_TDEF[r.n]); chOvUpdate(chSel); chDsetShow(); chDbarShow(); }
     if (b.dataset.ds === "def") { chS.tdef = chCopy(chS.tdef || {}); chS.tdef[r.n] = chCopy(r.o); chSave(); b.textContent = "Saved"; } });
-  chDbar.addEventListener("click", function (e) { var b = e.target.closest("button[data-db]"), r = chDrawRec[chSel]; if (!b || !r) return;
+  chDbar.addEventListener("click", function (e) { var b = e.target.closest("button[data-db]"); if (b && chMulti.length) { chMultiClick(b.dataset.db); return; } var r = chDrawRec[chSel]; if (!b || !r) return;
     if (b.dataset.db === "del") { chChart.removeOverlay(chSel); return; }
     if (b.dataset.db === "set") { if (chDset.hidden) chDsetShow(); else chDset.hidden = true; return; }
     if (b.dataset.db === "l") { r.l = !r.l; chChart.overrideOverlay({ id: chSel, lock: chLockAll || r.l }); }
@@ -4126,16 +4160,105 @@
   });
   document.addEventListener("keydown", function (e) {
     if (chScreen.hidden || !chChart) return;
-    if ((e.key === "Control" || e.key === "Meta") && !chCtrl) { chCtrl = true; chModeAll(); return; } /* hold Ctrl for the magnet */
+    if ((e.key === "Control" || e.key === "Meta") && !chCtrl) { chCtrl = true; chModeAll(); if (chTool === "cursor") chCursor("cell"); return; } /* hold Ctrl: the magnet while drawing, otherwise drag a box to select several drawings */
     if (/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
     var hk = !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key) ? CH_HOT[+e.key - 1] : null;
     if (hk && chAsset && chEl.pick.hidden) { e.preventDefault(); chSetTool(hk); return; }
-    if ((e.key === "Delete" || e.key === "Backspace") && chSel) { e.preventDefault(); chChart.removeOverlay(chSel); }
+    if ((e.key === "Delete" || e.key === "Backspace") && chMulti.length) { e.preventDefault(); chMultiClick("del"); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && chSel) { e.preventDefault(); chChart.removeOverlay(chSel); }
+    else if (e.key === "Escape" && chMulti.length) { e.stopImmediatePropagation(); chMultiSet([]); }
     else if (e.key === "Escape" && !chDset.hidden) { e.stopImmediatePropagation(); chDset.hidden = true; }
     else if (e.key === "Escape" && chTool !== "cursor") { e.stopImmediatePropagation(); chSetTool("cursor"); }
   }, true);
-  document.addEventListener("keyup", function (e) { if ((e.key === "Control" || e.key === "Meta") && chCtrl) { chCtrl = false; chModeAll(); } });
-  window.addEventListener("blur", function () { if (chCtrl) { chCtrl = false; chModeAll(); } });
+  document.addEventListener("keyup", function (e) { if ((e.key === "Control" || e.key === "Meta") && chCtrl) { chCtrl = false; chModeAll(); if (!chMarq.on) chCursor(""); } });
+  window.addEventListener("blur", function () { if (chCtrl) { chCtrl = false; chModeAll(); if (!chMarq.on) chCursor(""); } });
+
+  /* ---------- SEVERAL DRAWINGS AT ONCE: with the cursor tool, Ctrl (Cmd on a Mac) + drag draws a box; every drawing that lies in it or touches it is selected.
+     The bar above the chart then changes all of them together (colour, width, style, lock) or removes them (also Delete). A click on the chart or Escape ends it ---------- */
+  var chMarqEl = document.createElement("div"); chMarqEl.className = "cs-marq"; chMarqEl.hidden = true;
+  var chMselEl = document.createElement("canvas"); chMselEl.className = "cs-msel"; chMselEl.hidden = true;
+  chEl.chart.parentNode.appendChild(chMarqEl); chEl.chart.parentNode.appendChild(chMselEl);
+  var chMarq = { on: false, x0: 0, y0: 0, x1: 0, y1: 0 }, chMselRaf = 0;
+  function chPaneBox() { /* the candle pane's drawing area, relative to the chart element */
+    var cr = chEl.chart.getBoundingClientRect(), cv = chEl.chart.querySelectorAll("canvas"), best = null;
+    for (var i = 0; i < cv.length; i++) { var r = cv[i].getBoundingClientRect(); if (r.width > 50 && r.height > 50 && (!best || r.width * r.height > best.width * best.height)) best = r; }
+    if (!best) return { left: 0, top: 0, width: cr.width, height: cr.height };
+    return { left: best.left - cr.left, top: best.top - cr.top, width: best.width, height: best.height };
+  }
+  function chRecPx(r) { /* a drawing's points in pixels of the candle pane */
+    var P = r.n === "caRect" ? [{ timestamp: r.p[0][0], value: r.p[0][1] }, { timestamp: r.p[1][0], value: r.p[1][1] }] : r.p.map(function (x) { return { timestamp: x[0], value: x[1] }; });
+    try { return chChart.convertToPixel(P, { paneId: "candle_pane" }); } catch (e) { return []; }
+  }
+  function chSegHit(a, b, B) { /* does the segment a-b touch the box B {l,t,r,b}? */
+    var inB = function (p) { return p.x >= B.l && p.x <= B.r && p.y >= B.t && p.y <= B.b; }; if (inB(a) || inB(b)) return true;
+    var cr = function (p, q, r2, s) { var d = (q.x - p.x) * (s.y - r2.y) - (q.y - p.y) * (s.x - r2.x); if (!d) return false; var u = ((r2.x - p.x) * (s.y - r2.y) - (r2.y - p.y) * (s.x - r2.x)) / d, v = ((r2.x - p.x) * (q.y - p.y) - (r2.y - p.y) * (q.x - p.x)) / d; return u >= 0 && u <= 1 && v >= 0 && v <= 1; };
+    var c = [{ x: B.l, y: B.t }, { x: B.r, y: B.t }, { x: B.r, y: B.b }, { x: B.l, y: B.b }];
+    for (var i = 0; i < 4; i++) if (cr(a, b, c[i], c[(i + 1) % 4])) return true; return false;
+  }
+  function chInBox(r, B, W, H) {
+    var px = chRecPx(r).filter(function (p) { return p.x != null && p.y != null; }); if (!px.length) return false;
+    if (r.n === "caHLine") { var o = r.o || {}, x = px[0].x, L = o.extend === "right" ? x : 0, R = o.extend === "left" ? x : W; return px[0].y >= B.t && px[0].y <= B.b && R >= B.l && L <= B.r; }
+    if (r.n === "caVLine") { var ov = r.o || {}, y = px[0].y, T = ov.extend === "down" ? y : 0, Bo = ov.extend === "up" ? y : H; return px[0].x >= B.l && px[0].x <= B.r && Bo >= B.t && T <= B.b; }
+    if ((r.n === "caTrend" || !/^ca(Rect|Fib|Range|Price)$/.test(r.n)) && px.length >= 2) { for (var i = 0; i + 1 < px.length; i++) if (chSegHit(px[i], px[i + 1], B)) return true; return false; }
+    var xs = px.map(function (p) { return p.x; }), ys = px.map(function (p) { return p.y; });
+    return Math.max.apply(null, xs) >= B.l && Math.min.apply(null, xs) <= B.r && Math.max.apply(null, ys) >= B.t && Math.min.apply(null, ys) <= B.b;
+  }
+  function chMultiSet(ids) {
+    chMulti = ids.slice(); chDset.hidden = true;
+    if (chMulti.length) { chSel = null; chDbarShow(); } else chDbar.hidden = true;
+    chMselEl.hidden = !chMulti.length; if (chMulti.length && !chMselRaf) chMselRaf = requestAnimationFrame(chMselDraw);
+  }
+  function chMselDraw() { /* the selected drawings get their handles drawn over the chart, every frame so they follow a scroll or zoom */
+    chMselRaf = 0; if (!chMulti.length || !chChart) { chMselEl.hidden = true; return; }
+    var pb = chPaneBox(), cr = chEl.chart.getBoundingClientRect(), br = chEl.chart.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    chMselEl.style.left = (cr.left - br.left + pb.left) + "px"; chMselEl.style.top = (cr.top - br.top + pb.top) + "px"; chMselEl.style.width = pb.width + "px"; chMselEl.style.height = pb.height + "px";
+    if (chMselEl.width !== Math.round(pb.width * dpr) || chMselEl.height !== Math.round(pb.height * dpr)) { chMselEl.width = Math.round(pb.width * dpr); chMselEl.height = Math.round(pb.height * dpr); }
+    var g = chMselEl.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, pb.width, pb.height);
+    chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r) return; var c = (r.o && r.o.color) || r.c || "#2962FF", px = chRecPx(r);
+      if (r.n === "caRect" && px.length === 2) px = [px[0], { x: px[1].x, y: px[0].y }, px[1], { x: px[0].x, y: px[1].y }];
+      px.forEach(function (p) { if (p.x == null || p.y == null) return; g.beginPath(); g.arc(p.x, p.y, 5, 0, Math.PI * 2); g.fillStyle = "#FFFFFF"; g.fill(); g.lineWidth = 2; g.strokeStyle = c; g.stroke(); }); });
+    chMselRaf = requestAnimationFrame(chMselDraw);
+  }
+  function chMultiCommon(k) { var v = null, same = true; chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r || !r.o || !(k in r.o)) return; if (v === null) v = r.o[k]; else if (String(v) !== String(r.o[k])) same = false; }); return { v: v, same: same }; }
+  function chMultiBar() {
+    var n = chMulti.length, col = chMultiCommon("color"), wd = chMultiCommon("width"), st = chMultiCommon("style"), allL = chMulti.every(function (id) { return chDrawRec[id] && chDrawRec[id].l; }), h = '<span class="cs-dn">' + n + ' selected</span>';
+    if (col.v !== null) h += '<input type="color" data-m="color" value="' + col.v + '" title="Colour of all selected drawings">';
+    if (wd.v !== null) h += '<select data-m="width" title="Line width of all selected drawings">' + (wd.same ? '' : '<option value="" selected>Width</option>') + chOpts([[1, "1px"], [2, "2px"], [3, "3px"], [4, "4px"]], wd.same ? wd.v : "") + '</select>';
+    if (st.v !== null) h += '<select data-m="style" title="Line style of all selected drawings">' + (st.same ? '' : '<option value="" selected>Style</option>') + chOpts(CH_STY, st.same ? st.v : "") + '</select>';
+    h += '<button type="button" data-db="l"' + (allL ? ' class="on"' : '') + ' title="' + (allL ? 'Unlock all' : 'Lock all') + '" aria-label="Lock"><svg viewBox="0 0 24 24">' + (allL ? CH_ICON.lock : '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/>') + '</svg></button>' +
+      '<button type="button" data-db="del" title="Remove all ' + n + ' (Delete)" aria-label="Remove"><svg viewBox="0 0 24 24">' + CH_ICON.trash + '</svg></button>';
+    chDbar.innerHTML = h; chDbar.hidden = false;
+  }
+  function chMultiIn(e) { /* one colour, width or style for every selected drawing that has it */
+    var t = e.target, k = t.dataset.m; if (!k || t.value === "") return; var v = k === "width" ? +t.value : t.value;
+    chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r || !r.o || !(k in r.o)) return; r.o[k] = v;
+      if (k === "color" && r.n === "caRect") r.o.fill = v; if (k === "color" && r.n === "caPrice") r.o.border = v;
+      chOvUpdate(id); });
+    if (t.tagName === "SELECT") chMultiBar();
+  }
+  function chMultiClick(a) {
+    if (a === "del") { var ids = chMulti.slice(); chMulti = []; chDrawBusy = true; ids.forEach(function (id) { try { chChart.removeOverlay(id); } catch (x) {} delete chDrawRec[id]; }); chDrawBusy = false; chSel = null; chDrawSave(); chMultiSet([]); return; }
+    if (a === "l") { var lock = !chMulti.every(function (id) { return chDrawRec[id] && chDrawRec[id].l; }); chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r) return; r.l = lock; chChart.overrideOverlay({ id: id, lock: chLockAll || lock }); }); chDrawSave(); chMultiBar(); }
+  }
+  /* the box is caught before the chart sees the mouse, so it neither scrolls nor moves a drawing */
+  chEl.chart.addEventListener("mousedown", function (e) {
+    if (!chChart || !chAsset || e.button !== 0) return;
+    if (!(e.ctrlKey || e.metaKey) || chTool !== "cursor" || chHideAll) { if (chMulti.length) chMultiSet([]); return; }
+    e.stopPropagation(); e.preventDefault();
+    var cr = chEl.chart.getBoundingClientRect(), br = chEl.chart.parentNode.getBoundingClientRect();
+    if (chSel) { var old = chSel; chSel = null; chDbar.hidden = true; chDset.hidden = true; }
+    chMarq = { on: true, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY };
+    var draw = function () { var l = Math.min(chMarq.x0, chMarq.x1), t = Math.min(chMarq.y0, chMarq.y1);
+      chMarqEl.style.left = (l - br.left) + "px"; chMarqEl.style.top = (t - br.top) + "px"; chMarqEl.style.width = Math.abs(chMarq.x1 - chMarq.x0) + "px"; chMarqEl.style.height = Math.abs(chMarq.y1 - chMarq.y0) + "px"; chMarqEl.hidden = false; };
+    var mv = function (ev) { ev.stopPropagation(); chMarq.x1 = Math.max(cr.left, Math.min(cr.right, ev.clientX)); chMarq.y1 = Math.max(cr.top, Math.min(cr.bottom, ev.clientY)); draw(); };
+    var up = function (ev) { ev.stopPropagation(); window.removeEventListener("mousemove", mv, true); window.removeEventListener("mouseup", up, true);
+      chMarq.on = false; chMarqEl.hidden = true; if (!chCtrl) chCursor("");
+      var pb = chPaneBox(), ox = cr.left + pb.left, oy = cr.top + pb.top,
+        B = { l: Math.min(chMarq.x0, chMarq.x1) - ox, r: Math.max(chMarq.x0, chMarq.x1) - ox, t: Math.min(chMarq.y0, chMarq.y1) - oy, b: Math.max(chMarq.y0, chMarq.y1) - oy };
+      if (B.r - B.l < 3 && B.b - B.t < 3) { B.l -= 4; B.r += 4; B.t -= 4; B.b += 4; } /* a Ctrl click picks what is right under the mouse */
+      chMultiSet(Object.keys(chDrawRec).filter(function (id) { return chInBox(chDrawRec[id], B, pb.width, pb.height); })); };
+    window.addEventListener("mousemove", mv, true); window.addEventListener("mouseup", up, true); draw();
+  }, true);
 
   /* ---------- MINI CHARTS: "Move to Landing Area" puts the open chart into the Landing Area, small and live, with its drawings. A click opens it full screen again ---------- */
   var CH_MKEY = "coinatlas-minicharts", chMinis = [], chMiniLive = [];
@@ -4144,7 +4267,7 @@
   document.getElementById("pinned-col").insertBefore(chMiniBox, document.getElementById("fg-chart-container"));
   function chMiniSave() { try { localStorage.setItem(CH_MKEY, JSON.stringify(chMinis)); } catch (e) {} }
   function chFindAsset(id) { return chAssetById(id); }
-  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio", st = chStyles(line, a); st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
+  function chMiniStyles(a) { var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio", st = chStyles(line, a); st.xAxis.size = "auto"; st.candle.tooltip = { showRule: "none" }; st.candle.priceMark.last = { show: false }; st.crosshair = { show: false }; return st; }
   function chMiniRender() {
     chMiniLive.forEach(function (m) { clearInterval(m.poll); try { klinecharts.dispose(m.el); } catch (e) {} }); chMiniLive = [];
     chMinis = chMinis.filter(function (m) { return chFindAsset(m.id); });
@@ -4760,23 +4883,26 @@
   function chnFOn() { var n = 0; Object.keys(chnF).forEach(function (k) { if (chnF[k]) n++; }); return n; }
   function chnFShow(k) { var any = CHN_CATS.some(function (C) { return C[1].some(function (x) { return chnF[x[0]]; }); }); return !any || chnF[k]; }
   var CHN_FICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>';
+  var CHN_WICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* the watchlist: a bookmark, as on Mobile */
   function chnFHtml() {
     var b = function (k, label) { return '<button type="button" data-flt="' + k + '"' + (chnF[k] ? ' class="on"' : '') + '><span>' + (chnF[k] ? "✓" : "") + '</span>' + label + '</button>'; };
-    return '<div class="csn-fs"><div class="csn-ft">Show</div>' + b("watch", "Only my watchlist") + '</div>' + CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
-      (chnFOn() ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
+    return CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
+      (chnFOn() - (chnF.watch ? 1 : 0) ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
   }
   function chnHead() { /* built once, so the search field never moves or loses focus */
     chEl.pick.innerHTML = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
       '<div class="csn-bar"><div class="search csn-sw"><input class="csn-search" type="search" placeholder="Search everything: a coin, a stock, Gold, CPI…" autocomplete="off" spellcheck="false" aria-label="Search"><span class="kbd-hint" aria-hidden="true" title="Press T to search">T</span><button type="button" class="q-clear" data-qclear="1" aria-label="Clear the search" title="Clear" hidden>✕</button></div>' + /* the same search field as on the home screen: T to jump in, ✕ to clear */
-      '<button type="button" class="csn-fbtn" data-fbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i></i></button><div class="csn-fpop" hidden></div></div><div class="csn-res"></div></div>';
+      '<button type="button" class="csn-fbtn" data-fbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i></i></button><div class="csn-fpop" hidden></div>' +
+      '<button type="button" class="csn-fbtn csn-wlb" data-wlbtn="1" aria-label="Watchlist" title="Watchlist" aria-pressed="false">' + CHN_WICON + '</button></div><div class="csn-res"></div></div>';
     chEl.pick.querySelector(".csn-search").value = chnQ; chnQState();
   }
   function chnQState() { var w = chEl.pick.querySelector(".csn-sw"); if (!w) return; w.classList.toggle("has-q", !!chnQ); w.querySelector(".q-clear").hidden = !chnQ; }
   function chnRender() {
     if (chnModeNow !== "new" || !chEl.pick) return;
     if (!chEl.pick.querySelector(".csn-res")) chnHead();
-    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOn(), html = "", total = 0;
+    var q = chnQ.trim().toUpperCase(), res = chEl.pick.querySelector(".csn-res"), fb = chEl.pick.querySelector(".csn-fbtn i"), off = chnFOn() - (chnF.watch ? 1 : 0), html = "", total = 0; /* the filter counts only the kinds of chart; the watchlist has its own button */
     fb.textContent = off ? off : ""; chEl.pick.querySelector(".csn-fbtn").classList.toggle("on", !!off);
+    var wb = chEl.pick.querySelector("[data-wlbtn]"); if (wb) { wb.classList.toggle("on", !!chnF.watch); wb.setAttribute("aria-pressed", chnF.watch ? "true" : "false"); }
     var pop = chEl.pick.querySelector(".csn-fpop"); if (!pop.hidden) pop.innerHTML = chnFHtml();
     var blocks = function (B, wl) { return B.map(function (b) {
       if (!b[1].length && (q || !wl)) return "";
@@ -4815,8 +4941,9 @@
     if (e.target.closest("[data-qclear]")) { chnQ = ""; var si = chEl.pick.querySelector(".csn-search"); si.value = ""; chnQState(); chnRender(); si.focus(); return; }
     var fbtn = e.target.closest("[data-fbtn]"), flt = e.target.closest("[data-flt]"), pop = chEl.pick.querySelector(".csn-fpop");
     if (fbtn) { pop.hidden = !pop.hidden; if (!pop.hidden) pop.innerHTML = chnFHtml(); return; }
-    if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); chnRender(); return; }
-    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { chnF[k] = false; }); chnFSave(); chnRender(); return; }
+    if (e.target.closest("[data-wlbtn]")) { chnF.watch = !chnF.watch; chnFSave(); pop.hidden = true; chnRender(); chEl.pick.scrollTop = 0; return; } /* the watchlist on its own button, as on Mobile */
+    if (flt) { chnF[flt.dataset.flt] = !chnF[flt.dataset.flt]; chnFSave(); pop.hidden = true; chnRender(); return; } /* a pick closes the filter */
+    if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); pop.hidden = true; chnRender(); return; }
     if (e.target.closest("[data-gnew]")) { chnNewGroup(null); return; }
     if (rn) { var g = chnGroups[+rn.dataset.gren], n = window.prompt("New name of the section:", g.n); if (n && n.trim()) { g.n = n.trim().slice(0, 40); chnGSave(); chnRender(); } return; }
     if (dl) { var g2 = chnGroups[+dl.dataset.gdel]; if (window.confirm('Delete the section "' + g2.n + '"' + (g2.ids.length ? " and its " + g2.ids.length + " assets" : "") + "?")) { chnGroups.splice(+dl.dataset.gdel, 1); chnGSave(); chnRender(); } }
@@ -6761,7 +6888,7 @@
     { title: "Statistics in the Profile Tab", notes: ["Planned, after Accounts. A small extra: your own numbers.", "Shows Hours Spent inside Charts", "Shows Amount of Drawings Placed in Total", "Shows Amount of Coinflips", "Shows the Amount of Heads / Tails as a result", "And More, like Charts Opened, the Asset you watched most and your longest streak of days."], desc: "Your own stats in the Profile tab: how long you spent in the Charts, how many drawings you placed, your Coinflips and more." },
     { title: "Customizable Image Export", notes: ["Planned. Arrange an image before downloading it: move, resize or leave out its parts."], desc: "Every image export arranged the way you want it." },
     { title: "Chart Finalization", notes: ["Planned, next: the framework comes first, then Profiles build on it.", "Time Travel: Charts show only the data up to the day picked in Time Travel, like the rest of CoinAtlas. Later grown into a Replay: step or play the chart forward candle by candle from that day.", "Chart Settings tied to the Profile: your chart settings, colours, drawings and watchlist saved to your Profile, so they follow you to every device."], desc: "The last pieces of Charts: Time Travel, Replay and settings that follow your Profile." },
-    { title: "Bitcoin Network (mempool.space)", st: "wip", notes: ["Works: the Bitcoin button (Settings can hide it) with the last 5 and the next 5 blocks, fees, Halving countdown, Difficulty Adjustment, BIP 360, Bitcoin Core releases, the Optech newsletter and sources to learn more.", "The idea: a Bitcoin tab with the live network, read straight from the free mempool.space API, no server needed.", "Fees now: sat/vB for the next block, about 30 minutes and about an hour, and what a normal transfer costs in dollars.", "The last and the coming blocks as cubes in the Dot Matrix style: height, median fee, transactions and miner.", "Mempool: how many transactions wait and how many MB, as a small chart.", "Halving countdown to block 1,050,000 and the Difficulty Adjustment: how far through and the change expected.", "Later: hashrate over time, the share of the mining pools, Lightning capacity, nodes and channels; and the status of a BTC transfer in Transactions (confirmed, how many blocks).", "The daily snapshot stores fees, mempool and hashrate, so CoinAtlas keeps its own history."] },
+    { title: "Bitcoin Network (mempool.space)", st: "done", notes: ["Works: the Bitcoin button (Settings can hide it) with the last 5 and the next 5 blocks, fees, Halving countdown, Difficulty Adjustment, BIP 360, Bitcoin Core releases, the Optech newsletter and sources to learn more.", "The idea: a Bitcoin tab with the live network, read straight from the free mempool.space API, no server needed.", "Fees now: sat/vB for the next block, about 30 minutes and about an hour, and what a normal transfer costs in dollars.", "The last and the coming blocks as cubes in the Dot Matrix style: height, median fee, transactions and miner.", "Mempool: how many transactions wait and how many MB, as a small chart.", "Halving countdown to block 1,050,000 and the Difficulty Adjustment: how far through and the change expected.", "Later: hashrate over time, the share of the mining pools, Lightning capacity, nodes and channels; and the status of a BTC transfer in Transactions (confirmed, how many blocks).", "The daily snapshot stores fees, mempool and hashrate, so CoinAtlas keeps its own history."] },
     { title: "Bitcoin Development Board", notes: ["Idea. What is being worked on for Bitcoin, in one place: open and new BIPs with their status (Draft, Proposed, Final), for example the quantum safe address types; the weekly Bitcoin Optech newsletter headlines; the newest Bitcoin Core release and what is in it; and the most discussed topics of the developer forum Delving Bitcoin.", "Collected once a day by the snapshot job, so the page reads one small file."] },
     { title: "Tab Dragging & Quick Actions", notes: ["Planned. Long press the top of any window, like the top of a browser tab, and drag it: move windows above or below each other in the Landing Area, or drop one onto a header button for a quick action. Example: drop the Portfolio Manager onto Staking, and Staking opens with what share of your Portfolio you could stake.", "Drop any window onto Data Export, and its image export opens right away.", "Charts too: grab a chart window by its top, like the drawing settings window, and drop it onto Data Export to export that chart. Dragging works the same way in Charts and the rest of CoinAtlas, one UI everywhere."], desc: "Workflow shortcuts: windows you can pick up, reorder and combine." },
     { title: "FOMC + News Calendar", st: "wip", notes: ["Works: FOMC button (off by default, Settings) with a live countdown to the next rate decision and the meeting calendar of this and next year.", "Planned: the market's odds for a cut, a hold or a hike at each meeting, and a News Calendar with the dates that move markets (CPI, jobs report, PCE, GDP, Fed speeches)."], desc: "When the big macro events happen, at a glance." },
@@ -6770,6 +6897,7 @@
     { title: "Bitcoin Mining Tab", notes: ["Planned. The Halving: countdown to the next one by block height (free from mempool.space), and the past halvings on the price chart.", "Planned: Bitcoin's mining cost, an estimate of what it costs to mine one BTC from hashrate, difficulty, the block reward and typical energy prices and hardware, next to the price. When the cost is above the price, miners lose money: some have to sell rigs or switch them off, hardware gets cheap, and it can be a good time to buy hardware or Bitcoin. Also Hashrate, Difficulty and Hashprice over time."], desc: "Halving countdown, mining cost against the price, hashrate and difficulty." },
     { title: "Arbitrage Tab", notes: ["Planned. Currencies move in cycles against each other: the US Dollar tends to strengthen and weaken over roughly four years, and other currencies (EUR, CHF, JPY and more) have their own swings.", "Idea: the same approach as the BTC|ETH Ratio for currency pairs: Fair Value Lines, how far a pair is above or below them, the phase of its cycle, and a Reading that says which side is cheap or expensive and when switching from one currency into the other has paid off in the past.", "Check first: a free source for long daily currency history (e.g. the ECB or FRED), and whether the four-year rhythm holds up when measured."], desc: "Currency cycles with a Reading, like the BTC|ETH Ratio, to know when one currency is cheap against another." },
     { title: "Snapshot Customization", notes: ["Planned. Choose which windows the Snapshot image shows, how long the list is, and add your own name or tag at the top right, in the row of the title."], desc: "More control over your own Snapshot images: show only what you want to show." },
+    { title: "Mini Guides inside Tabs", notes: ["Planned. A short guide inside a tab: the rest of the tab darkens, and a light falls on the area you want people to look at, step by step."], desc: "Mini Guides inside Tabs using Darkening of Areas + a Light on Areas you want people to look at." },
     { title: "Final Settings Rework", notes: ["Planned. The Settings grew section by section. Once the main features stand, they get one clean structure, search, and fewer but clearer options."], desc: "A last, complete rework of the Settings window, so every option is easy to find." },
     { title: "Proper Credit & Data Rules", notes: ["Planned, before the Mobile Port. Read the terms of every data source CoinAtlas uses (CoinGecko, CoinPaprika, CoinLore, Binance, Bitget, OKX, Bybit, KuCoin, Gate.io, Alternative.me, DefiLlama, FRED, Federal Reserve, the networks' own APIs) and give each one the credit it asks for, in its required form, on the site and in every export.", "Key question: may a paid product use data from free APIs? Several free plans are for non-commercial use only or need a paid licence once money is involved, even if the data itself is not what is sold. Check each source, and switch to a paid plan or another source where needed.", "Plan for a paid CoinAtlas: sell features, not data (saved layouts, forum access, saved chart drawings), and confirm with each source that this is allowed on its free plan."], desc: "Every source credited properly, every rule checked before CoinAtlas earns money." },
     { title: "Mobile Version / Mobile App", notes: ["Planned. The current Site is built for Desktop: on a Phone the Header Buttons run off the Screen and several Windows are too wide.", "Not only the Site: every image export (Data Export, Snapshots) and every other UI needs its own phone layout too.", "Idea: rebuild the Phone Layout from scratch. A first step could be an installable Web App (PWA) from the same Site; a real App for the Stores can follow later."], desc: "A complete Mobile Version of CoinAtlas, made for Phones from the ground up instead of a shrunk Desktop Site, and later a Mobile App." },

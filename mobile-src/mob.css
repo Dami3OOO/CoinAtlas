@@ -37,8 +37,11 @@
   /* the coin, as in the Mobile Format export: coin, name, price, then the Locked Hoverchart */
   #mb-coin { display: none; text-align: center; color: #e8e2da; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
   html.mob.mb-coin #mb-coin { display: block; }
-  #mb-stage { position: relative; height: 206px; overflow: hidden; touch-action: pan-y; }
-  #mb-stage canvas { position: absolute; top: 2px; left: 50%; width: 202px; height: 202px; margin-left: -101px; will-change: transform; -webkit-touch-callout: none; }
+  #mb-stage { position: relative; height: calc(var(--mbcs, 202px) + 4px); overflow: hidden; touch-action: pan-y; }
+  #mb-stage canvas { position: absolute; top: 2px; left: 50%; width: var(--mbcs, 202px); height: var(--mbcs, 202px); margin-left: calc(var(--mbcs, 202px) / -2); will-change: transform; -webkit-touch-callout: none; }
+  /* the coin view fits the screen: nothing scrolls until Details is open, so a finger on the chart is never taken for a scroll (not even the list behind it) */
+  html.mob.mb-coin:not(.mb-det), html.mob.mb-coin:not(.mb-det) body { overflow: hidden !important; overscroll-behavior: none; }
+  html.mob.mb-coin:not(.mb-det) .pinned-col { touch-action: none; overscroll-behavior: none; }
   #mb-name { font-weight: 700; font-size: 24px; line-height: 28px; } html.mb-noname #mb-name { display: none; }
   #mb-price { font-weight: 700; font-size: 26px; line-height: 32px; font-variant-numeric: tabular-nums; }
   #mb-sub { white-space: pre; text-align: center; font-weight: 500; font-size: 12px; color: #9b8f83; margin: 1px 0 10px; }
@@ -292,3 +295,113 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   /* Add Transaction: the window slides up from the bottom */
   html.mob #tx-ov.mb-up .pf-sh-box { animation: mbTxUp .42s cubic-bezier(.22,1,.36,1); } html.mob #tx-ov.mb-up { animation: mbTxFade .3s ease; }
   @keyframes mbTxUp { from { transform: translateY(100vh); } to { transform: none; } } @keyframes mbTxFade { from { background: rgba(0,0,0,0); } }
+
+/* Transactions: Share only as the small icon in the row, not again in the details */
+html.mob .tx-da [data-txa="share"] { display: none !important; }
+
+/* tab title: line 1 logo + CoinAtlas, line 2 the tab's name, centred, no icon */
+#mb-tsub { display: none; }
+html.mob.mb-tab #mb-top .mb-brandt, html.mob.mb-coin #mb-top .mb-brandt { flex-wrap: wrap; row-gap: 5px; }
+html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; box-sizing: border-box; text-align: center; font: 600 15px/1.2 var(--font); letter-spacing: .02em; color: var(--fg); opacity: .72; }
+
+/* Coin Of The Day (Data Export preview, hold): the window rises in, it does not just pop up */
+@keyframes mbCotdIn { 0% { opacity: 0; transform: translateY(70px) scale(.7); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes mbCotdBg { from { background-color: transparent; backdrop-filter: none; } }
+html.mob #as-sh.mb-cotdo { animation: mbCotdBg .6s ease both; }
+html.mob #as-sh .mb-cotd { animation: mbCotdIn .8s cubic-bezier(.2,.9,.25,1.12) both; transform-origin: 50% 80%; }
+html.mob #as-sh .mb-cotd #as-back { display: none; }
+html.mob #as-sh .mb-cotd::before { display: none !important; content: "Coin Of The Day"; display: block; text-align: center; font: 700 17px/1.2 var(--font); color: #e0b04f; letter-spacing: .01em; margin: 0 0 6px; }
+html.mob #as-sh { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; } /* clear of the notch, the bottom corners on screen */
+/* Portfolio Manager: no Share here, a portfolio is shared from the Data Export tab (Portfolio tile) */
+html.mob #portfolio-container .pf-share-w { display: none !important; }
+.mb-rgrp { display: flex; gap: 8px; align-items: center; justify-self: end; grid-column: 3; } /* the Export button left of the gear */
+html.mob .pf-sh .pf-sh-head .chart-close-btn { width: 34px !important; height: 34px !important; display: flex !important; align-items: center; justify-content: center; background: rgb(30,30,28) !important; border: 1px solid rgb(35,35,33) !important; border-radius: 8px !important; z-index: 2; opacity: 1 !important; } html.mob .pf-sh .pf-sh-head .chart-close-btn svg { width: 16px; height: 16px; }
+html.mob #as-sh .mb-nob #as-back { display: none !important; } /* the export's X: a plain button like on every tab, nothing of the picture behind it */
+
+/* Coin exports: no Price/Today buttons under the picture, the pills in the picture itself are tapped (Dami 12-09) */
+html.mob #as-sh .as-foot { display: none !important; } html.mob #as-img { position: relative; }
+html.mob #as-img .mb-asp { position: absolute; inset: 0; pointer-events: none; display: block; }
+html.mob #as-img .mb-asp .fg-yr-wrap { position: static; } html.mob #as-img .mb-asp .fg-yr-pick { position: absolute !important; pointer-events: auto; }
+html.mob #as-img .mb-asp .fg-yr-btn { opacity: 0; width: 100% !important; height: 100%; padding: 0; display: block; }
+html.mob #as-img .mb-asp .fg-tf-menu { top: calc(100% + 4px) !important; bottom: auto !important; }
+
+/* F&G export header: CoinAtlas, then the title centred (Dami 12-09) */
+.fgp .mb-fgp-l2 { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; color: rgba(232,226,218,.85); }
+/* export windows: no window title (the picture has it), clear of the notch */
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > b, html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > .pf-sh-mode { display: none !important; }
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head { justify-content: flex-end; }
+html.mob .pf-sh:has(.pf-sh-img) { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; }
+
+/* F&G export header: CoinAtlas, then the title centred (Dami 12-09) */
+.fgp .mb-fgp-l2 { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; color: rgba(232,226,218,.85); }
+/* export windows: no window title (the picture has it), clear of the notch */
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > b, html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > .pf-sh-mode { display: none !important; }
+html.mob .pf-sh-box:has(.pf-sh-img) > .pf-sh-head { justify-content: flex-end; }
+html.mob .pf-sh:has(.pf-sh-img) { padding-top: calc(var(--sat, 0px) + 4px) !important; padding-bottom: calc(var(--sab, 0px) + 8px) !important; }
+
+/* F&G export = the tab (Dami 12-09) */
+.mb-fgx { position: fixed; left: -10000px; top: 0; padding: 20px 17px 16px; background: var(--bg, #121211); box-sizing: border-box; }
+.mb-fgx-h { text-align: center; margin-bottom: 16px; } .mb-fgx-t { display: flex; align-items: center; justify-content: center; gap: 8px; } .mb-fgx-t b { font-size: 21px; font-weight: 700; color: #e8e2da; }
+.mb-fgx-h > span { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; color: rgba(232,226,218,.85); }
+.mb-fgx-f { text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.mb-fgx #fg-chart-container { max-height: none !important; overflow: visible !important; }
+
+/* TOTAL 200 export: the year picker in the picture (Dami 12-09), no frame around the chart, tapped in the preview */
+.tok-shot .mb-t2yp { display: flex !important; justify-content: center; width: 100%; margin: 0 0 12px; }
+html.mob #tk-sh.mb-tkpo .as-foot { display: none !important; }
+html.mob #tk-img .mb-tkp { position: absolute; inset: 0; margin: 0; pointer-events: none; display: block !important; }
+html.mob #tk-img .mb-tkp .fg-yr-pick { position: absolute !important; pointer-events: auto; } html.mob #tk-img .mb-tkp .fg-yr-btn { opacity: 0; width: 100% !important; height: 100%; padding: 0; min-width: 0; }
+html.mob #tk-img .mb-tkp .fg-yr-menu { top: calc(100% + 4px); }
+
+/* coin view chart: the value moves to the big number, no tooltip box under the thumb (Dami 12-10) */
+html.mob #pinned-container .price-tooltip { visibility: hidden !important; }
+html.mob #pinned-container .hover-dot { display: none; } html.mob #pinned-container .chart-hit-area { position: relative; }
+html.mob .mb-hdot { display: none; position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none; z-index: 3; background: rgba(255,255,255,.55) !important; box-shadow: 0 0 0 1.5px rgba(18,18,17,.7); } /* Dami 12-10: neutral, not the chart colour, a little smaller */
+
+#mb-savep { position: fixed; left: 50%; bottom: calc(var(--bar, 70px) + 24px); transform: translateX(-50%); z-index: 2147483000; padding: 12px 22px !important; font-size: 15px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+
+#mb-xtoast { position: fixed; left: 50%; top: calc(var(--sat, 0px) + 18px); transform: translate(-50%, -12px); opacity: 0; z-index: 2147483001; padding: 10px 18px !important; font-size: 15px; font-weight: 700; pointer-events: none; transition: all .3s cubic-bezier(.22,1,.36,1); white-space: nowrap; max-width: 92vw; text-overflow: ellipsis; overflow: hidden; }
+#mb-xtoast.on { opacity: 1; transform: translate(-50%, 0); } #mb-xtoast.bad { color: #f0716a; white-space: normal; text-align: center; }
+#mb-holdsv { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(var(--sat, 0px) + 16px) 16px calc(var(--sab, 0px) + 16px); }
+#mb-holdsv img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; pointer-events: auto; }
+#mb-holdsv .mb-hs-t { color: #e8e2da; font-weight: 700; font-size: 15px; text-align: center; } #mb-holdsv .gear { padding: 10px 26px; font-size: 15px; }
+
+/* the slab cards' mini tabs (Top 5 of 9 Dec 2026, frozen) */
+.mb-ph.mb-pv { display: block !important; height: 200px; padding: 12px 14px !important; box-sizing: border-box; overflow: hidden; }
+.mb-pvh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .mb-pvh b { font-size: 13px; color: var(--fg); } .mb-pvh span { font-size: 10px; color: var(--muted); }
+.mb-pvr { display: grid; grid-template-columns: 22px 1fr 74px 64px; align-items: center; gap: 8px; height: 36px; border-top: 1px solid var(--line); }
+.mb-pvr img, .mb-pvbig img, .mb-pvsq img { width: 22px; height: 22px; border-radius: 50%; image-rendering: pixelated; }
+.mb-pvn b, .mb-pvv b { display: block; font-size: 11.5px; color: var(--fg); line-height: 1.2; } .mb-pvn span, .mb-pvv span { display: block; font-size: 9.5px; color: var(--muted); }
+.mb-pvv { text-align: right; } .mb-pvl { display: block; }
+.mb-pvbig { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; } .mb-pvbig > span { color: var(--muted); } .mb-pvbig b { margin-left: 6px; font-size: 20px; color: var(--fg); } .mb-pvbig i { font-style: normal; font-size: 11px; margin-left: auto; }
+.mb-pv > .mb-pvl { width: 100%; height: 100px; }
+.mb-pvsq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .mb-pvsq > div { border-radius: 6px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; height: 66px; box-sizing: border-box; justify-content: center; }
+.mb-pvsq b { font-size: 11px; color: var(--fg); } .mb-pvsq span { font-size: 9.5px; color: var(--fg); opacity: .85; }
+
+.mb-build { text-align: center; font-size: 11px; color: var(--muted); margin: 14px 0 4px; }
+
+/* Dami 12-10 */
+html.mob.mb-nohold #mb-hold { display: none !important; }
+.mb-tp > .mb-soon { flex: none !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin-top: 8px !important; text-align: center; font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: #e0b04f; opacity: .85; }
+.mb-txbar .gear:focus, .mb-txbar .gear:focus-visible, .mb-txbar .gear:active { outline: none; border-color: var(--line) !important; }
+html.mob #snap-container .snap-dlw-hov { display: none !important; }
+html.mob #snap-container .snap-dlw.mb-snapallw { position: static; margin-top: 14px; } html.mob .mb-snapall { width: 100%; height: 46px; font-size: 14px; color: var(--fg) !important; }
+html.mob body.tt-on header { background: transparent !important; }
+
+/* Dami 12-10: the tab names instead of the dots */
+html.mob #mb-dots.mb-names { display: block; position: absolute; top: 50%; transform: translateY(-50%); margin-top: calc(var(--sab) / -2); height: 34px; overflow: hidden; gap: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); touch-action: none; }
+html.mob .mb-nmr { display: flex; align-items: center; height: 100%; width: max-content; will-change: transform; }
+html.mob .mb-nmr button { flex: none; background: none; border: 0; padding: 0 9px; height: 34px; font: 600 12px/34px var(--font); color: var(--muted); opacity: .55; white-space: nowrap; cursor: pointer; transition: color .25s, opacity .25s, font-size .25s; -webkit-tap-highlight-color: transparent; }
+html.mob .mb-nmr button.on { color: var(--fg); opacity: 1; font-size: 13.5px; font-weight: 700; }
+html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
+  /* Time Travel jump (Dami 12-10): no clock, the date counts in gold in the middle, slower; the dim lifts while the golden blob spreads under the date */
+  html.mob .tt-warp.mb-ttw { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: opacity .7s ease, background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
+  html.mob .tt-warp.mb-ttw.on { background: rgba(16,15,12,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  html.mob .tt-warp.mb-ttw.out { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: background-color 1.2s ease, -webkit-backdrop-filter 1.2s ease, backdrop-filter 1.2s ease; }
+  html.mob .mb-ttw .tt-warp-in { transition: opacity 1s ease, transform 1s ease; }
+  html.mob .mb-ttw.out .tt-warp-in { opacity: 0; transform: scale(.97); transition-delay: 1.3s; }
+  html.mob .mb-ttw .tt-warp-d { margin-top: 0; font-size: 34px; font-weight: 700; color: #e0b04f; text-shadow: 0 0 26px rgba(224,176,79,.45); transition: text-shadow .6s ease; }
+  html.mob .mb-ttw.land .tt-warp-d { text-shadow: 0 0 34px rgba(224,176,79,.7); }
+  html.mob .mb-ttw .tt-warp-s { margin-top: 8px; color: rgba(224,176,79,.62); letter-spacing: .16em; }
+  html.mob .mb-tt-edge { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 9401; pointer-events: none; overflow: visible; }
