@@ -362,3 +362,15 @@ html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px
 #mb-holdsv { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(var(--sat, 0px) + 16px) 16px calc(var(--sab, 0px) + 16px); }
 #mb-holdsv img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; pointer-events: auto; }
 #mb-holdsv .mb-hs-t { color: #e8e2da; font-weight: 700; font-size: 15px; text-align: center; } #mb-holdsv .gear { padding: 10px 26px; font-size: 15px; }
+
+/* the slab cards' mini tabs (Top 5 of 9 Dec 2026, frozen) */
+.mb-ph.mb-pv { display: block !important; height: 200px; padding: 12px 14px !important; box-sizing: border-box; overflow: hidden; }
+.mb-pvh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .mb-pvh b { font-size: 13px; color: var(--fg); } .mb-pvh span { font-size: 10px; color: var(--muted); }
+.mb-pvr { display: grid; grid-template-columns: 22px 1fr 74px 64px; align-items: center; gap: 8px; height: 36px; border-top: 1px solid var(--line); }
+.mb-pvr img, .mb-pvbig img, .mb-pvsq img { width: 22px; height: 22px; border-radius: 50%; image-rendering: pixelated; }
+.mb-pvn b, .mb-pvv b { display: block; font-size: 11.5px; color: var(--fg); line-height: 1.2; } .mb-pvn span, .mb-pvv span { display: block; font-size: 9.5px; color: var(--muted); }
+.mb-pvv { text-align: right; } .mb-pvl { display: block; }
+.mb-pvbig { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; } .mb-pvbig > span { color: var(--muted); } .mb-pvbig b { margin-left: 6px; font-size: 20px; color: var(--fg); } .mb-pvbig i { font-style: normal; font-size: 11px; margin-left: auto; }
+.mb-pv > .mb-pvl { width: 100%; height: 100px; }
+.mb-pvsq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .mb-pvsq > div { border-radius: 6px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; height: 66px; box-sizing: border-box; justify-content: center; }
+.mb-pvsq b { font-size: 11px; color: var(--fg); } .mb-pvsq span { font-size: 9.5px; color: var(--fg); opacity: .85; }

@@ -8,6 +8,13 @@ import base64, glob
 dx = ''.join('  html.mob .dx-tile[data-dx="%s"], html.mob .dx-tile[data-dxx="%s"] { background-image: url(data:image/webp;base64,%s) !important; }\n' % (n, n, base64.b64encode(open(f, 'rb').read()).decode())
              for f in sorted(glob.glob(os.path.join(R, 'img', 'dx', '*.webp'))) for n in [os.path.splitext(os.path.basename(f))[0]])
 css = css + '  /* the Data Export tiles: their pictures inside the file, so they show wherever mobile.html is opened */\n' + dx
+import json as _json
+_d = _json.load(open(os.path.join(R, 'data', 'intraday', '2026-12-09.json')))     # the Top 5 of 9 Dec 2026, frozen once for the tab cards (Dami 12-10), never updated
+_P = []
+for _sym, _nm in (('BTC', 'Bitcoin'), ('ETH', 'Ethereum'), ('BNB', 'BNB'), ('XRP', 'XRP'), ('SOL', 'Solana')):
+    _v = [x for x in _d['coins'][_sym] if x]; _st = max(1, len(_v) // 72); _pts = _v[::_st] + ([_v[-1]] if (len(_v) - 1) % _st else [])
+    _P.append({'s': _sym, 'n': _nm, 'p': _pts, 'logo': 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, 'data', 'logos', _sym + '.png'), 'rb').read()).decode()})
+js = js.replace('/*PREV5*/null', _json.dumps(_P, separators=(',', ':')), 1)
 js = back + js                                                                       # the back of the coins, then the mobile layer
 i = s.index('</style>'); s = s[:i] + css + s[i:]                                   # mobile CSS at the end of the first style block
 i = s.index('<meta charset'); i = s.index('>', i) + 1; s = s[:i] + '\n' + head + s[i:]  # the iPhone frame on wide screens
