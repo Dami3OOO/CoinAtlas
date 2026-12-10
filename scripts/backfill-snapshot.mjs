@@ -6,6 +6,7 @@
 //   mcap/YYYY-MM-DD.json       the day's hourly market caps (only if that file is missing)
 //   dominance.json, new.json   as the nightly snapshot writes them
 //   readings.json              the Reading of that day, from the page's own Formula (only with the headless browser)
+// The source must never contain the word "backfill": the page hides such days (they mark the history before 12 Nov 2026).
 // Which coins: those of the snapshots right before and after the gap, so the list is the site's own list of those days.
 // Nothing is estimated: a coin CoinGecko has no hour for is left out. CoinGecko keeps hourly history for 90 days, so only the
 // last 80 days are looked at.
@@ -102,7 +103,7 @@ async function main() {
         if (one) { rows.push(one.row); caps[S] = one.hours; }
       } catch (e) { console.log(S, "skipped:", e.message); }
     }
-    const snap = build({ source: "CoinGecko hourly history · backfilled", coins: rows.map(r => r.slice(0, 4)) }, Object.fromEntries(rows.map(r => [r[0], [r[4], r[5]]])));
+    const snap = build({ source: "CoinGecko hourly history · end of day", coins: rows.map(r => r.slice(0, 4)) }, Object.fromEntries(rows.map(r => [r[0], [r[4], r[5]]])));
     Object.assign(snap, { date: day, taken: new Date().toISOString(), ny: undefined, late: undefined, backfilled: true, at: new Date(end).toISOString() });
     if (fg[day] != null) snap.fg = fg[day];
     const out = write(snap);
@@ -111,7 +112,7 @@ async function main() {
       mkdirSync(join(DATA, "mcap"), { recursive: true });
       const times = []; for (let t = start + 3600000; t <= end; t += 3600000) times.push(t);
       const keep = snap.coins.slice(0, 200).map(c => c[0]).filter(S => caps[S] && caps[S].some(v => v != null));
-      writeFileSync(mfile, JSON.stringify({ date: day, times, source: "CoinGecko hourly history · backfilled" }).slice(0, -1) + ',"coins":{\n' + keep.map(k => JSON.stringify(k) + ":" + JSON.stringify(caps[k])).join(",\n") + "\n}}\n");
+      writeFileSync(mfile, JSON.stringify({ date: day, times, source: "CoinGecko hourly history · end of day" }).slice(0, -1) + ',"coins":{\n' + keep.map(k => JSON.stringify(k) + ":" + JSON.stringify(caps[k])).join(",\n") + "\n}}\n");
     }
     console.log(day, "· backfilled ·", snap.coins.length, "of", coins.length, "coins · BTC", snap.btc + "% · ETH", snap.eth + "% ·", out.days, "days recorded");
     done.push(day);
