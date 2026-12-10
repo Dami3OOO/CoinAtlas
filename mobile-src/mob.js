@@ -777,7 +777,19 @@
     var posOf = function (i) { return i < L ? i : i + 1; }, tabAt = function (pg) { return pg === L ? null : TABS[pg < L ? pg : pg - 1]; };
     var page = L, hs = null, openTab = null;
     /* ---- the slab cards (Dami 12-10): a small, still version of their tab with the Top 5 of 9 Dec 2026, frozen into the file (logos and Today charts), never live ---- */
-    var PREV5 = /*PREV5*/null;
+    var PREV5 = /*PREV5*/null, PVLOGO = {};
+    PREV5 = (PREV5 || []).filter(function (c) { if (c.p) return true; PVLOGO[c.s] = c.logo; return false; }); PREV5.forEach(function (c) { PVLOGO[c.s] = c.logo; });
+    /* ---- no data source reachable (an app's file viewer): the example coins are the frozen Top 5 of 9 Dec 2026 with their logos and day charts, not made-up numbers ---- */
+    var sample0 = sample; sample = function () { var day = nyDay(Date.now()), now = Math.max(day.start + 36e5, Date.now()), ord = ["BTC", "ETH", "USDT", "BNB", "SOL", "XRP"], caps = { BTC: 19.96e6, ETH: 120.7e6, USDT: 186e9, BNB: 137.7e6, SOL: 560e6, XRP: 60.4e9 };
+      var out = ord.map(function (S, i) { var c = PREV5.filter(function (x) { return x.s === S; })[0], p = c ? c.p : [1, 1], n = p.length, ts = p.map(function (v, k) { return Math.round(day.start + (now - day.start) * k / (n - 1)); }), last = p[n - 1];
+        return { name: c ? c.n : "Tether", symbol: S.toLowerCase(), current_price: last, market_cap: S === "USDT" ? caps.USDT : last * caps[S], market_cap_rank: i + 1, image: PVLOGO[S] || "", pairs: {}, first_seen: Date.now() - 864e5 * 30, _pv: 1,
+          day: { v: p.slice(), hi: p.map(function (v) { return v * 1.0008; }), lo: p.map(function (v) { return v * 0.9992; }), times: ts, tag: "CoinAtlas · 9 Dec 2026" } }; });
+      out.sort(function (x, y) { return y.market_cap - x.market_cap; }).forEach(function (c, i) { c.market_cap_rank = i + 1; }); /* the ranks follow the market caps of that day */
+      setTimeout(function () { try { if (/example coins/.test(noticeEl.textContent)) noticeEl.textContent = "No live data reachable. Showing the Top coins of 9 Dec 2026 instead."; } catch (er) {} }, 0);
+      return out.length ? out : sample0(); };
+    var fetchChart0 = fetchChart; fetchChart = function (c) { if (c && c._pv && c.day) { if (!ttDay) { chartCache[c.symbol + "-" + sourceKey] = { d: c.day, at: Date.now() }; dayOpenCache[c.symbol] = { open: c.day.v[0], change: (c.day.v[c.day.v.length - 1] / c.day.v[0] - 1) * 100 }; } return Promise.resolve(c.day); } return fetchChart0.apply(this, arguments); };
+    var txCoinLoad0 = txCoinLoad; txCoinLoad = function (c) { var S = String(c && c.symbol || "").toUpperCase(); return txCoinLoad0.apply(this, arguments).then(function (t) { if (t || !PVLOGO[S]) return t;
+      return new Promise(function (ok) { var im = new Image(); im.onload = function () { try { ok(txCoinTex(im, S)); } catch (er) { ok(null); } }; im.onerror = function () { ok(null); }; im.src = PVLOGO[S]; }); }); }; /* no repository reachable: the logo baked into the file */
     function pvLine(p, w, h, col, fill) { var lo = Math.min.apply(null, p), hi = Math.max.apply(null, p), r = hi - lo || 1, pts = p.map(function (v, k) { return (k / (p.length - 1) * w).toFixed(1) + "," + (h - 2 - (v - lo) / r * (h - 4)).toFixed(1); });
       return '<svg class="mb-pvl" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">' + (fill ? '<polygon points="0,' + h + ' ' + pts.join(" ") + ' ' + w + ',' + h + '" fill="' + col + '" opacity=".14"/>' : '') + '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
     function pvChg(c) { var a = c.p[0], z = c.p[c.p.length - 1]; return (z / a - 1) * 100; }

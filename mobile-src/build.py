@@ -14,6 +14,7 @@ _P = []
 for _sym, _nm in (('BTC', 'Bitcoin'), ('ETH', 'Ethereum'), ('BNB', 'BNB'), ('XRP', 'XRP'), ('SOL', 'Solana')):
     _v = [x for x in _d['coins'][_sym] if x]; _st = max(1, len(_v) // 72); _pts = _v[::_st] + ([_v[-1]] if (len(_v) - 1) % _st else [])
     _P.append({'s': _sym, 'n': _nm, 'p': _pts, 'logo': 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, 'data', 'logos', _sym + '.png'), 'rb').read()).decode()})
+_P.append({'s': 'USDT', 'n': 'Tether', 'p': None, 'logo': 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, 'data', 'logos', 'USDT.png'), 'rb').read()).decode()})
 js = js.replace('/*PREV5*/null', _json.dumps(_P, separators=(',', ':')), 1)
 import subprocess, datetime
 try: _sha = subprocess.check_output(['git', '-C', R, 'rev-parse', '--short', 'HEAD']).decode().strip()
