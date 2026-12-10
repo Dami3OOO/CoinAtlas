@@ -302,7 +302,7 @@ html.mob .tx-da [data-txa="share"] { display: none !important; }
 /* tab title: line 1 logo + CoinAtlas, line 2 the tab's name, centred, no icon */
 #mb-tsub { display: none; }
 html.mob.mb-tab #mb-top .mb-brandt, html.mob.mb-coin #mb-top .mb-brandt { flex-wrap: wrap; row-gap: 5px; }
-html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; text-align: center; font: 600 16px/1.2 var(--font); letter-spacing: 0; color: var(--fg); opacity: .85; }
+html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; box-sizing: border-box; text-align: center; font: 600 15px/1.2 var(--font); letter-spacing: .02em; color: var(--fg); opacity: .72; }
 
 /* Coin Of The Day (Data Export preview, hold): the window rises in, it does not just pop up */
 @keyframes mbCotdIn { 0% { opacity: 0; transform: translateY(70px) scale(.7); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
@@ -379,6 +379,22 @@ html.mob .mb-hdot { display: none; position: absolute; width: 7px; height: 7px; 
 .mb-pvsq b { font-size: 11px; color: var(--fg); } .mb-pvsq span { font-size: 9.5px; color: var(--fg); opacity: .85; }
 
 .mb-build { text-align: center; font-size: 11px; color: var(--muted); margin: 14px 0 4px; }
+
+/* Dami 12-10 */
+html.mob.mb-nohold #mb-hold { display: none !important; }
+.mb-tp > .mb-soon { flex: none !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin-top: 8px !important; text-align: center; font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: #e0b04f; opacity: .85; }
+.mb-txbar .gear:focus, .mb-txbar .gear:focus-visible, .mb-txbar .gear:active { outline: none; border-color: var(--line) !important; }
+html.mob #snap-container .snap-dlw-hov { display: none !important; }
+html.mob #snap-container .snap-dlw.mb-snapallw { position: static; margin-top: 14px; } html.mob .mb-snapall { width: 100%; height: 46px; font-size: 14px; color: var(--fg) !important; }
+html.mob body.tt-on header { background: transparent !important; }
+
+/* Dami 12-10: the tab names instead of the dots */
+html.mob #mb-dots.mb-names { display: block; position: absolute; top: 50%; transform: translateY(-50%); margin-top: calc(var(--sab) / -2); height: 34px; overflow: hidden; gap: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); touch-action: none; }
+html.mob .mb-nmr { display: flex; align-items: center; height: 100%; width: max-content; will-change: transform; }
+html.mob .mb-nmr button { flex: none; background: none; border: 0; padding: 0 9px; height: 34px; font: 600 12px/34px var(--font); color: var(--muted); opacity: .55; white-space: nowrap; cursor: pointer; transition: color .25s, opacity .25s, font-size .25s; -webkit-tap-highlight-color: transparent; }
+html.mob .mb-nmr button.on { color: var(--fg); opacity: 1; font-size: 13.5px; font-weight: 700; }
+html.mob.mb-qn #mb-dots.mb-names { left: auto; right: auto; }
   /* Time Travel jump (Dami 12-10): no clock, the date counts in gold in the middle, slower; the dim lifts while the golden blob spreads under the date */
   html.mob .tt-warp.mb-ttw { background: rgba(16,15,12,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); transition: opacity .7s ease, background-color .9s ease, -webkit-backdrop-filter .9s ease, backdrop-filter .9s ease; }
   html.mob .tt-warp.mb-ttw.on { background: rgba(16,15,12,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

@@ -33,14 +33,16 @@
     document.addEventListener("pointermove", function (e) { if (tilt.on || e.pointerType !== "mouse") return; tilt.ty = (e.clientX / innerWidth - 0.5) * 1.4; tilt.tx = (e.clientY / innerHeight - 0.5) * 1.4; });
 
     /* ---- Mobile Settings ---- */
-    var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true;
-    function setApply() { H.classList.toggle("mb-noname", !SET.names); if (idx >= 0) { setWords(false); cardFix(); } }
+    var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
+    function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); cardFix(); } }
     var MB_BUILD = /*BUILD*/""; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
       '<div class="grp"><span class="lbl">Text moves with the Coin</span><button class="toggle" type="button" data-mbset="slide" role="switch" aria-checked="' + !!SET.slide + '" aria-label="Text moves with the Coin"><span></span></button></div>' +
-      '<div class="pf-explain">On: name, price, ticker and tag slide along when you swipe the coin, and the next coin brings its own. Off: only the coin moves, the numbers turn.</div></div>' + '<div class="mb-build">Version ' + MB_BUILD + '</div>'; }
+      '<div class="pf-explain">On: name, price, ticker and tag slide along when you swipe the coin, and the next coin brings its own. Off: only the coin moves, the numbers turn.</div>' +
+      '<div class="grp"><span class="lbl">Show what you hold</span><button class="toggle" type="button" data-mbset="hold" role="switch" aria-checked="' + !!SET.hold + '" aria-label="Show what you hold"><span></span></button></div>' +
+      '<div class="pf-explain">On: under the coin a line like "You hold 0.5 BTC" with its value and profit, from the Portfolio Manager. Off by default.</div></div>' + '<div class="mb-build">Version ' + MB_BUILD + '</div>'; }
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbset]"); if (!b) return; var k = b.dataset.mbset; SET[k] = !SET[k]; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {} b.setAttribute("aria-checked", String(SET[k])); setApply(); });
 
     /* ---- the Roadmap: the desktop Roadmap itself (ROADMAP_FEATURES), so both stay the same ---- */
@@ -627,6 +629,24 @@
     function ownCur(fn) { return function (c) { var S = c && String(c.symbol || "").toUpperCase(), i = S ? STABLECOINS.indexOf(S) : -1; if (i < 0 || usdStable(c)) return fn.apply(this, arguments);
       STABLECOINS.splice(i, 1); try { return fn.apply(this, arguments); } finally { STABLECOINS.splice(i, 0, S); } }; }
     fetchChart = ownCur(fetchChart); fetchAll = ownCur(fetchAll); fetchRange = ownCur(fetchRange);
+    /* ---- Dami 12-10: "Current Year" in a timeframe picker goes to the year itself (2026 today, the new year once it starts): the picker then shows the year ---- */
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.tf-btn[data-tf="1Y"]'); if (!b) return; var m = b.closest(".fg-tf-menu"), y = m && m.querySelector('.tf-btn[data-tf="Y' + new Date().getFullYear() + '"]'); if (!y) return;
+      e.stopPropagation(); e.preventDefault(); y.click(); }, true);
+    /* ---- Dami 12-10: Hide Allocation glides closed as smoothly as it opened, instead of the page jumping ---- */
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#pf-pie-btn"); if (!b || b._mbGo || typeof pfPie === "undefined" || !pfPie) return; var pie = document.getElementById("pf-pie"), w = pie && (pie.closest(".pf-pie-wrap") || pie); if (!w) return;
+      e.stopPropagation(); e.preventDefault(); var h = w.offsetHeight; w.style.overflow = "hidden"; w.style.height = h + "px"; w.style.transition = "height .42s cubic-bezier(.4,0,.2,1), opacity .3s"; void w.offsetHeight; w.style.height = "0px"; w.style.opacity = "0";
+      setTimeout(function () { b._mbGo = 1; try { b.click(); } finally { b._mbGo = 0; } }, 440); }, true);
+    /* ---- Dami 12-10, Snapshots: no year opens by itself; one full-width "Download Entire Snapshot Database" at the bottom while all years are closed ---- */
+    (function () { var sb = document.getElementById("snap-btn"), box = document.getElementById("snap-container"); if (!sb || !box || typeof snapYrOpen === "undefined") return;
+      sb.addEventListener("click", function () { if (snapVisible) snapYrOpen = null; });
+      function dl() { if (box.hidden || box.querySelector(".snap-back") || !box.querySelector(".snap-yr")) return; var closed = !box.querySelector(".snap-yr.open"), w = box.querySelector(".mb-snapallw");
+        if (closed && !w) { var c = box.querySelector(".pf-card") || box; c.insertAdjacentHTML("beforeend", '<div class="snap-dlw mb-snapallw"><button type="button" class="gear snap-dlb mb-snapall" data-snapzip="1">Download Entire Snapshot Database</button></div>'); }
+        else if (!closed && w) w.remove(); }
+      new MutationObserver(dl).observe(box, { childList: true, subtree: true }); })();
+    /* ---- Dami 12-10: the tab's name under CoinAtlas sits centred under the word CoinAtlas (the logo beside it pushed it off) ---- */
+    function tsubFit() { var a = document.getElementById("mb-ttl"), s2 = document.getElementById("mb-tsub"); if (!a || !s2 || !s2.offsetWidth) return; s2.style.paddingLeft = "0px"; var ra = a.getBoundingClientRect(), rs = s2.getBoundingClientRect(), d = (ra.left + ra.right) / 2 - (rs.left + rs.right) / 2; s2.style.paddingLeft = Math.max(0, Math.round(d * 2)) + "px"; }
+    new MutationObserver(tsubFit).observe(H, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(function () { var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden && !H.classList.contains("mb-txtab")) ov.hidden = true; }).observe(H, { attributes: true, attributeFilter: ["class"] }); /* out of the Transactions tab: its Add window does not stay open over another tab */ window.addEventListener("resize", tsubFit); (function () { var s3 = document.getElementById("mb-tsub"); if (s3) new MutationObserver(tsubFit).observe(s3, { childList: true, characterData: true, subtree: true }); })();
     /* ---- Dami 12-10 (USDC at $5475287402T): a stablecoin's line is drawn at the coin's price, and in Market Cap the chart hands on a copy whose "price" is the market cap.
        That copy reached fetchAll (the year picker loads the years), the flat line was cached at the market cap and then multiplied by the supply once more. The loaders always get the real price. ---- */
     function realPx(fn) { return function (c) { if (c && STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1) { var o = coins.filter(function (x) { return x.symbol === c.symbol; })[0];
@@ -779,6 +799,9 @@
     function openCoin(i, list, from) { coinSrc = list || null; coinFrom = from || null; brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas"; $("#mb-tsub").textContent = "Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = function () { if (coinFrom && H.classList.contains("mb-coin")) { var t = coinFrom; coinFrom = coinSrc = null; pinnedCoins.length = 0; renderPinned(); tabEnter(t); col.scrollTop = t._top || 0; return; } coinSrc = null; closeLand(); }; /* from the Portfolio: back to it */
+    col.addEventListener("scroll", function () { /* Portfolio Manager: the chart that Total Balance (or a coin) opened closes like Details when you scroll back up to the top */
+      if (H.classList.contains("mb-tab") && typeof pfLock !== "undefined" && pfLock && !H.classList.contains("mb-txtab") && document.getElementById("pf-lock") && document.getElementById("pf-lock").offsetParent) {
+        if (col.scrollTop > 60) col._parm = true; else if (col._parm && col.scrollTop <= 2) { col._parm = false; try { pfToggleLock(pfLock.key); } catch (er) {} } } else col._parm = false; }, { passive: true });
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
     rowsEl.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (!tr || e.target.closest(".badge-stake")) return; e.stopImmediatePropagation(); openCoin(+tr.dataset.i); }, true);
     /* the Portfolio Manager: a tap on a coin opens it in the coin view, swiping goes through the Portfolio's coins, Back returns to the Portfolio */
@@ -886,7 +909,7 @@
       if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><canvas class="mb-fgcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: Saturn with the Fear and Greed half ring going round it */
       if (id === "t200-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-t2"><i class="mb-dsh"></i><canvas class="mb-dcv"></canvas><div class="mb-dust"></div></div><div class="mb-tn">' + nm + '</div></div>'; /* TOTAL 200: the card is its coin */ /* Dominance: no board, its four coins float */
       var ed = ""; for (var k = 0; k < 10; k++) { var l = 18 + k * 1.6; ed += '<div class="mb-edge" style="transform:translateZ(' + (k * 1.4).toFixed(1) + 'px);background:rgb(' + [l, l, l - 2].map(Math.round).join(",") + ')"></div>'; } /* a slab with a real thickness: ten layers, darker to the back */
-      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? prevFace(id, nm) : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div></div>'; }).join("");
+      return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? prevFace(id, nm) : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div>' + (t.box ? '<div class="mb-soon">Coming Soon</div>' : '') + '</div>'; }).join(""); /* Dami 12-10: a card without its own animation yet says so */
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     function lay(dx, anim) { var W = innerWidth, tr = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       mainEl.style.transition = tr; mainEl.style.transform = page !== L || dx ? "translateX(" + ((L - page) * W + dx) + "px)" : "";
@@ -1239,6 +1262,12 @@
       if (size > 0.5) g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
       var sw = size * (0.78 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,300px)"; }
 
+    /* ---- Dami 12-10: Transactions keeps ONE wallet in the Portfolio Manager. The saved wallets lose the fromTx mark, so it is also found by its name; extra copies (each counted the coins again) are removed ---- */
+    function txIsW(x) { return x && x.manual && (x.fromTx || x.name === "From Transactions" || x.name === "Transactions"); }
+    function txWallet() { if (typeof pfWallets === "undefined") return null; var all = pfWallets.filter(txIsW); if (!all.length) return null; var keep = all[all.length - 1]; keep.fromTx = true; /* the newest one has the latest coins */
+      if (all.length > 1) { for (var i = pfWallets.length - 1; i >= 0; i--) if (txIsW(pfWallets[i]) && pfWallets[i] !== keep) pfWallets.splice(i, 1); try { pfWalletsSave(); } catch (er) {} } return keep; }
+    try { if (typeof pfWallets !== "undefined" && pfWallets.filter(txIsW).length > 1) { txWallet(); setTimeout(function () { try { pfLoadAll(); } catch (er) {} }, 0); } } catch (er) {} /* duplicates made before this fix: gone on the next start */
+    if (typeof TX_TYPES !== "undefined") { var TXO = ["buy", "swap", "sell", "transfer", "plan"]; TX_TYPES.sort(function (a, b) { return TXO.indexOf(a[0]) - TXO.indexOf(b[0]); }); } /* Transfer in line 1, Purchasing Plan alone and last in line 2 */
     /* the Transactions tab: Add Transaction and "Move Data to Portfolio Manager" on top; the window to add one slides up from the bottom */
     (function () { var pb = document.getElementById("portfolio-container"); if (!pb || typeof txList === "undefined") return;
       function bar() { if (!H.classList.contains("mb-txtab")) return; var card = $(".pf-card", pb), tp = document.getElementById("tx-panel"); if (!card || !tp) return;
@@ -1247,7 +1276,7 @@
       new MutationObserver(bar).observe(pb, { childList: true, subtree: true }); new MutationObserver(bar).observe(H, { attributes: true, attributeFilter: ["class"] });
       function slideUp() { setTimeout(function () { var ov = document.getElementById("tx-ov"); if (!ov) return; ov.classList.remove("mb-up"); void ov.offsetWidth; ov.classList.add("mb-up"); setTimeout(function () { ov.classList.remove("mb-up"); }, 500); }, 0); }
       document.addEventListener("click", function (e) { var t = e.target;
-        if (t.closest(".mb-txadd")) { var o = document.getElementById("pf-tx-open"); if (o) { o.click(); } slideUp(); return; }
+        if (t.closest(".mb-txadd")) { var o = document.getElementById("pf-tx-open"); if (o) { o.click(); } t.closest(".mb-txadd").blur(); slideUp(); return; }
         if (t.closest("#pf-tx-open, [data-txa='edit']")) slideUp();
         if (t.closest(".mb-txmove")) txToWallet(t.closest(".mb-txmove")); }, true);
       function txToWallet(btn) { /* every transaction, added up: what you hold of each coin now and what it cost you on average */
@@ -1257,7 +1286,7 @@
           else if (t.type === "sell") sub(S, amt);
           else if (t.type === "swap") { if (t.psym) sub(U(t.psym), +t.pamt || 0); q[S] = (q[S] || 0) + amt; c[S] = (c[S] || 0) + usd; } }); /* transfers only move coins between your wallets */
         var syms = Object.keys(q).filter(function (S) { return q[S] > 1e-12; }); if (!syms.length) { btn.textContent = "Nothing left to move"; setTimeout(function () { btn.textContent = "Move Data to Portfolio Manager"; }, 1800); return; }
-        var w = pfWallets.filter(function (x) { return x.manual && x.fromTx; })[0]; if (!w) { w = { manual: true, fromTx: true, id: "m" + Date.now(), def: pfNextManual(), name: "From Transactions", on: true, holdings: [] }; pfWallets.push(w); } if (w.name === "Transactions") w.name = "From Transactions";
+        var w = txWallet(); if (!w) { w = { manual: true, fromTx: true, id: "m" + Date.now(), def: pfNextManual(), name: "From Transactions", on: true, holdings: [] }; pfWallets.push(w); } if (w.name === "Transactions") w.name = "From Transactions";
         w.on = true; w.holdings = syms.map(function (S) { return { sym: S, amount: +q[S].toPrecision(10), chains: [] }; }); pfWalletsSave();
         var k = pfKey(); pfAvg[k] = pfAvg[k] || {}; syms.forEach(function (S) { if (!pfStable(S) && c[S] > 0) pfAvg[k][S] = +(c[S] / q[S]).toPrecision(8); }); pfSaveAvg();
         try { pfLoadAll(); } catch (er) {} btn.textContent = "Move Data to Portfolio Manager";
@@ -1391,6 +1420,23 @@
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
     function qnStrip() { var a = $("#mb-ttb").getBoundingClientRect(), b = $("#mb-dxb").getBoundingClientRect(); return [a.right + 10, b.left - 10]; } /* the whole bar between its two buttons */
+    /* ---- Dami 12-10: the dots became a row of tab names. The page you are on sits in the middle, bright; its neighbours fade out to the sides.
+       A tap on a name goes there; dragging the row slides through the names and the page follows. ---- */
+    (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names"); D.innerHTML = '<div class="mb-nmr">' + TABS.concat([null]).map(function (x, i) { return '<button type="button" data-pg="' + i + '">' + esc(pageName(i)) + '</button>'; }).join("") + '</div>';
+      var row = $(".mb-nmr", D), off = 0, drag = null;
+      function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; }
+      function ctr(i) { var b = row.children[i]; return b ? b.offsetLeft + b.offsetWidth / 2 : 0; }
+      function place(anim) { row.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none"; row.style.transform = "translateX(" + (D.clientWidth / 2 - off).toFixed(1) + "px)"; }
+      function sync(anim) { fit(); [].forEach.call(row.children, function (b, i) { b.classList.toggle("on", i === page); }); if (!drag) { off = ctr(page); place(anim !== false); } }
+      var lay0 = lay; lay = function (dx, anim) { lay0.apply(this, arguments); sync(!!anim); };
+      window.addEventListener("resize", function () { sync(false); });
+      function near() { var best = 0, bd = 1e9; [].forEach.call(row.children, function (b, i) { var d = Math.abs(ctr(i) - off); if (d < bd) { bd = d; best = i; } }); return best; }
+      D.addEventListener("pointerdown", function (e) { e.stopPropagation(); drag = { x: e.clientX, o: off, moved: false, id: e.pointerId, b: e.target.closest("button") }; try { D.setPointerCapture(e.pointerId); } catch (er) {} }, true);
+      D.addEventListener("pointermove", function (e) { if (!drag) return; var dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (!drag.moved) return; e.preventDefault();
+        off = Math.max(ctr(0), Math.min(ctr(row.children.length - 1), drag.o - dx)); place(false); var n = near(); if (n !== page) { page = n; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } });
+      function end() { if (!drag) return; var d = drag; drag = null; if (!d.moved && d.b) { page = +d.b.dataset.pg; lay(0, true); return; } sync(true); }
+      D.addEventListener("pointerup", end); D.addEventListener("pointercancel", end); D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
+      requestAnimationFrame(function () { sync(false); }); })();
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
     document.addEventListener("dragstart", function (e) { e.preventDefault(); }); /* a native drag (an image, selected text) cancels the finger or mouse halfway */
