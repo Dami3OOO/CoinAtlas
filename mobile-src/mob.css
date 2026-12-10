@@ -37,8 +37,11 @@
   /* the coin, as in the Mobile Format export: coin, name, price, then the Locked Hoverchart */
   #mb-coin { display: none; text-align: center; color: #e8e2da; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
   html.mob.mb-coin #mb-coin { display: block; }
-  #mb-stage { position: relative; height: 206px; overflow: hidden; touch-action: pan-y; }
-  #mb-stage canvas { position: absolute; top: 2px; left: 50%; width: 202px; height: 202px; margin-left: -101px; will-change: transform; -webkit-touch-callout: none; }
+  #mb-stage { position: relative; height: calc(var(--mbcs, 202px) + 4px); overflow: hidden; touch-action: pan-y; }
+  #mb-stage canvas { position: absolute; top: 2px; left: 50%; width: var(--mbcs, 202px); height: var(--mbcs, 202px); margin-left: calc(var(--mbcs, 202px) / -2); will-change: transform; -webkit-touch-callout: none; }
+  /* the coin view fits the screen: nothing scrolls until Details is open, so a finger on the chart is never taken for a scroll (not even the list behind it) */
+  html.mob.mb-coin:not(.mb-det), html.mob.mb-coin:not(.mb-det) body { overflow: hidden !important; overscroll-behavior: none; }
+  html.mob.mb-coin:not(.mb-det) .pinned-col { touch-action: none; overscroll-behavior: none; }
   #mb-name { font-weight: 700; font-size: 24px; line-height: 28px; } html.mb-noname #mb-name { display: none; }
   #mb-price { font-weight: 700; font-size: 26px; line-height: 32px; font-variant-numeric: tabular-nums; }
   #mb-sub { white-space: pre; text-align: center; font-weight: 500; font-size: 12px; color: #9b8f83; margin: 1px 0 10px; }
