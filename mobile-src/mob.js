@@ -569,6 +569,11 @@
     function ownCur(fn) { return function (c) { var S = c && String(c.symbol || "").toUpperCase(), i = S ? STABLECOINS.indexOf(S) : -1; if (i < 0 || usdStable(c)) return fn.apply(this, arguments);
       STABLECOINS.splice(i, 1); try { return fn.apply(this, arguments); } finally { STABLECOINS.splice(i, 0, S); } }; }
     fetchChart = ownCur(fetchChart); fetchAll = ownCur(fetchAll); fetchRange = ownCur(fetchRange);
+    /* ---- Dami 12-10 (USDC at $5475287402T): a stablecoin's line is drawn at the coin's price, and in Market Cap the chart hands on a copy whose "price" is the market cap.
+       That copy reached fetchAll (the year picker loads the years), the flat line was cached at the market cap and then multiplied by the supply once more. The loaders always get the real price. ---- */
+    function realPx(fn) { return function (c) { if (c && STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1) { var o = coins.filter(function (x) { return x.symbol === c.symbol; })[0];
+      if (o && o.current_price !== c.current_price) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } } return fn.apply(this, arguments); }; }
+    fetchChart = realPx(fetchChart); fetchAll = realPx(fetchAll); fetchRange = realPx(fetchRange);
 
     /* ---- numbers that turn like a combination lock ---- */
     function roll(el, from, to, dur) {
@@ -599,9 +604,13 @@
       var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d) : null; /* the real market caps of CoinGecko, on the chart's own times; times the supply only until they are there */
       args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k }); args[1] = Object.assign({}, d, real ? { v: real, hi: real.slice(), lo: real.slice() } : { v: m(d.v), hi: m(d.hi), lo: m(d.lo) });
       if (mcNoHist(c)) args[1] = snapCut(args[1]);
+      args[1] = mcSane(args[1], c.market_cap); if (!args[1]) return placeholder(c, "No market cap data", true);
       return mcSwap(function () { return chart0.apply(null, args); }); };
+    function mcSane(d, cap) { /* a market cap that cannot be (more than 50 times today's, not a number, zero or less) is never drawn: such points are left out */
+      var V = d && d.v; if (!V || !(cap > 0)) return d; var lim = cap * 50, keep = []; for (var i = 0; i < V.length; i++) if (isFinite(V[i]) && V[i] > 0 && V[i] < lim) keep.push(i);
+      if (keep.length === V.length) return d; if (keep.length < 2) return null; var n = V.length, o = {}; Object.keys(d).forEach(function (k) { o[k] = Array.isArray(d[k]) && d[k].length === n ? keep.map(function (i) { return d[k][i]; }) : d[k]; }); return o; }
     var asLoadM = asLoad; asLoad = function (c, r) { var p = asLoadM.apply(this, arguments); if (!AS_MC || !p || !p.then) return p; /* the hover chart in Market Cap: the same start */
-      return p.then(function (l) { if (!Array.isArray(l) || !mcNoHist(c)) return l; var f = l.filter(function (x) { return x.t >= SNAP0; }); return f.length >= 2 ? f : l.slice(-2); }); };
+      return p.then(function (l) { if (Array.isArray(l) && c && c.market_cap > 0) l = l.filter(function (x) { return isFinite(x.v) && x.v > 0 && x.v < c.market_cap * 50; }); if (!Array.isArray(l) || !mcNoHist(c)) return l; var f = l.filter(function (x) { return x.t >= SNAP0; }); return f.length >= 2 ? f : l.slice(-2); }); };
     var rmc = {}; /* "id|days": { l: [[t, cap]], at } or { p } */
     function realMC(c, d) { /* the market cap of each point of the chart: its price times the circulating supply of that moment (market cap / price from CoinGecko, else CoinPaprika) */
       var times = d.times, span = (times[times.length - 1] - times[0]) / 864e5, days = span <= 1.05 ? 1 : span <= 89 ? Math.ceil(span) + 1 : "max", k = String(c.symbol).toUpperCase() + "|" + days, h = rmc[k];
