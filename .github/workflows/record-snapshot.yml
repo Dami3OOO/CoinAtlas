@@ -4,6 +4,8 @@ name: Record snapshot
 # GitHub's scheduler runs in UTC and is often late, so it is started several times between 00:05 and 00:50 New York time,
 # for summer (04:xx UTC) and winter (05:xx UTC); scripts/snapshot-time.mjs lets only the first run of that hour record.
 # The run around noon New York time only fills a day that is still missing.
+# Every run also fills any day that has no snapshot at all (scheduler hours late, all runs of a night missed) from CoinGecko's
+# recorded hourly history, with the prices of that day: scripts/backfill-snapshot.mjs. So no day stays missing.
 on:
   schedule:
     - cron: "5 4 * * *"
@@ -16,6 +18,11 @@ on:
     - cron: "50 5 * * *"
     - cron: "15 17 * * *"
   workflow_dispatch:
+    inputs:
+      only_backfill:
+        description: "Only fill days that have no snapshot (no live snapshot now)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,11 +40,11 @@ jobs:
       - name: Is a snapshot due?
         id: due
         env:
-          SNAPSHOT_MODE: ${{ github.event_name == 'workflow_dispatch' && 'manual' || (github.event.schedule == '15 17 * * *' && 'backup' || 'midnight') }}
+          SNAPSHOT_MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.only_backfill && 'fill' || 'manual') || (github.event.schedule == '15 17 * * *' && 'backup' || 'midnight') }}
         run: node scripts/snapshot-time.mjs >> "$GITHUB_OUTPUT"
       # The headless browser reads the list from the page itself. Without it the script falls back to a public top 300.
       - name: Install headless browser
-        if: steps.due.outputs.run == 'true'
+        if: steps.due.outputs.run == 'true' || steps.due.outputs.fill == 'true'
         continue-on-error: true
         run: |
           npm install --no-save playwright@1.49.1
@@ -45,7 +52,7 @@ jobs:
       - name: Record snapshot and Reading
         if: steps.due.outputs.run == 'true'
         env:
-          SNAPSHOT_MODE: ${{ github.event_name == 'workflow_dispatch' && 'manual' || (github.event.schedule == '15 17 * * *' && 'backup' || 'midnight') }}
+          SNAPSHOT_MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.only_backfill && 'fill' || 'manual') || (github.event.schedule == '15 17 * * *' && 'backup' || 'midnight') }}
         run: node scripts/record-snapshot.mjs
       # Tags (Meme, DeFi, AI, ...) for every coin of the snapshot's top 300, so a coin entering the top 200 already has one. A failure here never stops the snapshot.
       - name: Record tags
@@ -103,14 +110,33 @@ jobs:
         env:
           MCAP_DAY: ${{ steps.mday.outputs.day }}
         run: node scripts/record-mcap.mjs
+      # Days without any snapshot, filled with their own recorded prices, plus their "Today" charts. A failure never stops the snapshot.
+      - name: Backfill missing days
+        if: steps.due.outputs.fill == 'true'
+        id: fill
+        continue-on-error: true
+        env:
+          COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
+        run: node scripts/backfill-snapshot.mjs
+      - name: Intraday charts of the filled days
+        if: steps.fill.outputs.filled != ''
+        continue-on-error: true
+        env:
+          FILLED: ${{ steps.fill.outputs.filled }}
+        run: |
+          for d in ${FILLED//,/ }; do
+            [ -f "data/intraday/$d.json" ] || INTRADAY_DAY="$d" node scripts/record-intraday.mjs || true
+          done
       - name: Commit
-        if: steps.due.outputs.run == 'true'
+        if: steps.due.outputs.run == 'true' || steps.fill.outputs.filled != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet && exit 0
-          git commit -m "Record snapshot $(node -e 'import("./scripts/snapshot-time.mjs").then(m => console.log(m.snapshotDay()))')"
+          if [ "${{ steps.due.outputs.run }}" = "true" ]; then MSG="Record snapshot $(node -e 'import("./scripts/snapshot-time.mjs").then(m => console.log(m.snapshotDay()))')"; else MSG="Backfill snapshot"; fi
+          [ -n "${{ steps.fill.outputs.filled }}" ] && MSG="$MSG (backfilled ${{ steps.fill.outputs.filled }})"
+          git commit -m "$MSG"
           # another job may have saved data at the same moment: take its changes, keep this run's files where both touched the same one, and try again
           for i in 1 2 3 4; do
             git pull --rebase -X theirs && git push && exit 0
