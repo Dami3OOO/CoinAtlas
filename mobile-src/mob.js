@@ -35,11 +35,12 @@
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true;
     function setApply() { H.classList.toggle("mb-noname", !SET.names); if (idx >= 0) { setWords(false); cardFix(); } }
+    var MB_BUILD = /*BUILD*/""; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
       '<div class="grp"><span class="lbl">Text moves with the Coin</span><button class="toggle" type="button" data-mbset="slide" role="switch" aria-checked="' + !!SET.slide + '" aria-label="Text moves with the Coin"><span></span></button></div>' +
-      '<div class="pf-explain">On: name, price, ticker and tag slide along when you swipe the coin, and the next coin brings its own. Off: only the coin moves, the numbers turn.</div></div>'; }
+      '<div class="pf-explain">On: name, price, ticker and tag slide along when you swipe the coin, and the next coin brings its own. Off: only the coin moves, the numbers turn.</div></div>' + '<div class="mb-build">Version ' + MB_BUILD + '</div>'; }
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbset]"); if (!b) return; var k = b.dataset.mbset; SET[k] = !SET[k]; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {} b.setAttribute("aria-checked", String(SET[k])); setApply(); });
 
     /* ---- the Roadmap: the desktop Roadmap itself (ROADMAP_FEATURES), so both stay the same ---- */
@@ -475,11 +476,11 @@
       t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("on"); void t.offsetWidth; t.classList.add("on"); clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove("on"); }, bad ? 3200 : 1800); if (navigator.vibrate) navigator.vibrate(bad ? [20, 60, 20] : 15); }
     function holdSave(url, nm) { /* no share sheet and no downloads (an in-app viewer): the picture itself, to press and hold and save */ var o = document.getElementById("mb-holdsv"); if (o) o.remove(); o = document.createElement("div"); o.id = "mb-holdsv";
       o.innerHTML = '<div class="mb-hs-t">Press and hold the picture, then "Save to Photos"</div><img alt="" src="' + url + '"><button type="button" class="gear">Done</button>'; document.body.appendChild(o); o.querySelector("button").onclick = function () { o.remove(); }; }
-    var aClick = HTMLAnchorElement.prototype.click, coarse = matchMedia("(pointer: coarse)").matches;
+    var aClick = HTMLAnchorElement.prototype.click, coarse = matchMedia("(pointer: coarse)").matches, inFrame = (function () { try { return window.self !== window.top; } catch (er) { return true; } })(); /* inside a viewer (an app showing the file in a frame): no share sheet, no downloads */
     HTMLAnchorElement.prototype.click = function () { var a = this, nm = a.download, href = a.href; if (!nm || !/\.(png|gif)$/i.test(nm) || !/^(blob:|data:)/.test(href) || !coarse) return aClick.apply(a, arguments);
       var gif = /\.gif$/i.test(nm);
       fetch(href).then(function (r) { return r.blob(); }).then(function (b) { var f = new File([b], nm, { type: gif ? "image/gif" : "image/png" });
-        if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [f] })) { var rd = new FileReader(); rd.onload = function () { holdSave(rd.result, nm); }; rd.readAsDataURL(b); return; }
+        if (inFrame || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [f] })) { var rd = new FileReader(); rd.onload = function () { holdSave(rd.result, nm); }; rd.readAsDataURL(b); return; }
         var go = function () { return navigator.share({ files: [f] }).then(function () { xToast("Saved"); }); };
         go().catch(function (er) { if (er && er.name === "AbortError") return; if (er && er.name !== "NotAllowedError") { var rd2 = new FileReader(); rd2.onload = function () { holdSave(rd2.result, nm); }; rd2.readAsDataURL(b); return; }
           var bt = document.getElementById("mb-savep"); if (bt) bt.remove(); bt = document.createElement("button"); bt.id = "mb-savep"; bt.type = "button"; bt.className = "gear pf-sh-dl"; bt.textContent = "Save to Camera Roll"; document.body.appendChild(bt);

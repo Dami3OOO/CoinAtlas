@@ -15,6 +15,10 @@ for _sym, _nm in (('BTC', 'Bitcoin'), ('ETH', 'Ethereum'), ('BNB', 'BNB'), ('XRP
     _v = [x for x in _d['coins'][_sym] if x]; _st = max(1, len(_v) // 72); _pts = _v[::_st] + ([_v[-1]] if (len(_v) - 1) % _st else [])
     _P.append({'s': _sym, 'n': _nm, 'p': _pts, 'logo': 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, 'data', 'logos', _sym + '.png'), 'rb').read()).decode()})
 js = js.replace('/*PREV5*/null', _json.dumps(_P, separators=(',', ':')), 1)
+import subprocess, datetime
+try: _sha = subprocess.check_output(['git', '-C', R, 'rev-parse', '--short', 'HEAD']).decode().strip()
+except Exception: _sha = '?'
+js = js.replace('/*BUILD*/""', _json.dumps(datetime.datetime.now(datetime.timezone.utc).strftime('%d %b %Y %H:%M UTC') + ' · ' + _sha), 1)
 js = back + js                                                                       # the back of the coins, then the mobile layer
 i = s.index('</style>'); s = s[:i] + css + s[i:]                                   # mobile CSS at the end of the first style block
 i = s.index('<meta charset'); i = s.index('>', i) + 1; s = s[:i] + '\n' + head + s[i:]  # the iPhone frame on wide screens

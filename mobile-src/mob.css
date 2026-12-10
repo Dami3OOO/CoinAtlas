@@ -374,3 +374,5 @@ html.mob .mb-hdot { display: none; position: absolute; width: 10px; height: 10px
 .mb-pv > .mb-pvl { width: 100%; height: 100px; }
 .mb-pvsq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .mb-pvsq > div { border-radius: 6px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; height: 66px; box-sizing: border-box; justify-content: center; }
 .mb-pvsq b { font-size: 11px; color: var(--fg); } .mb-pvsq span { font-size: 9.5px; color: var(--fg); opacity: .85; }
+
+.mb-build { text-align: center; font-size: 11px; color: var(--muted); margin: 14px 0 4px; }
