@@ -33,7 +33,10 @@ jobs:
   record:
     runs-on: ubuntu-latest
     steps:
+      # the newest main, not the commit the run was started for: a run that waited in the queue must see the days saved meanwhile
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
