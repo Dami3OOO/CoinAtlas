@@ -419,3 +419,9 @@ html.mob .mb-tp { overflow: hidden; }
 .mb-xd-card circle { stroke: #4cc27a; stroke-width: 3; stroke-dasharray: 145; stroke-dashoffset: 145; } .mb-xd-card path { stroke: #4cc27a; stroke-width: 3.6; stroke-dasharray: 40; stroke-dashoffset: 40; }
 #mb-xdone.on circle { animation: mbXd .55s .1s ease-out forwards; } #mb-xdone.on path { animation: mbXd .35s .55s ease-out forwards; } @keyframes mbXd { to { stroke-dashoffset: 0; } }
 .mb-xd-card b { font: 700 18px/1.2 var(--font); color: #e8e2da; } .mb-xd-card span { font: 500 13px/1.3 var(--font); color: var(--muted); }
+/* Dami 12-11: Time Travel's quick picks (Last Snapshot, 1 Week Ago ...) at the bottom of the window, under the calendar */
+html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob .tt-card > .tt-quick { order: 20; margin: 12px 0 0 !important; }
+/* Dami 12-11: "You are Live" takes little room: one small centred line with a green dot; on a past day a slim bar */
+#mb-bs .tt-now { padding: 6px 10px; margin-bottom: 8px; border-radius: 10px; gap: 6px; } #mb-bs .tt-now span { font-size: 11px; } #mb-bs .tt-now b { font-size: 13px; }
+#mb-bs .tt-now:not(.past) { justify-content: center; padding: 0; margin: -2px 0 8px; background: transparent; border: 0; }
+#mb-bs .tt-now:not(.past) b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 6px rgba(76,194,122,.7); margin: 0 6px 1px 0; vertical-align: middle; }
