@@ -302,7 +302,7 @@ html.mob .tx-da [data-txa="share"] { display: none !important; }
 /* tab title: line 1 logo + CoinAtlas, line 2 the tab's name, centred, no icon */
 #mb-tsub { display: none; }
 html.mob.mb-tab #mb-top .mb-brandt, html.mob.mb-coin #mb-top .mb-brandt { flex-wrap: wrap; row-gap: 5px; }
-html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; box-sizing: border-box; text-align: center; font: 600 15px/1.2 var(--font); letter-spacing: .02em; color: var(--fg); opacity: .72; }
+html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; box-sizing: border-box; text-align: center; font: 700 19px/1.1 var(--font); letter-spacing: -0.02em; color: var(--fg); opacity: 1; } /* Dami 12-11: the same font and colour as CoinAtlas above, centred to the whole line */
 
 /* Coin Of The Day (Data Export preview, hold): the window rises in, it does not just pop up */
 @keyframes mbCotdIn { 0% { opacity: 0; transform: translateY(70px) scale(.7); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
@@ -427,3 +427,7 @@ html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob
 #mb-bs .tt-now:not(.past) b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 6px rgba(76,194,122,.7); margin: 0 6px 1px 0; vertical-align: middle; }
   /* back to live (Dami 12-11): the tone fades out as slowly as the clear blob grows, no hard cut to the cold grey */
   body.mb-tt-leave #pinned-col > :not(#mb-top), body.mb-tt-leave .mb-face { transition: filter 2.8s cubic-bezier(.37,0,.63,1); }
+
+/* Dami 12-11: Sentiment Squares, the green / red count in the middle of the free room between TOP and the timeframe */
+html.mob #sq-container .sqm-ctrl { display: flex !important; align-items: center; gap: 8px; } html.mob #sq-container .sqm-ctrl > .sqm-cnt { flex: 1 1 auto; min-width: 0; text-align: center; margin: 0 !important; position: static !important; transform: none !important; left: auto !important; top: auto !important; }
+html.mob #sq-container .sqm-ctrl > .sqm-tfw { flex: 0 0 auto; width: 128px; margin: 0 !important; } html.mob #sq-container .sqm-ctrl > .sqm-tfw .fg-yr-pick { width: 100% !important; } html.mob #sq-container .sqm-ctrl > .sqm-tfw .fg-yr-btn { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
