@@ -168,6 +168,43 @@
       CAL_HALV.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); calMap = null;
       var calEv0 = calEv; calEv = function () { var m = calEv0.apply(this, arguments); CAL_HALV.forEach(function (x) { if (x.note) (m[x.d] || []).forEach(function (e) { if (e[0] === "halv" && e[5] && e[5].url === x.url) e[4] = x.note; }); }); return m; }; }
 
+    /* ---- Calendar: "Look for Individual Events" (Dami 12-11). A button under the calendar opens every coming event in the bottom window, with a search on top.
+       Order by weight: the Bitcoin Halving, the other halvings, then the red (Important) and the orange (Medium) events, each by date.
+       Right side: the blue countdown while the event is 14 days away or less, else the date with the month written out (14 January 2027) ---- */
+    if (typeof renderFOMC === "function" && typeof calEv === "function") (function () {
+      var box = document.createElement("div"); box.id = "mb-cev"; box.innerHTML = '<div class="mb-cev-top"><input type="search" id="mb-cev-q" placeholder="Search events" autocomplete="off" spellcheck="false" aria-label="Search events"></div><div class="mb-cev-list"></div>';
+      var q = $("#mb-cev-q", box), list = $(".mb-cev-list", box), tick = 0, rows = [];
+      var LIM = 14 * 864e5, longD = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
+      function all() { var m = calEv(), now = calNow(), out = [];
+        Object.keys(m).forEach(function (d) { m[d].forEach(function (e) { var at = etAt(d, e[3]); if (at <= now) return;
+          var btc = e[0] === "halv" && e[5] && e[5].c && String(e[5].c.symbol).toUpperCase() === "BTC";
+          out.push({ d: d, e: e, at: at, w: btc ? 0 : e[0] === "halv" ? 1 : e[2] === 2 ? 2 : 3 }); }); });
+        return out.sort(function (a, b) { return a.w - b.w || a.at - b.at; }); }
+      var SEC = ["Halvings", "Halvings", "Important", "Medium"];
+      function right(r, now) { var left = r.at - now; return left <= LIM ? '<b class="mb-cev-cd" data-at="' + r.at + '">' + calCd(left) + '</b>' : '<span class="mb-cev-dt">' + longD(r.d) + '</span>'; }
+      function draw() { var now = calNow(), t = q.value.trim().toLowerCase(), last = -1, h = "", n = 0;
+        rows = all();
+        rows.forEach(function (r, i) { var e = r.e, sym = e[5] && e[5].c ? String(e[5].c.symbol) : "", ld = longD(r.d);
+          if (t && (e[1] + " " + sym + " " + e[4] + " " + ld + " " + SEC[r.w]).toLowerCase().indexOf(t) < 0) return;
+          if (SEC[r.w] !== SEC[last]) h += '<div class="mb-cev-sec">' + SEC[r.w] + '</div>'; last = r.w; n++;
+          h += '<button type="button" class="mb-cev-row" data-cev="' + i + '">' + (e[5] ? logoHtml(e[5].c).replace(' loading="lazy"', '') : '<i class="cal-dot l' + e[2] + '"></i>') +
+            '<span class="mb-cev-n"><b>' + esc(e[1]) + '</b><small>' + (e[5] ? 'Estimated date' : new Date(r.d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + ' · ' + etTxt(e[3])) + '</small></span>' + right(r, now) + '</button>'; });
+        list.innerHTML = h || '<div class="mb-cev-none">No event found.</div>'; }
+      function upd() { if (!BS.is(box)) { clearInterval(tick); tick = 0; return; } if (ttDay) return; var now = Date.now(), re = false;
+        [].forEach.call(list.querySelectorAll(".mb-cev-cd"), function (b) { var l = +b.dataset.at - now; if (l <= 0) re = true; else b.textContent = calCd(l); });
+        [].forEach.call(list.querySelectorAll(".mb-cev-dt"), function (s) { var r = rows[+s.parentNode.dataset.cev]; if (r && r.at - now <= LIM) re = true; }); /* an event comes within 14 days: the date turns into a countdown */
+        if (re) draw(); }
+      function open() { q.value = ""; if (q._qx) q._qx.hidden = true; draw(); BS.open(box, { home: park, btn: $(".mb-cev-b"), cls: "mb-bs-cev", max: 0.88, onClose: function () { clearInterval(tick); tick = 0; q.blur(); } });
+        clearInterval(tick); tick = setInterval(upd, 1000); }
+      q.addEventListener("input", draw);
+      list.addEventListener("click", function (e) { var b = e.target.closest("[data-cev]"); if (!b) return; var r = rows[+b.dataset.cev]; if (!r) return; /* the event's day opens in the calendar */
+        calMonth = r.d.slice(0, 7); calSel = r.d; BS.close(); renderFOMC(); });
+      var rf0 = renderFOMC; renderFOMC = function () { var x = rf0.apply(this, arguments); var c = document.getElementById("fomc-container");
+        if (c && !c.hidden && !c.querySelector(".mb-cev-b")) c.insertAdjacentHTML("beforeend", '<button type="button" class="gear mb-cev-b">Look for Individual Events</button>'); return x; };
+      document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".mb-cev-b")) open(); });
+      if (fomcVisible) renderFOMC();
+    })();
+
     /* ---- a phone has no hover: the desktop's hover looks come with a tap instead, and a mouse resting over the page shows nothing ---- */
     (function () { var walk = function (list, owner) { for (var i = list.length - 1; i >= 0; i--) { var r = list[i];
         if (r.cssRules && !r.selectorText) { try { walk(r.cssRules, r); } catch (e) {} continue; }
@@ -504,7 +541,7 @@
             name: function (ext) { return "coinatlas-" + file + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); }, function (er) { x.remove(); throw er; });
       }).catch(function () { var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The image could not be built. Please try again.</div>'; });
       return true; }
-    var fomcShareD = fomcShare; fomcShare = function () { if (expWide || !tabShot("fomc-container", "Calendar", "calendar")) return fomcShareD.apply(this, arguments); };
+    var fomcShareD = fomcShare; fomcShare = function () { if (expWide || !tabShot("fomc-container", "Calendar", "calendar", [".mb-cev-b"])) return fomcShareD.apply(this, arguments); };
     var domShareD = domShare; domShare = function () { if (expWide || !tabShot("dom-container", "Dominance", "dominance")) return domShareD.apply(this, arguments); };
 
     var fgShareD = fgShare; fgShare = function () { if (expWide) return fgShareD.apply(this, arguments);

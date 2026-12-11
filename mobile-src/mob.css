@@ -427,3 +427,17 @@ html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob
 #mb-bs .tt-now:not(.past) b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 6px rgba(76,194,122,.7); margin: 0 6px 1px 0; vertical-align: middle; }
   /* back to live (Dami 12-11): the tone fades out as slowly as the clear blob grows, no hard cut to the cold grey */
   body.mb-tt-leave #pinned-col > :not(#mb-top), body.mb-tt-leave .mb-face { transition: filter 2.8s cubic-bezier(.37,0,.63,1); }
+/* Calendar: "Look for Individual Events" under the calendar, and its list in the bottom window (Dami 12-11) */
+html.mob .mb-cev-b { display: none; } html.mob.mb-tab .mb-cev-b { display: grid; width: 100%; height: 46px; margin: 14px 0 4px; font-size: 13.5px; color: var(--fg); border-radius: 10px; }
+#mb-cev { min-height: 100vh; } /* the window stays at its full height while the search narrows the list */
+#mb-cev .mb-cev-top { position: sticky; top: 0; z-index: 2; padding: 2px 0 8px; background: inherit; }
+#mb-bs.mb-bs-cev .mb-cev-top { background: var(--bg); }
+#mb-cev-q { width: 100%; box-sizing: border-box; height: 40px; padding: 0 34px 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--pop); color: var(--fg); font: inherit; font-size: 16px; outline: none; }
+#mb-cev-q:focus { border-color: var(--muted); }
+.mb-cev-sec { margin: 10px 2px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mb-cev-row { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 0 0 5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--pop); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.mb-cev-row:active { background: var(--hover); } .mb-cev-row .logo { width: 18px; height: 18px; flex: none; } .mb-cev-row .cal-dot { flex: none; }
+.mb-cev-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .mb-cev-n b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mb-cev-n small { font-size: 11px; color: var(--muted); }
+.mb-cev-cd { flex: none; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; }
+.mb-cev-dt { flex: none; font-size: 12.5px; font-weight: 600; color: var(--fg); opacity: .85; }
+.mb-cev-none { padding: 24px 0; text-align: center; font-size: 12px; color: var(--muted); }
