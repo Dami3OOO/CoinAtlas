@@ -115,23 +115,23 @@
       var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, f = TT_FILT[ttTone()];
       if (reduce) { after(); return; }
       var W = innerWidth, Hh = innerHeight, cx = W / 2, cy = Hh / 2, col = TTC[toPast ? ttTone() : "live"], w = ttWaves();
-      var veil = document.createElement("div"); veil.className = "tt-veil"; veil.style.webkitBackdropFilter = veil.style.backdropFilter = f;
+      var veil = document.createElement("div"); veil.className = "tt-veil"; if (toPast) veil.style.webkitBackdropFilter = veil.style.backdropFilter = f; /* back to live the tone fades on the page itself, a second veil would double it */
       var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg"), lines = [[34, .06], [16, .13], [6, .26], [1.6, .85]].map(function (q) {
         var p = document.createElementNS(NS, "path"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "rgba(" + col + "," + q[1] + ")"); p.setAttribute("stroke-width", q[0]); p.setAttribute("stroke-linejoin", "round"); sv.appendChild(p); return p; });
-      var wash = document.createElementNS(NS, "path"); wash.setAttribute("fill", "rgba(" + col + "," + (toPast ? .085 : 0) + ")"); sv.insertBefore(wash, sv.firstChild); lines.push(wash); /* a faint golden wash inside, so the page is seen turning gold */
+      var wash = document.createElementNS(NS, "path"); wash.setAttribute("fill", "rgba(" + TTC[ttTone()] + ",.085)"); wash.setAttribute("fill-rule", "evenodd"); sv.insertBefore(wash, sv.firstChild); if (toPast) lines.push(wash); /* back to live: the wash stays OUTSIDE the clear blob and fades with it */ /* a faint golden wash inside, so the page is seen turning gold */
       sv.setAttribute("class", "mb-tt-edge"); sv.setAttribute("viewBox", "0 0 " + W + " " + Hh);
       document.body.appendChild(veil); document.body.appendChild(sv);
-      if (!toPast) after(); /* back to live: the page is clear at once, a clear blob eats the veil of the past from the middle */
+      if (!toPast) { document.body.classList.add("mb-tt-leave"); after(); } /* back to live: the tone itself fades out (filter transition) while the clear blob grows (Dami 12-11: no hard cut to grey) */
       var minF = 1 - .07 - .055 - .035 - .025, maxR = (Math.hypot(W, Hh) / 2 + 60) / minF, dur = 2800, t0 = performance.now();
       (function step(now) {
         var x = Math.min(1, (now - t0) / dur), e = ttEase(x), R = Math.max(1, maxR * e), ts = (now - t0) / 1000;
         w.amp = 1 - .45 * e; /* uneven at first, calmer as it fills the screen */
         var d = ttBlobPath(R, cx, cy, w, ts), cp = toPast ? 'path("' + d + '")' : 'path(evenodd, "M-10 -10H' + (W + 10) + "V" + (Hh + 10) + "H-10Z" + d + '")';
         veil.style.webkitClipPath = veil.style.clipPath = cp;
-        lines.forEach(function (p) { p.setAttribute("d", d); });
+        lines.forEach(function (p) { p.setAttribute("d", d); }); if (!toPast) wash.setAttribute("d", "M-10 -10H" + (W + 10) + "V" + (Hh + 10) + "H-10Z" + d);
         sv.style.opacity = String(x < .12 ? x / .12 : x > .7 ? Math.max(0, (1 - x) / .3) : 1);
         if (x < 1) { requestAnimationFrame(step); return; }
-        if (toPast) after(); requestAnimationFrame(function () { veil.remove(); sv.remove(); });
+        if (toPast) after(); requestAnimationFrame(function () { veil.remove(); sv.remove(); }); setTimeout(function () { if (!document.body.classList.contains("tt-on")) document.body.classList.remove("mb-tt-leave"); }, 200);
       })(t0);
     }
     function ttWarp2(from, to, done) { /* the date in gold counts slowly to the day; then it stays a moment while the tone spreads under it, and fades */
@@ -1384,7 +1384,7 @@
         smoothScrollTo(tr, "center"); Array.prototype.forEach.call(rowsEl.querySelectorAll("tr.mb-hl"), function (r) { r.classList.remove("mb-hl", "mb-hlo"); });
         setTimeout(function () { tr.classList.add("mb-hl"); void tr.offsetWidth; setTimeout(function () { tr.classList.add("mb-hlo"); setTimeout(function () { tr.classList.remove("mb-hl", "mb-hlo"); }, 1300); }, 700); }, 450); }, 600); }, true);
     lay(0);
-    window.CoinAtlasMobile = { tabs: TABS.map(function (t) { return t.btn.id; }), open: function (i) { var t = TABS[i]; if (t.box) tabEnter(t); else t.btn.click(); }, page: function (i) { page = i; lay(0); }, coin: function (i) { openCoin(i); }, chart: function () { return typeof chChart !== "undefined" ? chChart : null; }, card: function () { return chC; }, ttFx: function (from, to) { ttWarp(from, to, function () { ttReveal(!!to, function () {}); }); } }; /* for checking every page at once */
+    window.CoinAtlasMobile = { tabs: TABS.map(function (t) { return t.btn.id; }), open: function (i) { var t = TABS[i]; if (t.box) tabEnter(t); else t.btn.click(); }, page: function (i) { page = i; lay(0); }, coin: function (i) { openCoin(i); }, chart: function () { return typeof chChart !== "undefined" ? chChart : null; }, card: function () { return chC; }, ttFx: function (from, to) { ttWarp(from, to, function () { ttReveal(!!to, function () { var b = document.body; b.classList.toggle("tt-on", !!to); b.classList.toggle("tt-" + ttTone(), !!to); }); }); } }; /* for checking every page at once */
     /* quick navigation: hold the dots at the bottom, then slide along them to pick a page; letting go stays there */
     var qn = null, dotsEl = $("#mb-dots"), qnLbl = document.createElement("div"); qnLbl.className = "mb-qnl pinned-card"; document.body.appendChild(qnLbl);
     var pageName = function (i) { var t = tabAt(i); return t ? t.btn.textContent.trim() : "Asset List"; };
