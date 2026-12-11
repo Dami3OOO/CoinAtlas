@@ -678,6 +678,13 @@
     document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#pf-pie-btn"); if (!b || b._mbGo || typeof pfPie === "undefined" || !pfPie) return; var pie = document.getElementById("pf-pie"), w = pie && (pie.closest(".pf-pie-wrap") || pie); if (!w) return;
       e.stopPropagation(); e.preventDefault(); var h = w.offsetHeight; w.style.overflow = "hidden"; w.style.height = h + "px"; w.style.transition = "height .42s cubic-bezier(.4,0,.2,1), opacity .3s"; void w.offsetHeight; w.style.height = "0px"; w.style.opacity = "0";
       setTimeout(function () { b._mbGo = 1; try { b.click(); } finally { b._mbGo = 0; } }, 440); }, true);
+    /* ---- Dami 12-11, Sentiment Squares: "1D" is called Today (it already runs from midnight New York time, as in the coin view); the tab sits centred in the room it has ---- */
+    if (typeof PF_TF !== "undefined") PF_TF.forEach(function (t) { if (t[0] === "1D") t[1] = "Today"; }); /* Portfolio: 1D runs from midnight New York (fetchChart), so it is Today */
+    if (typeof SQ_TF !== "undefined") SQ_TF.forEach(function (t) { if (t[0] === "today") t[1] = "Today"; });
+    (function () { var sc = document.getElementById("sq-container"); if (!sc) return; var busy = 0;
+      function mid() { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; sc.style.marginTop = ""; if (sc.hidden || !sc.offsetHeight || !H.classList.contains("mb-tab")) return; var top = $("#mb-top"), t = top ? top.getBoundingClientRect().bottom : 0, cb = col.getBoundingClientRect().bottom, r = sc.getBoundingClientRect(), free = cb - t - (r.height + 10);
+        if (free > 8) sc.style.marginTop = Math.round(free / 2) + "px"; }); }
+      if (window.ResizeObserver) new ResizeObserver(mid).observe(sc); new MutationObserver(mid).observe(H, { attributes: true, attributeFilter: ["class"] }); window.addEventListener("resize", mid); })();
     /* ---- Dami 12-10, Snapshots: no year opens by itself; one full-width "Download Entire Snapshot Database" at the bottom while all years are closed ---- */
     (function () { var sb = document.getElementById("snap-btn"), box = document.getElementById("snap-container"); if (!sb || !box || typeof snapYrOpen === "undefined") return;
       sb.addEventListener("click", function () { if (snapVisible) snapYrOpen = null; });
@@ -686,7 +693,7 @@
         else if (!closed && w) w.remove(); }
       new MutationObserver(dl).observe(box, { childList: true, subtree: true }); })();
     /* ---- Dami 12-10: the tab's name under CoinAtlas sits centred under the word CoinAtlas (the logo beside it pushed it off) ---- */
-    function tsubFit() { var a = document.getElementById("mb-ttl"), s2 = document.getElementById("mb-tsub"); if (!a || !s2 || !s2.offsetWidth) return; s2.style.paddingLeft = "0px"; var ra = a.getBoundingClientRect(), rs = s2.getBoundingClientRect(), d = (ra.left + ra.right) / 2 - (rs.left + rs.right) / 2; s2.style.paddingLeft = Math.max(0, Math.round(d * 2)) + "px"; }
+    function tsubFit() { var a = document.getElementById("mb-ttl"), s2 = document.getElementById("mb-tsub"); if (!a || !s2 || !s2.offsetWidth) return; s2.style.paddingLeft = "0px"; } /* Dami 12-11: centred to the whole first line (logo + CoinAtlas), which is the screen's centre: no shift */
     new MutationObserver(tsubFit).observe(H, { attributes: true, attributeFilter: ["class"] });
     new MutationObserver(function () { var ov = document.getElementById("tx-ov"); if (ov && !ov.hidden && !H.classList.contains("mb-txtab")) ov.hidden = true; }).observe(H, { attributes: true, attributeFilter: ["class"] }); /* out of the Transactions tab: its Add window does not stay open over another tab */ window.addEventListener("resize", tsubFit); (function () { var s3 = document.getElementById("mb-tsub"); if (s3) new MutationObserver(tsubFit).observe(s3, { childList: true, characterData: true, subtree: true }); })();
     /* ---- Dami 12-10 (USDC at $5475287402T): a stablecoin's line is drawn at the coin's price, and in Market Cap the chart hands on a copy whose "price" is the market cap.
@@ -844,9 +851,7 @@
     function openCoin(i, list, from) { coinSrc = list || null; coinFrom = from || null; brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas"; $("#mb-tsub").textContent = "Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = function () { if (coinFrom && H.classList.contains("mb-coin")) { var t = coinFrom; coinFrom = coinSrc = null; pinnedCoins.length = 0; renderPinned(); tabEnter(t); col.scrollTop = t._top || 0; return; } coinSrc = null; closeLand(); }; /* from the Portfolio: back to it */
-    col.addEventListener("scroll", function () { /* Portfolio Manager: the chart that Total Balance (or a coin) opened closes like Details when you scroll back up to the top */
-      if (H.classList.contains("mb-tab") && typeof pfLock !== "undefined" && pfLock && !H.classList.contains("mb-txtab") && document.getElementById("pf-lock") && document.getElementById("pf-lock").offsetParent) {
-        if (col.scrollTop > 60) col._parm = true; else if (col._parm && col.scrollTop <= 2) { col._parm = false; try { pfToggleLock(pfLock.key); } catch (er) {} } } else col._parm = false; }, { passive: true });
+    /* Dami 12-11: the Total Balance chart no longer closes by itself when you scroll back up */
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
     rowsEl.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (!tr || e.target.closest(".badge-stake")) return; e.stopImmediatePropagation(); openCoin(+tr.dataset.i); }, true);
     /* the Portfolio Manager: a tap on a coin opens it in the coin view, swiping goes through the Portfolio's coins, Back returns to the Portfolio */

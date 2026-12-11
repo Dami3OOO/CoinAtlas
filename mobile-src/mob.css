@@ -302,7 +302,7 @@ html.mob .tx-da [data-txa="share"] { display: none !important; }
 /* tab title: line 1 logo + CoinAtlas, line 2 the tab's name, centred, no icon */
 #mb-tsub { display: none; }
 html.mob.mb-tab #mb-top .mb-brandt, html.mob.mb-coin #mb-top .mb-brandt { flex-wrap: wrap; row-gap: 5px; }
-html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; box-sizing: border-box; text-align: center; font: 600 15px/1.2 var(--font); letter-spacing: .02em; color: var(--fg); opacity: .72; }
+html.mob.mb-tab #mb-tsub, html.mob.mb-coin #mb-tsub { display: block; flex-basis: 100%; box-sizing: border-box; text-align: center; font: 700 19px/1.1 var(--font); letter-spacing: -0.02em; color: var(--fg); opacity: 1; } /* Dami 12-11: the same font and colour as CoinAtlas above, centred to the whole line */
 
 /* Coin Of The Day (Data Export preview, hold): the window rises in, it does not just pop up */
 @keyframes mbCotdIn { 0% { opacity: 0; transform: translateY(70px) scale(.7); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
@@ -441,3 +441,10 @@ html.mob .mb-cev-b { display: none; } html.mob.mb-tab .mb-cev-b { display: grid;
 .mb-cev-cd { flex: none; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; }
 .mb-cev-dt { flex: none; font-size: 12.5px; font-weight: 600; color: var(--fg); opacity: .85; }
 .mb-cev-none { padding: 24px 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* Dami 12-11: Sentiment Squares, the green / red count in the middle of the free room between TOP and the timeframe */
+html.mob #sq-container .sqm-ctrl { display: flex !important; align-items: center; gap: 8px; } html.mob #sq-container .sqm-ctrl > .sqm-cnt { flex: 1 1 auto; min-width: 0; text-align: center; margin: 0 !important; position: static !important; transform: none !important; left: auto !important; top: auto !important; }
+html.mob #sq-container .sqm-ctrl > .sqm-tfw { flex: 0 0 auto; width: 128px; margin: 0 !important; } html.mob #sq-container .sqm-ctrl > .sqm-tfw .fg-yr-pick { width: 100% !important; } html.mob #sq-container .sqm-ctrl > .sqm-tfw .fg-yr-btn { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+
+/* Dami 12-11: Allocation legend fits the card (value no longer runs out on the right) */
+html.mob .pf-pie { grid-template-columns: 148px minmax(0, 1fr); gap: 14px; padding: 12px 10px; } html.mob .pf-pie-row { grid-template-columns: 10px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 6px; row-gap: 0; padding: 4px 4px; } html.mob .pf-pie-row em { grid-column: 2 / 4; min-width: 0; text-align: left; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.mob .pf-pie-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.mob .pf-pie-svg { width: 148px; height: 148px; }
