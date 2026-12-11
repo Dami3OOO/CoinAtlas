@@ -469,3 +469,8 @@ html.mob .mb-txplb { width: 100%; height: 40px; justify-content: center; gap: 8p
 .mb-pl .tx-car svg { width: 18px; height: 18px; transition: transform .2s; } .mb-pl.open .tx-car svg { transform: rotate(180deg); } .mb-pl-d { padding: 2px 2px 12px 36px; } .mb-pl-d .tx-da { margin-top: 10px; }
 .mb-pl-until { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; } .mb-pl-until input { height: 38px; font: inherit; color: var(--fg); background: var(--card, #1b1b1a); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; color-scheme: dark; } .mb-pl-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 html.mob .mb-txplb { display: flex !important; align-items: center; }
+
+/* the export preview waits under its Loading window until it is complete (Dami 12-11) */
+html.mob .pf-sh-img.mb-wait { position: relative; min-height: 260px; } html.mob .pf-sh-img.mb-wait > canvas { visibility: hidden; }
+html.mob .pf-sh-img .mb-wov { position: absolute; inset: 0; padding: 0; background: inherit; z-index: 3; }
+html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; opacity: .35; }

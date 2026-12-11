@@ -1637,4 +1637,11 @@
     function qnEnd() { if (!qn) return; clearTimeout(qn.tm); qn = null; H.classList.remove("mb-qn"); }
     $("#mb-bar").addEventListener("pointerup", qnEnd); $("#mb-bar").addEventListener("pointercancel", qnEnd);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if ($(".mb-sheet.on")) sheet(null); else closeLand(); } });
+    /* ---- Dami 12-11: an export preview shows up only when it is finished. While the chart is still loading (or being drawn), the Loading window stays over it: never a "Loading the chart…" inside the picture ---- */
+    if (typeof tokFrame === "function") { var tokFrameR = tokFrame; tokFrame = function (o, th, K) { var cv = tokFrameR.apply(this, arguments), ok = true;
+      try { var W = expWide ? 820 : 400, sw0 = expWide ? W - 22 - (22 + 320) : W - 44, sk = o && o.html ? tokShots[o.shotKey + "|" + sw0] : null; ok = !o ? true : o.html ? !!(sk && sk.cv) : ((o.pts && o.pts.length > 1) || !!o.empty && !/^Loading/.test(o.empty)); } catch (er) { ok = true; }
+      var im = document.querySelector(".pf-sh:not([hidden]) .pf-sh-img"); if (im) { if (!im._mbT0 || !im.isConnected) im._mbT0 = Date.now(); if (!ok && Date.now() - im._mbT0 > 15000) ok = true; /* never stuck: after 15 s it shows what it has */
+        var w = im.querySelector(".mb-wov"); if (!ok && !w) { im.insertAdjacentHTML("beforeend", '<div class="pf-sh-wait dx-wait mb-wov"><i class="dx-spin"></i>Loading…</div>'); } else if (ok && w) w.remove(); im.classList.toggle("mb-wait", !ok); }
+      return cv; }; }
+
   })();
