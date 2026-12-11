@@ -425,3 +425,5 @@ html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob
 #mb-bs .tt-now { padding: 6px 10px; margin-bottom: 8px; border-radius: 10px; gap: 6px; } #mb-bs .tt-now span { font-size: 11px; } #mb-bs .tt-now b { font-size: 13px; }
 #mb-bs .tt-now:not(.past) { justify-content: center; padding: 0; margin: -2px 0 8px; background: transparent; border: 0; }
 #mb-bs .tt-now:not(.past) b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 6px rgba(76,194,122,.7); margin: 0 6px 1px 0; vertical-align: middle; }
+  /* back to live (Dami 12-11): the tone fades out as slowly as the clear blob grows, no hard cut to the cold grey */
+  body.mb-tt-leave #pinned-col > :not(#mb-top), body.mb-tt-leave .mb-face { transition: filter 2.8s cubic-bezier(.37,0,.63,1); }
