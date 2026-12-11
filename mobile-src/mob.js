@@ -642,6 +642,7 @@
       e.stopPropagation(); e.preventDefault(); var h = w.offsetHeight; w.style.overflow = "hidden"; w.style.height = h + "px"; w.style.transition = "height .42s cubic-bezier(.4,0,.2,1), opacity .3s"; void w.offsetHeight; w.style.height = "0px"; w.style.opacity = "0";
       setTimeout(function () { b._mbGo = 1; try { b.click(); } finally { b._mbGo = 0; } }, 440); }, true);
     /* ---- Dami 12-11, Sentiment Squares: "1D" is called Today (it already runs from midnight New York time, as in the coin view); the tab sits centred in the room it has ---- */
+    if (typeof PF_TF !== "undefined") PF_TF.forEach(function (t) { if (t[0] === "1D") t[1] = "Today"; }); /* Portfolio: 1D runs from midnight New York (fetchChart), so it is Today */
     if (typeof SQ_TF !== "undefined") SQ_TF.forEach(function (t) { if (t[0] === "today") t[1] = "Today"; });
     (function () { var sc = document.getElementById("sq-container"); if (!sc) return; var busy = 0;
       function mid() { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; sc.style.marginTop = ""; if (sc.hidden || !sc.offsetHeight || !H.classList.contains("mb-tab")) return; var top = $("#mb-top"), t = top ? top.getBoundingClientRect().bottom : 0, cb = col.getBoundingClientRect().bottom, r = sc.getBoundingClientRect(), free = cb - t - (r.height + 10);
@@ -813,9 +814,7 @@
     function openCoin(i, list, from) { coinSrc = list || null; coinFrom = from || null; brandSync(); Object.keys(cvs).forEach(function (k) { cvs[k].face = 0; cvs[k].flip = null; }); H.classList.remove("mb-tab", "mb-det"); H.classList.add("mb-land", "mb-coin"); $("#mb-ttl").textContent = "CoinAtlas"; $("#mb-tsub").textContent = "Assets"; idx = -1; setCoin(i, false); col.scrollTop = 0; }
     function closeLand() { H.classList.remove("mb-land", "mb-det"); setTimeout(function () { if (!H.classList.contains("mb-land")) { H.classList.remove("mb-coin", "mb-tab"); if (pinnedCoins.length) { pinnedCoins.length = 0; renderPinned(); } tabClose(); } }, 450); }
     $("#mb-back").onclick = function () { if (coinFrom && H.classList.contains("mb-coin")) { var t = coinFrom; coinFrom = coinSrc = null; pinnedCoins.length = 0; renderPinned(); tabEnter(t); col.scrollTop = t._top || 0; return; } coinSrc = null; closeLand(); }; /* from the Portfolio: back to it */
-    col.addEventListener("scroll", function () { /* Portfolio Manager: the chart that Total Balance (or a coin) opened closes like Details when you scroll back up to the top */
-      if (H.classList.contains("mb-tab") && typeof pfLock !== "undefined" && pfLock && !H.classList.contains("mb-txtab") && document.getElementById("pf-lock") && document.getElementById("pf-lock").offsetParent) {
-        if (col.scrollTop > 60) col._parm = true; else if (col._parm && col.scrollTop <= 2) { col._parm = false; try { pfToggleLock(pfLock.key); } catch (er) {} } } else col._parm = false; }, { passive: true });
+    /* Dami 12-11: the Total Balance chart no longer closes by itself when you scroll back up */
     col.addEventListener("scroll", function () { if (!H.classList.contains("mb-det")) { col._arm = false; return; } if (col.scrollTop > 60) col._arm = true; else if (col._arm && col.scrollTop <= 2) { col._arm = false; H.classList.remove("mb-det"); cardFix(); } }, { passive: true }); /* back at the top: Details closes, as if its button were pressed */
     rowsEl.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (!tr || e.target.closest(".badge-stake")) return; e.stopImmediatePropagation(); openCoin(+tr.dataset.i); }, true);
     /* the Portfolio Manager: a tap on a coin opens it in the coin view, swiping goes through the Portfolio's coins, Back returns to the Portfolio */
