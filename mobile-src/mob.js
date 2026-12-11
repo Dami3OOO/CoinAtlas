@@ -1202,12 +1202,12 @@
       ["2019-06-18", "Libra", "Facebook unveils its own coin. Regulators make sure it never launches."],
       ["2020-09-16", "The UNI airdrop", "Uniswap gives every past user 400 UNI out of the blue."],
       ["2021-05-12", "Tesla stops", "Tesla stops taking bitcoin for cars, citing energy use, and the market falls."]];
-    function calTear() { var o = calS; if (!o || performance.now() < o.busy) return; var now = performance.now(), ev = CALEV[Math.floor(Math.random() * CALEV.length)], dp = ev[0].split("-").map(Number);
+    function calTear(q) { var o = calS, quiet = q && q.quiet, hold = (q && q.hold) || 6200; if (!o || performance.now() < o.busy) return; var now = performance.now(), ev = CALEV[Math.floor(Math.random() * CALEV.length)], dp = ev[0].split("-").map(Number);
       var T = Math.round((new Date(dp[0], dp[1] - 1, dp[2], 12).getTime() - calDay(0).getTime()) / 864e5), N = 34, offs = [], last = 0; /* T: how many days back (negative) */
       for (var k = 1; k <= N; k++) { var x = k / N, f = Math.round(T * (1 - Math.cos(Math.PI * x)) / 2); if (f >= last) f = last - 1; if (k === N) f = T; if (f <= T && k < N) f = T + (N - k); offs.push(f); last = f; } /* back in time: a few days, then years, slowing down again just before the day */
       o.ev = ev; o.evOff = T; o.sc = {}; var at = now, iv = 260, prev = o.cur;
       offs.forEach(function (f, k) { o.tears.push({ off: prev, t0: at, dur: 620, dir: Math.random() < 0.5 ? -1 : 1, sp: 0.8 + Math.random() * 0.4 }); prev = f; var mid = Math.abs(k - N / 2) / (N / 2); at += 60 + 200 * mid * mid; iv = 0; });
-      o.cur = T; o.drop = { t0: at + 6200 }; o.busy = at + 7000; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); /* fast in the middle of the journey, slow at both ends */
+      o.cur = T; o.drop = { t0: at + hold }; o.busy = at + hold + 800; o.evAt = at; if (quiet) return; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); /* fast in the middle of the journey, slow at both ends */
       setTimeout(function () { var t = $("#mb-toast"), r = o.st.getBoundingClientRect(); if (!H.classList.contains("mb-onpage") || H.classList.contains("mb-land")) return; t.style.top = Math.round(r.bottom + 18) + "px"; t.classList.add("mb-lore");
         t.innerHTML = '<div class="pf-title" style="margin:0">' + esc(ev[1]) + '</div><div class="mb-lore-t">' + esc(ev[2]) + '</div>'; t.classList.add("on"); if (navigator.vibrate) navigator.vibrate(30);
         setTimeout(function () { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); }, 5600); }, at - now + 250); } /* the lore, as a little popup under the calendar */
@@ -1257,10 +1257,11 @@
     if (typeof AS_R !== "undefined" && AS_R[0] && AS_R[0][0] === "today") AS_R[0][1] = "Today";
     function dxCotdPick() { var L = (typeof coins !== "undefined" ? coins : []).slice(0, 200).filter(function (c) { return !(typeof pfStable === "function" && pfStable(String(c.symbol).toUpperCase())); }); if (!L.length) return null;
       var d = dxToday(), h = 0; for (var i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) % 100003; return L[h % L.length]; } /* random, the same one all day */
-    function dxHold() { var o = dxS; if (!o || o.gim) return; var n0 = performance.now(); o.drift = o.minis.filter(function (m) { var p = (n0 - m.t0) / m.dur; return !m.in && p > 0 && p < 1; }).map(function (m) { var p = (n0 - m.t0) / m.dur, e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, q = 1 - e;
+    function dxHold(q) { var o = dxS; if (!o || o.gim) return; var n0 = performance.now(); o.drift = o.minis.filter(function (m) { var p = (n0 - m.t0) / m.dur; return !m.in && p > 0 && p < 1; }).map(function (m) { var p = (n0 - m.t0) / m.dur, e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, q = 1 - e;
         return { c: m.c, x: q * q * m.sx + 2 * q * e * m.cx + e * e * DXX, y: q * q * m.sy + 2 * q * e * m.cy + e * e * DXY, z: m.sz * (1 - Math.max(0, (p - 0.85) / 0.15) * 0.3), ay: TX_POSE[0] + m.sp * p, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 5, d: Math.random() * 260 }; }); /* the coins still in the air stay where they are and drift */
       o.gim = n0; o.out = []; o.gn = 0; o.win = 0; o.ready = 0; o.minis = []; o.lock = 0; o.glow = 0; o.tgt = o.sc = DXB; o.v = 0; o.bump = 0; if (navigator.vibrate) navigator.vibrate(20);
       o.pts = null; o.shot = 0; o.spAt = 0; o.warm = ((typeof coins !== "undefined" && coins.length ? coins : displayCoins || []).slice(0, 60)).slice();
+      if (q && q.quiet) { o.pts = []; o.cotd = null; return; } /* the export: the gimmick alone, no Coin Of The Day window */
       var c = dxCotdPick(); if (!c) { o.pts = []; return; } var cs = Object.assign({}, c, { _cotd: 1, _snap: Date.now() }); o.cotd = cs; /* the snapshot the window will show, loaded now */
       Promise.all([asLoad(cs, "today"), txCoinLoad(c)]).then(function (a) { o.pts = a[0] || []; }, function () { o.pts = []; }); setTimeout(function () { if (!o.pts) o.pts = []; }, 9000); }
     function dxShotDone(cs) { try { return Object.keys(tokShots).some(function (k) { return k.indexOf("as|" + cs.symbol + "|today") === 0 && tokShots[k].cv; }); } catch (er) { return true; } }
@@ -1433,9 +1434,9 @@
       var sw = z * 0.72 * (1 - Math.min(0.6, lift / 260)); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.75 - Math.min(0.5, lift / 300)).toFixed(2); o.sh.style.transform = "translate(" + (cx - sw / 2).toFixed(1) + "px," + (cy + z * 0.42 + 10).toFixed(1) + "px)";
       var ay = TX_POSE[0] + (f ? spin : o.face * Math.PI) + Math.sin(s * 0.8 + o.ph) * 0.08 * (f ? 0 : 1) + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.05 - tilt.x * 0.4;
       var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, ay, ax); }
-    function t2Flip() { var o = t2S; if (!o || o.flip) return; var tails = Math.random() < 0.5, big = o.sc >= 1, small = o.sc <= 0.7, turns = big ? 2 + Math.floor(Math.random() * 2) : (4 + Math.floor(Math.random() * 2)) * (small ? 3 : 1), dur = small ? 3600 : big ? 1000 : 2000; /* the big coin is heavy: short and low */
+    function t2Flip(q) { var o = t2S; if (!o || o.flip) return; var tails = Math.random() < 0.5, big = o.sc >= 1, small = o.sc <= 0.7, turns = big ? 2 + Math.floor(Math.random() * 2) : (4 + Math.floor(Math.random() * 2)) * (small ? 3 : 1), dur = small ? 3600 : big ? 1000 : 2000; /* the big coin is heavy: short and low */
       o.flip = { t0: performance.now(), dur: dur, from: o.face * Math.PI, to: turns * 2 * Math.PI + (tails ? Math.PI : 0), hi: small ? 170 : big ? 55 : 120, big: big }; o.face = tails ? 1 : 0;
-      if (navigator.vibrate) navigator.vibrate([10, 40, 10]); var r = o.el.getBoundingClientRect(), st = o.st.getBoundingClientRect(); flipToast(tails, dur - 50, Math.max(r.top + 30, st.top + 175 - o.S0 * o.sc / 2 - 26)); } /* the toast sits above the coin, never on it */
+      if (q && q.quiet) return; if (navigator.vibrate) navigator.vibrate([10, 40, 10]); var r = o.el.getBoundingClientRect(), st = o.st.getBoundingClientRect(); flipToast(tails, dur - 50, Math.max(r.top + 30, st.top + 175 - o.S0 * o.sc / 2 - 26)); } /* the toast sits above the coin, never on it */
     function t2Land(o) { var tp = o.el; tp.classList.remove("mb-shake"); void tp.offsetWidth; tp.classList.add("mb-shake"); setTimeout(function () { tp.classList.remove("mb-shake"); }, 520); if (navigator.vibrate) navigator.vibrate(45); /* the impact */
       var z = o.S0 * o.sc, y = 175 + z * 0.42 + 14; o.dust.innerHTML = ""; for (var k = 0; k < 18; k++) { var d = document.createElement("i"), side = k % 2 ? 1 : -1, dx = side * (z * 0.25 + Math.random() * z * 0.45), dy = -(8 + Math.random() * 34), r = 3 + Math.random() * 6;
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
@@ -1519,30 +1520,88 @@
         "pf-btn": function () { var tile = document.querySelector('#dx-container [data-dxx="portfolio"]'); if (!tile || !tile.offsetParent) { var dt0 = TABS.filter(function (x) { return x.btn.id === "dx-btn"; })[0]; if (dt0) { tabEnter(dt0); setTimeout(function () { var t2 = document.querySelector('#dx-container [data-dxx="portfolio"]'); if (t2) { t2.scrollIntoView({ block: "center" }); t2.click(); } }, 450); } return; } tile.click(); /* the Portfolio tile of Data Export, its four choices */ var m = document.getElementById("dx-pf-m"); if (m && !m.hidden) { var bb = $("#mb-bar").getBoundingClientRect(); m.style.left = Math.max(8, (innerWidth - m.offsetWidth) / 2) + "px"; m.style.top = Math.max(8, bb.top - m.offsetHeight - 10) + "px"; } } }[id];
       if (go) { expWide = false; go(); return; }
       var dt = TABS.filter(function (x) { return x.btn.id === "dx-btn"; })[0]; if (dt && id !== "dx-btn") tabEnter(dt); } /* Charts, Snapshots, Data Export: no export of their own, the Data Export tab */
-    /* ---- the export of a tab's card (Dami 12-09): its animation recorded frame by frame with a steady clock, one run of TP_T ms; the end fades into the start, so the GIF loops without a cut ---- */
-    var TP_T = 4000, TP_FPS = 20, TP_F = 700, gifE0 = txGifEncode; txGifEncode = function (f, w, h, d, secs) { return gifE0(f, w, h, d, tkC && tkC.tpOnce ? 0.01 : secs); }; /* a card GIF is one run of its animation, no repeats inside the file */
-    function tpExport(ti) { var t = TABS[ti], el = $$(".mb-tp")[ti], st = el && $(".mb-stage", el); if (!t || !st) return; var name = t.btn.textContent.trim(), bg = getComputedStyle(document.body).backgroundColor || "#121211";
-      dxPending(name + " Preview", "Recording the preview…"); var N = Math.round(TP_T / 1000 * TP_FPS), M = N + Math.round(TP_F / 1000 * TP_FPS), raw = [], t0 = performance.now(), sr = st.getBoundingClientRect();
+    /* ---- the export of a tab's card (Dami 12-11): never a recording of the live page. The card's gimmick is played again on its own clock, frame by frame, from a clean start
+       (a random variant each time), and laid into a 9:16 share picture: the whole picture in CoinAtlas grey, so it fills a phone screen; logo, title and the gimmick in the middle,
+       so the small preview on X shows them too. Calendar: the first frame is today's sheet, drawn when you export (always the right day), then it goes back to a random day in
+       history and today drops back onto the pad: the GIF loops without a cut ---- */
+    var TP_FPS = 12.5, TPW = 360, TPH = 640, gifE0 = txGifEncode; txGifEncode = function (f, w, h, d, secs) { return gifE0(f, w, h, d, tkC && tkC.tpOnce ? 0.01 : secs); }; /* a card GIF is one run of its gimmick, no repeats inside the file */
+    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
+    function vAt(v, fn) { var P = window.performance, own = Object.prototype.hasOwnProperty.call(P, "now"), old = P.now, tx = tilt.x, ty = tilt.y; /* the card's code runs on the export's clock, the phone held still */
+      try { Object.defineProperty(P, "now", { value: function () { return v; }, configurable: true, writable: true }); } catch (e) {}
+      tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
+    function tpEll(g, x, y, rx, ry, stops) { g.save(); g.translate(x, y); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
+    function tpComp(st, kind, S) { /* the stage drawn by hand: its canvases, their shadows and the lit floor; nothing of the page around it */
+      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : 110, b: 60 };
+      var c = document.createElement("canvas"); c.width = Math.round((sr.width + M.l + M.r) * S); c.height = Math.round((sr.height + M.t + M.b) * S); var g = c.getContext("2d"); g.scale(S, S); g.translate(M.l, M.t);
+      [].forEach.call(st.children, function (n) { var r = n.getBoundingClientRect(); if (!r.width || !r.height) return; var x = r.left - sr.left, y = r.top - sr.top;
+        if (n.classList.contains("mb-dsh")) { var op = +(n.style.opacity || getComputedStyle(n).opacity); if (op > 0) { g.save(); g.globalAlpha = Math.min(1, op); tpEll(g, x + r.width / 2, y + r.height / 2, r.width / 2, r.height / 2, [[0, "rgba(0,0,0,.95)"], [.55, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); g.restore(); } }
+        else if (n.tagName === "CANVAS") g.drawImage(n, x, y, r.width, r.height); });
+      return c; }
+    function tpBox(c) { var w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1; /* where something is drawn, the soft edge of a shadow too */
+      for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      return x1 < 0 ? null : [x0, y0, Math.min(w, x1 + 2), Math.min(h, y1 + 2)]; }
+    function tpCrop(c, b) { var k = document.createElement("canvas"); k.width = b[2] - b[0]; k.height = b[3] - b[1]; k.getContext("2d").drawImage(c, -b[0], -b[1]); return k; }
+    function tpWrap(g, txt, w) { var out = [], line = ""; String(txt).split(/\s+/).forEach(function (wd) { var t = line ? line + " " + wd : wd; if (g.measureText(t).width > w && line) { out.push(line); line = wd; } else line = t; }); if (line) out.push(line); return out; }
+    function tpExport(ti) { var t = TABS[ti], el = $$(".mb-tp")[ti], st = el && $(".mb-stage", el); if (!t || !st) return; var name = t.btn.textContent.trim(), bg = getComputedStyle(document.body).backgroundColor || "#121211", kind = tpKind(el), still = kind === "soon";
+      dxPending(name + " Preview", "Playing the animation…"); var S = 1.5, SP = 3, DT = 1000 / TP_FPS, V0 = performance.now(), fr = [], poster = null, U = null, end = still ? V0 : V0 + 20000, trig = null, o = null, sw = null, lore = null;
       var logo = new Image(), sv0 = document.getElementById("logo-svg"), lg = new Promise(function (ok) { if (!sv0) return ok(); logo.onload = logo.onerror = function () { ok(); }; logo.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#e8e2da" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + sv0.innerHTML.replace(/var\(--fg\)/g, "#e8e2da").replace(/var\(--bg\)/g, "#121211") + '</svg>'); });
-      el._cap = 1; var done = function () { el._cap = 0; };
-      Promise.all([loadH2C(), lg]).then(function (a) { var h2c = a[0];
-        return (function step(k) { if (k >= M) return Promise.resolve(); tpDraw(el, ti, t0 + k * 1000 / TP_FPS); dxStep("Recording the preview… " + Math.round(k / M * 100) + "%", 5 + 85 * k / M);
-          return h2c(st, { backgroundColor: bg, scale: 2, useCORS: true, logging: false, onclone: function (doc) { [].forEach.call(doc.querySelectorAll('.mb-floor, .mb-dsh'), function (e) { var v = doc.defaultView.getComputedStyle(e).backgroundImage; if (v.indexOf('closest-side') > -1) e.style.backgroundImage = v.replace('closest-side', '50% 50% at 50% 50%'); }); } /* html2canvas draws closest-side as a dot */, ignoreElements: function (n) { return !(n.contains(st) || st.contains(n)) && !/^(HEAD|STYLE|LINK|META|TITLE)$/.test(n.tagName); } }).then(function (c) { raw.push(c); return step(k + 1); }); })(0); })
-      .then(function () { done(); var Wc = raw[0].width, Hc = raw[0].height, L = [];
-        for (var j = 0; j < N; j++) { var tj = j * 1000 / TP_FPS; if (tj < TP_F && raw[j + N]) { var c = document.createElement("canvas"); c.width = Wc; c.height = Hc; var g = c.getContext("2d"), w = tj / TP_F; w = w * w * (3 - 2 * w); g.drawImage(raw[j + N], 0, 0); g.globalAlpha = w; g.drawImage(raw[j], 0, 0); L.push(c); } else L.push(raw[j]); }
-        /* the part of the stage that ever has something on it */
-        var px = raw[0].getContext("2d").getImageData(2, 2, 1, 1).data, x0 = Wc, y0 = Hc, x1 = 0, y1 = 0;
-        for (var q = 0; q < N; q += 4) { var d = L[q].getContext("2d").getImageData(0, 0, Wc, Hc).data; for (var yy = 0; yy < Hc; yy += 2) for (var xx = 0; xx < Wc; xx += 2) { var o = (yy * Wc + xx) * 4; if (Math.abs(d[o] - px[0]) + Math.abs(d[o + 1] - px[1]) + Math.abs(d[o + 2] - px[2]) > 18) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } } }
-        if (x1 <= x0) { x0 = 0; y0 = 0; x1 = Wc; y1 = Hc; } var pd = 28; x0 = Math.max(0, x0 - pd); y0 = Math.max(0, y0 - pd); x1 = Math.min(Wc, x1 + pd); y1 = Math.min(Hc, y1 + pd);
-        var cw = (x1 - x0) / 2, ch = (y1 - y0) / 2, W = Math.max(340, Math.round(cw + 40)), HD = 84, Hh = Math.round(HD + ch + 20), FF = getComputedStyle(document.body).fontFamily;
-        var head = function (g) { g.fillStyle = bg; g.fillRect(0, 0, W, Hh); g.textBaseline = "alphabetic"; g.font = "700 21px " + FF; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, lx = (W - tw - 34) / 2; if (logo.width) g.drawImage(logo, lx, 22, 26, 26); g.fillText("CoinAtlas", lx + 34, 43);
-          g.textAlign = "center"; g.font = "600 16px " + FF; g.fillStyle = "rgba(232,226,218,.85)"; g.fillText(name, W / 2, 68); };
-        var t1 = performance.now(), gifOn = function () { var b = document.getElementById("tk-gif"); return b && b.disabled; };
-        dxStep("Done", 100); var o = document.getElementById("pf-sh"); if (o) o.hidden = true;
-        tkOpen({ title: name, tpOnce: 1, baseW: W, gifN: N, gifD: Math.round(100 / TP_FPS), gifK: 1, frame: function (th, K) { var i = gifOn() ? Math.round(th / (2 * Math.PI) * N) % N : Math.floor(((performance.now() - t1) % TP_T) / (1000 / TP_FPS)) % N;
-            var c = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(Hh * K); var g = c.getContext("2d"); g.setTransform(K, 0, 0, K, 0, 0); head(g); g.drawImage(L[i], x0, y0, x1 - x0, y1 - y0, (W - cw) / 2, HD, cw, ch); return c; },
-          name: function (ext) { return "coinatlas-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-preview-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); })
-      .catch(function () { done(); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The preview could not be recorded. Please try again.</div>'; }); }
+      el._cap = 1; var liqEl = function () { return $(".mb-liq", el); };
+      /* a clean start: the card at rest, then its gimmick */
+      vAt(V0, function () { tpDraw(el, ti, V0);
+        if (kind === "cal" && (o = calS)) { o.tears = []; o.cur = 0; o.drop = null; o.evOff = null; o.sc = {}; o.busy = 0; o.seen = V0; }
+        else if (kind === "t2" && (o = t2S)) { o.flip = null; o.face = 0; var want = [0.6, 0.86, 1.18][Math.floor(Math.random() * 3)], v = Math.max(-1, Math.min(1, ((want - 0.42) / 0.92 - 0.5) * 2)); o.ts0 = (Math.asin(v) - o.ph) / 0.5; o.ts = o.ts0; } /* small, middle or big: each flips its own way */
+        else if (kind === "fg" && (o = fgS)) { o.hold = null; o.tint = null; o.unt = 0; o.sp = []; }
+        else if (kind === "dx" && (o = dxS)) { o.gim = 0; o.up = 0; o.out = []; o.drift = null; dxStart(V0); o.minis = []; o.seen = V0; }
+        else if (kind === "dom" && (o = domS)) { o.forEach(function (c, k) { c.spin = V0 + 700 + k * 1400; }); o.next = V0 + 1e9; end = V0 + 700 + 4 * 1400 + 600; }
+        else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
+      function step(v) { var r = v - V0; vAt(v, function () {
+          if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
+            if (kind === "cal") { calTear({ quiet: 1, hold: 3800 }); if (o && o.drop) { var P = 2 * Math.PI / 0.9 * 1000, need = o.drop.t0 + 700 + 300 - V0; end = V0 + Math.ceil(need / P) * P; lore = { ev: o.ev, a: o.evAt + 250, b: o.drop.t0 }; } } /* a whole number of its sways: the last frame leads into the first */
+            else if (kind === "t2") { t2Flip({ quiet: 1 }); end = v + (o && o.flip ? o.flip.dur : 2000) + 900; }
+            else if (kind === "fg") { fgFlip(); end = v + 3400 + 1900; }
+            else if (kind === "dx") { dxHold({ quiet: 1 }); end = v + 16000; }
+            else if (kind === "ch") { chSweep(); var L = chC && chC.L, c = L && L[L.length - 1]; sw = c && c.sw ? c.sw : null; end = v + (sw ? 9000 : 3000); } }
+          if (kind === "t2" && o && !o.flip) o.ts = o.ts0; /* it keeps its size */
+          tpDraw(el, ti, v);
+          if (kind === "dx" && trig && o && !o.gim && end > v + 400) end = v + 400; /* it stood up again */
+          if (kind === "ch") { var lq2 = liqEl(); if (lq2) clearTimeout(lq2._tm); if (sw && sw.done && !sw.endAt) { sw.endAt = v; end = v + 2600; } } }); }
+      Promise.all([loadH2C(), lg]).then(function (a) { var h2c = a[0], board = !!$(".mb-board", el);
+        var shot = function (sc) { return board ? h2c(st, { backgroundColor: null, scale: sc, useCORS: true, logging: false, onclone: function (doc) { [].forEach.call(doc.querySelectorAll('.mb-floor, .mb-dsh'), function (e) { var v = doc.defaultView.getComputedStyle(e).backgroundImage; if (v.indexOf('closest-side') > -1) e.style.backgroundImage = v.replace('closest-side', '50% 50% at 50% 50%'); }); }, ignoreElements: function (n) { return !(n.contains(st) || st.contains(n)) && !/^(HEAD|STYLE|LINK|META|TITLE)$/.test(n.tagName); } }) : Promise.resolve(tpComp(st, kind, sc)); };
+        return (function next(k) { var v = V0 + k * DT; if (k > 0 && (v > end || k > 240)) return Promise.resolve(); step(v);
+          dxStep("Playing the animation… " + Math.min(99, Math.round((v - V0) / Math.max(1, end - V0) * 100)) + "%", 5 + 85 * Math.min(1, (v - V0) / Math.max(1, end - V0)));
+          var la = 0; if (lore) { var q = v; la = q < lore.a ? 0 : q < lore.a + 300 ? (q - lore.a) / 300 : q < lore.b - 300 ? 1 : q < lore.b ? (lore.b - q) / 300 : 0; }
+          return (k === 0 ? shot(SP).then(function (c) { poster = c; }) : Promise.resolve()).then(function () { return shot(S); }).then(function (c) { var b = tpBox(c);
+            if (b) { U = U ? [Math.min(U[0], b[0]), Math.min(U[1], b[1]), Math.max(U[2], b[2]), Math.max(U[3], b[3])] : b.slice(); fr.push({ c: tpCrop(c, b), x: b[0], y: b[1], la: la, core: k === 0 || (kind === "dx" && trig && v < trig + 2100) }); } else fr.push({ c: null, la: la });
+            return new Promise(function (ok) { setTimeout(ok, 0); }); }).then(function () { return next(k + 1); }); })(0); })
+      .then(function () { el._cap = 0; tpReset(kind);
+        if (!U) U = [0, 0, 2, 2]; var N = fr.length, FF = getComputedStyle(document.body).fontFamily, uw = (U[2] - U[0]) / S, uh = (U[3] - U[1]) / S, hasL = !!lore;
+        var AY = 172, AW = TPW - 28, AH = hasL ? 290 : 350, C = null; fr.forEach(function (f) { if (f.core && f.c) C = C ? [Math.min(C[0], f.x), Math.min(C[1], f.y), Math.max(C[2], f.x + f.c.width), Math.max(C[3], f.y + f.c.height)] : [f.x, f.y, f.x + f.c.width, f.y + f.c.height]; }); C = C || U; /* the card at rest (Data Export: until it lies on its back) */
+        var f0 = { x: C[0], y: C[1], c: { width: C[2] - C[0], height: C[3] - C[1] } }, w0 = f0.c.width / S, h0 = f0.c.height / S;
+        var rest = kind === "cal" || kind === "dx", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
+        var dx = rest ? TPW / 2 - ((f0.x - U[0]) / S + w0 / 2) * sc : (TPW - dw) / 2, dy = rest ? AY + AH / 2 - ((f0.y - U[1]) / S + h0 / 2) * sc : AY + (AH - dh) / 2, art = null;
+        var paint = function (g, f, hi) { g.fillStyle = bg; g.fillRect(0, 0, TPW, TPH); /* CoinAtlas grey, edge to edge */
+          g.textBaseline = "alphabetic"; g.font = "700 23px " + FF; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, lx = (TPW - tw - 36) / 2; if (logo.width) g.drawImage(logo, lx, 99, 28, 28); g.fillText("CoinAtlas", lx + 36, 121); /* line 1: logo + CoinAtlas */
+          g.textAlign = "center"; g.font = "700 18px " + FF; g.fillStyle = "rgba(232,226,218,.88)"; g.fillText(name, TPW / 2, 150); /* line 2: the tab, centred */
+          var K = g.getTransform().a, ac = art && art.width === Math.round(TPW * K) && art.height === Math.round(TPH * K) ? art : (art = document.createElement("canvas")); if (ac.width !== Math.round(TPW * K)) { ac.width = Math.round(TPW * K); ac.height = Math.round(TPH * K); }
+          var a2 = ac.getContext("2d"); a2.setTransform(K, 0, 0, K, 0, 0); a2.clearRect(0, 0, TPW, TPH); a2.imageSmoothingQuality = "high";
+          if (hi && poster) a2.drawImage(poster, U[0] * SP / S, U[1] * SP / S, uw * SP, uh * SP, dx, dy, dw, dh); else if (f && f.c) a2.drawImage(f.c, dx + (f.x - U[0]) / S * sc, dy + (f.y - U[1]) / S * sc, f.c.width / S * sc, f.c.height / S * sc);
+          a2.globalCompositeOperation = "destination-in"; var mk = a2.createLinearGradient(0, 0, 0, TPH); mk.addColorStop(0, "rgba(0,0,0,0)"); mk.addColorStop(158 / TPH, "rgba(0,0,0,0)"); mk.addColorStop(196 / TPH, "#000"); mk.addColorStop(1, "#000"); a2.fillStyle = mk; a2.fillRect(0, 0, TPW, TPH); a2.globalCompositeOperation = "source-over"; /* what flies up fades out before the title */
+          g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ac, 0, 0); g.restore();
+          if (hasL && f && f.la > 0 && !hi) { g.save(); g.globalAlpha = Math.min(1, f.la); g.textAlign = "center"; g.font = "700 17px " + FF; g.fillStyle = "#e0b04f"; g.fillText(lore.ev[1], TPW / 2, AY + AH + 26); /* the day in history, as on the card */
+            g.font = "500 13.5px " + FF; g.fillStyle = "rgba(232,226,218,.82)"; tpWrap(g, lore.ev[2], TPW - 60).slice(0, 3).forEach(function (ln, j) { g.fillText(ln, TPW / 2, AY + AH + 48 + j * 18); }); g.restore(); } };
+        var t1 = performance.now(), DUR = N * DT, gifOn = function () { var b = document.getElementById("tk-gif"); return b && b.disabled; };
+        dxStep("Done", 100); var ov = document.getElementById("pf-sh"); if (ov) ov.hidden = true;
+        tkOpen({ title: name, tpOnce: 1, still: still, baseW: TPW, gifN: N, gifD: Math.round(100 / TP_FPS), gifK: 1.5, frame: function (th, K) { var hi = still || K > 2.2, i = gifOn() ? Math.round(th / (2 * Math.PI) * N) % N : Math.floor(((performance.now() - t1) % DUR) / DT) % N; /* the PNG: the first frame, sharp */
+            var c = document.createElement("canvas"); c.width = Math.round(TPW * K); c.height = Math.round(TPH * K); var g = c.getContext("2d"); g.setTransform(K, 0, 0, K, 0, 0); paint(g, hi ? fr[0] : fr[i], hi); return c; },
+          name: function (ext) { return "coinatlas-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + new Date().toISOString().slice(0, 10) + "." + ext; } }); })
+      .catch(function () { el._cap = 0; tpReset(kind); var im = document.getElementById("pf-sh-img"); if (im) im.innerHTML = '<div class="pf-sh-wait">The animation could not be recorded. Please try again.</div>'; }); }
+    function tpReset(kind) { var n = performance.now(); try { /* back on the real clock: the card carries on from rest */
+      if (kind === "cal" && calS) { var o = calS; o.tears = []; o.cur = 0; o.drop = null; o.evOff = null; o.sc = {}; o.busy = 0; o.seen = n; }
+      else if (kind === "t2" && t2S) { t2S.flip = null; t2S.last = null; }
+      else if (kind === "fg" && fgS) { fgS.hold = null; fgS.tint = null; fgS.unt = 0; fgS.last = null; fgS.next = 0; fgS.sp = []; }
+      else if (kind === "dx" && dxS) { dxS.gim = 0; dxS.up = 0; dxS.out = []; dxS.drift = null; dxStart(n); dxS.seen = n; }
+      else if (kind === "dom" && domS) { domS.forEach(function (c) { c.spin = 0; }); domS.next = n + 2500; }
+      else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
     function qnStrip() { var a = $("#mb-ttb").getBoundingClientRect(), b = $("#mb-dxb").getBoundingClientRect(); return [a.right + 10, b.left - 10]; } /* the whole bar between its two buttons */
