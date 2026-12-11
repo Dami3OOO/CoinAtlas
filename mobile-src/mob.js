@@ -34,15 +34,15 @@
 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
-    function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); cardFix(); } }
+    function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
     var MB_BUILD = /*BUILD*/""; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
       '<div class="grp"><span class="lbl">Text moves with the Coin</span><button class="toggle" type="button" data-mbset="slide" role="switch" aria-checked="' + !!SET.slide + '" aria-label="Text moves with the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: name, price, ticker and tag slide along when you swipe the coin, and the next coin brings its own. Off: only the coin moves, the numbers turn.</div>' +
-      '<div class="grp"><span class="lbl">Show what you hold</span><button class="toggle" type="button" data-mbset="hold" role="switch" aria-checked="' + !!SET.hold + '" aria-label="Show what you hold"><span></span></button></div>' +
-      '<div class="pf-explain">On: under the coin a line like "You hold 0.5 BTC" with its value and profit, from the Portfolio Manager. Off by default.</div></div>' + '<div class="mb-build">Version ' + MB_BUILD + '</div>'; }
+      '<div class="grp"><span class="lbl">Incorporate Portfolio Data into Charts</span><button class="toggle" type="button" data-mbset="hold" role="switch" aria-checked="' + !!SET.hold + '" aria-label="Incorporate Portfolio Data into Charts"><span></span></button></div>' +
+      '<div class="pf-explain">On: your Portfolio Manager in the coin view. Under the coin a line like "You hold 0.5 BTC" with its value and profit, and your Average Entry as a line in the coin\'s chart (above or below the shown range, a note says so). Off by default.</div></div>' + '<div class="mb-build">Version ' + MB_BUILD + '</div>'; }
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbset]"); if (!b) return; var k = b.dataset.mbset; SET[k] = !SET[k]; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {} b.setAttribute("aria-checked", String(SET[k])); setApply(); });
 
     /* ---- the Roadmap: the desktop Roadmap itself (ROADMAP_FEATURES), so both stay the same ---- */
@@ -636,7 +636,7 @@
     new MutationObserver(function () { $$(".snx-t > b").forEach(function (b) { if (/^CoinAtlas\s+\S/.test(b.textContent)) b.textContent = b.textContent.replace(/^CoinAtlas\s+/, ""); }); }).observe(document.body, { childList: true, subtree: true });
 
     /* ---- every search field: an X that empties it ---- */
-    var QX = 'input[type=search]:not(#q):not(.csn-search), #btc-q, .tx-cpi, #mb-pfq', qxT = 0;
+    var QX = 'input[type=search]:not(#q):not(.csn-search), #btc-q, .tx-cpi, #mb-pfq, #mb-cpq', qxT = 0;
     function qxPos(i, b) { b.hidden = !i.value || i.hidden || !i.offsetWidth; if (b.hidden) return; var p = i.offsetParent; if (!p) return; b.style.left = (i.offsetLeft + i.offsetWidth - 32) + "px"; b.style.top = (i.offsetTop + i.offsetHeight / 2 - 14) + "px"; }
     function qxAdd() { qxT = 0; $$(QX).forEach(function (i) { var par = i.parentNode; if (!par || i._qx || par.querySelector(":scope > .q-clear")) { if (i._qx) qxPos(i, i._qx); return; }
       var b = document.createElement("button"); b.type = "button"; b.className = "mb-qx"; b.setAttribute("aria-label", "Clear the search"); b.textContent = "✕"; b.style.right = "auto"; b.style.transform = "none";
@@ -679,6 +679,8 @@
       e.stopPropagation(); e.preventDefault(); var h = w.offsetHeight; w.style.overflow = "hidden"; w.style.height = h + "px"; w.style.transition = "height .42s cubic-bezier(.4,0,.2,1), opacity .3s"; void w.offsetHeight; w.style.height = "0px"; w.style.opacity = "0";
       setTimeout(function () { b._mbGo = 1; try { b.click(); } finally { b._mbGo = 0; } }, 440); }, true);
     /* ---- Dami 12-11, Sentiment Squares: "1D" is called Today (it already runs from midnight New York time, as in the coin view); the tab sits centred in the room it has ---- */
+    /* Dami 12-11, "Incorporate Portfolio Data into Charts": with it on, the coin view's chart shows your Average Entry of the Portfolio Manager on every coin you hold */
+    if (typeof pfAvgFor === "function") { var pfAvgFor0 = pfAvgFor; pfAvgFor = function (sym) { if (!SET.hold) return H.classList.contains("mb-coin") ? null : pfAvgFor0.apply(this, arguments); try { if (pfStable(sym)) return null; var a = pfAvgOf(sym); return a > 0 ? a : null; } catch (e) { return null; } }; }
     if (typeof PF_TF !== "undefined") PF_TF.forEach(function (t) { if (t[0] === "1D") t[1] = "Today"; }); /* Portfolio: 1D runs from midnight New York (fetchChart), so it is Today */
     if (typeof SQ_TF !== "undefined") SQ_TF.forEach(function (t) { if (t[0] === "today") t[1] = "Today"; });
     (function () { var sc = document.getElementById("sq-container"); if (!sc) return; var busy = 0;
@@ -1317,6 +1319,75 @@
     function txWallet() { if (typeof pfWallets === "undefined") return null; var all = pfWallets.filter(txIsW); if (!all.length) return null; var keep = all[all.length - 1]; keep.fromTx = true; /* the newest one has the latest coins */
       if (all.length > 1) { for (var i = pfWallets.length - 1; i >= 0; i--) if (txIsW(pfWallets[i]) && pfWallets[i] !== keep) pfWallets.splice(i, 1); try { pfWalletsSave(); } catch (er) {} } return keep; }
     try { if (typeof pfWallets !== "undefined" && pfWallets.filter(txIsW).length > 1) { txWallet(); setTimeout(function () { try { pfLoadAll(); } catch (er) {} }, 0); } } catch (er) {} /* duplicates made before this fix: gone on the next start */
+    /* ==== Dami 12-11: ONE coin picker everywhere (a search bar + the main list's rows, in the bottom popup): Add Transaction, the Transactions filter, the coin export ==== */
+    var CPK = (function () {
+      var box = document.createElement("div"); box.className = "mb-cpk"; box.innerHTML = '<div class="mb-cpk-h"></div><input id="mb-cpq" class="mb-cpq" type="search" placeholder="Search a coin" autocomplete="off" spellcheck="false" enterkeyhint="search"><div class="mb-cpk-l"></div><div class="mb-cpk-f"></div>'; park.appendChild(box);
+      var q = $("#mb-cpq", box), L2 = $(".mb-cpk-l", box), F = $(".mb-cpk-f", box), cur = null, U = function (x) { return String(x || "").toUpperCase(); };
+      function list() { if (!cur) return; var s2 = q.value.trim().toLowerCase(), src = cur.coins ? cur.coins() : (coins || []).slice(0, 200);
+        var l = src.filter(function (c) { return !s2 || String(c.symbol).toLowerCase().indexOf(s2) === 0 || String(c.name).toLowerCase().indexOf(s2) > -1; });
+        L2.innerHTML = l.length ? assetRowsHtml(l, ["data-mbcp", function (c) { return U(c.symbol); }], cur.multi ? function (c) { return !!cur.sel[U(c.symbol)]; } : null) : '<div class="mb-cpk-none">' + ((coins || []).length ? "No coin found" : "The coin list is still loading") + '</div>'; }
+      function foot() { var n = Object.keys(cur.sel).length; F.hidden = !cur.multi; F.innerHTML = cur.multi ? '<button type="button" class="gear mb-cpk-all"' + (n ? '' : ' disabled') + '>All Coins</button><button type="button" class="gear mb-cpk-ok">' + (n ? "Show " + n + (n === 1 ? " Coin" : " Coins") : "Done") + '</button>' : ""; }
+      q.addEventListener("input", list);
+      q.addEventListener("keydown", function (e) { if (e.key !== "Enter" || !cur || cur.multi) return; var f = $("[data-mbcp]", L2); if (f) { e.preventDefault(); f.click(); } });
+      box.addEventListener("click", function (e) { if (!cur) return; var r = e.target.closest("[data-mbcp]");
+        if (r) { var S = r.dataset.mbcp; if (cur.multi) { if (cur.sel[S]) delete cur.sel[S]; else cur.sel[S] = 1; r.classList.toggle("on", !!cur.sel[S]); foot(); if (cur.onChange) cur.onChange(Object.keys(cur.sel)); return; } var o = cur; cur = null; q.blur(); BS.close(); o.onPick(S); return; }
+        if (e.target.closest(".mb-cpk-all")) { cur.sel = {}; list(); foot(); if (cur.onChange) cur.onChange([]); return; }
+        if (e.target.closest(".mb-cpk-ok")) { var o2 = cur; BS.close(); if (o2.onDone) o2.onDone(); } });
+      function open(o) { var sel = {}; (o.sel || []).forEach(function (S) { sel[U(S)] = 1; }); cur = Object.assign({}, o, { sel: sel }); $(".mb-cpk-h", box).textContent = o.title || "Pick a Coin"; q.value = ""; if (q._qx) q._qx.hidden = true; list(); foot();
+        BS.open(box, { home: park, cls: "mb-bs-cpk", max: 0.75, onClose: function () { cur = null; q.blur(); } }); $(".mb-cpk-l", box).scrollTop = 0; }
+      return { open: open, el: box };
+    })();
+    if (typeof txCpSet === "function") document.addEventListener("click", function (e) { var v = e.target.closest && e.target.closest("#tx-ov .tx-cpv"); if (!v) return; e.stopImmediatePropagation(); e.preventDefault(); var cp = v.closest(".tx-cp"), lb = cp.closest(".tx-f"), sp = lb && $("span", lb);
+      CPK.open({ title: sp ? sp.textContent : "Coin", onPick: function (S) { txCpSet(cp, S); } }); }, true); /* Add Transaction: the coin fields open the picker */
+    if (typeof asOpen === "function") { var asOpenM = asOpen; asOpen = function (step) { if (step === 2) return asOpenM.apply(this, arguments); var ov = document.getElementById("as-sh"); if (ov) ov.hidden = true; /* the coin export: pick the coin in the picker, then straight to its export */
+      CPK.open({ title: "Export a Coin", onPick: function (S) { var c = (coins || []).filter(function (x) { return String(x.symbol).toUpperCase() === S; })[0]; if (!c) return; asC = c; asR = "today"; asOpenM(2); var bx = $("#as-sh .pf-sh-box"); if (bx) bx.classList.add("mb-nob"); } }); }; }
+
+    /* ---- the Transactions filter (Dami 12-11): a bottom popup, full-width buttons, the types and Sort By Coin (the picker, only the coins in your transactions) ---- */
+    if (typeof txPanelRender === "function") (function () {
+      var sel = {}, fb = document.createElement("div"), pb = document.createElement("div"), plOpen = null, plEdit = null; fb.className = "mb-txf"; pb.className = "mb-txf mb-txpl"; park.appendChild(fb); park.appendChild(pb);
+      var U = function (x) { return String(x || "").toUpperCase(); }, tyOn = function () { return Object.keys(txF.ty).filter(function (k) { return txF.ty[k]; }); };
+      var CAR = '<span class="tx-car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+      function fDraw() { var cs = Object.keys(sel), n = tyOn().length + (cs.length ? 1 : 0);
+        fb.innerHTML = '<div class="mb-txf-h">Transaction Type</div><div class="mb-txf-g">' + TX_TYPES.map(function (q) { return '<button type="button" class="mb-txf-b' + (txF.ty[q[0]] ? ' on' : '') + '" data-mbtxft="' + q[0] + '">' + q[1] + '</button>'; }).join("") + '</div>' +
+          '<div class="mb-txf-h">Coins</div><button type="button" class="mb-txf-b mb-txf-coin' + (cs.length ? ' on' : '') + '" data-mbtxfc="1"><span>Sort By Coin</span><i>' + (cs.length ? esc(cs.length > 4 ? cs.length + " coins" : cs.join(", ")) : "All coins") + '</i></button>' +
+          '<button type="button" class="gear mb-txf-clr" data-mbtxfclr="1"' + (n ? '' : ' disabled') + '>Reset Filter</button>'; }
+      function planOn(P) { return !P.off && (!P.until || Date.parse(P.until + "T23:59:59") > Date.now()); }
+      var D = function (d) { return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+      function pDraw() { var A = txPlans.filter(planOn), E = txPlans.filter(function (P) { return !planOn(P); });
+        var item = function (P) { var S = U(P.sym), c = txCoin(P.sym), mine = txList.filter(function (t) { return t.plan === P.id; }), spent = mine.reduce(function (a, t) { return a + (+t.usd || 0); }, 0), got = mine.reduce(function (a, t) { return a + (+t.amt || 0); }, 0), open = plOpen === P.id;
+          var st = new Date(P.t), en = P.off ? new Date(P.off) : P.until ? new Date(P.until + "T12:00") : null, dd = en ? Math.max(0, Math.round((en - st) / 864e5)) : null;
+          var row = function (k, v) { return v == null || v === "" ? "" : '<span>' + k + '</span><b>' + v + '</b>'; };
+          var det = !open ? "" : '<div class="mb-pl-d"><div class="tx-dg">' + row("Coin", esc(c.name) + " (" + esc(S) + ")") + row("Each buy", price(+P.usd)) + row("Buy frequency", "Every " + TXP_F[P.freq]) + row("Started", D(st)) +
+            row("Ends", en ? D(en) + (P.off ? " (stopped)" : "") : "No end date") + row("Runs", en ? dd + (dd === 1 ? " day" : " days") : "Until you end it") + row("Buys so far", String(mine.length)) + row("Spent so far", price(spent)) + row("Coins so far", got ? pfAmt(got) + " " + esc(S) : "") + row("Exchange or wallet", esc(P.ex || "")) + row("Fee per buy", P.fusd ? price(+P.fusd) : "") + '</div>' +
+            (plEdit === P.id ? '<label class="tx-f mb-pl-until"><span>Ends</span><input type="date" data-mbplu="1" value="' + esc(P.until || "") + '"></label><div class="mb-pl-note">The plan buys up to this day. Leave it empty for no end date.</div><div class="tx-da"><button class="gear" type="button" data-mbpla="cancel">Cancel</button><button class="gear tx-save" type="button" data-mbpla="save">Save</button></div>'
+              : '<div class="tx-da"><button class="gear" type="button" data-mbpla="edit">Edit</button><button class="gear" type="button" data-mbpla="del">Delete</button></div>') + '</div>';
+          return '<div class="mb-pl' + (open ? ' open' : '') + '" data-mbpl="' + esc(P.id) + '"><div class="mb-pl-h" data-mbpla="tog" role="button" tabindex="0" aria-expanded="' + open + '">' + logoHtml(c) + '<span class="mb-pl-t"><b>' + price(+P.usd) + ' of ' + esc(S) + '</b><i>Every ' + TXP_F[P.freq] + ' · since ' + D(st) + '</i></span>' +
+            '<button type="button" class="tx-rs" data-mbpla="share" title="Share" aria-label="Share">' + PF_SHARE_IC + '</button>' + CAR + '</div>' + det + '</div>'; };
+        pb.innerHTML = '<div class="mb-txf-h">Active Purchasing Plans</div>' + (A.length ? A.map(item).join("") : '<div class="mb-cpk-none">No active plan.</div>') + (E.length ? '<div class="mb-txf-h">Ended</div>' + E.map(item).join("") : ""); }
+      var PR0 = txPanelRender; txPanelRender = function () { txFOpen = false; txF.coin = ""; txF.sort = "new"; PR0.apply(this, arguments); var p = document.getElementById("tx-panel"); if (!p) return; var cs = Object.keys(sel);
+        if (cs.length) { var vis = 0; $$(".tx-r[data-id]", p).forEach(function (r) { var x = txList.filter(function (q) { return q.id === r.dataset.id; })[0], ok = !!x && !!sel[U(x.sym)]; r.style.display = ok ? "" : "none"; if (ok) vis++; });
+          var cn = $(".tx-ph > span", p); if (cn) cn.textContent = (vis !== txList.length ? vis + " of " : "") + txList.length; if (!vis && !$(".tx-none", p)) { var tl = $(".tx-list", p); if (tl) tl.insertAdjacentHTML("beforeend", '<div class="tx-none">No transaction matches the filter.</div>'); } }
+        var fbt = $("[data-txfbtn]", p); if (fbt) { var k = tyOn().length + (cs.length ? 1 : 0); fbt.classList.toggle("on", !!k); var ii = $("i", fbt); if (ii) ii.textContent = k || ""; }
+        var pl = $(".tx-plans", p); if (pl) { var na = txPlans.filter(planOn).length; pl.outerHTML = '<button type="button" class="gear mb-txplb" data-mbtxpl="1">Show Active Purchasing Plans<i>' + na + '</i></button>'; }
+        if (BS.is(fb)) fDraw(); if (BS.is(pb)) pDraw(); };
+      document.addEventListener("click", function (e) { var t = e.target; if (!t.closest) return;
+        if (t.closest("#tx-panel [data-txfbtn]")) { e.stopImmediatePropagation(); fDraw(); BS.open(fb, { home: park, cls: "mb-bs-txf", btn: t.closest("[data-txfbtn]") }); return; }
+        if (t.closest("#tx-panel [data-mbtxpl]")) { e.stopImmediatePropagation(); plOpen = plEdit = null; pDraw(); BS.open(pb, { home: park, cls: "mb-bs-txf", max: 0.75 }); return; }
+        var ft = t.closest(".mb-txf [data-mbtxft]"); if (ft) { var k = ft.dataset.mbtxft; txF.ty[k] = !txF.ty[k]; txPanelRender(); return; }
+        if (t.closest(".mb-txf [data-mbtxfclr]")) { txF.ty = {}; sel = {}; txPanelRender(); return; }
+        if (t.closest(".mb-txf [data-mbtxfc]")) { var have = {}; txList.forEach(function (x) { have[U(x.sym)] = 1; });
+          CPK.open({ title: "Sort By Coin", multi: true, sel: Object.keys(sel), coins: function () { return Object.keys(have).map(function (S) { return txCoin(S); }); }, onChange: function (a) { sel = {}; a.forEach(function (S) { sel[S] = 1; }); txPanelRender(); }, onDone: function () { setTimeout(function () { fDraw(); BS.open(fb, { home: park, cls: "mb-bs-txf" }); }, 60); } }); return; }
+        var pa = t.closest(".mb-txpl [data-mbpla]"); if (!pa) return; var P = txPlans.filter(function (q) { return q.id === pa.closest("[data-mbpl]").dataset.mbpl; })[0]; if (!P) return; var A = pa.dataset.mbpla;
+        if (A === "share") { e.stopPropagation(); txShareMenu(pa, txPlanModel(P)); return; }
+        if (A === "tog") { plOpen = plOpen === P.id ? null : P.id; plEdit = null; pDraw(); return; }
+        if (A === "edit") { plEdit = P.id; pDraw(); return; } if (A === "cancel") { plEdit = null; pDraw(); return; }
+        if (A === "save") { var iu = $("[data-mbplu]", pb), v = iu ? iu.value : ""; P.until = v || ""; if (P.off && (!v || Date.parse(v + "T23:59:59") > Date.now())) delete P.off; txPlansSave(); plEdit = null; try { txRunPlans(); } catch (er) {} txPanelRender(); return; }
+        if (A === "del") { BS.close(); var pid = P.id, nb = txList.filter(function (q) { return q.plan === pid; }).length;
+          txConfirm("Delete Purchasing Plan", "The plan of " + price(P.usd) + " of " + esc(P.sym) + " every " + TXP_F[P.freq] + " stops and is deleted.", nb ? '<label class="tx-cfx"><input type="checkbox" data-cfx> Also delete the ' + nb + (nb === 1 ? " buy" : " buys") + ' it added</label>' : "", function (all) {
+            if (all) txList = txList.filter(function (q) { return q.plan !== pid; }); txPlans = txPlans.filter(function (q) { return q.id !== pid; }); txPlansSave(); txSave(); txPanelRender(); }); } }, true);
+      document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#tx-share-m [data-shm]") && BS.is(pb)) BS.close(); }); /* the export window takes over from the plans popup */
+      try { txPanelRender(); } catch (er) {}
+    })();
     if (typeof TX_TYPES !== "undefined") { var TXO = ["buy", "swap", "sell", "transfer", "plan"]; TX_TYPES.sort(function (a, b) { return TXO.indexOf(a[0]) - TXO.indexOf(b[0]); }); } /* Transfer in line 1, Purchasing Plan alone and last in line 2 */
     /* the Transactions tab: Add Transaction and "Move Data to Portfolio Manager" on top; the window to add one slides up from the bottom */
     (function () { var pb = document.getElementById("portfolio-container"); if (!pb || typeof txList === "undefined") return;
@@ -1324,11 +1395,16 @@
         var b = $(".mb-txbar", card); if (!b) { card.insertAdjacentHTML("afterbegin", '<div class="mb-txbar"><button type="button" class="gear mb-txadd">+ Add Transaction</button><button type="button" class="gear mb-txmove">Move Data to Portfolio Manager</button></div><div class="pf-msg mb-txnone">No transactions yet. Add your first one above.</div>'); b = $(".mb-txbar", card); }
         $(".mb-txmove", card).disabled = !txList.length; $(".mb-txnone", card).hidden = !!(txList.length || (typeof txPlans !== "undefined" && txPlans.length)); }
       new MutationObserver(bar).observe(pb, { childList: true, subtree: true }); new MutationObserver(bar).observe(H, { attributes: true, attributeFilter: ["class"] });
-      function slideUp() { setTimeout(function () { var ov = document.getElementById("tx-ov"); if (!ov) return; ov.classList.remove("mb-up"); void ov.offsetWidth; ov.classList.add("mb-up"); setTimeout(function () { ov.classList.remove("mb-up"); }, 500); }, 0); }
+      /* the Add window slides up once, in the same frame it is drawn: no flash of it before the slide (Dami 12-11) */
+      var txOpenM = txOpen; txOpen = function () { var r = txOpenM.apply(this, arguments), ov = document.getElementById("tx-ov"); if (ov && !ov.hidden) { ov.classList.remove("mb-up"); void ov.offsetWidth; ov.classList.add("mb-up"); clearTimeout(ov._upT); ov._upT = setTimeout(function () { ov.classList.remove("mb-up"); }, 500); } return r; };
       document.addEventListener("click", function (e) { var t = e.target;
-        if (t.closest(".mb-txadd")) { var o = document.getElementById("pf-tx-open"); if (o) { o.click(); } t.closest(".mb-txadd").blur(); slideUp(); return; }
-        if (t.closest("#pf-tx-open, [data-txa='edit']")) slideUp();
+        if (t && t.id === "tx-ov") { e.stopImmediatePropagation(); return; } /* a tap beside the window does not close it: only X or Cancel */
+        if (t.closest(".mb-txadd")) { var o = document.getElementById("pf-tx-open"); if (o) { o.click(); } t.closest(".mb-txadd").blur(); return; }
         if (t.closest(".mb-txmove")) txToWallet(t.closest(".mb-txmove")); }, true);
+      function slideLeft(fn) { /* the Portfolio Manager sits left of Transactions: the page moves out to the right and the Manager comes in from the left */
+        var el = document.getElementById("portfolio-container"), ttl = document.getElementById("mb-tsub"), els = [el, ttl].filter(Boolean), E1 = "cubic-bezier(.55,0,1,.45)", E2 = "cubic-bezier(.22,1,.36,1)";
+        els.forEach(function (x) { x.style.transition = "transform .26s " + E1 + ", opacity .26s"; x.style.transform = "translateX(" + (x === el ? 60 : 40) + "%)"; x.style.opacity = "0"; });
+        setTimeout(function () { els.forEach(function (x) { x.style.transition = "none"; x.style.transform = "translateX(-" + (x === el ? 60 : 40) + "%)"; }); fn(); requestAnimationFrame(function () { requestAnimationFrame(function () { els.forEach(function (x) { x.style.transform = "translateX(-" + (x === el ? 60 : 40) + "%)"; void x.offsetWidth; x.style.transition = "transform .46s " + E2 + ", opacity .34s"; x.style.transform = ""; x.style.opacity = ""; setTimeout(function () { x.style.transition = ""; }, 480); }); }); }); }, 260); }
       function txToWallet(btn) { /* every transaction, added up: what you hold of each coin now and what it cost you on average */
         var q = {}, c = {}, U = function (x) { return String(x || "").toUpperCase(); }, sub = function (S, n) { if (!q[S]) return; var f = Math.min(1, n / q[S]); c[S] = (c[S] || 0) * (1 - f); q[S] = Math.max(0, q[S] - n); };
         txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).forEach(function (t) { var S = U(t.sym), amt = +t.amt || 0, usd = t.usd != null ? +t.usd : amt * (+t.px || 0);
@@ -1340,9 +1416,9 @@
         w.on = true; w.holdings = syms.map(function (S) { return { sym: S, amount: +q[S].toPrecision(10), chains: [] }; }); pfWalletsSave();
         var k = pfKey(); pfAvg[k] = pfAvg[k] || {}; syms.forEach(function (S) { if (!pfStable(S) && c[S] > 0) pfAvg[k][S] = +(c[S] / q[S]).toPrecision(8); }); pfSaveAvg();
         try { pfLoadAll(); } catch (er) {} btn.textContent = "Move Data to Portfolio Manager";
-        var pt = (typeof TABS !== "undefined" ? TABS : []).filter(function (x) { return x.btn && x.btn.id === "pf-btn"; })[0]; if (!pt) return; H.classList.remove("mb-txtab"); var pj = TABS.indexOf(pt); if (pj > -1 && window.CoinAtlasMobile && window.CoinAtlasMobile.page) window.CoinAtlasMobile.page(pj < L ? pj : pj + 1); tabEnter(pt); /* X then lands on the Portfolio Manager preview */ /* straight to the Portfolio Manager, on the new wallet */
-        var k2 = 0; (function find() { var el = $$("#portfolio-container *").filter(function (n) { return !n.children.length && n.textContent.trim() === w.name && n.offsetParent; })[0];
-          if (!el) { if (++k2 < 30) setTimeout(find, 150); return; } var row = el.closest(".pf-row, .pf-wl-row, .pf-wallet, li, tr") || el; row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("mb-hl"); setTimeout(function () { row.classList.add("mb-hlo"); }, 1200); setTimeout(function () { row.classList.remove("mb-hl", "mb-hlo"); }, 2400); })(); }
+        var pt = (typeof TABS !== "undefined" ? TABS : []).filter(function (x) { return x.btn && x.btn.id === "pf-btn"; })[0]; if (!pt) return; slideLeft(function () { H.classList.remove("mb-txtab"); var pj = TABS.indexOf(pt); if (pj > -1 && window.CoinAtlasMobile && window.CoinAtlasMobile.page) window.CoinAtlasMobile.page(pj < L ? pj : pj + 1); tabEnter(pt); }); /* X then lands on the Portfolio Manager preview */ /* straight to the Portfolio Manager, on the new wallet */
+        var k2 = -2; (function find() { var el = $$("#portfolio-container *").filter(function (n) { return !n.children.length && n.textContent.trim() === w.name && n.offsetParent; })[0];
+          if (!el || k2 < 0) { if (++k2 < 30) setTimeout(find, 150); return; } var row = el.closest(".pf-row, .pf-wl-row, .pf-wallet, li, tr") || el; row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("mb-hl"); setTimeout(function () { row.classList.add("mb-hlo"); }, 1200); setTimeout(function () { row.classList.remove("mb-hl", "mb-hlo"); }, 2400); })(); }
     })();
 
     /* TOTAL 200: one big coin that slowly grows and shrinks. Held: a coinflip. Big, it is heavy: on landing the screen shakes and a little dust flies up. Small, it is so light it spins three times as long */
