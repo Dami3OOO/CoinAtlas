@@ -32,6 +32,7 @@
   html.mob #roulette-container, html.mob .pinned-header, html.mob .land-grip { display: none !important; }
   html.mob.mb-coin .pinned-col > :not(#mb-top):not(#mb-coin):not(#pinned-container) { display: none !important; }
   html.mob.mb-tab .pinned-col > #mb-coin, html.mob.mb-tab .pinned-col > #pinned-container { display: none !important; }
+  html.mob.mb-tab .pinned-col > [id$="-container"] { margin-top: var(--mb-gap, 14px); } /* Dami 12-12: the same small gap under the tab title in every tab */
   #mb-top, .mb-shtop { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; padding: calc(var(--sat) + 4px) 14px 4px; background: var(--bg); }
   .mb-ttl { display: flex; align-items: center; justify-content: center; gap: 8px; font: 20px "Iowan Old Style", Palatino, Georgia, serif; color: #e8e2da; white-space: nowrap; } .mb-ttl svg { width: 22px; height: 22px; }
   /* the coin, as in the Mobile Format export: coin, name, price, then the Locked Hoverchart */
@@ -522,14 +523,13 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
 html.mob #mb-dots.mb-names { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 html.mob .mb-nmw { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 html.mob .mb-nmr button, html.mob .mb-nmr button.on { font-size: 12.5px; font-weight: 600; color: var(--muted); opacity: .62; transition: transform .22s cubic-bezier(.22,1,.36,1), color .2s, opacity .2s; }
-html.mob .mb-nmr button.mb-lz { color: var(--fg); opacity: 1; font-weight: 700; transform: scale(1.06); }
-html.mob #mb-dots.mb-lgon .mb-nmr button.mb-lz { transform: scale(1.16); }
+html.mob .mb-nmr button.mb-lz { color: var(--fg); opacity: 1; }
 html.mob #mb-dots .mb-lg { top: 0; }
 
 /* Charts: the timeframes at the bottom */
 html.mob #mb-csb { position: relative; } html.mob #mb-csb .cs-tfs { touch-action: none; }
 html.mob #mb-csb .cs-tfs button.active, html.mob #chart-screen.atlas #mb-csb .cs-tfs button.active { background: transparent !important; color: var(--fg) !important; }
-html.mob #mb-csb .cs-tfs button.mb-lz { color: var(--fg); transform: scale(1.08); } html.mob #mb-csb .cs-tfs.mb-lgon button.mb-lz { transform: scale(1.18); }
+html.mob #mb-csb .cs-tfs button.mb-lz { color: var(--fg); }
 html.mob #chart-screen.atlas #mb-csb .mb-lg > .mb-lgi { background: rgba(201,164,92,.2); }
 
 /* every timeframe picker: never the little window under the button, always the Bottom Popup Window */
@@ -540,7 +540,7 @@ html.mob .fg-yr-pick .fg-tf-menu, html.mob .fg-yr-pick .fg-yr-menu { display: no
 .mb-lgo { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: 600 14px/1.2 var(--font); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mb-lgo > span { display: block; transform-origin: 0 50%; transition: transform .2s cubic-bezier(.22,1,.36,1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mb-lgo.active { color: var(--fg); font-weight: 700; } .mb-lgo:disabled { opacity: .4; }
-.mb-lgo.mb-lz { color: var(--fg); } .mb-lgo.mb-lz > span { transform: scale(1.06); } .mb-lgp.mb-lgon .mb-lgo.mb-lz > span { transform: scale(1.12); }
+.mb-lgo.mb-lz { color: var(--fg); }
 .mb-lgo b { font-weight: inherit; } .mb-lgo i { display: none; }
 #mb-bs.mb-bs-lgp .mb-bs-in { overscroll-behavior: contain; }
 
@@ -557,6 +557,45 @@ html.mob #mb-dots .mb-lg .mb-lgi { width: auto; height: auto; margin: 0; }
 html.mob .mb-lgz button.mb-hov:not(.mb-lz) { background: transparent !important; }
 .mb-lgo > span > b:first-child { display: inline-block; min-width: 2.6em; }
 
+/* Liquid Glass, second pass (Dami 12-12): the lens draws what is under it, magnified and bent at the rim */
+.mb-lg > .mb-lgi { overflow: hidden; } .mb-lg > .mb-lgi > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border-radius: inherit; pointer-events: none; }
+.mb-lg > .mb-lgi::after { z-index: 1; }
+.mb-lg > .mb-lgi::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s;
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.75), inset 0 -1.5px 1px rgba(255,255,255,.28), inset 3px 0 4px -1px rgba(110,180,255,.45), inset -3px 0 4px -1px rgba(255,120,100,.4), inset 0 0 0 .5px rgba(255,255,255,.35); }
+.mb-lg.lift > .mb-lgi::before { opacity: 1; }
+.mb-lg.lift > .mb-lgi { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the picker: range chips on top, year tiles below */
+.mb-lgp { display: block !important; grid-template-columns: none !important; padding: 4px 2px 12px; }
+.mb-lgk, .mb-lgy { display: grid; gap: 6px; } .mb-lgk { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .mb-lgy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mb-lgsep { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mb-lgo.mb-lgch { justify-content: center; text-align: center; min-height: 44px; padding: 0 6px; border-radius: 13px; background: rgba(255,255,255,.035); font-size: 13.5px; }
+.mb-lgo.mb-lgch > span { white-space: normal; line-height: 1.15; }
+.mb-lgo.mb-lgyr { flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-height: 54px; padding: 0 4px; border-radius: 13px; background: rgba(255,255,255,.035); }
+.mb-lgo.mb-lgyr b { font-size: 15.5px; font-weight: 700; color: var(--fg); opacity: .8; } .mb-lgo.mb-lgyr.active b, .mb-lgo.mb-lgyr.mb-lz b { opacity: 1; }
+.mb-lgo.mb-lgyr small { font-size: 11px; font-weight: 600; opacity: .9; }
+/* the watchlist window: the same lens over its options */
+.mb-wlm-c { position: relative; touch-action: none; }
+
+/* the bar (Dami 12-12): only the page you are on, a glass pill; up / down brings the wheel of pages */
+html.mob #mb-dots.mb-one { display: flex !important; align-items: center; justify-content: center; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+html.mob .mb-curp { position: relative; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 32px; padding: 0 12px 0 15px; border: 0; border-radius: 16px; color: var(--fg); font: 700 13px/1 var(--font); white-space: nowrap; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+  background: rgba(255,255,255,.085); box-shadow: inset 0 1px .5px rgba(255,255,255,.38), inset 0 -1px .5px rgba(255,255,255,.1), inset 0 0 0 .5px rgba(255,255,255,.14), 0 2px 10px rgba(0,0,0,.3);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); transition: transform .45s cubic-bezier(.3,1.6,.5,1), background-color .2s; }
+html.mob .mb-curp.mb-press { transform: scale(1.08); } html.mob .mb-curp.on { background: rgba(255,255,255,.14); }
+html.mob .mb-curp .mb-curt { overflow: hidden; text-overflow: ellipsis; } html.mob .mb-curp svg { flex: none; width: 8px; height: 13px; color: var(--muted); }
+.mb-cin { display: inline-block; animation: mbCin .34s cubic-bezier(.22,1,.36,1); } @keyframes mbCin { from { opacity: 0; transform: translateY(7px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+#mb-whl { position: fixed; z-index: 9030; bottom: calc(var(--bar, 64px) + 10px); left: 0; width: 236px; height: 230px; border-radius: 26px; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;
+  background: rgba(30,30,32,.5); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.4), inset 0 -1px 1px rgba(255,255,255,.12), inset 2px 0 3px -1px rgba(110,180,255,.25), inset -2px 0 3px -1px rgba(255,130,110,.22), 0 0 0 .5px rgba(255,255,255,.18), 0 20px 44px rgba(0,0,0,.55);
+  opacity: 0; transform: translateY(18px) scale(.86); transform-origin: 50% 100%; pointer-events: none; transition: opacity .2s, transform .5s cubic-bezier(.3,1.45,.5,1); }
+#mb-whl.on { opacity: 1; transform: none; pointer-events: auto; }
+#mb-whl .mb-whl-b { position: absolute; inset: 0; perspective: 420px; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+#mb-whl .mb-whl-r { position: absolute; left: 0; right: 0; top: calc(50% - 19px); height: 38px; line-height: 38px; text-align: center; font: 600 15px var(--font); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 14px; box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform; }
+#mb-whl .mb-whl-band { position: absolute; left: 8px; right: 8px; top: calc(50% - 21px); height: 42px; border-radius: 21px; overflow: hidden; pointer-events: none; background: rgba(255,255,255,.07);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.6), inset 0 -1.5px 1px rgba(255,255,255,.22), inset 3px 0 4px -1px rgba(110,180,255,.4), inset -3px 0 4px -1px rgba(255,120,100,.36), 0 0 0 .5px rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,.35); }
+#mb-whl .mb-whl-band::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 28% 6%, rgba(255,255,255,.24), rgba(255,255,255,0) 55%); }
+#mb-whl .mb-whl-l2 { position: absolute; left: -8px; right: -8px; top: -94px; height: 230px; }
+#mb-whl .mb-whl-l2 .mb-whl-r { color: var(--fg); font-weight: 700; }
 /* ---- Chart Viewer rework (Dami 12-12): no bar at the top, the chart up to the rounded corners; a glass X floats top right; everything else in the bar at the bottom ---- */
 html.mob #chart-screen > .cs-bar { display: none !important; }
 html.mob #cs-pick .csn-in { padding-top: calc(var(--sat) + 6px); }
