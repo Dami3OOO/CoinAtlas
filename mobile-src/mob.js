@@ -535,6 +535,50 @@
         if (e.target.closest(".mb-wlb")) { e.stopPropagation(); chnF.watch = !chnF.watch; chnFSave(); var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; chnRender(); pick.scrollTop = 0; return; }
         if (e.target.closest("[data-flt], [data-fall]")) setTimeout(function () { var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; }, 0); }, true);
       wlBtn();
+      /* ---- hold a watchlist tile (in the sheet) or a chart tile (in the list) (Dami 12-12): its border fills in copper from the bottom, up both sides, meeting at the top;
+         then a small window from the bottom: Remove from Watchlist, or Add to Watchlist (several watchlists: the window grows and lists them). The + on the tiles is gone on the phone ---- */
+      (function () { var CU = "#c9a45c", HOLD = 560, WAIT = 140, lp = null, lit = null, eatAt = 0;
+        document.body.insertAdjacentHTML("beforeend", '<div id="mb-wlm"><div class="mb-wlm-in"><div class="mb-wlm-c"></div></div></div>');
+        var wm = $("#mb-wlm"), box = $(".mb-wlm-in", wm), ct = $(".mb-wlm-c", wm), wid = null;
+        function rim(el) { var w = el.offsetWidth, h = el.offsetHeight, r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2), i = 0.75, m = w / 2;
+          var L = "M" + m + " " + (h - i) + "H" + (r + i) + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + i + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + (r + i) + " " + i + "H" + m;
+          var R = "M" + m + " " + (h - i) + "H" + (w - r - i) + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - i) + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - r - i) + " " + i + "H" + m;
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "mb-rim"); s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", w); s.setAttribute("height", h);
+          s.innerHTML = [L, R].map(function (d) { return '<path d="' + d + '" pathLength="1" fill="none" stroke="' + CU + '" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>'; }).join("");
+          s.style.left = -(parseFloat(getComputedStyle(el).borderLeftWidth) || 0) + "px"; s.style.top = -(parseFloat(getComputedStyle(el).borderTopWidth) || 0) + "px"; el.appendChild(s); return s; }
+        function fill(s, on, ms) { [].forEach.call(s.querySelectorAll("path"), function (p) { p.style.transition = "stroke-dashoffset " + ms + "ms " + (on ? "cubic-bezier(.45,0,.35,1)" : "ease-out"); p.style.strokeDashoffset = on ? "0" : "1"; }); }
+        function unlit(el) { var s = el && el.querySelector(".mb-rim"); if (!s) return; el.classList.remove("mb-lit"); s.style.opacity = "0"; setTimeout(function () { if (s.parentNode) s.remove(); }, 320); }
+        function idOf(el) { return el.dataset.ch || el.dataset.wl; }
+        function stop(fast) { if (!lp) return; var l = lp; lp = null; clearTimeout(l.t0); clearTimeout(l.t1); if (l.s && !l.done) { fill(l.s, false, fast ? 120 : 220); setTimeout(function () { if (l.s.parentNode && !l.el.classList.contains("mb-lit")) l.s.remove(); }, 260); } }
+        document.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; if (wm.classList.contains("on")) return;
+          var el = e.target.closest("#cs-pick .csn-tile, #mb-bs .cs-side .csn-row"); if (!el || e.target.closest("button")) return; stop(true);
+          var l = lp = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId };
+          l.t0 = setTimeout(function () { if (lp !== l) return; l.s = rim(el); void l.s.getBoundingClientRect(); fill(l.s, true, HOLD);
+            l.t1 = setTimeout(function () { if (lp !== l) return; l.done = 1; lp = null; eatAt = Date.now(); el.classList.add("mb-lit"); if (navigator.vibrate) navigator.vibrate(12); menu(el); }, HOLD + 30); }, WAIT); }, true);
+        document.addEventListener("pointermove", function (e) { if (lp && e.pointerId === lp.id && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) stop(true); }, true);
+        ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function (e) { if (lp && e.pointerId === lp.id) stop(); }, true); });
+        document.addEventListener("scroll", function () { if (lp) stop(true); }, true);
+        document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("#cs-pick .csn-tile, #mb-bs .cs-side .csn-row")) e.preventDefault(); }, true);
+        document.addEventListener("click", function (e) { if (Date.now() - eatAt < 650) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* the finger lifting after a hold opens no chart and does not hit the new window */
+        /* the window: as tall as what it shows; when it changes, it grows (or shrinks) to the new content with a soft overshoot */
+        function show(html) { var h0 = box.offsetHeight; ct.innerHTML = html; if (!wm.classList.contains("on")) return; var h1 = box.offsetHeight; if (Math.abs(h1 - h0) < 2) return;
+          box.style.transition = "none"; box.style.height = h0 + "px"; void box.offsetHeight; box.style.transition = "height .5s cubic-bezier(.32,1.28,.52,1)"; box.style.height = h1 + "px"; ct.classList.remove("mb-wlm-in2"); void ct.offsetWidth; ct.classList.add("mb-wlm-in2");
+          clearTimeout(box._t); box._t = setTimeout(function () { box.style.height = ""; box.style.transition = ""; }, 520); }
+        function inAny(id) { return chnGroups.some(function (g) { return g.ids.indexOf(id) > -1; }); }
+        function head() { var x = chAssetById(wid); return '<div class="mb-wlm-t">' + esc(x ? x.label || x.id : wid) + '</div>'; }
+        function main(fromSide) { var on = inAny(wid), all = chnGroups.every(function (g) { return g.ids.indexOf(wid) > -1; });
+          return head() + (!fromSide && !all ? '<button type="button" class="gear mb-wlm-p" data-wlm="add">Add to Watchlist</button>' : '') + (on ? '<button type="button" class="gear' + (fromSide || all ? ' mb-wlm-p' : '') + '" data-wlm="rm">Remove from Watchlist</button>' : '') + '<button type="button" class="gear" data-wlm="x">Cancel</button>'; }
+        function lists() { return head() + '<div class="mb-wlm-s">Add to which watchlist?</div><div class="mb-wlm-l">' + chnGroups.map(function (g, gi) { var on = g.ids.indexOf(wid) > -1;
+            return '<button type="button" class="mb-wlm-g' + (on ? " on" : "") + '" data-wlg="' + gi + '"><b>' + esc(g.n) + '</b><i>' + g.ids.length + '</i><span>' + (on ? "✓" : "+") + '</span></button>'; }).join("") + '</div><button type="button" class="gear" data-wlm="x">Cancel</button>'; }
+        function menu(el) { wid = idOf(el); wm._el = el; wm._side = !!el.closest(".cs-side"); show(main(wm._side)); box.style.height = ""; wm.classList.add("on"); }
+        function close() { if (!wm.classList.contains("on")) return; wm.classList.remove("on"); unlit(wm._el); wm._el = null; }
+        function save() { chnGSave(); chnRender(); chnSide(); }
+        wm.addEventListener("click", function (e) { var b = e.target.closest("[data-wlm], [data-wlg]"); if (!b) { if (e.target === wm) close(); return; }
+          if (b.dataset.wlg != null) { var g = chnGroups[+b.dataset.wlg]; if (!g) return; var i = g.ids.indexOf(wid); if (i > -1) { g.ids.splice(i, 1); save(); show(lists()); } else { g.ids.push(wid); save(); show(lists()); setTimeout(close, 380); } return; }
+          var k = b.dataset.wlm; if (k === "x") { close(); return; }
+          if (k === "rm") { chnStar(wid); close(); return; }
+          if (k === "add") { var free = chnGroups.filter(function (g) { return g.ids.indexOf(wid) < 0; }); if (chnGroups.length > 1) { show(lists()); return; } if (free[0]) { free[0].ids.push(wid); save(); } close(); } });
+      })();
       /* chart or picker: the bar shows what fits */
       function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
         var sb = $(".csn-bar", pick); if (sb && !sb._mb) { sb._mb = 1; sb.style.background = csBg(); } }
