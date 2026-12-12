@@ -333,7 +333,7 @@
   .cev-row:hover { background: var(--hover); } .cev-row .logo { width: 16px; height: 16px; flex: none; } .cev-row .cal-dot { flex: none; }
   .cev-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cev-n b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cev-n small { font-size: 10.5px; color: var(--muted); }
   .cev-cd { flex: none; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; } .cev-dt { flex: none; font-size: 12px; font-weight: 600; color: var(--fg); opacity: .85; } .cev-none { padding: 20px 0; text-align: center; font-size: 12px; color: var(--muted); }
-  .mc-pick .fg-yr-btn { min-width: 110px; } .mc-pick .fg-yr-btn.mc-on { background: #e0b04f; border-color: #e0b04f; color: #111; } .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
+  .mc-pick .fg-yr-btn { min-width: 110px; } .tf-row > .mc-pick { margin-right: auto; } /* as in the phone's coin view: Price / Market Cap on the left, the timeframe on the right */ .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
   .mc-menu .mc-opt { display: block; width: 100%; } /* the Price / Market Cap picker of a locked coin chart */
   .chart-hit-area[data-mc="1"] svg polyline, .chart-hit-area[data-mc="1"] svg circle { color: #e0b04f !important; } .mc-src { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); } .mc-src a { color: inherit; text-decoration: underline; }
   .cat-tag { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .45; }
@@ -1483,6 +1483,21 @@
   #mb-favm { position: fixed; inset: 0; z-index: 9060; background: rgba(0,0,0,.4); display: none; align-items: flex-end; } #mb-favm.on { display: flex; }
   .mb-favm-in { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px calc(var(--sab) + 14px); background: var(--pop, #1c1c1b); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; animation: mbUp .3s cubic-bezier(.22,1,.36,1); }
   .mb-favm-t { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; } .mb-favm-in .gear { width: 100%; height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; } .mb-favm-in [data-favm="tog"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  /* held on a watchlist or chart tile: the copper border, and the small window (Remove from / Add to Watchlist; several watchlists: it grows and lists them) */
+  html.mob #cs-pick .csn-star { display: none !important; } #mb-bs .cs-side .csn-row { position: relative; } html.mob #cs-pick .csn-tile, #mb-bs .cs-side .csn-row { -webkit-touch-callout: none; }
+  .mb-rim { position: absolute; pointer-events: none; overflow: visible; z-index: 2; filter: drop-shadow(0 0 3px rgba(201,164,92,.55)); transition: opacity .3s; }
+  .mb-lit { border-color: #c9a45c !important; }
+  html.mob #cs-pick .csn-tile:not(.live):hover, html.mob #cs-pick .csn-tile.mb-hov:not(.live) { border-color: var(--rule); transform: none; } /* no lit border on a touch: the copper one fills in only when held */
+  #mb-wlm { position: fixed; inset: 0; z-index: 9060; background: rgba(0,0,0,.4); display: none; align-items: flex-end; } #mb-wlm.on { display: flex; }
+  .mb-wlm-in { width: 100%; box-sizing: border-box; overflow: hidden; padding: 14px 14px calc(var(--sab) + 14px); background: rgba(30,29,27,.78); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+    border-top: 1px solid rgba(255,255,255,.14); border-radius: 22px 22px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 -10px 30px rgba(0,0,0,.45); animation: mbUp .3s cubic-bezier(.22,1,.36,1); }
+  .mb-wlm-c { display: flex; flex-direction: column; gap: 8px; } .mb-wlm-in2 { animation: mbWlm .38s ease-out; } @keyframes mbWlm { from { opacity: .2; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+  .mb-wlm-t { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; } .mb-wlm-s { text-align: center; font-size: 14px; font-weight: 600; color: var(--fg); margin-top: -2px; }
+  .mb-wlm-c .gear { width: 100%; height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; } .mb-wlm-c .gear.mb-wlm-p { background: #c9a45c; color: #1b1813; border-color: #c9a45c; }
+  .mb-wlm-l { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+  .mb-wlm-g { display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; padding: 0 14px; box-sizing: border-box; font: inherit; color: var(--fg); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; text-align: left; }
+  .mb-wlm-g b { flex: 1; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-wlm-g i { font-style: normal; font-size: 12px; color: var(--muted); } .mb-wlm-g span { width: 24px; text-align: center; font-size: 17px; color: #c9a45c; }
+  .mb-wlm-g.on { border-color: #c9a45c; background: rgba(201,164,92,.12); }
   /* the watchlist in the sheet: its assets as tiles */
   html.mob #chart-screen .cs-body > .cs-side { display: none !important; } html.mob #chart-screen.side .cs-chart { right: 0 !important; }
   #mb-bs .cs-side { position: static !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: auto !important; height: auto; overflow: visible; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
@@ -2740,8 +2755,8 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
   var yrPre = {};
   function tfRow(c) { /* same compact picker as the Fear & Greed Index: timeframes on the left, years on the right */
     var tf = cardTf[c.symbol] || "1D", cy = new Date().getFullYear(), yr = /^Y\d{4}$/.test(tf);
-    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "Current Year" : tf === "365D" ? "Last 365 Days" : tf);
-    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t) + '</button>'; }).join("");
+    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "Current Year" : tf === "365D" ? "Last 365 Days" : tf === "1D" ? "Today" : tf); /* 1D runs from today's open, not 24 hours: it is called Today */
+    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t === "1D" ? "Today" : t) + '</button>'; }).join("");
     var a = allCache[c.symbol], ys = "";
     if (a && a.d && a.d.times && a.d.times.length) {
       for (var y = cy; y >= new Date(a.d.times[0]).getUTCFullYear(); y--) ys += '<button type="button" class="tf-btn' + ((tf === "Y" + y || (tf === "1Y" && y === cy)) ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="Y' + y + '">' + y + ' · ' + stg(y) + '</button>';
@@ -3675,7 +3690,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
   function mcPick(c) { /* Price or Market Cap, beside the timeframe */
     if (document.documentElement.classList.contains("mob")) return "";
     var on = !!cardMC[c.symbol];
-    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn' + (on ? ' mc-on' : ' idle') + '">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
+    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
       [["", "Price"], ["1", "Market Cap"]].map(function (o) { return '<button type="button" class="mc-opt' + (!!o[0] === on ? ' active' : '') + '" data-sym="' + c.symbol + '" data-mc="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div></div></div>';
   }
 
@@ -10000,10 +10015,46 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
       if (!mark) base = tl0(0.25 + st(base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11) * 0.75);
       for (j = 0; j < d.length; j += 4) { if (mark && Math.abs(d[j] - DARK[0]) + Math.abs(d[j + 1] - DARK[1]) + Math.abs(d[j + 2] - DARK[2]) < 12) continue; var cc = tl0(0.25 + st(lum(j)) * 0.75); d[j] = cc[0]; d[j + 1] = cc[1]; d[j + 2] = cc[2]; }
       } 
-    return { tex: d, base: base, T: TEX, mark: mark, back: txCoinBack(S, base, mark, TEX) };
+    var t = { tex: d, base: base, T: TEX, mark: mark }; t.back = txCoinBack(S, base, mark, TEX, t); return t;
   }
-  /* the back side (Tails): a motif of its own per coin, from coin-backs.js (shared with Mobile); without it the logo shows mirrored as before */
-  function txCoinBack(S, base, mark, TEX) { try { return window.CoinAtlasBacks ? window.CoinAtlasBacks.tex(S, base, mark, TEX) : null; } catch (e) { return null; } }
+  /* the back side (Tails): the finished back from CoinAtlas Mobile (mobile-src/coin-back.js, copied in): the ticker in the Dot Matrix font, BTC with 21M, a ring of dots */
+  function txCoinBack(S, base, mark, TEX, front) { try { return coinBackTex(front || { base: base, mark: mark, tex: null }, String(S)); } catch (e) { return null; } }
+
+  /* ===== The back of every coin (Tails), the same on mobile and desktop =====
+     The front (Heads) is the coin's logo. The back keeps the coin's own colour and rim, but instead of the logo
+     it carries the coin's ticker in the Dot Matrix font (Bitcoin: BTC with 21M, its 21 million cap, small under it), a ring of dots near the edge and three dots under the ticker.
+     Used with txDrawCoin: pass coinBackTex(front, symbol) instead of the front whenever the back faces the viewer
+     (Math.cos(ax) * Math.cos(ay) < 0). Needs only TX_FONT; nothing in it is mobile-only. */
+  function coinBackTex(front, S) {
+    var TEX = 192, h = TEX / 2, k = document.createElement("canvas"); k.width = k.height = TEX; var g = k.getContext("2d");
+    var base = front ? front.base.slice() : [120, 120, 120], lum = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11;
+    var diff = function (a) { return Math.abs(a[0] - base[0]) + Math.abs(a[1] - base[1]) + Math.abs(a[2] - base[2]); };
+    var ink = null, sum = [0, 0, 0], n = 0, d = front && front.tex; /* the colour of the logo's sign: the dots that differ clearly from the coin's colour */
+    if (d) for (var o = 0; o < d.length; o += 4) { if (d[o + 3] < 200) continue; var q = [d[o], d[o + 1], d[o + 2]]; if (diff(q) > 140) { sum[0] += q[0]; sum[1] += q[1]; sum[2] += q[2]; n++; } }
+    if (n > 40) { ink = sum.map(function (v) { return v / n; }); if (diff(ink) < 140) ink = null; }
+    if (!ink) ink = lum < 150 ? [238, 233, 224] : [26, 26, 28]; /* no clear sign: light on a dark coin, dark on a light one */
+    var il = ink[0] * 0.3 + ink[1] * 0.59 + ink[2] * 0.11;
+    if (lum < 110 && il < 190) { var m = (190 - il) / Math.max(1, 255 - il); ink = ink.map(function (v) { return v + (255 - v) * m; }); } /* on a dark coin the ticker shines, in the sign's own hue */
+    var rgb = function (a) { return "rgb(" + a.map(Math.round).join(",") + ")"; };
+    g.fillStyle = rgb(base); g.beginPath(); g.arc(h, h, h, 0, 7); g.fill();
+    var DOT = TEX / (0.78 * 56); /* one dot of the 56-dot coin, in texture pixels */
+    g.save(); /* drawn the right way round: txDrawCoin turns the back itself */
+    g.fillStyle = rgb(ink);
+    if (String(S) === "200" || String(S).toUpperCase() === "T200") S = "TOTAL"; /* TOTAL 200: its back says TOTAL */
+    if (String(S).toUpperCase() === "ALT") S = "100X"; /* the Altcoins: 100X on the back */
+    var SPECIAL = { BTC: ["BTC", "21M"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin: its ticker, its 21 million cap small under it */
+    function word(txt, k, yTop) { var L = txt.length, adv = 5 * k + 1, x0 = h - (L * adv - 1) * DOT / 2;
+      for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, yTop + rr * k * DOT, k * DOT + 0.5, k * DOT + 0.5); } }
+    var txt = sp ? sp[0] : String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
+    var k = L * 11 - 1 <= 32 ? 2 : 1, px = k * DOT, blockH = 7 * px + (sp ? DOT * 9 : 0), y0 = h - blockH / 2 - DOT * (sp ? 0 : 1.5); /* whole dots per font pixel: 2 for short tickers, 1 dot between letters */
+    word(txt, k, y0);
+    var yEnd = y0 + blockH;
+    if (sp) word(sp[1], 1, y0 + 7 * px + DOT * 2); /* the second line, one dot per font pixel */
+    for (var a = 0; a < 28; a++) { var t = a / 28 * Math.PI * 2, r = h * 0.86, ry = h + Math.sin(t) * r; if (ry > y0 - DOT * 2 && ry < yEnd + DOT * 2) continue; g.fillRect(h + Math.cos(t) * r - DOT * 0.5, ry - DOT * 0.5, DOT, DOT); } /* a ring of dots, open where the words sit */
+    if (!sp) for (var d = -1; d <= 1; d++) g.fillRect(h + d * DOT * 3 - DOT * 0.5, y0 + 7 * px + DOT * 3, DOT, DOT); /* three dots under the ticker */
+    g.restore();
+    return { tex: g.getImageData(0, 0, TEX, TEX).data, base: base, T: TEX, mark: front ? front.mark : null };
+  }
   function txCoinLoad(c) { /* the logo, from the repository first (it allows reading the pixels) */
     var S = String(c.symbol).toUpperCase(), srcs = ["https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png", "data/logos/" + S + ".png"].concat(c.image ? [c.image] : []);
     return new Promise(function (res) { (function next(i) { if (i >= srcs.length) return res(null); pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1); try { res(txCoinTex(im, S)); } catch (e) { next(i + 1); } }); })(0); });
@@ -12405,7 +12456,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 19:27 UTC \u00b7 28b45c3"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 20:33 UTC \u00b7 6fd1f84"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12857,6 +12908,50 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
         if (e.target.closest(".mb-wlb")) { e.stopPropagation(); chnF.watch = !chnF.watch; chnFSave(); var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; chnRender(); pick.scrollTop = 0; return; }
         if (e.target.closest("[data-flt], [data-fall]")) setTimeout(function () { var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true; }, 0); }, true);
       wlBtn();
+      /* ---- hold a watchlist tile (in the sheet) or a chart tile (in the list) (Dami 12-12): its border fills in copper from the bottom, up both sides, meeting at the top;
+         then a small window from the bottom: Remove from Watchlist, or Add to Watchlist (several watchlists: the window grows and lists them). The + on the tiles is gone on the phone ---- */
+      (function () { var CU = "#c9a45c", HOLD = 560, WAIT = 140, lp = null, lit = null, eatAt = 0;
+        document.body.insertAdjacentHTML("beforeend", '<div id="mb-wlm"><div class="mb-wlm-in"><div class="mb-wlm-c"></div></div></div>');
+        var wm = $("#mb-wlm"), box = $(".mb-wlm-in", wm), ct = $(".mb-wlm-c", wm), wid = null;
+        function rim(el) { var w = el.offsetWidth, h = el.offsetHeight, r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2), i = 0.75, m = w / 2;
+          var L = "M" + m + " " + (h - i) + "H" + (r + i) + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + i + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + (r + i) + " " + i + "H" + m;
+          var R = "M" + m + " " + (h - i) + "H" + (w - r - i) + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - i) + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - r - i) + " " + i + "H" + m;
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "mb-rim"); s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", w); s.setAttribute("height", h);
+          s.innerHTML = [L, R].map(function (d) { return '<path d="' + d + '" pathLength="1" fill="none" stroke="' + CU + '" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>'; }).join("");
+          s.style.left = -(parseFloat(getComputedStyle(el).borderLeftWidth) || 0) + "px"; s.style.top = -(parseFloat(getComputedStyle(el).borderTopWidth) || 0) + "px"; el.appendChild(s); return s; }
+        function fill(s, on, ms) { [].forEach.call(s.querySelectorAll("path"), function (p) { p.style.transition = "stroke-dashoffset " + ms + "ms " + (on ? "cubic-bezier(.45,0,.35,1)" : "ease-out"); p.style.strokeDashoffset = on ? "0" : "1"; }); }
+        function unlit(el) { var s = el && el.querySelector(".mb-rim"); if (!s) return; el.classList.remove("mb-lit"); s.style.opacity = "0"; setTimeout(function () { if (s.parentNode) s.remove(); }, 320); }
+        function idOf(el) { return el.dataset.ch || el.dataset.wl; }
+        function stop(fast) { if (!lp) return; var l = lp; lp = null; clearTimeout(l.t0); clearTimeout(l.t1); if (l.s && !l.done) { fill(l.s, false, fast ? 120 : 220); setTimeout(function () { if (l.s.parentNode && !l.el.classList.contains("mb-lit")) l.s.remove(); }, 260); } }
+        document.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; if (wm.classList.contains("on")) return;
+          var el = e.target.closest("#cs-pick .csn-tile, #mb-bs .cs-side .csn-row"); if (!el || e.target.closest("button")) return; stop(true);
+          var l = lp = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId };
+          l.t0 = setTimeout(function () { if (lp !== l) return; l.s = rim(el); void l.s.getBoundingClientRect(); fill(l.s, true, HOLD);
+            l.t1 = setTimeout(function () { if (lp !== l) return; l.done = 1; lp = null; eatAt = Date.now(); el.classList.add("mb-lit"); if (navigator.vibrate) navigator.vibrate(12); menu(el); }, HOLD + 30); }, WAIT); }, true);
+        document.addEventListener("pointermove", function (e) { if (lp && e.pointerId === lp.id && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) stop(true); }, true);
+        ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function (e) { if (lp && e.pointerId === lp.id) stop(); }, true); });
+        document.addEventListener("scroll", function () { if (lp) stop(true); }, true);
+        document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("#cs-pick .csn-tile, #mb-bs .cs-side .csn-row")) e.preventDefault(); }, true);
+        document.addEventListener("click", function (e) { if (Date.now() - eatAt < 650) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* the finger lifting after a hold opens no chart and does not hit the new window */
+        /* the window: as tall as what it shows; when it changes, it grows (or shrinks) to the new content with a soft overshoot */
+        function show(html) { var h0 = box.offsetHeight; ct.innerHTML = html; if (!wm.classList.contains("on")) return; var h1 = box.offsetHeight; if (Math.abs(h1 - h0) < 2) return;
+          box.style.transition = "none"; box.style.height = h0 + "px"; void box.offsetHeight; box.style.transition = "height .5s cubic-bezier(.32,1.28,.52,1)"; box.style.height = h1 + "px"; ct.classList.remove("mb-wlm-in2"); void ct.offsetWidth; ct.classList.add("mb-wlm-in2");
+          clearTimeout(box._t); box._t = setTimeout(function () { box.style.height = ""; box.style.transition = ""; }, 520); }
+        function inAny(id) { return chnGroups.some(function (g) { return g.ids.indexOf(id) > -1; }); }
+        function head() { var x = chAssetById(wid); return '<div class="mb-wlm-t">' + esc(x ? x.label || x.id : wid) + '</div>'; }
+        function main(fromSide) { var on = inAny(wid), all = chnGroups.every(function (g) { return g.ids.indexOf(wid) > -1; });
+          return head() + (!fromSide && !all ? '<button type="button" class="gear mb-wlm-p" data-wlm="add">Add to Watchlist</button>' : '') + (on ? '<button type="button" class="gear' + (fromSide || all ? ' mb-wlm-p' : '') + '" data-wlm="rm">Remove from Watchlist</button>' : '') + '<button type="button" class="gear" data-wlm="x">Cancel</button>'; }
+        function lists() { return head() + '<div class="mb-wlm-s">Add to which watchlist?</div><div class="mb-wlm-l">' + chnGroups.map(function (g, gi) { var on = g.ids.indexOf(wid) > -1;
+            return '<button type="button" class="mb-wlm-g' + (on ? " on" : "") + '" data-wlg="' + gi + '"><b>' + esc(g.n) + '</b><i>' + g.ids.length + '</i><span>' + (on ? "✓" : "+") + '</span></button>'; }).join("") + '</div><button type="button" class="gear" data-wlm="x">Cancel</button>'; }
+        function menu(el) { wid = idOf(el); wm._el = el; wm._side = !!el.closest(".cs-side"); show(main(wm._side)); box.style.height = ""; wm.classList.add("on"); }
+        function close() { if (!wm.classList.contains("on")) return; wm.classList.remove("on"); unlit(wm._el); wm._el = null; }
+        function save() { chnGSave(); chnRender(); chnSide(); }
+        wm.addEventListener("click", function (e) { var b = e.target.closest("[data-wlm], [data-wlg]"); if (!b) { if (e.target === wm) close(); return; }
+          if (b.dataset.wlg != null) { var g = chnGroups[+b.dataset.wlg]; if (!g) return; var i = g.ids.indexOf(wid); if (i > -1) { g.ids.splice(i, 1); save(); show(lists()); } else { g.ids.push(wid); save(); show(lists()); setTimeout(close, 380); } return; }
+          var k = b.dataset.wlm; if (k === "x") { close(); return; }
+          if (k === "rm") { chnStar(wid); close(); return; }
+          if (k === "add") { var free = chnGroups.filter(function (g) { return g.ids.indexOf(wid) < 0; }); if (chnGroups.length > 1) { show(lists()); return; } if (free[0]) { free[0].ids.push(wid); save(); } close(); } });
+      })();
       /* chart or picker: the bar shows what fits */
       function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
         var sb = $(".csn-bar", pick); if (sb && !sb._mb) { sb._mb = 1; sb.style.background = csBg(); } }
