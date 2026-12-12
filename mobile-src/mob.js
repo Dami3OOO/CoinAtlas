@@ -105,46 +105,79 @@
     /* ---- Liquid Glass (Dami 12-12): the choice is a glass lens. Press anywhere on the options, slide the lens with your thumb, let go where you want: that one is chosen.
        The options stay where they are, only the lens travels; the option under it grows a little (the glass magnifies what it passes). Used by the bottom bar's tab names,
        the Charts timeframes and every timeframe picker (now a Bottom Popup Window). ---- */
-    function mbLens(o) { var L = document.createElement("div"); L.className = "mb-lg" + (o.cls ? " " + o.cls : ""); L.innerHTML = "<span class=\"mb-lgi\"></span>"; o.host.appendChild(L); var I = L.firstChild;
+    function mbLens(o) { var L = document.createElement("div"); L.className = "mb-lg" + (o.cls ? " " + o.cls : ""); L.innerHTML = '<span class="mb-lgi"><canvas></canvas></span>'; o.host.appendChild(L);
+      var I = L.firstChild, C = I.firstChild, X = C.getContext("2d"), S = document.createElement("canvas"), SX = S.getContext("2d", { willReadFrequently: true }), OUT = null;
       /* the geometry is measured once (on a press, after a redraw) and then only shifted: reading positions every frame makes the whole app lay out again and the thumb lags */
-      var K = ["x", "y", "w", "h"], s = {}, v = {}, on = false, raf = 0, until = 0, last = 0, drag = null, lz = null, swal = 0, pend = null, geo = null;
+      var K = ["x", "y", "w", "h"], s = {}, v = {}, on = false, raf = 0, until = 0, last = 0, drag = null, lz = null, swal = 0, pend = null, geo = null, inF = false, still = false;
+      var G = { g: 0, gv: 0, z: 1, zv: 0 }; /* g: how much it is clear, bending glass (0 = the flat pill at rest); z: its size, on a wobbly spring (the wiggle) */
       var sh = function () { return o.shift ? o.shift() : { x: 0, y: 0 }; }, hs = function () { return o.hshift ? o.hshift() : { x: 0, y: 0 }; };
-      function measure() { var h = o.host.getBoundingClientRect(), a = sh(), hh = hs(), list = o.items(); geo = [];
-        list.forEach(function (b) { if (b.disabled || !b.isConnected) return; var r = b.getBoundingClientRect(); if (!r.width) return; geo.push({ b: b, x: r.left - h.left + r.width / 2 - a.x, y: r.top - h.top + r.height / 2 - a.y, w: b.offsetWidth || r.width, h: b.offsetHeight || r.height }); });
-        geo.n = list.length; geo.hl = h.left - hh.x; geo.ht = h.top - hh.y; geo.f = list[0] || null; var vr = (o.view || o.host).getBoundingClientRect(); geo.vr = vr; geo.vb = { l: vr.left - h.left, r: vr.right - h.left }; }
+      function bgOf(n) { for (; n && n.nodeType === 1; n = n.parentNode) { var c = getComputedStyle(n).backgroundColor; if (c && !/rgba\(.*,\s*0\)$|transparent/.test(c)) return c; } return "#111"; }
+      function measure() { if (L.parentNode !== o.host) o.host.appendChild(L); /* a host that rewrites its content took the lens with it */ var h = o.host.getBoundingClientRect(), a = sh(), hh = hs(), list = o.items(); geo = [];
+        list.forEach(function (b) { if (b.disabled || !b.isConnected) return; var r = b.getBoundingClientRect(); if (!r.width) return; var cx = r.left + r.width / 2, cy = r.top + r.height / 2, runs = [], op = parseFloat(getComputedStyle(b).opacity) || 1;
+          var tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), n; while ((n = tw.nextNode())) { var t = n.nodeValue.replace(/\s+/g, " "); if (!t.trim()) continue; var rg = document.createRange(); rg.selectNodeContents(n); var rr = rg.getBoundingClientRect(); if (!rr.width) continue;
+            var cs = getComputedStyle(n.parentNode); if (cs.display === "none" || cs.visibility === "hidden") continue; if (cs.textTransform === "uppercase") t = t.toUpperCase();
+            runs.push({ t: t.trim(), f: cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily, c: cs.color, dx: rr.left - cx + (t.charAt(0) === " " ? 0 : 0), dy: rr.top + rr.height / 2 - cy }); }
+          geo.push({ b: b, x: cx - h.left - a.x, y: cy - h.top - a.y, w: b.offsetWidth || r.width, h: b.offsetHeight || r.height, runs: runs, op: op }); });
+        geo.n = list.length; geo.hl = h.left - hh.x; geo.ht = h.top - hh.y; geo.f = list[0] || null; var vr = (o.view || o.host).getBoundingClientRect(); geo.vr = vr; geo.vb = { l: vr.left - h.left, r: vr.right - h.left };
+        geo.bg = o.bg ? o.bg() : bgOf(o.host); geo.fg = (getComputedStyle(H).getPropertyValue("--fg") || "#f2f2f2").trim() || "#f2f2f2"; }
       function stale() { if (!geo) return true; var list = o.items(); return list.length !== geo.n || list[0] !== geo.f || (geo.f && !geo.f.isConnected); }
       function gOf(b) { for (var i = 0; i < geo.length; i++) if (geo[i].b === b) return geo[i]; return null; }
       function pos(g) { var a = sh(); return { x: g.x + a.x, y: g.y + a.y, w: g.w, h: g.h }; }
       function fin(cx, cy) { var hh = hs(); return { x: cx - geo.hl - hh.x, y: cy - geo.ht - hh.y }; } /* a finger point in the host's own coordinates */
       function near(cx, cy) { var f = fin(cx, cy), best = null, bd = 1e12; geo.forEach(function (g) { var p = pos(g), dx = Math.max(0, Math.abs(f.x - p.x) - p.w / 2), dy = Math.max(0, Math.abs(f.y - p.y) - p.h / 2);
-        var d = o.axis === "x" ? dx * dx + dy * dy * 0.01 : o.axis === "y" ? dy * dy + dx * dx * 0.01 : dx * dx * 2 + dy * dy; if (d < bd) { bd = d; best = g.b; } }); return best; }
+        var d = o.axis === "x" ? dx * dx + dy * dy * 0.01 : o.axis === "y" ? dy * dy + dx * dx * 0.01 : dx * dx + dy * dy; if (d < bd) { bd = d; best = g.b; } }); return best; }
+      function cl(a, lo, hi) { return a < lo ? lo : a > hi ? hi : a; }
       function target() { var b = drag ? drag.hb : (pend && pend.isConnected ? pend : o.cur()); var g = b && gOf(b); if (!g) return null; var t = pos(g);
         if (drag) { var f = fin(drag.fx, drag.fy), ps = geo.map(pos);
-          if (o.axis === "x") { var xs = ps.filter(function (c) { return Math.abs(c.y - t.y) < 4; }).map(function (c) { return c.x; }); if (xs.length) t.x = Math.max(Math.min.apply(0, xs), Math.min(Math.max.apply(0, xs), f.x)); }
-          else { var ys = ps.filter(function (c) { return Math.abs(c.x - t.x) < 4; }).map(function (c) { return c.y; }); if (ys.length) t.y = Math.max(Math.min.apply(0, ys), Math.min(Math.max.apply(0, ys), f.y)); } }
-        if (o.size) o.size(t, !!drag); else { t.w += 10; t.h += 4; } if (o.axis === "x" && geo.vb) { var l = geo.vb.l + 1, r = geo.vb.r - 1; t.x = t.w >= r - l ? (l + r) / 2 : Math.max(l + t.w / 2, Math.min(r - t.w / 2, t.x)); } return t; } /* the lens never leaves its strip */
+          if (o.axis === "x") { var xs = ps.filter(function (c) { return Math.abs(c.y - t.y) < 4; }).map(function (c) { return c.x; }); if (xs.length) t.x = cl(f.x, Math.min.apply(0, xs), Math.max.apply(0, xs)); }
+          else if (o.axis === "y") { var ys = ps.filter(function (c) { return Math.abs(c.x - t.x) < 4; }).map(function (c) { return c.y; }); if (ys.length) t.y = cl(f.y, Math.min.apply(0, ys), Math.max.apply(0, ys)); }
+          else { t.x = cl(f.x, t.x - t.w * 0.3, t.x + t.w * 0.3); t.y = cl(f.y, t.y - t.h * 0.3, t.y + t.h * 0.3); } } /* on a grid it hangs on the finger, held by its option */
+        if (o.size) o.size(t, !!drag); else { t.w += 10; t.h += 4; } if (o.axis === "x" && geo.vb) { var l = geo.vb.l + 1, r = geo.vb.r - 1; t.x = t.w >= r - l ? (l + r) / 2 : cl(t.x, l + t.w / 2, r - t.w / 2); } return t; } /* the lens never leaves its strip */
       function mark(b) { if (lz === b) return; if (lz) lz.classList.remove("mb-lz"); lz = b; if (b) b.classList.add("mb-lz"); }
-      function frame(now) { inF = true; try { step(now); } finally { inF = false; raf = 0; if (drag || now < until || !still) raf = requestAnimationFrame(frame); } } /* one loop only, however often it is kicked */
-      var inF = false, still = false;
+      /* ---- the glass itself: what lies under the lens is drawn again, magnified, and bent towards the rim (with a thin colour split), like the clear glass in the docs ---- */
+      function paint(VW, VH, cx, cy) { var dpr = Math.min(3, window.devicePixelRatio || 1), cw = Math.max(2, Math.round(VW * dpr)), ch = Math.max(2, Math.round(VH * dpr)), M = 1 + (o.mag == null ? 0.16 : o.mag) * G.g, st = G.g * (o.refr == null ? 1 : o.refr);
+        if (C.width !== cw || C.height !== ch) { C.width = cw; C.height = ch; OUT = null; } var P = 16, RW = VW / 2 / M + P, RH = VH / 2 / M + P, sw = Math.ceil(RW * 2 * dpr), shh = Math.ceil(RH * 2 * dpr);
+        if (S.width !== sw || S.height !== shh) { S.width = sw; S.height = shh; } SX.setTransform(dpr, 0, 0, dpr, (RW - cx) * dpr, (RH - cy) * dpr); SX.globalAlpha = 1; SX.fillStyle = geo.bg; SX.fillRect(cx - RW, cy - RH, RW * 2, RH * 2); SX.textBaseline = "middle";
+        var hot = drag ? drag.hb : (pend || o.cur());
+        geo.forEach(function (g) { var p = pos(g); if (Math.abs(p.x - cx) > RW + p.w / 2 + 40 || Math.abs(p.y - cy) > RH + p.h / 2 + 20) return; g.runs.forEach(function (r) { SX.font = r.f; SX.fillStyle = g.b === hot ? geo.fg : r.c; SX.globalAlpha = g.b === hot ? 1 : g.op; SX.fillText(r.t, p.x + r.dx, p.y + r.dy); }); });
+        var src = SX.getImageData(0, 0, sw, shh).data; if (!OUT) OUT = X.createImageData(cw, ch); var d = OUT.data;
+        var rad = o.radius === "pill" || o.radius == null ? VH / 2 : Math.min(o.radius, VH / 2, VW / 2), A = VW / 2 - rad, B = VH / 2 - rad, bez = Math.min(rad * 0.5, 10), DISP = 0.16, lift = 1 + 0.06 * G.g;
+        function smp(x, y, c) { x = x * dpr; y = y * dpr; var x0 = x | 0, y0 = y | 0; if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0; if (x0 > sw - 2) x0 = sw - 2; if (y0 > shh - 2) y0 = shh - 2; var fx = x - x0, fy = y - y0; if (fx < 0) fx = 0; if (fx > 1) fx = 1; if (fy < 0) fy = 0; if (fy > 1) fy = 1;
+          var i = (y0 * sw + x0) * 4 + c, j = i + sw * 4; return (src[i] * (1 - fx) + src[i + 4] * fx) * (1 - fy) + (src[j] * (1 - fx) + src[j + 4] * fx) * fy; }
+        for (var yy = 0, k = 0; yy < ch; yy++) { var py = (yy + 0.5) / dpr - VH / 2; for (var xx = 0; xx < cw; xx++, k += 4) { var px = (xx + 0.5) / dpr - VW / 2;
+            var qx = px < -A ? -A : px > A ? A : px, qy = py < -B ? -B : py > B ? B : py, ex = px - qx, ey = py - qy, len = Math.sqrt(ex * ex + ey * ey), dd, nx, ny;
+            if (len > 0) { dd = rad - len; nx = ex / len; ny = ey / len; } else { var ax = A - Math.abs(px), by = B - Math.abs(py); if (ax < by) { dd = rad + ax; nx = px < 0 ? -1 : 1; ny = 0; } else { dd = rad + by; nx = 0; ny = py < 0 ? -1 : 1; } }
+            if (dd < -0.6) { d[k + 3] = 0; continue; } var t = dd < bez ? 1 - dd / bez : 0, push = st * t * t * bez * 1.3, aa = dd + 0.6; aa = aa > 1 ? 255 : aa * 255;
+            var bx = RW + px / M, byy = RH + py / M, pr = push * (1 + DISP), pb = push * (1 - DISP);
+            var rim = st * (t * t * t * t) * (ny < 0 ? 70 : 26) + st * 10; /* light on the rim, more on the top edge */
+            d[k] = Math.min(255, smp(bx + nx * pr / M, byy + ny * pr / M, 0) * lift + rim); d[k + 1] = Math.min(255, smp(bx + nx * push / M, byy + ny * push / M, 1) * lift + rim); d[k + 2] = Math.min(255, smp(bx + nx * pb / M, byy + ny * pb / M, 2) * lift + rim); d[k + 3] = aa; } }
+        X.putImageData(OUT, 0, 0); }
       function step(now) { var dt = Math.min(0.034, Math.max(0.001, (now - (last || now - 16)) / 1000)); last = now; if (stale()) measure();
         if (drag && o.pan) { var E = 26, p = 0, vr = geo.vr; if (o.axis === "y") { if (drag.fy < vr.top + E) p = drag.fy - vr.top - E; else if (drag.fy > vr.bottom - E) p = drag.fy - vr.bottom + E; }
           else { if (drag.fx < vr.left + E) p = drag.fx - vr.left - E; else if (drag.fx > vr.right - E) p = drag.fx - vr.right + E; } if (p) { o.pan(p * 0.22 + (p > 0 ? 1.5 : -1.5)); var nb = near(drag.fx, drag.fy); if (nb && nb !== drag.hb) { drag.hb = nb; buzz(); } until = now + 300; } }
-        var t = target(); if (!t) { L.style.opacity = "0"; mark(null); still = true; return; } L.style.opacity = "";
-        var k = drag ? 900 : 520, c = 2 * Math.sqrt(k) * (drag ? 0.82 : 0.62); still = true;
+        var gT = drag ? 1 : 0, zT = drag ? (o.lift || 1.2) : 1; G.gv += (240 * (gT - G.g) - 2 * Math.sqrt(240) * 0.95 * G.gv) * dt; G.g += G.gv * dt; if (G.g < 0) G.g = 0;
+        G.zv += (430 * (zT - G.z) - 2 * Math.sqrt(430) * 0.3 * G.zv) * dt; G.z += G.zv * dt; /* under-damped: it overshoots and wiggles */
+        var t = target(); if (!t) { L.style.opacity = "0"; mark(null); still = Math.abs(G.g) < 0.01; return; } L.style.opacity = "";
+        var k = drag ? 900 : 520, c = 2 * Math.sqrt(k) * (drag ? 0.78 : 0.6); still = Math.abs(G.g - gT) < 0.005 && Math.abs(G.gv) < 0.01 && Math.abs(G.z - zT) < 0.002 && Math.abs(G.zv) < 0.01;
         K.forEach(function (q) { if (!on) { s[q] = t[q]; v[q] = 0; return; } var a = k * (t[q] - s[q]) - c * v[q]; v[q] += a * dt; s[q] += v[q] * dt; if (Math.abs(t[q] - s[q]) > 0.3 || Math.abs(v[q]) > 4) still = false; }); on = true;
-        var sp = o.axis === "y" ? v.y : o.axis === "x" ? v.x : Math.max(Math.abs(v.x), Math.abs(v.y)), st = Math.min(0.32, Math.abs(sp) / 2600), up = drag ? (o.lift || 1.14) : 1;
+        var vx = o.axis === "y" ? 0 : v.x, vy = o.axis === "x" ? 0 : v.y, sp = Math.sqrt(vx * vx + vy * vy), st = Math.min(0.34, sp / 2400), hz = Math.abs(vx) >= Math.abs(vy); /* stretched along the way it moves, thinner across */
+        var sx = G.z * (hz ? 1 + st : 1 - st * 0.45), sy = G.z * (hz ? 1 - st * 0.45 : 1 + st);
         L.style.width = Math.max(4, s.w).toFixed(1) + "px"; L.style.height = Math.max(4, s.h).toFixed(1) + "px"; L.style.transform = "translate3d(" + (s.x - s.w / 2).toFixed(2) + "px," + (s.y - s.h / 2).toFixed(2) + "px,0)";
-        I.style.transform = o.axis === "y" ? "scale(" + (up * (1 - st * 0.45)).toFixed(3) + "," + (up * (1 + st)).toFixed(3) + ")" : "scale(" + (up * (1 + st)).toFixed(3) + "," + (up * (1 - st * 0.5)).toFixed(3) + ")";
+        I.style.transform = "scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")"; L.classList.toggle("lift", G.g > 0.35);
+        if (G.g > 0.02) { C.style.opacity = Math.min(1, G.g * 1.6).toFixed(3); paint(s.w * sx, s.h * sy, s.x, s.y); C.style.width = "100%"; } else C.style.opacity = "0";
         mark(drag ? drag.hb : (pend && pend.isConnected ? pend : o.cur())); }
-      function kick(ms, re) { if (re || !drag) geo = re ? null : geo; until = Math.max(until, performance.now() + (ms || 700)); if (!raf && !inF) { last = 0; raf = requestAnimationFrame(frame); } }
+      function frame(now) { inF = true; try { step(now); } finally { inF = false; raf = 0; if (drag || now < until || !still) raf = requestAnimationFrame(frame); } } /* one loop only, however often it is kicked */
+      function kick(ms) { until = Math.max(until, performance.now() + (ms || 700)); if (!raf && !inF) { last = 0; raf = requestAnimationFrame(frame); } }
       function buzz() { if (navigator.vibrate) try { navigator.vibrate(5); } catch (e) {} }
       var el = o.el || o.host; el.classList.add("mb-lgz"); /* the mouse drag-scroll leaves it to the lens */
       el.addEventListener("pointerdown", function (e) { if (e.button > 0 || (o.skip && o.skip(e))) return; e.stopPropagation(); measure(); var hb = near(e.clientX, e.clientY); if (!hb) return;
-        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, fx: e.clientX, fy: e.clientY, hb: hb, moved: false }; pend = null; try { el.setPointerCapture(e.pointerId); } catch (er) {} L.classList.add("lift"); el.classList.add("mb-lgon"); kick(); }, true);
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, fx: e.clientX, fy: e.clientY, hb: hb, moved: false }; pend = null; try { el.setPointerCapture(e.pointerId); } catch (er) {} el.classList.add("mb-lgon");
+        if (!on || hb !== o.cur()) { var f = fin(e.clientX, e.clientY); s.x = f.x; s.y = f.y; s.w = s.h = 14; K.forEach(function (q) { v[q] = 0; }); on = true; G.z = 0.6; G.zv = 0; } /* on another option the glass grows out of the press point */
+        else G.zv += 2.2; kick(); }, true);
       el.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); drag.fx = e.clientX; drag.fy = e.clientY;
         if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true; var nb = near(e.clientX, e.clientY); if (nb && nb !== drag.hb) { drag.hb = nb; buzz(); } kick(); }, true);
-      function end(e, cancel) { if (!drag || (e && e.pointerId !== drag.id)) return; var d = drag; drag = null; L.classList.remove("lift"); el.classList.remove("mb-lgon"); swal = Date.now() + 450; if (e) e.stopPropagation();
-        if (!cancel && d.hb) { pend = d.hb; o.pick(d.hb, d.moved); } kick(900); }
+      function end(e, cancel) { if (!drag || (e && e.pointerId !== drag.id)) return; var d = drag; drag = null; el.classList.remove("mb-lgon"); swal = Date.now() + 450; if (e) e.stopPropagation();
+        if (!cancel && d.hb) { pend = d.hb; o.pick(d.hb, d.moved); } G.zv -= 1.6; kick(1100); }
       el.addEventListener("pointerup", function (e) { end(e); }, true); el.addEventListener("pointercancel", function (e) { end(e, true); }, true);
       el.addEventListener("click", function (e) { if (e.isTrusted && Date.now() < swal) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); /* the finger's own click after a pick: already handled */
       return { kick: kick, el: L, busy: function () { return !!drag; }, settle: function () { pend = null; kick(); }, remeasure: function () { geo = null; kick(); } }; }
@@ -152,14 +185,18 @@
     /* ---- every timeframe picker (coin view Price / Today, Sentiment Squares, Portfolio, Staking, F&G, the year pickers...) opens as the Bottom Popup Window, not as a
        window under the button; inside it the glass lens picks: press anywhere, slide to the option, let go ---- */
     (function () {
+      /* Dami 12-12: the ranges and the years were two columns side by side; now the ranges are glass chips on top, the years tiles below (three per row, the year big, its Bull / Bear / Bridge under it), one lens over all of them */
       function open(pk) { var m = pk.querySelector(".fg-tf-menu, .fg-yr-menu"); if (!m) return false; var cols = [].slice.call(m.querySelectorAll(":scope > .fg-tf-col")); if (!cols.length) cols = [m];
-        var w = document.createElement("div"); w.className = "mb-lgp"; w.style.gridTemplateColumns = "repeat(" + cols.length + ", minmax(0, 1fr))"; var opts = [];
-        cols.forEach(function (col) { var cd = document.createElement("div"); cd.className = "mb-lgc"; [].forEach.call(col.children, function (x) {
-            if (x.tagName === "BUTTON") { var b = document.createElement("button"); b.type = "button"; b.className = "mb-lgo" + (x.classList.contains("active") || x.classList.contains("on") ? " active" : ""); b.innerHTML = '<span>' + x.innerHTML + '</span>'; b.disabled = x.disabled; b._src = x; b._html = x.outerHTML; opts.push(b); cd.appendChild(b); }
-            else if ((x.textContent || "").trim()) { var h = document.createElement("div"); h.className = "mb-lgs"; h.textContent = x.textContent.trim(); cd.appendChild(h); } }); w.appendChild(cd); });
+        var w = document.createElement("div"); w.className = "mb-lgp"; var opts = [], secs = 0;
+        function mk(x, cls, html) { var b = document.createElement("button"); b.type = "button"; b.className = "mb-lgo " + cls + (x.classList.contains("active") || x.classList.contains("on") ? " active" : ""); b.innerHTML = html; b.disabled = x.disabled; b._src = x; b._html = x.outerHTML; opts.push(b); return b; }
+        cols.forEach(function (col) { var bs = [].filter.call(col.children, function (x) { return x.tagName === "BUTTON"; }); if (!bs.length) return;
+          var yr = function (x) { return /^\s*\d{4}\b/.test(x.textContent); }, ys = bs.filter(yr), rs = bs.filter(function (x) { return !yr(x); });
+          if (rs.length) { var ch = document.createElement("div"); ch.className = "mb-lgk"; rs.forEach(function (x) { ch.appendChild(mk(x, "mb-lgch", '<span>' + esc(x.textContent.replace(/\s*▾\s*$/, "").trim()) + '</span>')); }); if (secs++) ch.classList.add("mb-lgsep"); w.appendChild(ch); }
+          if (ys.length) { var g = document.createElement("div"); g.className = "mb-lgy"; ys.forEach(function (x) { var y = x.textContent.match(/\d{4}/)[0], stn = x.querySelector(".st"), st = stn ? stn.textContent.trim() : (x.textContent.split("·")[1] || "").trim(), sc = /bull/i.test(st) ? "st-bull" : /bear/i.test(st) ? "st-bear" : /bridge/i.test(st) ? "st-bridge" : "";
+              g.appendChild(mk(x, "mb-lgyr", '<b>' + y + '</b>' + (st ? '<small class="st ' + sc + '">' + esc(st) + '</small>' : ''))); }); if (secs++) g.classList.add("mb-lgsep"); w.appendChild(g); } });
         if (!opts.length) return false; var done = false;
-        var lens = mbLens({ host: w, el: w, view: BS.slot, axis: cols.length > 1 ? "2d" : "y", cls: "mb-lg-sq", items: function () { return opts; }, cur: function () { return opts.filter(function (b) { return b.classList.contains("active"); })[0] || null; },
-          size: function (t) { t.w += 4; t.h += 2; }, hshift: function () { return { x: 0, y: -(w._st || 0) }; }, pan: function (d) { BS.slot.scrollTop += d; w._st = BS.slot.scrollTop; },
+        var lens = mbLens({ host: w, el: w, view: BS.slot, axis: "2d", cls: "mb-lg-sq", radius: 13, lift: 1.1, mag: 0.14, items: function () { return opts; }, cur: function () { return opts.filter(function (b) { return b.classList.contains("active"); })[0] || null; },
+          size: function (t) { t.w += 2; t.h += 2; }, hshift: function () { return { x: 0, y: -(w._st || 0) }; }, pan: function (d) { BS.slot.scrollTop += d; w._st = BS.slot.scrollTop; },
           pick: function (b) { if (done) return; done = true; opts.forEach(function (x) { x.classList.toggle("active", x === b); }); var src = b._src;
             if (!src.isConnected) src = [].filter.call(document.querySelectorAll(".fg-tf-menu button, .fg-yr-menu button"), function (x) { return x.outerHTML === b._html; })[0];
             setTimeout(function () { BS.close(); if (src) src.click(); }, 230); } });
@@ -631,6 +668,11 @@
       (function () { var CU = "#c9a45c", HOLD = 560, WAIT = 140, lp = null, lit = null, eatAt = 0;
         document.body.insertAdjacentHTML("beforeend", '<div id="mb-wlm"><div class="mb-wlm-in"><div class="mb-bs-top"><i class="mb-bs-pill"></i></div><div class="mb-wlm-c"></div></div></div>');
         var wm = $("#mb-wlm"), box = $(".mb-wlm-in", wm), ct = $(".mb-wlm-c", wm), wid = null;
+        /* Dami 12-12: Liquid Glass here too: press any option, slide the lens, let go = that option */
+        ct._lg = mbLens({ host: ct, el: ct, view: ct, axis: "y", cls: "mb-lg-sq", radius: 12, lift: 1.025, mag: 0.1, items: function () { return $$(".mb-wlm-o", ct); }, cur: function () { return null; },
+          size: function (t) { t.w += 2; t.h += 2; }, hshift: function () { return { x: 0, y: -(ct._st || 0) }; }, pan: function (d) { ct.scrollTop += d; ct._st = ct.scrollTop; }, bg: function () { return box.style.background || getComputedStyle(box).backgroundColor; },
+          pick: function (b) { setTimeout(function () { b.click(); }, 160); } });
+        ct.addEventListener("scroll", function () { ct._st = ct.scrollTop; });
         function rim(el) { var w = el.offsetWidth, h = el.offsetHeight, r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2), i = 0.75, m = w / 2;
           var L = "M" + m + " " + (h - i) + "H" + (r + i) + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + i + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + (r + i) + " " + i + "H" + m;
           var R = "M" + m + " " + (h - i) + "H" + (w - r - i) + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - i) + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - r - i) + " " + i + "H" + m;
@@ -1946,21 +1988,47 @@
     function qnStrip() { var a = $("#mb-ttb").getBoundingClientRect(), b = $("#mb-dxb").getBoundingClientRect(); return [a.right + 10, b.left - 10]; } /* the whole bar between its two buttons */
     /* ---- Dami 12-10: the dots became a row of tab names. The page you are on sits in the middle, bright; its neighbours fade out to the sides.
        A tap on a name goes there; dragging the row slides through the names and the page follows. ---- */
-    (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names"); D.innerHTML = '<div class="mb-nmw"><div class="mb-nmr">' + TABS.concat([null]).map(function (x, i) { return '<button type="button" data-pg="' + i + '">' + esc(pageName(i)) + '</button>'; }).join("") + '</div></div>';
-      /* Dami 12-12: Liquid Glass. The names stand still, a glass lens sits on the page you are on. Press anywhere on the names and slide: the lens follows the thumb,
-         held at the edge the names roll on to the next ones; where you let go is the page. A tap on a name sends the lens there. */
-      var row = $(".mb-nmr", D), off = 0, lens = null, rowX = 0, Dw = 0;
-      function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; Dw = st[1] - st[0]; }
-      function ctr(i) { var b = row.children[i]; return b ? b.offsetLeft + b.offsetWidth / 2 : 0; }
-      function place(anim) { row.style.transition = anim ? "transform .5s cubic-bezier(.22,1,.36,1)" : "none"; rowX = Dw / 2 - off; row.style.transform = "translateX(" + rowX.toFixed(1) + "px)"; if (lens) lens.kick(anim ? 650 : 200); }
-      function sync(anim) { fit(); [].forEach.call(row.children, function (b, i) { b.classList.toggle("on", i === page); }); if (!(lens && lens.busy())) { off = ctr(page); place(anim !== false); } }
+    (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names", "mb-one");
+      /* Dami 12-12: the bar shows only the page you are on, as a glass pill. Swipe up or down on it (or tap it) and a wheel of all the pages comes up above it,
+         in glass; the middle band is the lens. Let go and the page in the band opens. */
+      D.innerHTML = '<button type="button" class="mb-curp" aria-label="Pages"><span class="mb-curt"></span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 6l3-3 3 3M2 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      var P = $(".mb-curp", D), T = $(".mb-curt", D), N = TABS.length + 1, RH = 38;
+      function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; }
+      function sync(anim) { fit(); var nm = pageName(page); if (T.textContent !== nm) { T.textContent = nm; if (anim !== false) { T.classList.remove("mb-cin"); void T.offsetWidth; T.classList.add("mb-cin"); } } }
       var lay0 = lay; lay = function (dx, anim) { lay0.apply(this, arguments); sync(!!anim); };
-      window.addEventListener("resize", function () { D._c0 = 0; sync(false); if (lens) lens.remeasure(); });
-      lens = mbLens({ host: D, el: D, view: D, axis: "x", items: function () { return [].slice.call(row.children); }, cur: function () { return row.children[page]; },
-        size: function (t) { t.w = Math.max(54, t.w + 6); t.h = 28; }, lift: 1.12, shift: function () { return { x: rowX, y: 0 }; },
-        pan: function (d) { if (!D._c0) { D._c0 = ctr(0); D._c1 = ctr(row.children.length - 1); } off = Math.max(D._c0, Math.min(D._c1, off + d)); place(false); },
-        pick: function (b) { var i = +b.dataset.pg; if (i !== page) { page = i; lay(0, true); } else sync(true); setTimeout(function () { if (lens) lens.settle(); }, 520); } });
+      window.addEventListener("resize", function () { sync(false); if (W.classList.contains("on")) place(); });
+      var W = document.createElement("div"); W.id = "mb-whl"; var rows = "";
+      for (var i = 0; i < N; i++) rows += '<div class="mb-whl-r" data-i="' + i + '">' + esc(pageName(i)) + '</div>';
+      W.innerHTML = '<div class="mb-whl-b">' + rows + '</div><div class="mb-whl-band"><div class="mb-whl-l2">' + rows + '</div></div>'; document.body.appendChild(W);
+      var R1 = [].slice.call(W.querySelectorAll(".mb-whl-b .mb-whl-r")), R2 = [].slice.call(W.querySelectorAll(".mb-whl-l2 .mb-whl-r"));
+      var p = 0, v = 0, tgt = null, raf = 0, last = 0, dr = null, tick = -1, wob = 0, wobv = 0;
+      function place() { var r = D.getBoundingClientRect(); W.style.left = Math.round(r.left + r.width / 2 - W.offsetWidth / 2) + "px"; }
+      function render() { for (var i = 0; i < N; i++) { var d = i - p, y = d * RH, a = Math.max(-75, Math.min(75, d * 21)), op = Math.max(0, 1 - Math.abs(d) * 0.3);
+          R1[i].style.transform = "translateY(" + (y * (1 - Math.min(0.25, Math.abs(d) * 0.035))).toFixed(1) + "px) rotateX(" + (-a).toFixed(1) + "deg)"; R1[i].style.opacity = op.toFixed(2);
+          R2[i].style.transform = "translateY(" + y.toFixed(1) + "px) scale(1.12)"; R2[i].style.visibility = Math.abs(d) < 1.6 ? "" : "hidden"; }
+        var r = Math.round(p); if (r !== tick) { if (tick !== -1 && navigator.vibrate) try { navigator.vibrate(4); } catch (e) {} tick = r; }
+        var band = W.querySelector(".mb-whl-band"), s = 1 + wob; band.style.transform = "scale(" + (s + Math.min(0.08, Math.abs(v) * 0.006)).toFixed(3) + "," + (s - Math.min(0.06, Math.abs(v) * 0.004)).toFixed(3) + ")"; }
+      function loop(now) { raf = 0; var dt = Math.min(0.034, Math.max(0.001, (now - (last || now - 16)) / 1000)); last = now; var busy = false;
+        if (!dr && tgt != null) { var k = 260, c = 2 * Math.sqrt(k) * 0.9, a = k * (tgt - p) - c * v; v += a * dt; p += v * dt; if (Math.abs(tgt - p) < 0.002 && Math.abs(v) < 0.02) { p = tgt; v = 0; var t = tgt; tgt = null; choose(t); } else busy = true; }
+        wobv += (-420 * wob - 2 * Math.sqrt(420) * 0.28 * wobv) * dt; wob += wobv * dt; if (Math.abs(wob) > 0.001 || Math.abs(wobv) > 0.01) busy = true; /* the band jiggles like jelly */
+        render(); if (busy || dr) raf = requestAnimationFrame(loop); }
+      function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
+      function openW() { if (W.classList.contains("on")) return; p = page; v = 0; tgt = null; tick = Math.round(p); place(); render(); W.classList.add("on"); P.classList.add("on"); wobv = 1.6; kick(); }
+      function closeW() { W.classList.remove("on"); P.classList.remove("on"); dr = null; tgt = null; }
+      function choose(i) { if (i !== page) { page = i; lay(0, true); } wobv -= 1.2; kick(); setTimeout(closeW, 280); }
+      function settle() { var to = Math.round(Math.max(0, Math.min(N - 1, p + v * 0.12))); tgt = to; kick(); }
+      function down(e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); dr = { id: e.pointerId, y0: e.clientY, x0: e.clientX, p0: W.classList.contains("on") ? p : page, ly: e.clientY, lt: performance.now(), moved: false, src: e.currentTarget, row: e.target.closest && e.target.closest(".mb-whl-r") };
+        tgt = null; v = 0; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} P.classList.add("mb-press"); kick(); }
+      function move(e) { if (!dr || e.pointerId !== dr.id) return; e.stopPropagation(); var dy = e.clientY - dr.y0; if (!dr.moved && Math.abs(dy) > 5) { dr.moved = true; openW(); dr.p0 = p; dr.y0 = e.clientY; dy = 0; }
+        if (!dr.moved) return; var np = dr.p0 - dy / RH; if (np < 0) np = -Math.pow(-np, 0.7) * 0.6; else if (np > N - 1) np = N - 1 + Math.pow(np - N + 1, 0.7) * 0.6; /* rubber band at the ends */
+        var now = performance.now(), dt = Math.max(8, now - dr.lt); v = v * 0.4 + 0.6 * (-(e.clientY - dr.ly) / RH) / (dt / 1000); dr.ly = e.clientY; dr.lt = now; p = np; kick(); }
+      function up(e) { if (!dr || e.pointerId !== dr.id) return; e.stopPropagation(); var d = dr; dr = null; P.classList.remove("mb-press");
+        if (d.moved) { settle(); return; }
+        if (d.src === P) { if (W.classList.contains("on")) closeW(); else openW(); return; } /* a tap on the pill opens the wheel (or closes it) */
+        if (d.row) { tgt = +d.row.dataset.i; kick(); } }
+      [P, W].forEach(function (x) { x.addEventListener("pointerdown", down); x.addEventListener("pointermove", move); x.addEventListener("pointerup", up); x.addEventListener("pointercancel", up); });
       D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
+      document.addEventListener("pointerdown", function (e) { if (W.classList.contains("on") && !W.contains(e.target) && !P.contains(e.target)) closeW(); }, true);
       requestAnimationFrame(function () { sync(false); }); })();
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
