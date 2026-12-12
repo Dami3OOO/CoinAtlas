@@ -307,8 +307,15 @@
       function openAmt(syms) { var k = pfKey(), m = pfAvg[k] || {};
         $("#mb-pfal").innerHTML = syms.map(function (S) { var c = coins.filter(function (x) { return String(x.symbol).toUpperCase() === S; })[0] || { symbol: S, name: S }, h = pfHolding(S), st = pfStable(S);
           return '<div class="mb-pfa" data-pfa="' + esc(S) + '"><div class="mb-pfa-h">' + logoHtml(c) + '<b>' + esc(c.name) + '</b><i>' + esc(S) + '</i></div><div class="mb-pfa-in"><label>Amount<input inputmode="decimal" data-a="amt" placeholder="0" value="' + (h && h.amount > 0 ? h.amount : '') + '"></label>' +
-            (st ? '<label class="off">Avg. Entry<input disabled placeholder="Stablecoin"></label>' : '<label>Avg. Entry $<input inputmode="decimal" data-a="avg" placeholder="0.00" value="' + (m[S] > 0 ? m[S] : '') + '"></label>') + '</div></div>'; }).join("") || '<div class="pf-msg">No coins picked.</div>';
-        amt.hidden = false; }
+            (st ? '<label class="off">Avg. Entry<input disabled placeholder="Stablecoin"></label>' : '<label>Avg. Entry $<input inputmode="decimal" data-a="avg" placeholder="0.00" value="' + (m[S] > 0 ? m[S] : '') + '"></label>') + '</div><div class="mb-pfa-pl"></div></div>'; }).join("") || '<div class="pf-msg">No coins picked.</div>';
+        $$(".mb-pfa", amt).forEach(pfaPL); amt.hidden = false; }
+      function pfaPL(r) { /* Dami 12-12: the profit right under the boxes while typing, so a missing zero shows at once ("-99 %?") */
+        var S = r.dataset.pfa, c = coins.filter(function (x) { return String(x.symbol).toUpperCase() === S; })[0], px = c && +c.current_price, el = $(".mb-pfa-pl", r); if (!el) return;
+        var n = pfParse($("[data-a='amt']", r).value), vi = $("[data-a='avg']", r), a = vi ? pfParse(vi.value) : NaN; if (!(px > 0) || !(n > 0)) { el.innerHTML = ""; return; }
+        var val = n * px; if (pfStable(S) || !(a > 0)) { el.innerHTML = '<span>Worth now</span><b>' + price(val) + '</b>'; return; }
+        var cost = n * a, d = val - cost, pc = d / cost * 100, col = d >= 0 ? "var(--up)" : "var(--down)", sg = d >= 0 ? "+" : "−";
+        el.innerHTML = '<span>Worth now</span><b>' + price(val) + '</b><span>Profit</span><b style="color:' + col + '">' + sg + Math.abs(pc).toFixed(Math.abs(pc) < 10 ? 2 : 1) + '% [' + sg + price(Math.abs(d)) + ']</b>'; }
+      amt.addEventListener("input", function (e) { var r = e.target.closest && e.target.closest(".mb-pfa"); if (r) pfaPL(r); });
       document.addEventListener("click", function (e) { var t = e.target;
         var c = t.closest("[data-pfs]"); if (c && pick.contains(c)) { var S = c.dataset.pfs, i = sel.indexOf(S); if (i > -1) sel.splice(i, 1); else sel.push(S); var y = $("#mb-pfl").scrollTop; list(); $("#mb-pfl").scrollTop = y; return; }
         var w = t.closest("[data-pfw]"); if (w) { var a = w.dataset.pfw;
