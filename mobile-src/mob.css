@@ -482,3 +482,8 @@ html.mob #pf-tx-open { display: none !important; }
 
 /* the live profit under the Amounts boxes (Dami 12-12) */
 html.mob .mb-pfa-pl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; } html.mob .mb-pfa-pl:empty { display: none; } html.mob .mb-pfa-pl span { color: var(--muted); } html.mob .mb-pfa-pl b { font-weight: 600; margin-right: 8px; }
+
+/* the choosers in the Bottom Popup Window: no floating box, one big row per option */
+#mb-bs .pf-share-m { position: static !important; inset: auto !important; width: auto !important; padding: 0 2px 8px; margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; gap: 8px; }
+#mb-bs .pf-share-m button { padding: 12px 14px; gap: 3px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+#mb-bs .pf-share-m button:active { background: var(--hover); } #mb-bs .pf-share-m b { font-size: 14.5px; } #mb-bs .pf-share-m span { font-size: 12px; }
