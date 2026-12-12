@@ -333,7 +333,7 @@
   .cev-row:hover { background: var(--hover); } .cev-row .logo { width: 16px; height: 16px; flex: none; } .cev-row .cal-dot { flex: none; }
   .cev-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cev-n b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cev-n small { font-size: 10.5px; color: var(--muted); }
   .cev-cd { flex: none; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; } .cev-dt { flex: none; font-size: 12px; font-weight: 600; color: var(--fg); opacity: .85; } .cev-none { padding: 20px 0; text-align: center; font-size: 12px; color: var(--muted); }
-  .mc-pick .fg-yr-btn { min-width: 110px; } .mc-pick .fg-yr-btn.mc-on { background: #e0b04f; border-color: #e0b04f; color: #111; } .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
+  .mc-pick .fg-yr-btn { min-width: 110px; } .tf-row > .mc-pick { margin-right: auto; } /* as in the phone's coin view: Price / Market Cap on the left, the timeframe on the right */ .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
   .mc-menu .mc-opt { display: block; width: 100%; } /* the Price / Market Cap picker of a locked coin chart */
   .chart-hit-area[data-mc="1"] svg polyline, .chart-hit-area[data-mc="1"] svg circle { color: #e0b04f !important; } .mc-src { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); } .mc-src a { color: inherit; text-decoration: underline; }
   .cat-tag { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .45; }
@@ -2740,8 +2740,8 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
   var yrPre = {};
   function tfRow(c) { /* same compact picker as the Fear & Greed Index: timeframes on the left, years on the right */
     var tf = cardTf[c.symbol] || "1D", cy = new Date().getFullYear(), yr = /^Y\d{4}$/.test(tf);
-    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "Current Year" : tf === "365D" ? "Last 365 Days" : tf);
-    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t) + '</button>'; }).join("");
+    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "Current Year" : tf === "365D" ? "Last 365 Days" : tf === "1D" ? "Today" : tf); /* 1D runs from today's open, not 24 hours: it is called Today */
+    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t === "1D" ? "Today" : t) + '</button>'; }).join("");
     var a = allCache[c.symbol], ys = "";
     if (a && a.d && a.d.times && a.d.times.length) {
       for (var y = cy; y >= new Date(a.d.times[0]).getUTCFullYear(); y--) ys += '<button type="button" class="tf-btn' + ((tf === "Y" + y || (tf === "1Y" && y === cy)) ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="Y' + y + '">' + y + ' · ' + stg(y) + '</button>';
@@ -3675,7 +3675,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
   function mcPick(c) { /* Price or Market Cap, beside the timeframe */
     if (document.documentElement.classList.contains("mob")) return "";
     var on = !!cardMC[c.symbol];
-    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn' + (on ? ' mc-on' : ' idle') + '">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
+    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
       [["", "Price"], ["1", "Market Cap"]].map(function (o) { return '<button type="button" class="mc-opt' + (!!o[0] === on ? ' active' : '') + '" data-sym="' + c.symbol + '" data-mc="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div></div></div>';
   }
 
@@ -10000,10 +10000,46 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
       if (!mark) base = tl0(0.25 + st(base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11) * 0.75);
       for (j = 0; j < d.length; j += 4) { if (mark && Math.abs(d[j] - DARK[0]) + Math.abs(d[j + 1] - DARK[1]) + Math.abs(d[j + 2] - DARK[2]) < 12) continue; var cc = tl0(0.25 + st(lum(j)) * 0.75); d[j] = cc[0]; d[j + 1] = cc[1]; d[j + 2] = cc[2]; }
       } 
-    return { tex: d, base: base, T: TEX, mark: mark, back: txCoinBack(S, base, mark, TEX) };
+    var t = { tex: d, base: base, T: TEX, mark: mark }; t.back = txCoinBack(S, base, mark, TEX, t); return t;
   }
-  /* the back side (Tails): a motif of its own per coin, from coin-backs.js (shared with Mobile); without it the logo shows mirrored as before */
-  function txCoinBack(S, base, mark, TEX) { try { return window.CoinAtlasBacks ? window.CoinAtlasBacks.tex(S, base, mark, TEX) : null; } catch (e) { return null; } }
+  /* the back side (Tails): the finished back from CoinAtlas Mobile (mobile-src/coin-back.js, copied in): the ticker in the Dot Matrix font, BTC with 21M, a ring of dots */
+  function txCoinBack(S, base, mark, TEX, front) { try { return coinBackTex(front || { base: base, mark: mark, tex: null }, String(S)); } catch (e) { return null; } }
+
+  /* ===== The back of every coin (Tails), the same on mobile and desktop =====
+     The front (Heads) is the coin's logo. The back keeps the coin's own colour and rim, but instead of the logo
+     it carries the coin's ticker in the Dot Matrix font (Bitcoin: BTC with 21M, its 21 million cap, small under it), a ring of dots near the edge and three dots under the ticker.
+     Used with txDrawCoin: pass coinBackTex(front, symbol) instead of the front whenever the back faces the viewer
+     (Math.cos(ax) * Math.cos(ay) < 0). Needs only TX_FONT; nothing in it is mobile-only. */
+  function coinBackTex(front, S) {
+    var TEX = 192, h = TEX / 2, k = document.createElement("canvas"); k.width = k.height = TEX; var g = k.getContext("2d");
+    var base = front ? front.base.slice() : [120, 120, 120], lum = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11;
+    var diff = function (a) { return Math.abs(a[0] - base[0]) + Math.abs(a[1] - base[1]) + Math.abs(a[2] - base[2]); };
+    var ink = null, sum = [0, 0, 0], n = 0, d = front && front.tex; /* the colour of the logo's sign: the dots that differ clearly from the coin's colour */
+    if (d) for (var o = 0; o < d.length; o += 4) { if (d[o + 3] < 200) continue; var q = [d[o], d[o + 1], d[o + 2]]; if (diff(q) > 140) { sum[0] += q[0]; sum[1] += q[1]; sum[2] += q[2]; n++; } }
+    if (n > 40) { ink = sum.map(function (v) { return v / n; }); if (diff(ink) < 140) ink = null; }
+    if (!ink) ink = lum < 150 ? [238, 233, 224] : [26, 26, 28]; /* no clear sign: light on a dark coin, dark on a light one */
+    var il = ink[0] * 0.3 + ink[1] * 0.59 + ink[2] * 0.11;
+    if (lum < 110 && il < 190) { var m = (190 - il) / Math.max(1, 255 - il); ink = ink.map(function (v) { return v + (255 - v) * m; }); } /* on a dark coin the ticker shines, in the sign's own hue */
+    var rgb = function (a) { return "rgb(" + a.map(Math.round).join(",") + ")"; };
+    g.fillStyle = rgb(base); g.beginPath(); g.arc(h, h, h, 0, 7); g.fill();
+    var DOT = TEX / (0.78 * 56); /* one dot of the 56-dot coin, in texture pixels */
+    g.save(); /* drawn the right way round: txDrawCoin turns the back itself */
+    g.fillStyle = rgb(ink);
+    if (String(S) === "200" || String(S).toUpperCase() === "T200") S = "TOTAL"; /* TOTAL 200: its back says TOTAL */
+    if (String(S).toUpperCase() === "ALT") S = "100X"; /* the Altcoins: 100X on the back */
+    var SPECIAL = { BTC: ["BTC", "21M"] }, sp = SPECIAL[String(S || "").toUpperCase()]; /* a coin's own gimmick: Bitcoin: its ticker, its 21 million cap small under it */
+    function word(txt, k, yTop) { var L = txt.length, adv = 5 * k + 1, x0 = h - (L * adv - 1) * DOT / 2;
+      for (var i = 0; i < L; i++) { var f = TX_FONT[txt[i]] || TX_FONT[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") g.fillRect(x0 + (i * adv + cc * k) * DOT, yTop + rr * k * DOT, k * DOT + 0.5, k * DOT + 0.5); } }
+    var txt = sp ? sp[0] : String(S || "").toUpperCase().replace(/[^A-Z0-9$]/g, "").slice(0, 6) || "?", L = txt.length;
+    var k = L * 11 - 1 <= 32 ? 2 : 1, px = k * DOT, blockH = 7 * px + (sp ? DOT * 9 : 0), y0 = h - blockH / 2 - DOT * (sp ? 0 : 1.5); /* whole dots per font pixel: 2 for short tickers, 1 dot between letters */
+    word(txt, k, y0);
+    var yEnd = y0 + blockH;
+    if (sp) word(sp[1], 1, y0 + 7 * px + DOT * 2); /* the second line, one dot per font pixel */
+    for (var a = 0; a < 28; a++) { var t = a / 28 * Math.PI * 2, r = h * 0.86, ry = h + Math.sin(t) * r; if (ry > y0 - DOT * 2 && ry < yEnd + DOT * 2) continue; g.fillRect(h + Math.cos(t) * r - DOT * 0.5, ry - DOT * 0.5, DOT, DOT); } /* a ring of dots, open where the words sit */
+    if (!sp) for (var d = -1; d <= 1; d++) g.fillRect(h + d * DOT * 3 - DOT * 0.5, y0 + 7 * px + DOT * 3, DOT, DOT); /* three dots under the ticker */
+    g.restore();
+    return { tex: g.getImageData(0, 0, TEX, TEX).data, base: base, T: TEX, mark: front ? front.mark : null };
+  }
   function txCoinLoad(c) { /* the logo, from the repository first (it allows reading the pixels) */
     var S = String(c.symbol).toUpperCase(), srcs = ["https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png", "data/logos/" + S + ".png"].concat(c.image ? [c.image] : []);
     return new Promise(function (res) { (function next(i) { if (i >= srcs.length) return res(null); pfImg(srcs[i], 6000).then(function (im) { if (!im) return next(i + 1); try { res(txCoinTex(im, S)); } catch (e) { next(i + 1); } }); })(0); });
@@ -12405,7 +12441,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 19:27 UTC \u00b7 28b45c3"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 20:28 UTC \u00b7 6fd1f84"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -13350,7 +13386,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
     function holdHtml(c) { if (typeof pfRows !== "function") return ""; var r = null; try { r = pfRows().filter(function (x) { return x.c === c || String(x.h.sym).toUpperCase() === String(c.symbol).toUpperCase(); })[0]; } catch (e) {} if (!r) return "";
       var pl = ""; try { pl = pfPlHtml(r); } catch (e) {} return 'You hold ' + esc(pfAmt(r.amt)) + ' ' + esc(String(c.symbol).toUpperCase()) + ' · ' + price(r.val) + (pl ? ' · ' + pl : ''); } /* the coin in your Portfolio: amount, value, profit */
     document.addEventListener("click", function (e) { if (!e.target.closest(".mb-detb")) return; var on = H.classList.toggle("mb-det"); var hit = $("#pinned-container .chart-hit-area");
-      if (on) { var s = $("#pinned-container .chart-stats + *"); if (s) setTimeout(function () { col.scrollTo({ top: s.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 90, behavior: "smooth" }); }, 30); } else { col.scrollTo({ top: 0 }); cardFix(); } });
+      if (on) { var s = $("#pinned-container .chart-stats + *"); if (s) setTimeout(function () { col.scrollTo({ top: s.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 90, behavior: "smooth" }); }, 30); } else if (col.scrollTop <= 2) cardFix(); else { H.classList.add("mb-det"); col._arm = true; col.scrollTo({ top: 0, behavior: "smooth" }); } }); /* Dami 12-12: closing glides up the same smooth way it went down; the scroll listener closes it at the top */
 
     /* one finger on the coin screen: moved at once = swipe to the next coin; held still for a second on the chart = the line and the price, as the mouse on the desktop */
     var g = null, HOLD = 750, STILL = 12; /* held 0.75 s without moving more than a little: the line and the price; moved further before that: a swipe */
@@ -13957,8 +13993,8 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
       setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp); if ((!t2 && !ch && !fg && !cal && !dx) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else chSweep(); }, 480) }; }); /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
