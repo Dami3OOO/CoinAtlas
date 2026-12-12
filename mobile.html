@@ -12441,7 +12441,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 20:28 UTC \u00b7 6fd1f84"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 20:33 UTC \u00b7 ac9a0fa"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12841,7 +12841,55 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
 
     /* ==== Charts on the phone ==== */
     (function () { var cs = document.getElementById("chart-screen"), pick = document.getElementById("cs-pick"); if (!cs || !pick) return;
-      var TL = { cursor: "Cursor", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", caPrice: "Price Label", caText: "Text", mag: "Magnet", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
+      /* the drawing tools on a phone: no Cursor (a held finger is always the crosshair); Long and Short Position after the Date and Price Range */
+      if (typeof CH_TOOLS !== "undefined" && window.klinecharts) (function () {
+        for (var i = CH_TOOLS.length - 1; i >= 0; i--) if (CH_TOOLS[i] && CH_TOOLS[i][0] === "cursor") CH_TOOLS.splice(i, 1);
+        var at = 0; CH_TOOLS.forEach(function (t, k) { if (t && t[0] === "caRange") at = k + 1; });
+        CH_TOOLS.splice(at, 0, ["caLong", "Long position"], ["caShort", "Short position"]);
+        CH_ICON.caLong = '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 14h16"/><path d="M9 9.5l3-3 3 3M12 6.5v5"/>';
+        CH_ICON.caShort = '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 10h16"/><path d="M9 14.5l3 3 3-3M12 12.5v5"/>';
+        ["caLong", "caShort"].forEach(function (n) {
+          CH_TDEF[n] = { color: "#089981", down: "#F23645", fillOn: true, fillOp: 20, label: true, size: 12 };
+          CH_FORM[n] = [["sec", "Colours"], ["col", "color", "Take Profit"], ["col", "down", "Stop Loss"], ["fill", false], ["sec", "Labels"], ["chk", "label", "Show the labels"], ["sel", "size", "Font size", [10, 11, 12, 13, 14, 16]], ["sec", "Coordinates"], ["pc", 0, "Entry"]]; });
+        CH_TNAME.caLong = "Long position"; CH_TNAME.caShort = "Short position";
+        var LS = /^ca(Long|Short)$/, GREY = "#787B86";
+        /* points: 0 entry (left edge), 1 take profit, 2 stop loss (both on the left edge), 3 the right edge on the entry line */
+        function pct(v, E) { var d = E ? (v - E) / E * 100 : 0; return (d >= 0 ? "+" : "") + d.toFixed(2) + "%"; }
+        function tag(x, y, t, bg, base, sz, W) { var w = chMeasure(t, sz) + 14; if (W > w) x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x)); /* the label stays on the chart when the box runs past its edge */
+          return { type: "text", ignoreEvent: true, attrs: { x: x, y: y, text: t, align: "center", baseline: base },
+          styles: { style: "fill", color: "#FFFFFF", size: sz, family: CH_FF, weight: 600, backgroundColor: bg, borderColor: bg, borderSize: 1, borderStyle: "solid", borderRadius: 3, paddingLeft: 6, paddingRight: 6, paddingTop: 3, paddingBottom: 3 } }; }
+        function rr(P) { var r = Math.abs(P[0].value - P[2].value); return r ? Math.abs(P[1].value - P[0].value) / r : 0; }
+        ["caLong", "caShort"].forEach(function (n) {
+          klinecharts.registerOverlay({ name: n, totalStep: 2, needDefaultPointFigure: true, needDefaultXAxisFigure: true, needDefaultYAxisFigure: true,
+            createPointFigures: function (e) {
+              var c = e.coordinates, P = e.overlay.points, o = e.overlay.extendData || CH_TDEF[n]; if (c.length < 4) return [];
+              var x0 = Math.min(c[0].x, c[3].x), x1 = Math.max(c[0].x, c[3].x), mx = (x0 + x1) / 2, yE = c[0].y, yT = c[1].y, yS = c[2].y, op = o.fillOn ? o.fillOp / 100 : 0;
+              var box = function (y, col) { return { type: "polygon", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }, { x: x1, y: y }, { x: x0, y: y }] }, styles: { style: "fill", color: chRgba(col, op) } }; };
+              var f = [box(yT, o.color), box(yS, o.down), { type: "line", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }] }, styles: chLn(GREY, 1, "solid") }];
+              if (o.label) { var sz = +o.size || 12, W = e.bounding.width, up = function (y) { return y <= yE; };
+                f.push(tag(mx, yT + (up(yT) ? -4 : 4), "Take Profit " + chFmtP(P[1].value) + " (" + pct(P[1].value, P[0].value) + ")", o.color, up(yT) ? "bottom" : "top", sz, W),
+                  tag(mx, yS + (up(yS) ? -4 : 4), "Stop Loss " + chFmtP(P[2].value) + " (" + pct(P[2].value, P[0].value) + ")", o.down, up(yS) ? "bottom" : "top", sz, W),
+                  tag(mx, yE, "Entry " + chFmtP(P[0].value) + "  ·  RR " + rr(P).toFixed(2), GREY, "middle", sz, W)); }
+              return f; },
+            performEventPressedMove: function (e) { var P = e.points, i = e.performPointIndex; if (P.length < 4) return; if (i < 3) chSnapPt(e.performPoint);
+              if (i === 0 || i === 3) P[3].value = P[0].value; /* the right edge stays on the entry line */
+              [1, 2].forEach(function (k) { P[k].timestamp = P[0].timestamp; P[k].dataIndex = P[0].dataIndex; }); }, /* take profit and stop loss move only up and down */
+            performEventMoveForDrawing: function (e) { chSnapPt(e.performPoint); },
+            createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; var o = e.overlay.extendData || {};
+              return [chYTag(e, c[1].y, P[1].value, o.color), chYTag(e, c[0].y, P[0].value, GREY), chYTag(e, c[2].y, P[2].value, o.down)]; },
+            createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; return [chXTag(e, c[0].x, P[0].timestamp, GREY), chXTag(e, c[3].x, P[3].timestamp, GREY)]; } }); });
+        /* one tap places it: the entry where the finger lands, the stop a bit away, the target twice as far (RR 2), about half the chart wide */
+        function expand(ov) { var P0 = ov.points[0]; if (!P0 || ov.points.length >= 4 || !chChart) return;
+          try { var ts = chChart.getChartStore().getTimeScaleStore(), ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), m = chChart.getSize("candle_pane", "main"), E = P0.value;
+            var i0 = P0.dataIndex != null ? P0.dataIndex : ts.timestampToDataIndex(P0.timestamp), t0 = P0.timestamp != null ? P0.timestamp : ts.dataIndexToTimestamp(i0);
+            var d = Math.abs(E - ax.convertFromPixel(ax.convertToPixel(E) - m.height * 0.08)) || Math.abs(E) * 0.02 || 1, s = ov.name === "caShort" ? -1 : 1;
+            var i1 = i0 + Math.max(5, Math.round(m.width * 0.5 / ts.getBarSpace().bar));
+            ov.points = [{ timestamp: t0, dataIndex: i0, value: E }, { timestamp: t0, dataIndex: i0, value: E + s * 2 * d }, { timestamp: t0, dataIndex: i0, value: E - s * d }, { timestamp: ts.dataIndexToTimestamp(i1), dataIndex: i1, value: E }]; } catch (er) {} }
+        var ov0 = chOv; chOv = function (r) { var id = ov0(r); if (!r && id && LS.test(chTool)) { var ov = chChart.getOverlayById(id); if (ov) { var de = ov.onDrawEnd; ov.onDrawEnd = function (e) { expand(e.overlay); return de ? de.call(this, e) : false; }; } } return id; };
+        var ip0 = chInPts; chInPts = function (r, c) { var p = ip0(r, c); if (LS.test(r.n) && p.length >= 4) { p[1].timestamp = p[2].timestamp = p[0].timestamp; p[3].value = p[0].value; } return p; };
+        try { chToolsHtml(); } catch (er) {}
+      })();
+      var TL = { caLong: "Long Position", caShort: "Short Position", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", caPrice: "Price Label", caText: "Text", mag: "Magnet", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
       var csBg = function () { return getComputedStyle(cs).backgroundColor; }, CTL = ["mag", "lock", "hide", "trash"];
       /* the timeframes at the bottom with the pen; the pen opens the drawing tools in the sheet */
       cs.insertAdjacentHTML("beforeend", '<div id="mb-csb"><button type="button" id="mb-cs-pen" aria-label="Drawing tools">' + SV('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>', 1.8) + '</button></div>');
