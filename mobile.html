@@ -12451,7 +12451,7 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 21:05 UTC \u00b7 9fba4d4"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 21:11 UTC \u00b7 1cf8a95"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -13491,8 +13491,8 @@ html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not
       e.stopPropagation(); var t = openTab; if (t) t._top = col.scrollTop; openCoin(i, list, t); }, true);
     function holdHtml(c) { if (typeof pfRows !== "function") return ""; var r = null; try { r = pfRows().filter(function (x) { return x.c === c || String(x.h.sym).toUpperCase() === String(c.symbol).toUpperCase(); })[0]; } catch (e) {} if (!r) return "";
       var pl = ""; try { pl = pfPlHtml(r); } catch (e) {} return 'You hold ' + esc(pfAmt(r.amt)) + ' ' + esc(String(c.symbol).toUpperCase()) + ' · ' + price(r.val) + (pl ? ' · ' + pl : ''); } /* the coin in your Portfolio: amount, value, profit */
-    document.addEventListener("click", function (e) { if (!e.target.closest(".mb-detb")) return; var on = H.classList.toggle("mb-det"); var hit = $("#pinned-container .chart-hit-area");
-      if (on) { var s = $("#pinned-container .chart-stats + *"); if (s) setTimeout(function () { col.scrollTo({ top: s.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 90, behavior: "smooth" }); }, 30); } else if (col.scrollTop <= 2) cardFix(); else { H.classList.add("mb-det"); col._arm = true; col.scrollTo({ top: 0, behavior: "smooth" }); } }); /* Dami 12-12: closing glides up the same smooth way it went down; the scroll listener closes it at the top */
+    document.addEventListener("click", function (e) { if (!e.target.closest(".mb-detb")) return; var y0 = col.scrollTop; if (H.classList.contains("mb-det") && y0 > 2) { col._arm = true; col.scrollTo({ top: 0, behavior: "smooth" }); return; } /* Dami 12-12: open and scrolled down: first the smooth scroll up (read before the class goes, which would shorten the page and jump), Details closes at the top */ var on = H.classList.toggle("mb-det"); var hit = $("#pinned-container .chart-hit-area");
+      if (on) { var s = $("#pinned-container .chart-stats + *"); if (s) setTimeout(function () { col.scrollTo({ top: s.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 90, behavior: "smooth" }); }, 30); } else cardFix(); });
 
     /* one finger on the coin screen: moved at once = swipe to the next coin; held still for a second on the chart = the line and the price, as the mouse on the desktop */
     var g = null, HOLD = 750, STILL = 12; /* held 0.75 s without moving more than a little: the line and the price; moved further before that: a swipe */
