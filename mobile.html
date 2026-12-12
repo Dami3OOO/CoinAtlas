@@ -1937,6 +1937,30 @@ html.mob #cs-pick .csn-sw .mb-wlb { position: absolute; right: 0; top: 0; bottom
 html.mob #cs-pick .csn-sw .q-clear { right: 46px !important; }
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
 
+/* ---- our own look instead of Liquid Glass (Dami 12-12, later): no bubbles, no blur, sharp text; a lighter grey with a thin copper line ---- */
+.mb-lg > .mb-lgi, .mb-lg.lift > .mb-lgi { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(201,164,92,.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mb-lg.lift > .mb-lgi { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.85); }
+.mb-lg > .mb-lgi::after, .mb-lg > .mb-lgi::before { display: none; } .mb-lg > .mb-lgi > canvas { display: none; }
+/* the pickers: tiles; the chosen one a lighter grey, a tap lights it up before the window closes */
+.mb-lgo.mb-lgch, .mb-lgo.mb-lgyr { transition: background-color .15s, box-shadow .15s; }
+.mb-lgo.active, .mb-lgo.mb-lgch.active, .mb-lgo.mb-lgyr.active { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.45); color: var(--fg); }
+.mb-lgo.mb-tap, .mb-lgo:active { background: rgba(255,255,255,.2) !important; }
+/* the bar: the page you are on */
+html.mob .mb-curp { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(201,164,92,.38); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .2s; }
+html.mob .mb-curp.mb-press { transform: scale(.96); background: rgba(255,255,255,.12); } html.mob .mb-curp.on { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.7); }
+.mb-cin { animation: mbCin2 .28s cubic-bezier(.22,1,.36,1); } @keyframes mbCin2 { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#mb-whl { display: none !important; }
+/* the pages window */
+.mb-pgs { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 12px; }
+.mb-pgg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mb-pgt { flex: 0 0 calc((100% - 16px) / 3); min-height: 54px; padding: 6px 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); border-radius: 13px;
+  background: rgba(255,255,255,.035); color: var(--muted); font: 600 13px/1.2 var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s, box-shadow .15s; }
+.mb-pgt.active { background: rgba(255,255,255,.13); color: var(--fg); box-shadow: inset 0 0 0 1px rgba(201,164,92,.45); } .mb-pgt:active { background: rgba(255,255,255,.2); }
+.mb-pgt.mb-pgl { position: relative; flex: none; width: 100%; min-height: 58px; font-size: 15px; font-weight: 700; color: var(--fg); border-color: transparent; }
+.mb-pgt.mb-pgl::before, .mb-pgt.mb-pgl::after { content: ""; position: absolute; top: 8px; bottom: 8px; width: 4px; border-left: 1.5px solid #c9a45c; border-right: 1.5px solid #c9a45c; }
+.mb-pgt.mb-pgl::before { left: 14px; } .mb-pgt.mb-pgl::after { right: 14px; } /* copper double lines like two columns: the middle of everything */
+/* the switch: no glass knob, it just widens while held */
+html.mob .toggle.mb-tgd span { transform: scale(1.12); background: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* the watchlist in the Chart Viewer's popup: every watchlist with its title in the middle, between copper double lines like pillars (Dami 12-12) */
 #mb-bs .cs-side .csn-sg { display: flex !important; align-items: center; gap: 12px; padding: 12px 2px 2px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: none; color: #c9a45c; white-space: nowrap; }
 #mb-bs .cs-side .csn-sg::before, #mb-bs .cs-side .csn-sg::after { content: ""; flex: 1; height: 4px; border-top: 1px solid rgba(201,164,92,.55); border-bottom: 1px solid rgba(201,164,92,.55); }
@@ -12605,7 +12629,7 @@ html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 23:25 UTC \u00b7 555b179"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 23:29 UTC \u00b7 927ce32"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12725,16 +12749,16 @@ html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
       function step(now) { var dt = Math.min(0.034, Math.max(0.001, (now - (last || now - 16)) / 1000)); last = now; if (stale()) measure();
         if (drag && o.pan) { var E = 26, p = 0, vr = geo.vr; if (o.axis === "y") { if (drag.fy < vr.top + E) p = drag.fy - vr.top - E; else if (drag.fy > vr.bottom - E) p = drag.fy - vr.bottom + E; }
           else { if (drag.fx < vr.left + E) p = drag.fx - vr.left - E; else if (drag.fx > vr.right - E) p = drag.fx - vr.right + E; } if (p) { o.pan(p * 0.22 + (p > 0 ? 1.5 : -1.5)); var nb = near(drag.fx, drag.fy); if (nb && nb !== drag.hb) { drag.hb = nb; buzz(); } until = now + 300; } }
-        var gT = drag ? 1 : 0, zT = drag ? (o.lift || 1.2) : 1; G.gv += (240 * (gT - G.g) - 2 * Math.sqrt(240) * 0.95 * G.gv) * dt; G.g += G.gv * dt; if (G.g < 0) G.g = 0;
-        G.zv += (430 * (zT - G.z) - 2 * Math.sqrt(430) * 0.3 * G.zv) * dt; G.z += G.zv * dt; /* under-damped: it overshoots and wiggles */
+        var gT = drag ? 1 : 0, zT = drag ? (o.lift || 1.03) : 1; G.gv += (240 * (gT - G.g) - 2 * Math.sqrt(240) * 0.95 * G.gv) * dt; G.g += G.gv * dt; if (G.g < 0) G.g = 0;
+        G.zv += (430 * (zT - G.z) - 2 * Math.sqrt(430) * 0.8 * G.zv) * dt; G.z += G.zv * dt; /* under-damped: it overshoots and wiggles */
         var t = target(); if (!t) { L.style.opacity = "0"; mark(null); still = Math.abs(G.g) < 0.01; return; } L.style.opacity = "";
         var k = drag ? 900 : 520, c = 2 * Math.sqrt(k) * (drag ? 0.78 : 0.6); still = Math.abs(G.g - gT) < 0.005 && Math.abs(G.gv) < 0.01 && Math.abs(G.z - zT) < 0.002 && Math.abs(G.zv) < 0.01;
         K.forEach(function (q) { if (!on) { s[q] = t[q]; v[q] = 0; return; } var a = k * (t[q] - s[q]) - c * v[q]; v[q] += a * dt; s[q] += v[q] * dt; if (Math.abs(t[q] - s[q]) > 0.3 || Math.abs(v[q]) > 4) still = false; }); on = true;
-        var vx = o.axis === "y" ? 0 : v.x, vy = o.axis === "x" ? 0 : v.y, sp = Math.sqrt(vx * vx + vy * vy), st = Math.min(0.34, sp / 2400), hz = Math.abs(vx) >= Math.abs(vy); /* stretched along the way it moves, thinner across */
+        var vx = o.axis === "y" ? 0 : v.x, vy = o.axis === "x" ? 0 : v.y, sp = Math.sqrt(vx * vx + vy * vy), st = Math.min(0.06, sp / 9000), hz = Math.abs(vx) >= Math.abs(vy); /* stretched along the way it moves, thinner across */
         var sx = G.z * (hz ? 1 + st : 1 - st * 0.45), sy = G.z * (hz ? 1 - st * 0.45 : 1 + st);
         L.style.width = Math.max(4, s.w).toFixed(1) + "px"; L.style.height = Math.max(4, s.h).toFixed(1) + "px"; L.style.transform = "translate3d(" + (s.x - s.w / 2).toFixed(2) + "px," + (s.y - s.h / 2).toFixed(2) + "px,0)";
         I.style.transform = "scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")"; L.classList.toggle("lift", G.g > 0.35);
-        if (G.g > 0.02) { C.style.opacity = Math.min(1, G.g * 1.6).toFixed(3); paint(s.w * sx, s.h * sy, s.x, s.y); C.style.width = "100%"; } else C.style.opacity = "0";
+        if (G.g > 0.02 && o.glass) { C.style.opacity = Math.min(1, G.g * 1.6).toFixed(3); paint(s.w * sx, s.h * sy, s.x, s.y); C.style.width = "100%"; } else C.style.opacity = "0";
         mark(drag ? drag.hb : (pend && pend.isConnected ? pend : o.cur())); }
       function frame(now) { inF = true; try { step(now); } finally { inF = false; raf = 0; if (drag || now < until || !still) raf = requestAnimationFrame(frame); } } /* one loop only, however often it is kicked */
       function kick(ms) { until = Math.max(until, performance.now() + (ms || 700)); if (!raf && !inF) { last = 0; raf = requestAnimationFrame(frame); } }
@@ -12742,12 +12766,12 @@ html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
       var el = o.el || o.host; el.classList.add("mb-lgz"); /* the mouse drag-scroll leaves it to the lens */
       el.addEventListener("pointerdown", function (e) { if (e.button > 0 || (o.skip && o.skip(e))) return; e.stopPropagation(); measure(); var hb = near(e.clientX, e.clientY); if (!hb) return;
         drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, fx: e.clientX, fy: e.clientY, hb: hb, moved: false }; pend = null; try { el.setPointerCapture(e.pointerId); } catch (er) {} el.classList.add("mb-lgon");
-        if (!on || hb !== o.cur()) { var f = fin(e.clientX, e.clientY); s.x = f.x; s.y = f.y; s.w = s.h = 14; K.forEach(function (q) { v[q] = 0; }); on = true; G.z = 0.6; G.zv = 0; } /* on another option the glass grows out of the press point */
-        else G.zv += 2.2; kick(); }, true);
+        if (!on || hb !== o.cur()) { var f = fin(e.clientX, e.clientY); s.x = f.x; s.y = f.y; s.w = s.h = 14; K.forEach(function (q) { v[q] = 0; }); on = true; G.z = 0.9; G.zv = 0; } /* on another option the glass grows out of the press point */
+        kick(); }, true);
       el.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); drag.fx = e.clientX; drag.fy = e.clientY;
         if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true; var nb = near(e.clientX, e.clientY); if (nb && nb !== drag.hb) { drag.hb = nb; buzz(); } kick(); }, true);
       function end(e, cancel) { if (!drag || (e && e.pointerId !== drag.id)) return; var d = drag; drag = null; el.classList.remove("mb-lgon"); swal = Date.now() + 450; if (e) e.stopPropagation();
-        if (!cancel && d.hb) { pend = d.hb; o.pick(d.hb, d.moved); } G.zv -= 1.6; kick(1100); }
+        if (!cancel && d.hb) { pend = d.hb; o.pick(d.hb, d.moved); } kick(900); }
       el.addEventListener("pointerup", function (e) { end(e); }, true); el.addEventListener("pointercancel", function (e) { end(e, true); }, true);
       el.addEventListener("click", function (e) { if (e.isTrusted && Date.now() < swal) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); /* the finger's own click after a pick: already handled */
       return { kick: kick, el: L, busy: function () { return !!drag; }, settle: function () { pend = null; kick(); }, remeasure: function () { geo = null; kick(); } }; }
@@ -12765,19 +12789,23 @@ html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
           if (ys.length) { var g = document.createElement("div"); g.className = "mb-lgy"; ys.forEach(function (x) { var y = x.textContent.match(/\d{4}/)[0], stn = x.querySelector(".st"), st = stn ? stn.textContent.trim() : (x.textContent.split("·")[1] || "").trim(), sc = /bull/i.test(st) ? "st-bull" : /bear/i.test(st) ? "st-bear" : /bridge/i.test(st) ? "st-bridge" : "";
               g.appendChild(mk(x, "mb-lgyr", '<b>' + y + '</b>' + (st ? '<small class="st ' + sc + '">' + esc(st) + '</small>' : ''))); }); if (secs++) g.classList.add("mb-lgsep"); w.appendChild(g); } });
         if (!opts.length) return false; var done = false;
-        var lens = mbLens({ host: w, el: w, view: BS.slot, axis: "2d", cls: "mb-lg-sq", radius: 13, lift: 1.1, mag: 0.14, items: function () { return opts; }, cur: function () { return opts.filter(function (b) { return b.classList.contains("active"); })[0] || null; },
-          size: function (t) { t.w += 2; t.h += 2; }, hshift: function () { return { x: 0, y: -(w._st || 0) }; }, pan: function (d) { BS.slot.scrollTop += d; w._st = BS.slot.scrollTop; },
-          pick: function (b) { if (done) return; done = true; opts.forEach(function (x) { x.classList.toggle("active", x === b); }); var src = b._src;
-            if (!src.isConnected) src = [].filter.call(document.querySelectorAll(".fg-tf-menu button, .fg-yr-menu button"), function (x) { return x.outerHTML === b._html; })[0];
-            setTimeout(function () { BS.close(); if (src) src.click(); }, 230); } });
-        var onSc = function () { w._st = BS.slot.scrollTop; lens.kick(200); }; BS.slot.addEventListener("scroll", onSc);
-        BS.open(w, { home: park, cls: "mb-bs-lgp", max: 0.88, onClose: function () { BS.slot.removeEventListener("scroll", onSc); setTimeout(function () { if (!BS.is(w)) w.remove(); }, 600); } }); w._st = BS.slot.scrollTop;
-        requestAnimationFrame(function () { var a = opts.filter(function (b) { return b.classList.contains("active"); })[0]; if (a) { var r = a.getBoundingClientRect(), sr = BS.slot.getBoundingClientRect(); if (r.bottom > sr.bottom - 10) BS.slot.scrollTop += r.bottom - sr.bottom + 40; } lens.kick(); });
+        /* Dami 12-12 (later): no glass here. A tap on a tile lights it in a lighter grey, the window closes by itself; opened again, the chosen tile is the lighter grey one */
+        w.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mb-lgo"); if (!b || b.disabled || done) return; done = true; opts.forEach(function (x) { x.classList.toggle("active", x === b); }); b.classList.add("mb-tap"); var src = b._src;
+          if (!src.isConnected) src = [].filter.call(document.querySelectorAll(".fg-tf-menu button, .fg-yr-menu button"), function (x) { return x.outerHTML === b._html; })[0];
+          if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} setTimeout(function () { BS.close(); if (src) src.click(); }, 190); });
+        BS.open(w, { home: park, cls: "mb-bs-lgp", max: 0.88, onClose: function () { setTimeout(function () { if (!BS.is(w)) w.remove(); }, 600); } });
+        requestAnimationFrame(function () { var a = opts.filter(function (b) { return b.classList.contains("active"); })[0]; if (a) { var r = a.getBoundingClientRect(), sr = BS.slot.getBoundingClientRect(); if (r.bottom > sr.bottom - 10) BS.slot.scrollTop += r.bottom - sr.bottom + 40; } });
         return true; }
       document.addEventListener("click", function (e) { if (!H.classList.contains("mob")) return; var bt = e.target.closest && e.target.closest(".fg-yr-btn"); if (!bt) return; var pk = bt.parentNode; if (!pk || !pk.classList.contains("fg-yr-pick")) return;
         if (document.body.classList.contains("tt-on")) return; e.preventDefault(); e.stopImmediatePropagation(); bt.classList.remove("mb-hov"); pk.classList.remove("mb-hov"); if (bt.blur) bt.blur(); open(pk); }, true);
     })();
 
+    /* ---- Dami 12-12: while "Loading chart…" shows, the coin card keeps the height of the loaded card, so nothing under or above it moves ---- */
+    (function () { var pc = document.getElementById("pinned-container"); if (!pc) return; var busy = false, KEY = "coinatlas-mb-cardh", sz = function () { return innerWidth + "x" + innerHeight; }, mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {} var rec = mem[sz()] || 0; /* remembered per screen size, so even the very first load keeps it */
+      function fix() { if (busy) return; busy = true; try { var card = pc.querySelector(".pinned-card"); if (!card) return; var em = card.querySelector(":scope > .empty");
+          if (!em) { if (card.querySelector(":scope > .chart-hit-area")) { var h = card.offsetHeight; if (h > 120 && h !== rec) { rec = h; mem[sz()] = h; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} } } return; }
+          if (!rec || em._mbFix === rec) return; em.style.height = ""; var d = rec - card.offsetHeight; em.style.height = Math.max(120, em.offsetHeight + d) + "px"; em._mbFix = rec; } finally { busy = false; } }
+      new MutationObserver(function () { requestAnimationFrame(fix); }).observe(pc, { childList: true, subtree: true }); window.addEventListener("resize", function () { rec = mem[sz()] || 0; }); })();
     /* ---- the switches (Dami 12-12): the knob can be pushed left or right with the thumb; it swells into clear glass while it is held, and settles white where you let go ---- */
     (function () { var tg = null, KN = 16;
       function geo(t) { var w = t.clientWidth, k = t.querySelector("span"); return { min: 2, max: Math.max(2, w - (k ? k.offsetWidth : KN) - 2), k: k }; }
@@ -13244,7 +13272,7 @@ html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
         document.body.insertAdjacentHTML("beforeend", '<div id="mb-wlm"><div class="mb-wlm-in"><div class="mb-bs-top"><i class="mb-bs-pill"></i></div><div class="mb-wlm-c"></div></div></div>');
         var wm = $("#mb-wlm"), box = $(".mb-wlm-in", wm), ct = $(".mb-wlm-c", wm), wid = null;
         /* Dami 12-12: Liquid Glass here too: press any option, slide the lens, let go = that option */
-        ct._lg = mbLens({ host: ct, el: ct, view: ct, axis: "y", cls: "mb-lg-sq", radius: 12, lift: 1.025, mag: 0.1, items: function () { return $$(".mb-wlm-o", ct); }, cur: function () { return null; },
+        ct._lg = mbLens({ host: ct, el: ct, view: ct, axis: "y", cls: "mb-lg-sq", radius: 12, lift: 1.01, items: function () { return $$(".mb-wlm-o", ct); }, cur: function () { return null; },
           size: function (t) { t.w += 2; t.h += 2; }, hshift: function () { return { x: 0, y: -(ct._st || 0) }; }, pan: function (d) { ct.scrollTop += d; ct._st = ct.scrollTop; }, bg: function () { return box.style.background || getComputedStyle(box).backgroundColor; },
           pick: function (b) { setTimeout(function () { b.click(); }, 160); } });
         ct.addEventListener("scroll", function () { ct._st = ct.scrollTop; });
@@ -14661,46 +14689,24 @@ html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
     /* ---- Dami 12-10: the dots became a row of tab names. The page you are on sits in the middle, bright; its neighbours fade out to the sides.
        A tap on a name goes there; dragging the row slides through the names and the page follows. ---- */
     (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names", "mb-one");
-      /* Dami 12-12: the bar shows only the page you are on, as a glass pill. Swipe up or down on it (or tap it) and a wheel of all the pages comes up above it,
-         in glass; the middle band is the lens. Let go and the page in the band opens. */
+      /* Dami 12-12: the bar shows only the page you are on. A tap on it (or a swipe up) opens the Bottom Popup Window with a tile for every page:
+         the tabs left of the list, the Asset List in the middle as one wide tile with copper lines, then the tabs right of it. The page you are on is the lighter grey tile. */
       D.innerHTML = '<button type="button" class="mb-curp" aria-label="Pages"><span class="mb-curt"></span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 6l3-3 3 3M2 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-      var P = $(".mb-curp", D), T = $(".mb-curt", D), N = TABS.length + 1, RH = 38;
+      var P = $(".mb-curp", D), T = $(".mb-curt", D), N = TABS.length + 1, LI = ORDER.indexOf("LIST"), box = document.createElement("div"); box.className = "mb-pgs";
       function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; }
       function sync(anim) { fit(); var nm = pageName(page); if (T.textContent !== nm) { T.textContent = nm; if (anim !== false) { T.classList.remove("mb-cin"); void T.offsetWidth; T.classList.add("mb-cin"); } } }
       var lay0 = lay; lay = function (dx, anim) { lay0.apply(this, arguments); sync(!!anim); };
-      window.addEventListener("resize", function () { sync(false); if (W.classList.contains("on")) place(); });
-      var W = document.createElement("div"); W.id = "mb-whl"; var rows = "";
-      for (var i = 0; i < N; i++) rows += '<div class="mb-whl-r" data-i="' + i + '">' + esc(pageName(i)) + '</div>';
-      W.innerHTML = '<div class="mb-whl-b">' + rows + '</div><div class="mb-whl-band"><div class="mb-whl-l2">' + rows + '</div></div>'; document.body.appendChild(W);
-      var R1 = [].slice.call(W.querySelectorAll(".mb-whl-b .mb-whl-r")), R2 = [].slice.call(W.querySelectorAll(".mb-whl-l2 .mb-whl-r"));
-      var p = 0, v = 0, tgt = null, raf = 0, last = 0, dr = null, tick = -1, wob = 0, wobv = 0;
-      function place() { var r = D.getBoundingClientRect(); W.style.left = Math.round(r.left + r.width / 2 - W.offsetWidth / 2) + "px"; }
-      function render() { for (var i = 0; i < N; i++) { var d = i - p, y = d * RH, a = Math.max(-75, Math.min(75, d * 21)), op = Math.max(0, 1 - Math.abs(d) * 0.3);
-          R1[i].style.transform = "translateY(" + (y * (1 - Math.min(0.25, Math.abs(d) * 0.035))).toFixed(1) + "px) rotateX(" + (-a).toFixed(1) + "deg)"; R1[i].style.opacity = op.toFixed(2);
-          R2[i].style.transform = "translateY(" + y.toFixed(1) + "px) scale(1.12)"; R2[i].style.visibility = Math.abs(d) < 1.6 ? "" : "hidden"; }
-        var r = Math.round(p); if (r !== tick) { if (tick !== -1 && navigator.vibrate) try { navigator.vibrate(4); } catch (e) {} tick = r; }
-        var band = W.querySelector(".mb-whl-band"), s = 1 + wob; band.style.transform = "scale(" + (s + Math.min(0.08, Math.abs(v) * 0.006)).toFixed(3) + "," + (s - Math.min(0.06, Math.abs(v) * 0.004)).toFixed(3) + ")"; }
-      function loop(now) { raf = 0; var dt = Math.min(0.034, Math.max(0.001, (now - (last || now - 16)) / 1000)); last = now; var busy = false;
-        if (!dr && tgt != null) { var k = 260, c = 2 * Math.sqrt(k) * 0.9, a = k * (tgt - p) - c * v; v += a * dt; p += v * dt; if (Math.abs(tgt - p) < 0.002 && Math.abs(v) < 0.02) { p = tgt; v = 0; var t = tgt; tgt = null; choose(t); } else busy = true; }
-        wobv += (-420 * wob - 2 * Math.sqrt(420) * 0.28 * wobv) * dt; wob += wobv * dt; if (Math.abs(wob) > 0.001 || Math.abs(wobv) > 0.01) busy = true; /* the band jiggles like jelly */
-        render(); if (busy || dr) raf = requestAnimationFrame(loop); }
-      function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
-      function openW() { if (W.classList.contains("on")) return; p = page; v = 0; tgt = null; tick = Math.round(p); place(); render(); W.classList.add("on"); P.classList.add("on"); wobv = 1.6; kick(); }
-      function closeW() { W.classList.remove("on"); P.classList.remove("on"); dr = null; tgt = null; }
-      function choose(i) { if (i !== page) { page = i; lay(0, true); } wobv -= 1.2; kick(); setTimeout(closeW, 280); }
-      function settle() { var to = Math.round(Math.max(0, Math.min(N - 1, p + v * 0.12))); tgt = to; kick(); }
-      function down(e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); dr = { id: e.pointerId, y0: e.clientY, x0: e.clientX, p0: W.classList.contains("on") ? p : page, ly: e.clientY, lt: performance.now(), moved: false, src: e.currentTarget, row: e.target.closest && e.target.closest(".mb-whl-r") };
-        tgt = null; v = 0; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} P.classList.add("mb-press"); kick(); }
-      function move(e) { if (!dr || e.pointerId !== dr.id) return; e.stopPropagation(); var dy = e.clientY - dr.y0; if (!dr.moved && Math.abs(dy) > 5) { dr.moved = true; openW(); dr.p0 = p; dr.y0 = e.clientY; dy = 0; }
-        if (!dr.moved) return; var np = dr.p0 - dy / RH; if (np < 0) np = -Math.pow(-np, 0.7) * 0.6; else if (np > N - 1) np = N - 1 + Math.pow(np - N + 1, 0.7) * 0.6; /* rubber band at the ends */
-        var now = performance.now(), dt = Math.max(8, now - dr.lt); v = v * 0.4 + 0.6 * (-(e.clientY - dr.ly) / RH) / (dt / 1000); dr.ly = e.clientY; dr.lt = now; p = np; kick(); }
-      function up(e) { if (!dr || e.pointerId !== dr.id) return; e.stopPropagation(); var d = dr; dr = null; P.classList.remove("mb-press");
-        if (d.moved) { settle(); return; }
-        if (d.src === P) { if (W.classList.contains("on")) closeW(); else openW(); return; } /* a tap on the pill opens the wheel (or closes it) */
-        if (d.row) { tgt = +d.row.dataset.i; kick(); } }
-      [P, W].forEach(function (x) { x.addEventListener("pointerdown", down); x.addEventListener("pointermove", move); x.addEventListener("pointerup", up); x.addEventListener("pointercancel", up); });
+      window.addEventListener("resize", function () { sync(false); });
+      function tile(i) { return '<button type="button" class="mb-pgt' + (i === LI ? " mb-pgl" : "") + (i === page ? " active" : "") + '" data-pg="' + i + '"><span>' + esc(pageName(i)) + '</span></button>'; }
+      function build() { var a = "", b = ""; for (var i = 0; i < N; i++) { if (i < LI) a += tile(i); else if (i > LI) b += tile(i); }
+        box.innerHTML = '<div class="mb-pgg">' + a + '</div>' + tile(LI) + '<div class="mb-pgg">' + b + '</div>'; }
+      function openP() { if (BS.is(box)) { BS.close(); return; } build(); P.classList.add("on"); BS.open(box, { home: park, cls: "mb-bs-pgs", max: 0.88, onClose: function () { P.classList.remove("on"); } }); }
+      box.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest(".mb-pgt"); if (!t || box._busy) return; box._busy = true; [].forEach.call(box.querySelectorAll(".mb-pgt"), function (x) { x.classList.toggle("active", x === t); });
+        if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} var i = +t.dataset.pg; setTimeout(function () { box._busy = false; BS.close(); if (i !== page) { page = i; lay(0, true); } }, 190); });
+      var dn = null; P.addEventListener("pointerdown", function (e) { e.stopPropagation(); dn = { y: e.clientY, id: e.pointerId }; P.classList.add("mb-press"); try { P.setPointerCapture(e.pointerId); } catch (er) {} });
+      P.addEventListener("pointermove", function (e) { if (!dn || e.pointerId !== dn.id) return; if (dn.y - e.clientY > 14) { dn = null; P.classList.remove("mb-press"); openP(); } }); /* a swipe up opens it too */
+      ["pointerup", "pointercancel"].forEach(function (k) { P.addEventListener(k, function (e) { if (!dn || e.pointerId !== dn.id) return; dn = null; P.classList.remove("mb-press"); if (k === "pointerup") openP(); }); });
       D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
-      document.addEventListener("pointerdown", function (e) { if (W.classList.contains("on") && !W.contains(e.target) && !P.contains(e.target)) closeW(); }, true);
       requestAnimationFrame(function () { sync(false); }); })();
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
