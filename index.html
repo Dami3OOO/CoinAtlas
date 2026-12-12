@@ -11511,6 +11511,8 @@
 
   /* ---------- HEADER BUTTONS: each one can be switched off in the settings ---------- */
   var HB_KEY = "coinatlas-header-hidden", hbHidden = []; try { hbHidden = JSON.parse(localStorage.getItem(HB_KEY) || "[]") || []; } catch (e) {}
+  /* new users (desktop, nothing saved yet): only Search, Fear & Greed, BTC|ETH Ratio, Calendar, Charts, Sentiment Squares, Data Export, Snapshots, Time Travel and TOTAL 200 start switched on; saved settings stay as they are */
+  try { if (!document.documentElement.classList.contains("mob") && localStorage.getItem(HB_KEY) === null) { var hbOn = ["search", "fg-btn", "ratio-btn", "fomc-btn", "charts-btn", "sq-btn", "dx-btn", "snap-btn", "tt-btn", "t200-btn"]; hbHidden = []; Array.prototype.forEach.call(document.querySelectorAll("[data-hb]"), function (t) { var k = t.dataset.hb; if (hbOn.indexOf(k) < 0 && hbHidden.indexOf(k) < 0) hbHidden.push(k); }); localStorage.setItem(HB_KEY, JSON.stringify(hbHidden)); ["coinatlas-hb-new-1", "coinatlas-hb-new-2", "coinatlas-hb-new-3"].forEach(function (f) { localStorage.setItem(f, "1"); }); } } catch (e) {}
   function hbEl(k) { var el = k === "search" ? document.querySelector("header .search") : document.getElementById(k); return el && (el.closest(".ago-wrap, .filters-wrap") || (k === "filters-btn" ? el.parentNode : el)); }
   function hbApply() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-hb]"), function (t) { var k = t.dataset.hb, off = hbHidden.indexOf(k) >= 0, el = hbEl(k); t.setAttribute("aria-checked", off ? "false" : "true"); if (el) el.classList.toggle("hb-off", off); });
