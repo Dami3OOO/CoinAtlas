@@ -654,3 +654,28 @@ html.mob #cs-pick .csn-sw { position: relative; } html.mob #cs-pick .csn-sw .csn
 html.mob #cs-pick .csn-sw .mb-wlb { position: absolute; right: 0; top: 0; bottom: 0; height: auto; width: 42px; margin: 0; display: grid; place-items: center; border: 0; border-left: 1px solid var(--rule, var(--line)); border-radius: 0 10px 10px 0; background: transparent; }
 html.mob #cs-pick .csn-sw .q-clear { right: 46px !important; }
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
+
+/* ---- our own look instead of Liquid Glass (Dami 12-12, later): no bubbles, no blur, sharp text; a lighter grey with a thin copper line ---- */
+.mb-lg > .mb-lgi, .mb-lg.lift > .mb-lgi { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(201,164,92,.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mb-lg.lift > .mb-lgi { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.85); }
+.mb-lg > .mb-lgi::after, .mb-lg > .mb-lgi::before { display: none; } .mb-lg > .mb-lgi > canvas { display: none; }
+/* the pickers: tiles; the chosen one a lighter grey, a tap lights it up before the window closes */
+.mb-lgo.mb-lgch, .mb-lgo.mb-lgyr { transition: background-color .15s, box-shadow .15s; }
+.mb-lgo.active, .mb-lgo.mb-lgch.active, .mb-lgo.mb-lgyr.active { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.45); color: var(--fg); }
+.mb-lgo.mb-tap, .mb-lgo:active { background: rgba(255,255,255,.2) !important; }
+/* the bar: the page you are on */
+html.mob .mb-curp { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(201,164,92,.38); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .2s; }
+html.mob .mb-curp.mb-press { transform: scale(.96); background: rgba(255,255,255,.12); } html.mob .mb-curp.on { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.7); }
+.mb-cin { animation: mbCin2 .28s cubic-bezier(.22,1,.36,1); } @keyframes mbCin2 { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#mb-whl { display: none !important; }
+/* the pages window */
+.mb-pgs { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 12px; }
+.mb-pgg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mb-pgt { flex: 0 0 calc((100% - 16px) / 3); min-height: 54px; padding: 6px 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); border-radius: 13px;
+  background: rgba(255,255,255,.035); color: var(--muted); font: 600 13px/1.2 var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s, box-shadow .15s; }
+.mb-pgt.active { background: rgba(255,255,255,.13); color: var(--fg); box-shadow: inset 0 0 0 1px rgba(201,164,92,.45); } .mb-pgt:active { background: rgba(255,255,255,.2); }
+.mb-pgt.mb-pgl { position: relative; flex: none; width: 100%; min-height: 58px; font-size: 15px; font-weight: 700; color: var(--fg); border-color: transparent; }
+.mb-pgt.mb-pgl::before, .mb-pgt.mb-pgl::after { content: ""; position: absolute; top: 8px; bottom: 8px; width: 4px; border-left: 1.5px solid #c9a45c; border-right: 1.5px solid #c9a45c; }
+.mb-pgt.mb-pgl::before { left: 14px; } .mb-pgt.mb-pgl::after { right: 14px; } /* copper double lines like two columns: the middle of everything */
+/* the switch: no glass knob, it just widens while held */
+html.mob .toggle.mb-tgd span { transform: scale(1.12); background: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
