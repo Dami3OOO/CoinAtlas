@@ -318,7 +318,7 @@
   .cev-row:hover { background: var(--hover); } .cev-row .logo { width: 16px; height: 16px; flex: none; } .cev-row .cal-dot { flex: none; }
   .cev-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cev-n b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cev-n small { font-size: 10.5px; color: var(--muted); }
   .cev-cd { flex: none; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; } .cev-dt { flex: none; font-size: 12px; font-weight: 600; color: var(--fg); opacity: .85; } .cev-none { padding: 20px 0; text-align: center; font-size: 12px; color: var(--muted); }
-  .mc-pick .fg-yr-btn { min-width: 110px; } .mc-pick .fg-yr-btn.mc-on { background: #e0b04f; border-color: #e0b04f; color: #111; } .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
+  .mc-pick .fg-yr-btn { min-width: 110px; } .tf-row > .mc-pick { margin-right: auto; } /* as in the phone's coin view: Price / Market Cap on the left, the timeframe on the right */ .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
   .mc-menu .mc-opt { display: block; width: 100%; } /* the Price / Market Cap picker of a locked coin chart */
   .chart-hit-area[data-mc="1"] svg polyline, .chart-hit-area[data-mc="1"] svg circle { color: #e0b04f !important; } .mc-src { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); } .mc-src a { color: inherit; text-decoration: underline; }
   .cat-tag { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .45; }
@@ -1948,8 +1948,8 @@
   var yrPre = {};
   function tfRow(c) { /* same compact picker as the Fear & Greed Index: timeframes on the left, years on the right */
     var tf = cardTf[c.symbol] || "1D", cy = new Date().getFullYear(), yr = /^Y\d{4}$/.test(tf);
-    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "Current Year" : tf === "365D" ? "Last 365 Days" : tf);
-    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t) + '</button>'; }).join("");
+    var lbl = yr ? tf.slice(1) + " · " + cycleStage(+tf.slice(1)) : (tf === "ALL" ? "All" : tf === "1Y" ? "Current Year" : tf === "365D" ? "Last 365 Days" : tf === "1D" ? "Today" : tf); /* 1D runs from today's open, not 24 hours: it is called Today */
+    var cols = ["4H", "1D", "1W", "1M", "90D", "365D", "1Y", "ALL"].map(function (t) { return '<button type="button" class="tf-btn' + (t === tf ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="' + t + '">' + (t === "ALL" ? "All" : t === "1Y" ? "Current Year" : t === "365D" ? "Last 365 Days" : t === "1D" ? "Today" : t) + '</button>'; }).join("");
     var a = allCache[c.symbol], ys = "";
     if (a && a.d && a.d.times && a.d.times.length) {
       for (var y = cy; y >= new Date(a.d.times[0]).getUTCFullYear(); y--) ys += '<button type="button" class="tf-btn' + ((tf === "Y" + y || (tf === "1Y" && y === cy)) ? ' active' : '') + '" data-sym="' + c.symbol + '" data-tf="Y' + y + '">' + y + ' · ' + stg(y) + '</button>';
@@ -2883,7 +2883,7 @@
   function mcPick(c) { /* Price or Market Cap, beside the timeframe */
     if (document.documentElement.classList.contains("mob")) return "";
     var on = !!cardMC[c.symbol];
-    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn' + (on ? ' mc-on' : ' idle') + '">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
+    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
       [["", "Price"], ["1", "Market Cap"]].map(function (o) { return '<button type="button" class="mc-opt' + (!!o[0] === on ? ' active' : '') + '" data-sym="' + c.symbol + '" data-mc="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div></div></div>';
   }
 
