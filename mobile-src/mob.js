@@ -102,6 +102,79 @@
       new MutationObserver(function (ms) { ms.forEach(function (r) { if (r.type === "attributes") menu(r.target); else [].forEach.call(r.addedNodes, function (x) { if (x.nodeType !== 1) return; menu(x); if (x.querySelectorAll) [].forEach.call(x.querySelectorAll(".pf-share-m"), menu); }); }); })
         .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); })();
 
+    /* ---- the Portfolio Manager export in the Mobile Format (Dami 12-12): tall, 400 wide; head as everywhere (logo + CoinAtlas, under it the title centred);
+       the same four numbers, assets, allocation and all-time chart as the tab, Uncensored / Light Censor / Full Censor as before ---- */
+    pfDrawShare = function (cz, ser, logos, brand, noLogos) { /* on the phone always this format (the wide one stays the desktop's) */
+      var C = { bg: pfCss("--bg"), pop: pfCss("--pop"), fg: pfCss("--fg"), mu: pfCss("--muted"), line: pfCss("--line"), up: pfCss("--up"), dn: pfCss("--down"), st: pfCss("--stable-blue") };
+      var F = getComputedStyle(document.body).fontFamily || "sans-serif", rows = pfRows().sort(function (a, b) { return b.val - a.val; });
+      var pcz = function (v) { return cz === 2 ? (v >= 0 ? "+" : "−") + "••.••%" : pct(v); };
+      var M = "$•••••", W = 400, P = 16, IW = W - 2 * P, RH = 54, pie = pfPieSlices(rows), HEAD = 104;
+      var hTop = 2 * 72 + 12, hRows = 30 + rows.length * RH, hPie = pie ? 46 + 190 + pie.sl.length * 26 - 4 : 0, hCh = ser ? 232 : 0;
+      var H = HEAD + hTop + 16 + hRows + 16 + (hPie ? hPie + 16 : 0) + (hCh ? hCh + 16 : 0) + 40;
+      var cv = document.createElement("canvas"), S = 3; cv.width = W * S; cv.height = H * S;
+      var g = cv.getContext("2d"); g.scale(S, S);
+      var font = function (w, sz) { g.font = w + " " + sz + "px " + F; }, txt = function (t, x, y, col, al) { g.fillStyle = col; g.textAlign = al || "left"; g.fillText(t, x, y); };
+      var fit = function (t, w) { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; };
+      var rr = function (x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      var card = function (y, h) { rr(P, y, IW, h, 12); g.fillStyle = C.bg; g.fill(); g.strokeStyle = C.line; g.lineWidth = 1; g.stroke(); };
+      g.fillStyle = C.pop; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
+      /* the head: logo + CoinAtlas, the title centred below, then the date */
+      font("700", 21); var tw = g.measureText("CoinAtlas").width, x0 = (W - tw - 34) / 2; if (brand) g.drawImage(brand, x0, 22, 26, 26); txt("CoinAtlas", x0 + 34, 43, C.fg);
+      font("600", 16); txt("Portfolio Manager", W / 2, 68, "rgba(232,226,218,.85)", "center");
+      font("400", 11); txt(new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }) + (cz === 2 ? " · amounts, Average Prices and gains hidden" : cz ? " · amounts hidden" : ""), W / 2, 88, C.mu, "center");
+      var y = HEAD;
+      /* the four numbers, two by two */
+      var total = 0, cost = 0, worth = 0, n = 0, st = 0, sn = 0;
+      rows.forEach(function (r) { total += r.val; if (STABLECOINS.indexOf(String(r.c.symbol).toUpperCase()) > -1) { st += r.val; sn++; } var a = pfAvgOf(r.h.sym); if (a > 0) { cost += a * r.amt; worth += r.val; n++; } });
+      var ok = cost > 0, gn = worth - cost, bw = (IW - 12) / 2;
+      [["Total Balance", cz ? M : price(total), rows.length + " asset" + (rows.length === 1 ? "" : "s"), C.fg, C.mu],
+       ["Stablecoins", sn ? (cz ? M : price(st)) : "–", sn ? (total > 0 ? (st / total * 100).toFixed(1) + "% · " : "") + sn + " coin" + (sn === 1 ? "" : "s") : "none held", C.st, C.mu],
+       ["Average Cost", ok ? (cz ? M : price(cost)) : "–", ok ? n + " with a cost set" : "", C.fg, C.mu],
+       ["Profit / Loss", ok ? pcz(gn / cost * 100) : "–", ok ? (cz ? "" : priceSigned(gn)) : "", ok ? (gn >= 0 ? C.up : C.dn) : C.fg, ok ? (gn >= 0 ? C.up : C.dn) : C.mu]].forEach(function (b, i) {
+        var bx = P + (i % 2) * (bw + 12), by = y + Math.floor(i / 2) * 84; rr(bx, by, bw, 72, 12); g.fillStyle = C.bg; g.fill(); g.strokeStyle = C.line; g.stroke();
+        font("600", 9.5); txt(b[0].toUpperCase(), bx + 12, by + 20, C.mu); font("700", 18); txt(fit(b[1], bw - 24), bx + 12, by + 45, b[3]); font("400", 10.5); txt(fit(b[2], bw - 24), bx + 12, by + 62, b[4]); });
+      y += hTop + 16;
+      /* the assets */
+      card(y, hRows); font("600", 9.5); txt("ASSET", P + 12, y + 20, C.mu); txt("PRICE · AVERAGE COST", W - P - 12, y + 20, C.mu, "right"); var yr0 = y + 30;
+      rows.forEach(function (r, i) { var ry = yr0 + i * RH, cyy = ry + RH / 2; if (i) { g.fillStyle = C.line; g.fillRect(P + 10, ry, IW - 20, 1); }
+        var im = !noLogos && logos[r.h.sym]; g.save(); g.beginPath(); g.arc(P + 26, cyy, 13, 0, Math.PI * 2); g.closePath(); g.clip();
+        if (im) g.drawImage(im, P + 13, cyy - 13, 26, 26); else { g.fillStyle = C.line; g.fillRect(P + 13, cyy - 13, 26, 26); font("700", 12); g.textBaseline = "middle"; txt(String(r.c.symbol[0] || "?").toUpperCase(), P + 26, cyy + 1, C.fg, "center"); g.textBaseline = "alphabetic"; }
+        g.restore();
+        var sy = String(r.c.symbol).toUpperCase(), lw = 186; font("600", 13); var nm = fit(r.c.name, lw - 40); txt(nm, P + 46, cyy - 3, C.fg); var nw = g.measureText(nm).width; font("400", 11); txt(fit(sy, lw - nw - 6), P + 51 + nw, cyy - 3, C.mu);
+        font("400", 11); txt(fit((cz ? "•••" : pfAmt(r.amt)) + " · " + (cz ? M : price(r.val)), lw), P + 46, cyy + 14, C.mu);
+        font("600", 13); txt(price(r.c.current_price), W - P - 12, cyy - 3, C.fg, "right"); var a = pfAvgOf(r.h.sym); font("400", 11);
+        if (pfStable(r.h.sym)) txt("Stablecoin", W - P - 12, cyy + 14, C.st, "right");
+        else if (a > 0) { var ch = (r.c.current_price - a) / a * 100; txt(fit((cz === 2 ? "$•••••" : price5(a)) + " · " + pcz(ch), 140), W - P - 12, cyy + 14, ch >= 0 ? C.up : C.dn, "right"); }
+        else txt("–", W - P - 12, cyy + 14, C.mu, "right"); });
+      y += hRows + 16;
+      /* the allocation: the ring, the list under it */
+      if (pie) { card(y, hPie); font("600", 9.5); txt("ALLOCATION", P + 12, y + 22, C.mu);
+        var cx = W / 2, cyp = y + 46 + 88, R = 86, r0 = 56, a0 = -Math.PI / 2;
+        pie.sl.forEach(function (x) { var a1 = a0 + x.p * Math.PI * 2; g.beginPath(); g.arc(cx, cyp, R, a0, a1); g.arc(cx, cyp, r0, a1, a0, true); g.closePath(); g.fillStyle = x.col; g.fill(); g.strokeStyle = C.bg; g.lineWidth = 2; g.stroke(); a0 = a1; });
+        font("600", 9.5); txt("TOTAL", cx, cyp - 6, C.mu, "center"); font("700", 15); txt(cz ? M : price(pie.tot), cx, cyp + 14, C.fg, "center");
+        var ly = y + 46 + 190; pie.sl.forEach(function (x, i) { var yy = ly + i * 26; rr(P + 14, yy - 10, 11, 11, 3); g.fillStyle = x.col; g.fill();
+          font("600", 12); txt(fit(x.sym, 80), P + 32, yy, C.fg); font("400", 11); txt(fit(x.name, 110), P + 118, yy, C.mu);
+          font("700", 12); txt((x.p * 100).toFixed(1) + "%", W - P - 96, yy, C.fg, "right"); font("400", 12); txt(cz ? M : price(x.val), W - P - 12, yy, C.mu, "right"); });
+        y += hPie + 16; }
+      /* the all-time chart */
+      if (ser) { var v = ser.d.v, T = ser.d.times, i0 = 0; while (i0 < v.length - 1 && !(v[i0] > 0)) i0++; v = v.slice(i0); T = T.slice(i0);
+        card(y, hCh); font("600", 9.5); txt("TOTAL BALANCE · ALL TIME", P + 12, y + 22, C.mu);
+        var gnow = pfGainNow("TOTAL"), chg = gnow ? gnow.pct : 0;
+        if (gnow) { font("700", 12); txt(pcz(chg) + (cz ? "" : " [" + priceSigned(gnow.abs) + "]"), W - P - 12, y + 22, chg >= 0 ? C.up : C.dn, "right"); }
+        if (ser.missing) { font("400", 10); txt(ser.missing + " asset" + (ser.missing === 1 ? "" : "s") + " without price history left out", P + 12, y + 38, C.mu); }
+        var X0 = P + (cz ? 12 : 58), X1 = W - P - 12, Y0 = y + 48, Y1 = y + hCh - 30, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v); if (mx === mn) mx = mn + 1;
+        var X = function (i) { return X0 + (X1 - X0) * i / Math.max(1, v.length - 1); }, Y = function (q) { return Y1 - (Y1 - Y0) * (q - mn) / (mx - mn); };
+        font("400", 10); g.strokeStyle = C.line; g.lineWidth = 1;
+        for (var k = 0; k <= 4; k++) { var q = mn + (mx - mn) * k / 4, yy = Y(q); g.beginPath(); g.moveTo(X0, yy); g.lineTo(X1, yy); g.stroke(); if (!cz) { g.textBaseline = "middle"; txt(q >= 1e6 ? "$" + (q / 1e6).toFixed(2) + "M" : q >= 1e4 ? "$" + (q / 1e3).toFixed(1) + "K" : price(q), X0 - 6, yy, C.mu, "right"); g.textBaseline = "alphabetic"; } }
+        var col = chg >= 0 ? C.up : C.dn, gr = g.createLinearGradient(0, Y0, 0, Y1); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.beginPath(); v.forEach(function (q, i) { if (i) g.lineTo(X(i), Y(q)); else g.moveTo(X(i), Y(q)); }); g.lineTo(X(v.length - 1), Y1); g.lineTo(X(0), Y1); g.closePath(); g.globalAlpha = 0.18; g.fillStyle = gr; g.fill(); g.globalAlpha = 1;
+        g.beginPath(); v.forEach(function (q, i) { if (i) g.lineTo(X(i), Y(q)); else g.moveTo(X(i), Y(q)); }); g.strokeStyle = col; g.lineWidth = 1.8; g.lineJoin = "round"; g.stroke();
+        var fy = new Date(T[0]).getUTCFullYear(), ly2 = new Date(T[T.length - 1]).getUTCFullYear(), stp = Math.max(1, Math.ceil((ly2 - fy + 1) / 4)); font("400", 10);
+        for (var yr = fy + 1; yr <= ly2; yr += stp) { var t = Date.UTC(yr, 0, 1), ix = 0; while (ix < T.length - 1 && T[ix] < t) ix++; txt(String(yr), X(ix), Y1 + 18, C.mu, "center"); }
+        y += hCh + 16; }
+      font("400", 10); txt("Prices and amounts as of the moment of export.", W / 2, H - 18, C.mu, "center");
+      return cv; };
+
     /* ---- Time Travel jump (Dami 12-10): calmer and slower. No clock: the date counts back in gold in the middle, then the tone spreads over the page
        as a slow, uneven golden blob that grows from the middle and bulges out a little here and there (never a perfect circle) ---- */
     var TTC = { gold: "224,176,79", sepia: "214,170,120", live: "236,236,232" };
