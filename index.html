@@ -1427,7 +1427,7 @@
               <div class="sub-tabs" role="tablist"><button type="button" data-sub="hc">Hovercharts</button><button type="button" data-sub="lhc">Locked Hovercharts</button></div>
               <div class="sub-pane" data-pane="hc">
                 <div class="grp"><span class="lbl">Hovercharts</span><button class="toggle" type="button" id="hc-toggle" role="switch" aria-checked="true" aria-label="Show a chart when hovering a coin"><span></span></button></div>
-                <div class="grp hc-size-grp"><span class="lbl">Size</span><span class="hc-size"><input type="range" id="hc-size" min="25" max="150" step="5" value="100" aria-label="Size of the Hovercharts in percent"><b id="hc-size-v">Default</b></span></div>
+                <div class="grp hc-size-grp"><span class="lbl">Size</span><span class="hc-size"><input type="range" id="hc-size" min="35" max="200" step="5" value="100" aria-label="Size of the Hovercharts in percent"><b id="hc-size-v">Default</b></span></div>
                 <div class="set-note">The chart that shows when you hover a coin in the list or a Portfolio asset. Size from 25% to 150%, Default is 100%.</div>
               </div>
               <div class="sub-pane" data-pane="lhc" hidden>
@@ -2832,9 +2832,13 @@
   });
 
   /* the hover chart picks its side at once: it reserves the height of a full chart even while "Loading chart…" is shown, so it never starts below and then jumps up */
-  var HC_KEY = "coinatlas-hovercharts", hcOn = true, hcSize = 100;
-  try { var hco = JSON.parse(localStorage.getItem(HC_KEY) || "{}"); if (hco.on === false) hcOn = false; if (hco.size >= 25 && hco.size <= 150) hcSize = Math.round(hco.size / 5) * 5; } catch (e) {}
-  var popFullH = 330 * hcSize / 100, popLastE = null;
+  /* hcSize is the percent shown in the settings; 100% = HC_BASE of the drawn size (the old 75% setting). v2 = stored on this scale */
+  var HC_KEY = "coinatlas-hovercharts", HC_BASE = 0.75, hcOn = true, hcSize = 100;
+  function hcZ() { return hcSize * HC_BASE / 100; }
+  try { var hco = JSON.parse(localStorage.getItem(HC_KEY) || "{}"); if (hco.on === false) hcOn = false;
+    var hcs = +hco.size; if (hcs && hco.v !== 2) hcs = hcs === 100 ? 100 : hcs / HC_BASE; /* old scale: the old default moves to the new default, any other choice keeps its real size */
+    if (hcs >= 35 && hcs <= 200) hcSize = Math.round(hcs / 5) * 5; else if (hcs > 200) hcSize = 200; else if (hcs > 0) hcSize = 35; } catch (e) {}
+  var popFullH = 330 * hcZ(), popLastE = null;
   /* ---- smooth scrolling for every jump on the page: starts slowly, speeds up, and slows down the same way (ease in-out); longer jumps take a bit longer ---- */
   var scrollAnim = 0;
   function smoothScrollY(y) {
@@ -2863,12 +2867,12 @@
   function place(e) {
     popLastE = { clientX: e.clientX, clientY: e.clientY };
     var full = popEl.querySelector("svg"), br = popEl.getBoundingClientRect(), oh = br.height; /* the real size on screen, with the chosen zoom */
-    if (full && oh > 120 * hcSize / 100) popFullH = oh;
-    var w = br.width || 540 * hcSize / 100, h = Math.max(oh || 0, popFullH), pad = 16;
+    if (full && oh > 120 * hcZ()) popFullH = oh;
+    var w = br.width || 540 * hcZ(), h = Math.max(oh || 0, popFullH), pad = 16;
     var x = e.clientX + pad, y = e.clientY + pad;
     if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
     if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
-    var z = hcSize / 100; popEl.style.left = Math.max(8, x) / z + "px"; popEl.style.top = Math.max(8, y) / z + "px";
+    var z = hcZ(); popEl.style.left = Math.max(8, x) / z + "px"; popEl.style.top = Math.max(8, y) / z + "px";
   }
 
   if (window.MutationObserver) new MutationObserver(function () { if (popLastE && popEl.classList.contains("on")) place(popLastE); }).observe(popEl, { childList: true, subtree: true });
@@ -11279,17 +11283,17 @@
     open(cust.querySelector('[data-pane="' + ck + '"]') ? ck : "");
   })();
 
-  /* ---------- HOVERCHARTS: on/off and size (25% to 150%, Default 100%) ---------- */
+  /* ---------- HOVERCHARTS: on/off and size (35% to 200%, Default 100% = HC_BASE) ---------- */
   (function () {
     var tg = document.getElementById("hc-toggle"), sz = document.getElementById("hc-size"), sv = document.getElementById("hc-size-v");
     function apply() {
       tg.setAttribute("aria-checked", hcOn ? "true" : "false"); sz.value = hcSize; sv.textContent = hcSize === 100 ? "Default" : hcSize + "%";
       sz.closest(".grp").classList.toggle("dim", !hcOn);
-      popEl.style.zoom = hcSize === 100 ? "" : String(hcSize / 100); if (!hcOn) popEl.classList.remove("on");
-      try { localStorage.setItem(HC_KEY, JSON.stringify({ on: hcOn, size: hcSize })); } catch (e) {}
+      popEl.style.zoom = String(hcZ()); if (!hcOn) popEl.classList.remove("on");
+      try { localStorage.setItem(HC_KEY, JSON.stringify({ on: hcOn, size: hcSize, v: 2 })); } catch (e) {}
     }
     tg.addEventListener("click", function () { hcOn = !hcOn; apply(); });
-    sz.addEventListener("input", function () { hcSize = Math.max(25, Math.min(150, Math.round(+sz.value / 5) * 5)) || 100; popFullH = 330 * hcSize / 100; apply(); });
+    sz.addEventListener("input", function () { hcSize = Math.max(35, Math.min(200, Math.round(+sz.value / 5) * 5)) || 100; popFullH = 330 * hcZ(); apply(); });
     apply();
   })();
 
