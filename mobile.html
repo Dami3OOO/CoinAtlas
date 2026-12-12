@@ -322,6 +322,18 @@
   #filters-card .filter-section:has([data-filter="layer1"]) { order: 2; flex: 1 1 100%; }
   #filters-card .filter-section:has([data-filter="layer1"]) .filter-options { display: grid; grid-template-columns: repeat(4, 1fr); }
   .tf-row { justify-content: flex-end; margin: 2px 0 10px; }
+  .cev-b.gear { display: flex; width: calc(100% + 32px); max-width: none; box-sizing: border-box; height: 38px; margin: 14px -16px -16px; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--fg); border-radius: 0 0 10px 10px; border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
+  .cev-b svg { width: 13px; height: 13px; transition: transform .3s; } .cev-on .cev-b svg { transform: rotate(180deg); } .cev-on .cev-b.gear { margin-bottom: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .fomc-card .cev { display: none; } .fomc-card.cev-on .cev { display: block; padding-top: 12px; } /* Calendar: Look for Individual Events */
+  .cev-q { width: 100%; box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; outline: none; } .cev-q:focus { border-color: var(--muted); }
+  .cev-list { max-height: 420px; overflow-y: auto; margin-top: 4px; } .cev-sec { margin: 10px 2px 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .cev-row { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 0 0 4px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+  .cev-row:hover { background: var(--hover); } .cev-row .logo { width: 16px; height: 16px; flex: none; } .cev-row .cal-dot { flex: none; }
+  .cev-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cev-n b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cev-n small { font-size: 10.5px; color: var(--muted); }
+  .cev-cd { flex: none; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; } .cev-dt { flex: none; font-size: 12px; font-weight: 600; color: var(--fg); opacity: .85; } .cev-none { padding: 20px 0; text-align: center; font-size: 12px; color: var(--muted); }
+  .mc-pick .fg-yr-btn { min-width: 110px; } .mc-pick .fg-yr-btn.mc-on { background: #e0b04f; border-color: #e0b04f; color: #111; } .mc-menu { left: 0; right: auto; grid-template-columns: 110px !important; }
+  .mc-menu .mc-opt { display: block; width: 100%; } /* the Price / Market Cap picker of a locked coin chart */
+  .chart-hit-area[data-mc="1"] svg polyline, .chart-hit-area[data-mc="1"] svg circle { color: #e0b04f !important; } .mc-src { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); } .mc-src a { color: inherit; text-decoration: underline; }
   .cat-tag { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .45; }
   #filters-card.has-f { padding-bottom: 58px; }
   #filters-card #clear-filters { position: absolute; right: 16px; bottom: 14px; }
@@ -596,6 +608,7 @@
   body.tag-off-stake #rows .badge-new { margin-left: auto; }
   .stake-note { margin-top: 22px; font-size: 10.5px; line-height: 1.6; color: var(--muted); text-align: center; }
   #snap-container[hidden], #tt-container[hidden] { display: none !important; } body.tt-on #rows .badge-new { display: none; } /* "New in Top 200" is about today */ #tt-container { margin-bottom: 20px; }
+  #tx-container[hidden] { display: none !important; } #tx-container { margin-bottom: 20px; } .tx-card0 #tx-panel { margin-top: 0; border-top: 0; padding-top: 4px; } .tx-card0 .pf-tx-open { margin-top: 12px; } .tx-flash { color: var(--up); margin: 8px 0 0; } .tx-card0 .tx-ph > b { display: none; } /* the window is called Transactions already: only the count stays */
   #snap-container, #sq-container, #dx-container, #t200-container, #dom-container, #fomc-container { margin-bottom: 20px; } #dx-container[hidden], #t200-container[hidden], #dom-container[hidden], #fomc-container[hidden] { display: none !important; } #sq-container[hidden] { display: none !important; }
   .sq-count { display: flex; justify-content: center; gap: 14px; font-size: 12px; font-weight: 600; margin: -6px 0 12px; font-variant-numeric: tabular-nums; }
   .sq-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
@@ -1742,6 +1755,9 @@ html.mob .pf-sh-img .mb-wov { position: absolute; inset: 0; padding: 0; backgrou
 html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; opacity: .35; }
 
 html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html.mob .mb-bipd .mb-bips { color: #f5c451; font-weight: 600; }
+
+/* Dami 12-12: Add Transaction lives only in the Transactions tab, never in the Portfolio Manager (the hidden button still serves the tab's own + Add Transaction) */
+html.mob #pf-tx-open { display: none !important; }
   /* the Data Export tiles: their pictures inside the file, so they show wherever mobile.html is opened */
   html.mob .dx-tile[data-dx="btc"], html.mob .dx-tile[data-dxx="btc"] { background-image: url(data:image/webp;base64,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) !important; }
   html.mob .dx-tile[data-dx="coin"], html.mob .dx-tile[data-dxx="coin"] { background-image: url(data:image/webp;base64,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) !important; }
@@ -1955,7 +1971,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
               <div class="sub-tabs" role="tablist"><button type="button" data-sub="hc">Hovercharts</button><button type="button" data-sub="lhc">Locked Hovercharts</button></div>
               <div class="sub-pane" data-pane="hc">
                 <div class="grp"><span class="lbl">Hovercharts</span><button class="toggle" type="button" id="hc-toggle" role="switch" aria-checked="true" aria-label="Show a chart when hovering a coin"><span></span></button></div>
-                <div class="grp hc-size-grp"><span class="lbl">Size</span><span class="hc-size"><input type="range" id="hc-size" min="25" max="150" step="5" value="100" aria-label="Size of the Hovercharts in percent"><b id="hc-size-v">Default</b></span></div>
+                <div class="grp hc-size-grp"><span class="lbl">Size</span><span class="hc-size"><input type="range" id="hc-size" min="35" max="200" step="5" value="100" aria-label="Size of the Hovercharts in percent"><b id="hc-size-v">Default</b></span></div>
                 <div class="set-note">The chart that shows when you hover a coin in the list or a Portfolio asset. Size from 25% to 150%, Default is 100%.</div>
               </div>
               <div class="sub-pane" data-pane="lhc" hidden>
@@ -2347,6 +2363,9 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   var DERIVATIVE_NAME = /\b(wrapped|staked|restaked|bridged|tokenized|heloc|binance-peg)\b/i;
   var STABLECOINS = ["USDT","USDC","DAI","BUSD","TUSD","USDP","FDUSD","PYUSD","USDD","USDE","USDB","GUSD","FRAX","LUSD","USDS","CRVUSD","USD1","USDG","RLUSD","GHO","USD0","AUSD","USDAI","USDF","USDGO","OUSD","BFUSD","USDTB",
     /* stablecoins of other currencies: euro, pound, franc, yen, Singapore dollar, real, lira */ "EURC","EURT","EURS","EURI","EURCV","AEUR","EURE","EUROC","EURR","VEUR","GBPT","TGBP","XCHF","VCHF","JPYC","GYEN","XSGD","BRZ","BRLA","TRYB","FIDD"];
+  /* stablecoins that hold a dollar draw a flat line at exactly $1; a stablecoin of another currency (EURC, XSGD, gold like PAXG) keeps its real price history (as on mobile) */
+  var NON_USD_STABLE = /^(EURC|EUROC|EURS|EURT|EURE|EUROE|AEUR|EURI|EURCV|EURR|VEUR|XSGD|GYEN|JPYC|TRYB|BRZ|BRLA|CADC|XCHF|VCHF|ZCHF|IDRT|BIDR|MXNT|GBPT|TGBP|XIDR|ZARP|NZDS|AUDD|XAUT|PAXG)$/;
+  function usdStable(c) { var S = String(c && c.symbol != null ? c.symbol : c || "").toUpperCase(); return STABLECOINS.indexOf(S) > -1 && !NON_USD_STABLE.test(S) && !/(EUR|CHF|GBP|JPY|SGD|TRY|BRL|CAD|MXN|IDR|AUD|XAU)/.test(S); }
   
   var LAYER1 = ["BTC","ETH","SOL","BNB","ADA","AVAX","DOT","ATOM","NEAR","APT","SUI","SEI","TIA","INJ","TON","TRX","XRP","LTC","BCH","ETC","XLM","ALGO","HBAR","ICP","FTM","S","ENA","BERA","HYPE","MOVE","RAY","KAIA","XDC","EGLD","NEO","VET","FIL","RUNE","KAS","TAO","PI","ONDO","XMR","ZEC","DASH","EOS","AR","CELO","OSMO","KAVA","SCRT","ROSE","AKT","CHEQ","ASTR","GLMR","MOVR","CFX","WAN","KSM","WAVES","XTZ","MINA","GRAM","MON","FLR","QTUM","QRL","A","LUNC","PROS","M"];
   var LAYER2 = ["MATIC","POL","ARB","OP","IMX","STRK","MANTA","METIS","BLAST","MODE","ZK","LRC","SKL","CTSI","BOBA","OMG","HERMEZ","TAIKO","XAI","CYBER","LAT","DYM","AVAIL","ALT","SAFE","PRIME","MNT","STX","BTW"];
@@ -2712,7 +2731,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
       ys = '<button type="button" disabled>Loading years…</button>';
       if (!yrPre[c.symbol]) { yrPre[c.symbol] = 1; setTimeout(function () { fetchAll(c, "ALL").then(function () { updatePinnedChart(c.symbol); }); }, 600); }
     }
-    return '<div class="fg-yr-wrap tf-row"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + lbl + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + cols + '</div><div class="fg-tf-col yrs">' + ys + '</div></div></div></div>';
+    return '<div class="fg-yr-wrap tf-row">' + mcPick(c) + '<div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + lbl + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + cols + '</div><div class="fg-tf-col yrs">' + ys + '</div></div></div></div>';
   }
   /* intraday ranges: 4H = 5-min candles, 1W = hourly candles (Binance first, CoinGecko if needed) */
   var RANGE = { "4H": { iv: "5m", limit: 48, gdays: 1, ms: 4 * 36e5, step: 3e5 }, "1W": { iv: "1h", limit: 720, gdays: 30, ms: 30 * 864e5, step: 36e5 } }; /* one hourly request (30 days) serves both 1W and 1M */
@@ -2740,8 +2759,8 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   function fetchRange(c, tf) {
     var cfg = RANGE[tf], key = c.symbol + "|" + tf;
     if (allPending[key]) return allPending[key];
-    if (STABLECOINS.indexOf(c.symbol.toUpperCase()) > -1) {
-      var fv = [], ft = [], i; for (i = cfg.limit; i >= 0; i--) { fv.push(c.current_price); ft.push(Date.now() - i * cfg.step); }
+    if (usdStable(c)) { /* a dollar stablecoin: flat at $1, no API calls */
+      var fv = [], ft = [], i; for (i = cfg.limit; i >= 0; i--) { fv.push(1); ft.push(Date.now() - i * cfg.step); }
       allCache[key] = { d: { v: fv, hi: fv.slice(), lo: fv.slice(), times: ft, tag: "CoinAtlas", label: tf }, at: Date.now() };
       return Promise.resolve(allCache[key].d);
     }
@@ -2802,7 +2821,8 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   function geckoAll(c) {
     return geckoSlot(c.market_cap_rank, function () {
       var id = c.gecko_id || c.name.toLowerCase().replace(/ /g, "-");
-      return getJson("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=max", 15000).then(function (j) {
+      var get = function (days) { return getJson("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=" + days, 15000); };
+      return get("max").catch(function () { return get(365); }).then(function (j) { /* the free API refuses days=max: then its last 365 days (as on mobile) */
         var p = j.prices || []; if (p.length < 2) return false;
         var v = p.map(function (x) { return x[1]; }), rf = c.current_price;
         if (rf > 0 && Math.abs(v[v.length - 1] - rf) / rf > 0.25) return false;
@@ -2814,8 +2834,8 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     if (tf === "1M") return fetchRange(c, "1W").then(function (r) { return r || fetchAll(c, "ALL"); }); /* no hourly data -> daily */
     if (RANGE[tf]) return fetchRange(c, tf);
     var s = c.symbol; if (allPending[s]) return allPending[s];
-    if (STABLECOINS.indexOf(s.toUpperCase()) > -1) { /* stablecoin: straight line at the current price, no API calls */
-      var fv = [], ft = [], i; for (i = 1825; i >= 0; i--) { fv.push(c.current_price); ft.push(Date.now() - i * 864e5); }
+    if (usdStable(c)) { /* a dollar stablecoin: straight line at $1, no API calls */
+      var fv = [], ft = [], i; for (i = 1825; i >= 0; i--) { fv.push(1); ft.push(Date.now() - i * 864e5); }
       allCache[s] = { d: { v: fv, hi: fv.slice(), lo: fv.slice(), times: ft, tag: "CoinAtlas" }, at: Date.now() };
       return Promise.resolve(allCache[s].d);
     }
@@ -2834,7 +2854,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     return placeholder(c, "Loading all-time chart…", true);
   }
   function flatChart(c) {
-    var day = nyDay(Date.now()), now = Date.now(), p = c.current_price, v = [], ts = [];
+    var day = nyDay(Date.now()), now = Date.now(), p = usdStable(c) ? 1 : c.current_price, v = [], ts = [];
     for (var t = day.start; t <= now; t += 300000) { v.push(p); ts.push(t); }
     if (v.length < 2) { v = [p, p]; ts = [day.start, now]; }
     return { v: v, hi: v.slice(), lo: v.slice(), times: ts, tag: "CoinAtlas" };
@@ -2878,7 +2898,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     var k = ttDay, f = ttIntra[k] || (ttIntra[k] = repoJson("data/intraday/" + k + ".json").catch(function () { return null; }));
     return f.then(function (j) {
       var v = j && j.coins && j.coins[String(c.symbol).toUpperCase()];
-      if (!v || v.length < 2) return STABLECOINS.indexOf(c.symbol.toUpperCase()) > -1 ? Object.assign(flatChart(c), { live: false }) : null;
+      if (!v || v.length < 2) return usdStable(c) ? Object.assign(flatChart(c), { live: false }) : null;
       var t = v.map(function (_, i) { return j.start + i * j.step; });
       return { v: v.slice(), hi: v.slice(), lo: v.slice(), times: t, tag: "CoinAtlas Snapshot", live: false };
     });
@@ -2890,7 +2910,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
       return ttDayChart(c).then(function (r) { if (ttDay) chartCache[sym] = { d: r, at: Date.now() + 864e5 }; return r; });
     }
     if (hit && Date.now() - hit.at < CHART_TTL) return Promise.resolve(hit.d);
-    if (STABLECOINS.indexOf(c.symbol.toUpperCase()) > -1) { /* stablecoin: flat blue line, no exchange/CoinGecko calls */
+    if (usdStable(c)) { /* a dollar stablecoin: flat blue line at $1, no exchange/CoinGecko calls (EURC and the like load their real chart) */
       var fc = flatChart(c); chartCache[sym] = { d: fc, at: Date.now() }; if (!ttDay) dayOpenCache[c.symbol] = { open: fc.v[0], change: 0 };
       return Promise.resolve(fc);
     }
@@ -2941,6 +2961,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   }
 
   function chart(c, d, tag, showClose, refKey, mode) {
+    if (d && usdStable(c) && !d.mcap) { var one = function (a) { return a && a.map(function () { return 1; }); }; d = Object.assign({}, d, { v: one(d.v), hi: one(d.hi), lo: one(d.lo) }); c = Object.assign({}, c, { current_price: 1 }); } /* a dollar stays a dollar, also in a recorded day */
     var day = nyDay(Date.now());
     var f = mode === "ALL" ? (d.frac || 1) : d.live === false ? 1 : Math.min(1, Math.max(0.03, (Date.now() - day.start) / day.ms)); /* a recorded past day fills the whole width */
     var arrV = d.v.slice(), arrHi = d.hi.slice(), arrLo = d.lo.slice();
@@ -3172,6 +3193,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     var hit = container.querySelector('.chart-hit-area');
     if (!hit) return false;
     if (hit.dataset.live === "0") return true;
+    if (usdStable(c) && hit.dataset.mc !== "1") return true; /* a dollar stays a dollar on the live tick too */
     var poly = hit.querySelector('polyline');
     if (!poly || !poly.points || poly.points.length < 2) return false;
 
@@ -3529,7 +3551,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     if (typeof dxSilent !== "undefined" && dxSilent) return; /* an export drawing out of sight changes nothing on the page */
     var col = document.getElementById("pinned-col");
     if (!col) return;
-    if (pinnedCoins.length > 0 || (typeof chMinis !== "undefined" && chMinis.length) || roadmapVisible || portfolioVisible || ratioVisible || uiNoteOn || sqVisible || (typeof stkVisible !== "undefined" && stkVisible) || (typeof btcVisible !== "undefined" && btcVisible) || snapVisible || (typeof t2Visible !== "undefined" && (t2Visible || fomcVisible || dxVisible || domVisible)) || (typeof ttVisible !== "undefined" && ttVisible)) col.classList.add("on");
+    if (pinnedCoins.length > 0 || (typeof chMinis !== "undefined" && chMinis.length) || roadmapVisible || portfolioVisible || (typeof txVisible !== "undefined" && txVisible) || ratioVisible || uiNoteOn || sqVisible || (typeof stkVisible !== "undefined" && stkVisible) || (typeof btcVisible !== "undefined" && btcVisible) || snapVisible || (typeof t2Visible !== "undefined" && (t2Visible || fomcVisible || dxVisible || domVisible)) || (typeof ttVisible !== "undefined" && ttVisible)) col.classList.add("on");
     else col.classList.remove("on");
   }
 
@@ -3569,10 +3591,82 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     reapplyHoverAfterRender();
   }
 
+  /* ---------- Price or Market Cap in a locked coin chart (as on mobile): the same chart, each point its price times the circulating supply of its moment, drawn in gold ----------
+     Real market caps from CoinGecko (its free last 365 days), CoinPaprika if CoinGecko fails; 54 coins reach back their whole life (data/mcap-history: Coin Metrics, DefiLlama).
+     A coin without an older real history starts at its first real market cap, never estimated before. Low and High are the line's own lowest and highest point. */
+  var cardMC = {}, MCF = function (n) { return n == null ? "–" : compact(n); }, MCS = function (n) { return (n >= 0 ? "+" : "−") + compact(Math.abs(n)).slice(1) + "$"; };
+  if (!document.documentElement.classList.contains("mob")) (function () { /* mobile has its own (mob.js) */
+    function mcSwap(fn) { var a = price, b = priceSigned, c5 = price5; price = MCF; priceSigned = MCS; price5 = MCF; try { return fn(); } finally { price = a; priceSigned = b; price5 = c5; } }
+    var SNAP0 = Date.UTC(2026, 10, 12); /* the first Snapshot: a coin without any real Market Cap history starts here */
+    var mcFirst = {}; /* the earliest real market cap CoinGecko or CoinPaprika gave for a coin */
+    function mcSeen(c, t) { var S = String(c.symbol).toUpperCase(); if (t > 0 && !(mcFirst[S] <= t)) mcFirst[S] = t; }
+    function mcStart(c) { var f = mcFirst[String(c.symbol).toUpperCase()]; return f ? Math.min(SNAP0, f - 36e5) : SNAP0; }
+    var mch = {};
+    function mcHist(c) { var S = String(c.symbol).toUpperCase(), h = mch[S]; if (h) return h.d; mch[S] = { d: null };
+      repoJson("data/mcap-history/" + S + ".json").then(function (j) { if (!j || !j.caps || !j.start) return; mch[S].d = { t0: Date.parse(j.start + "T00:00:00Z"), caps: j.caps, src: j.src }; if (cardMC[c.symbol]) updatePinnedChart(c.symbol); }, function () {}); return null; }
+    function mcNoHist(c) { mcHist(c); var h = mch[String(c.symbol).toUpperCase()]; return !(h && h.d); }
+    function snapCut(d, t0) { var T = d && d.times; if (!T || T.length < 3) return d; var i = 0; while (i < T.length - 2 && T[i] < t0) i++; if (!i) return d;
+      var n = T.length, o = {}; Object.keys(d).forEach(function (k) { o[k] = Array.isArray(d[k]) && d[k].length === n ? d[k].slice(i) : d[k]; }); return o; }
+    function mcSane(d, cap) { /* a market cap that cannot be (more than 50 times today's, not a number, zero or less) is never drawn */
+      var V = d && d.v; if (!V || !(cap > 0)) return d; var lim = cap * 50, keep = []; for (var i = 0; i < V.length; i++) if (isFinite(V[i]) && V[i] > 0 && V[i] < lim) keep.push(i);
+      if (keep.length === V.length) return d; if (keep.length < 2) return null; var n = V.length, o = {}; Object.keys(d).forEach(function (k) { o[k] = Array.isArray(d[k]) && d[k].length === n ? keep.map(function (i) { return d[k][i]; }) : d[k]; }); return o; }
+    function mcPast(c, times, vals, first) { var H = mcHist(c); if (!H) return vals; var cut = first + 864e5; /* before CoinGecko's last 365 days: the real daily market cap of the one-time backfill */
+      for (var i = 0; i < times.length; i++) { if (times[i] >= cut) break; var k = Math.round((times[i] - H.t0) / 864e5), v = k >= 0 && k < H.caps.length ? H.caps[k] : null; if (v > 0) vals[i] = v; } return vals; }
+    function geckoId(c) { return c.gecko_id || String(c.name).toLowerCase().replace(/ /g, "-"); }
+    function supplyHist(c, days) { /* [[t, circulating supply]]: CoinGecko first, CoinPaprika (a year of days, a day of hours) if CoinGecko fails */
+      var gk = function () { return geckoSlot(c.market_cap_rank, function () { return getJson("https://api.coingecko.com/api/v3/coins/" + geckoId(c) + "/market_chart?vs_currency=usd&days=" + days, 12000); })
+        .then(function (j) { var p = (j && j.prices) || [], m = (j && j.market_caps) || [], l = []; for (var i = 0; i < Math.min(p.length, m.length); i++) if (p[i][1] > 0 && m[i][1] > 0) l.push([m[i][0], m[i][1] / p[i][1]]); if (l.length < 2) throw 0; mcSeen(c, l[0][0]); return l; }); };
+      var pp = function () { var pid = c.paprika_id || (String(c.symbol).toLowerCase() + "-" + String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")), hr = days === 1, st = new Date(Date.now() - (hr ? 864e5 - 6e4 : 364 * 864e5)).toISOString().slice(0, hr ? 19 : 10) + (hr ? "Z" : "");
+        return getJson("https://api.coinpaprika.com/v1/tickers/" + pid + "/historical?start=" + encodeURIComponent(st) + "&interval=" + (hr ? "1h" : "1d") + "&limit=5000", 12000)
+          .then(function (a) { var l = (a || []).filter(function (x) { return x.price > 0 && x.market_cap > 0; }).map(function (x) { return [Date.parse(x.timestamp), x.market_cap / x.price]; }); if (l.length < 2) throw 0; mcSeen(c, l[0][0]); return l; }); };
+      return gk().catch(pp); }
+    var rmc = {}; /* "SYM|days": { l: [[t, supply]], at } or { p } */
+    function realMC(c, d) { /* the market cap of each point: its price times the circulating supply of that moment */
+      var times = d.times, span = (times[times.length - 1] - times[0]) / 864e5, days = span <= 1.05 ? 1 : span <= 89 ? Math.ceil(span) + 1 : 365, k = String(c.symbol).toUpperCase() + "|" + days, h = rmc[k];
+      if (!h || (!h.p && !h.l && Date.now() - h.at > 120000) || (h.l && Date.now() - h.at > 10 * 60000)) { var sym = c.symbol; rmc[k] = { p: 1, at: Date.now(), l: h && h.l };
+        supplyHist(c, days).then(function (l) { rmc[k] = { l: l, at: Date.now() }; if (cardMC[sym]) updatePinnedChart(sym); }, function () { rmc[k] = { l: null, at: Date.now() }; }); h = rmc[k]; }
+      var L = h && h.l; if (!L) return null; var out = [], j = 0;
+      for (var i = 0; i < times.length; i++) { var t = times[i]; while (j < L.length - 2 && L[j + 1][0] < t) j++; var a = L[j], b = L[Math.min(j + 1, L.length - 1)], f = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0;
+        out.push(d.v[i] * (a[1] + (b[1] - a[1]) * f)); } /* before the first known day: the supply of that first day */
+      return mcPast(c, times, out, L[0][0]); }
+    var MCSRC = { "CoinGecko": "https://www.coingecko.com", "Coin Metrics": "https://coinmetrics.io/community-network-data/", "DefiLlama": "https://defillama.com/stablecoins", "CoinDesk": "https://data.coindesk.com" };
+    var chart0 = chart; chart = function (c, d, tag, showClose, refKey) { var args = [].slice.call(arguments);
+      if (!c || !d || !cardMC[c.symbol] || !/^pinned:/.test(refKey || "")) return chart0.apply(this, args);
+      var k = c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0; if (!k) return chart0.apply(this, args);
+      var m = function (a) { return a && a.map(function (x) { return x * k; }); }, real = d.times && d.times.length > 1 ? realMC(c, d) : null; /* the real market caps on the chart's own times; times today's supply only until they are there */
+      args[0] = Object.assign({}, c, { current_price: real ? real[real.length - 1] : c.current_price * k, pfLbl: "Market Cap" });
+      var V = real || (d.times ? mcPast(c, d.times, m(d.v), Infinity) : m(d.v)); args[1] = Object.assign({}, d, { v: V, hi: V.slice(), lo: V.slice(), mcap: true }); /* Low and High: the line's own lowest and highest point */
+      if (mcNoHist(c)) args[1] = snapCut(args[1], mcStart(c));
+      args[1] = mcSane(args[1], c.market_cap); if (!args[1]) return placeholder(c, "No market cap data", true);
+      var html = mcSwap(function () { return chart0.apply(null, args); }).replace('class="chart-hit-area dev-target"', 'class="chart-hit-area dev-target" data-mc="1"');
+      var h = mch[String(c.symbol).toUpperCase()], hd = h && h.d, si = html.indexOf('<span>High</span>'), se = si > -1 ? html.indexOf('</div></div>', si) : -1; /* where the long history comes from */
+      if (hd && hd.src && MCSRC[hd.src] && se > -1) html = html.slice(0, se + 12) + '<div class="info-credit mc-src">Market cap history: <a href="' + MCSRC[hd.src] + '" target="_blank" rel="noopener noreferrer">' + hd.src + '</a>' + (hd.src === "Coin Metrics" ? ' (CC BY-NC 4.0)' : '') + '</div>' + html.slice(se + 12);
+      return html; };
+    var surg0 = surgicalChartUpdate; surgicalChartUpdate = function (box, c) { /* the live tick: in Market Cap the new value too, or the line jumps to the bottom */
+      var hit = box && box.querySelector && box.querySelector(".chart-hit-area"), k = c && c.market_cap > 0 && c.current_price > 0 ? c.market_cap / c.current_price : 0;
+      if (!hit || hit.dataset.mc !== "1" || !k) return surg0.apply(this, arguments);
+      var c2 = Object.assign({}, c, { current_price: c.current_price * k }); return mcSwap(function () { return surg0(box, c2); }); };
+    var mcHeld = null; /* the tooltip in Market Cap: short numbers while the chart answers the mouse */
+    window.addEventListener("mousemove", function (e) { if (mcHeld || !e.target.closest || !e.target.closest('#pinned-container .chart-hit-area[data-mc="1"]')) return; mcHeld = [price, priceSigned, price5]; price = MCF; priceSigned = MCS; price5 = MCF; setTimeout(mcBack, 0); }, true);
+    function mcBack() { if (!mcHeld) return; price = mcHeld[0]; priceSigned = mcHeld[1]; price5 = mcHeld[2]; mcHeld = null; } window.addEventListener("mousemove", mcBack);
+    /* the loaders always get the real price: the Market Cap copy (its "price" is the market cap) never reaches them (else USDC at $5475287402T, ETH 90D "No all-time data") */
+    function realPx(fn) { return function (c) { var o = c && coins.filter(function (x) { return x.symbol === c.symbol; })[0];
+      if (o && o.current_price > 0 && c.current_price !== o.current_price && (STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1 || c.current_price > o.current_price * 50)) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } return fn.apply(this, arguments); }; }
+    fetchChart = realPx(fetchChart); fetchAll = realPx(fetchAll); fetchRange = realPx(fetchRange);
+  })();
+  function mcPick(c) { /* Price or Market Cap, beside the timeframe */
+    if (document.documentElement.classList.contains("mob")) return "";
+    var on = !!cardMC[c.symbol];
+    return '<div class="fg-yr-pick mc-pick"><button type="button" class="fg-yr-btn' + (on ? ' mc-on' : ' idle') + '">' + (on ? "Market Cap" : "Price") + ' ▾</button><div class="fg-tf-menu mc-menu"><div class="fg-tf-col">' +
+      [["", "Price"], ["1", "Market Cap"]].map(function (o) { return '<button type="button" class="mc-opt' + (!!o[0] === on ? ' active' : '') + '" data-sym="' + c.symbol + '" data-mc="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div></div></div>';
+  }
+
   window.clearPinned = function (e) { if (e) e.stopPropagation(); pinnedCoins = []; renderPinned(); };
   pinnedEl.addEventListener('click', function (e) {
     var tfb = e.target.closest('.tf-btn');
     if (tfb) { e.stopPropagation(); cardTf[tfb.dataset.sym] = tfb.dataset.tf; updatePinnedChart(tfb.dataset.sym); return; }
+    var mcb = e.target.closest('.mc-opt');
+    if (mcb) { e.stopPropagation(); if (mcb.dataset.mc) cardMC[mcb.dataset.sym] = 1; else delete cardMC[mcb.dataset.sym]; if (document.activeElement) document.activeElement.blur(); updatePinnedChart(mcb.dataset.sym); return; }
     var btn = e.target.closest('.chart-close-btn');
     if (btn) { e.stopPropagation(); var sym = btn.dataset.sym; var card = btn.closest('.pinned-card'); if (card) card.remove(); pinnedCoins = pinnedCoins.filter(function (x) { return x.symbol !== sym; }); if (pinnedCoins.length === 0) document.getElementById("clear-pinned").style.display = "none"; }
     
@@ -3606,9 +3700,13 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   });
 
   /* the hover chart picks its side at once: it reserves the height of a full chart even while "Loading chart…" is shown, so it never starts below and then jumps up */
-  var HC_KEY = "coinatlas-hovercharts", hcOn = true, hcSize = 100;
-  try { var hco = JSON.parse(localStorage.getItem(HC_KEY) || "{}"); if (hco.on === false) hcOn = false; if (hco.size >= 25 && hco.size <= 150) hcSize = Math.round(hco.size / 5) * 5; } catch (e) {}
-  var popFullH = 330 * hcSize / 100, popLastE = null;
+  /* hcSize is the percent shown in the settings; 100% = HC_BASE of the drawn size (the old 75% setting). v2 = stored on this scale */
+  var HC_KEY = "coinatlas-hovercharts", HC_BASE = 0.75, hcOn = true, hcSize = 100;
+  function hcZ() { return hcSize * HC_BASE / 100; }
+  try { var hco = JSON.parse(localStorage.getItem(HC_KEY) || "{}"); if (hco.on === false) hcOn = false;
+    var hcs = +hco.size; if (hcs && hco.v !== 2) hcs = hcs === 100 ? 100 : hcs / HC_BASE; /* old scale: the old default moves to the new default, any other choice keeps its real size */
+    if (hcs >= 35 && hcs <= 200) hcSize = Math.round(hcs / 5) * 5; else if (hcs > 200) hcSize = 200; else if (hcs > 0) hcSize = 35; } catch (e) {}
+  var popFullH = 330 * hcZ(), popLastE = null;
   /* ---- smooth scrolling for every jump on the page: starts slowly, speeds up, and slows down the same way (ease in-out); longer jumps take a bit longer ---- */
   var scrollAnim = 0;
   function smoothScrollY(y) {
@@ -3637,12 +3735,12 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   function place(e) {
     popLastE = { clientX: e.clientX, clientY: e.clientY };
     var full = popEl.querySelector("svg"), br = popEl.getBoundingClientRect(), oh = br.height; /* the real size on screen, with the chosen zoom */
-    if (full && oh > 120 * hcSize / 100) popFullH = oh;
-    var w = br.width || 540 * hcSize / 100, h = Math.max(oh || 0, popFullH), pad = 16;
+    if (full && oh > 120 * hcZ()) popFullH = oh;
+    var w = br.width || 540 * hcZ(), h = Math.max(oh || 0, popFullH), pad = 16;
     var x = e.clientX + pad, y = e.clientY + pad;
     if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
     if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
-    var z = hcSize / 100; popEl.style.left = Math.max(8, x) / z + "px"; popEl.style.top = Math.max(8, y) / z + "px";
+    var z = hcZ(); popEl.style.left = Math.max(8, x) / z + "px"; popEl.style.top = Math.max(8, y) / z + "px";
   }
 
   if (window.MutationObserver) new MutationObserver(function () { if (popLastE && popEl.classList.contains("on")) place(popLastE); }).observe(popEl, { childList: true, subtree: true });
@@ -5893,7 +5991,10 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   }
   function snapLoadDays() {
     if (snapDays) return Promise.resolve(snapDays);
-    return repoJson("data/dominance.json").then(function (j) { snapDays = {}; snapDomAll = j || {}; Object.keys(j || {}).forEach(function (k) { if (!/backfill/.test(j[k][4])) snapDays[k] = j[k]; }); }, function () { snapDays = {}; }).then(function () { return snapDays; });
+    return repoJson("data/dominance.json").then(function (j) { snapDays = {}; snapDomAll = j || {}; Object.keys(j || {}).forEach(function (k) { if (!/backfill/.test(j[k][4])) snapDays[k] = j[k]; }); }, function () { snapDays = {}; })
+      .then(function () { /* TOTAL 200 and the dominance before 22 Nov 2025: data/mcap-history/TOTAL200.json, made once from Coin Metrics and DefiLlama, rows like data/dominance.json */
+        return repoJson("data/mcap-history/TOTAL200.json").then(function (h) { if (!h) return; if (!snapDomAll) snapDomAll = {}; Object.keys(h).forEach(function (k) { if (!snapDomAll[k] && Array.isArray(h[k])) snapDomAll[k] = h[k]; }); }, function () {}); })
+      .then(function () { return snapDays; });
   }
   function snapCsv(j) {
     var f = j.fields || ["symbol", "name", "price", "market cap", "24h volume", "circulating supply"];
@@ -6218,7 +6319,11 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   }
   var h2cP = null;
   var dxSink = null; /* while exports are combined, every photo taken also lands here */
-  function loadH2C() { return loadH2C0().then(function (h) { return function (x, o) { return h(x, o).then(function (cv) { if (dxSink) dxSink.push(cv); return cv; }); }; }); }
+  var H2C_RX = /color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([\d.]+%?))?\)/g, H2C_P = ["color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "outline-color", "text-decoration-color", "column-rule-color", "caret-color", "fill", "stroke", "background-image", "box-shadow", "text-shadow"];
+  function h2cColors(root) { /* colours the image builder cannot read (color-mix, color(srgb …)) become plain rgba first: the Bitcoin Network image failed on them */
+    var cv = function (m, r, g, b, a) { var A = a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a, c = function (v) { return Math.max(0, Math.min(255, Math.round(v * 255))); }; return "rgba(" + c(+r) + "," + c(+g) + "," + c(+b) + "," + A + ")"; };
+    if (!root || !root.querySelectorAll) return; [root].concat([].slice.call(root.querySelectorAll("*"))).forEach(function (n) { var cs = getComputedStyle(n); H2C_P.forEach(function (k) { var v = cs.getPropertyValue(k); if (v && v.indexOf("color(") > -1) n.style.setProperty(k, v.replace(H2C_RX, cv), "important"); }); }); }
+  function loadH2C() { return loadH2C0().then(function (h) { return function (x, o) { try { h2cColors(x); } catch (er) {} return h(x, o).then(function (cv) { if (dxSink) dxSink.push(cv); return cv; }); }; }); }
   function loadH2C0() { return h2cP || (h2cP = new Promise(function (res, rej) { if (window.html2canvas) return res(window.html2canvas); var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = function () { res(window.html2canvas); }; s.onerror = function () { h2cP = null; rej(new Error("html2canvas")); }; document.head.appendChild(s); })); }
   function snapWait(cond, ms) { return new Promise(function (res) { var n = 0, t = setInterval(function () { if (cond() || (n += 200) > ms) { clearInterval(t); res(); } }, 200); }); }
   function snapStakeListHtml(k, list) { /* the Staking window's rows for the given coins, with the best rate recorded that day */
@@ -6760,7 +6865,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     if (t2Dot) t2Dot.stop(); t2Box.innerHTML = head + '<div class="t2-coin"><canvas class="t2-dots" aria-label="TOTAL 200"></canvas></div><div class="t2-top"><b style="color:' + T200_C + '">[' + compact(v) + ']</b><span class="fg-sub">' + (k === last ? 'Latest' : 'End of ' + y) + ' · ' + snapDate(k) + '</span></div>' +
       (ys.length > 1 ? '<div class="snap-ym">' + ys.map(function (x) { return '<button type="button" class="gear' + (x === y ? ' active' : '') + '" data-t2y="' + x + '">' + x + '</button>'; }).join("") + '</div>' : '') +
       snapYearChart(t200Points(k), y, T200_C, "cap", 520, 170, false) +
-      '<div class="t2-src">Before 12 Nov 2026: Created using Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></div></div>';
+      '<div class="t2-src mb-cm">Before 12 Nov 2026: Created using Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>. Before 22 Nov 2025: <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener noreferrer">Coin Metrics</a> (CC BY-NC 4.0) and <a href="https://defillama.com/stablecoins" target="_blank" rel="noopener noreferrer">DefiLlama</a></div></div>';
     t2Dot = txDotCoin(t2Box.querySelector(".t2-dots"), { tex: t2Tex });
   }
   t2Btn.addEventListener("click", function () { t2Visible = !t2Visible; t2Btn.classList.toggle("active", t2Visible); renderT200(); });
@@ -6822,7 +6927,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     domBox.innerHTML = head + '<div class="dom-coins">' + domS().map(function (S) { var v = L && L[S[2]], sz = v > 0 && mx > 0 ? Math.round(96 + 84 * Math.sqrt(v / mx)) : 96; /* the bigger the share, the bigger the coin (by area) */
       return '<button type="button" class="dom-c' + (domFocus === S[2] ? ' on' : domFocus ? ' dim' : '') + '" data-domf="' + S[2] + '" title="Show only ' + S[0] + '"><canvas class="dom-cv" data-domc="' + S[2] + '" style="width:' + sz + 'px;height:' + sz + 'px"></canvas><span><i style="background:' + S[1] + '"></i>' + S[0] + '</span><b style="color:' + S[1] + '">' + (v == null ? '–' : v.toFixed(1) + '%') + '</b></button>'; }).join("") + '</div><div class="fg-sub dom-of">Share of the Top 200 market cap · ' + (live ? 'Live' : snapDate(k)) + '</div>' +
       (ys.length > 1 ? '<div class="snap-ym">' + ys.map(function (Y) { return '<button type="button" class="gear' + (Y === y ? ' active' : '') + '" data-domy="' + Y + '">' + Y + '</button>'; }).join("") + '</div>' : '') +
-      (domFocus ? '<button type="button" class="dom-all" data-domf="0">‹ All four</button>' : '') + domChart(k, 520, 240, domFocus) + '<div class="t2-src">Before 12 Nov 2026: Created using Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></div></div>';
+      (domFocus ? '<button type="button" class="dom-all" data-domf="0">‹ All four</button>' : '') + domChart(k, 520, 240, domFocus) + '<div class="t2-src mb-cm">Before 12 Nov 2026: Created using Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>. Before 22 Nov 2025: <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener noreferrer">Coin Metrics</a> (CC BY-NC 4.0) and <a href="https://defillama.com/stablecoins" target="_blank" rel="noopener noreferrer">DefiLlama</a></div></div>';
     domDotsStart();
   }
   var domDots = null, fomcAnim = 0;
@@ -6891,7 +6996,10 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     { sym: "LTC", d: "2027-07-28", blk: 3360000, from: "6.25", to: "3.125", url: "https://coincodex.com/article/30758/litecoin-halving-dates/" },
     { sym: "BCH", d: "2028-04-01", blk: 1050000, from: "3.125", to: "1.5625", url: "https://coinpaper.com/15729/bitcoin-cash-halving-dates" },
     { sym: "BTC", d: "2028-04-12", blk: 1050000, from: "3.125", to: "1.5625", url: "https://www.coingecko.com/en/coins/bitcoin/bitcoin-halving" },
-    { sym: "ZEC", d: "2028-11-24", blk: null, from: null, to: null, url: "https://coincodex.com/article/9909/zcash-halving-date" } ];
+    { sym: "BSV", d: "2028-04-15", blk: 1050000, from: "3.125", to: "1.5625", url: "https://www.asicminervalue.com/halving" },
+    { sym: "ZEC", d: "2028-11-24", blk: null, from: null, to: null, url: "https://coincodex.com/article/9909/zcash-halving-date" },
+    { sym: "ZEN", d: "2028-12-01", blk: 2520000, from: "3.125", to: "1.5625", url: "https://www.asicminervalue.com/halving" },
+    { sym: "TAO", d: "2029-12-14", blk: null, from: null, to: null, url: "https://docs.taostats.io/docs/halving", note: "At 15.75 million TAO issued the emission halves from 0.5 to 0.25 TAO per block. The day is an estimate, about four years after the first halving in December 2025; recycled TAO can move it." } ];
   var CAL_OFF = { "2026-04-03": 1, "2026-12-25": 1, "2027-01-01": 1, "2027-03-26": 1, "2027-12-24": 1, "2028-04-14": 1 }; /* Good Fridays and holidays: an expiry moves to the day before */
   var calMap = null, calMonth = null, calSel = null;
   function calKey(t) { var d = new Date(t); return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }
@@ -6899,7 +7007,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   function calEv() { /* every event by day: { "2026-12-10": [[key, ...CAL_D], ...] }, the most important first; halvings of the coins in the Top 200 */
     if (calMap && calMapN === coins.length) return calMap; calMapN = coins.length; var m = {}, add = function (d, k) { (m[d] = m[d] || []).push([k].concat(CAL_D[k])); };
     CAL_HALV.forEach(function (x) { var c = coins.slice(0, 200).filter(function (y) { return String(y.symbol).toUpperCase() === x.sym; })[0]; if (!c) return;
-      (m[x.d] = m[x.d] || []).push(["halv", c.name + " Halving", 2, "12:00", x.from ? "Block reward " + x.from + " → " + x.to + " " + x.sym + " per block, at block " + x.blk.toLocaleString("en-US") + ". The day is an estimate: the halving comes at that block." : "The block reward halves. The day is an estimate; recent network upgrades changed the reward, see the link.", { c: c, url: x.url }]); });
+      (m[x.d] = m[x.d] || []).push(["halv", c.name + " Halving", 2, "12:00", x.note ? x.note : x.from ? "Block reward " + x.from + " → " + x.to + " " + x.sym + " per block, at block " + x.blk.toLocaleString("en-US") + ". The day is an estimate: the halving comes at that block." : "The block reward halves. The day is an estimate; recent network upgrades changed the reward, see the link.", { c: c, url: x.url }]); });
     Object.keys(CAL_FIX).forEach(function (k) { CAL_FIX[k].forEach(function (d) { add(d, k); }); });
     FOMC.forEach(function (f) { if (f[2]) return; add(f[1], "fomc"); add(calKey(Date.parse(f[1] + "T12:00:00Z") + 21 * 864e5), "min"); });
     for (var y = 2026; y <= 2027; y++) for (var mo = 0; mo < 12; mo++) {
@@ -6941,6 +7049,42 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   fomcBox.addEventListener("click", function (e) { var a = e.target.closest("[data-calm]"); if (a) { var Y = +calMonth.slice(0, 4), M = +calMonth.slice(5) - 1 + +a.dataset.calm, d = new Date(Date.UTC(Y, M, 1)); calMonth = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2); renderFOMC(); return; }
     var c = e.target.closest("[data-cald]"); if (c) { calSel = calSel === c.dataset.cald ? "" : c.dataset.cald; renderFOMC(); } }); /* a second click on the same day closes it */
   fomcBtn.addEventListener("click", function () { fomcVisible = !fomcVisible; fomcBtn.classList.toggle("active", fomcVisible); renderFOMC(); });
+  /* ---- Calendar: "Look for Individual Events" (as on mobile). A button joined to the bottom of the calendar opens every coming event below it, with a search on top.
+     Order by weight: the Bitcoin Halving, the other halvings, then the Important and the Medium events, each by date. Right side: a countdown while the event is 14 days away or less, else the date written out ---- */
+  if (!document.documentElement.classList.contains("mob")) (function () { /* mobile has its own (mob.js) */
+    var box = document.createElement("div"); box.className = "cev"; box.innerHTML = '<input type="search" class="cev-q" placeholder="Search events" autocomplete="off" spellcheck="false" aria-label="Search events"><div class="cev-list"></div>';
+    var q = box.querySelector(".cev-q"), list = box.querySelector(".cev-list"), tick = 0, rows = [], on = false;
+    var LIM = 14 * 864e5, SEC = ["Halvings", "Halvings", "Important", "Medium"], longD = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
+    var UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    function all() { var m = calEv(), now = calNow(), out = [];
+      Object.keys(m).forEach(function (d) { m[d].forEach(function (e) { var at = etAt(d, e[3]); if (at <= now) return;
+        var btc = e[0] === "halv" && e[5] && e[5].c && String(e[5].c.symbol).toUpperCase() === "BTC";
+        out.push({ d: d, e: e, at: at, w: btc ? 0 : e[0] === "halv" ? 1 : e[2] === 2 ? 2 : 3 }); }); });
+      return out.sort(function (a, b) { return a.w - b.w || a.at - b.at; }); }
+    function right(r, now) { var left = r.at - now; return left <= LIM ? '<b class="cev-cd" data-at="' + r.at + '">' + calCd(left) + '</b>' : '<span class="cev-dt">' + longD(r.d) + '</span>'; }
+    function draw() { var now = calNow(), t = q.value.trim().toLowerCase(), last = -1, h = "";
+      rows = all();
+      rows.forEach(function (r, i) { var e = r.e, sym = e[5] && e[5].c ? String(e[5].c.symbol) : "", ld = longD(r.d);
+        if (t && (e[1] + " " + sym + " " + e[4] + " " + ld + " " + SEC[r.w]).toLowerCase().indexOf(t) < 0) return;
+        if (SEC[r.w] !== SEC[last]) h += '<div class="cev-sec">' + SEC[r.w] + '</div>'; last = r.w;
+        h += '<button type="button" class="cev-row" data-cev="' + i + '">' + (e[5] ? logoHtml(e[5].c).replace(' loading="lazy"', '') : '<i class="cal-dot l' + e[2] + '"></i>') +
+          '<span class="cev-n"><b>' + esc(e[1]) + '</b><small>' + (e[5] ? 'Estimated date' : new Date(r.d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + ' · ' + etTxt(e[3])) + '</small></span>' + right(r, now) + '</button>'; });
+      list.innerHTML = h || '<div class="cev-none">No event found.</div>'; }
+    function upd() { if (!on || !box.isConnected) { clearInterval(tick); tick = 0; return; } if (ttDay) return; var now = Date.now(), re = false;
+      [].forEach.call(list.querySelectorAll(".cev-cd"), function (b) { var l = +b.dataset.at - now; if (l <= 0) re = true; else b.textContent = calCd(l); });
+      [].forEach.call(list.querySelectorAll(".cev-dt"), function (s) { var r = rows[+s.parentNode.dataset.cev]; if (r && r.at - now <= LIM) re = true; }); /* an event comes within 14 days: the date turns into a countdown */
+      if (re) draw(); }
+    function run() { clearInterval(tick); tick = on ? setInterval(upd, 1000) : 0; }
+    function toggle() { on = !on; var card = fomcBox.querySelector(".fomc-card"); if (on) { q.value = ""; draw(); } if (card) card.classList.toggle("cev-on", on); run();
+      if (on) { var b = card && card.querySelector(".cev-b"); if (b) setTimeout(function () { b.scrollIntoView({ block: "start", behavior: "smooth" }); }, 30); setTimeout(function () { q.focus({ preventScroll: true }); }, 350); } else q.blur(); }
+    q.addEventListener("input", draw);
+    list.addEventListener("click", function (e) { var b = e.target.closest("[data-cev]"); if (!b) return; var r = rows[+b.dataset.cev]; if (!r) return; /* the event's day opens in the calendar, the list stays */
+      calMonth = r.d.slice(0, 7); calSel = r.d; renderFOMC(); var g = fomcBox.querySelector(".fomc-card .cal-grid"); if (g) g.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    var rf0 = renderFOMC; renderFOMC = function () { var x = rf0.apply(this, arguments); var card = fomcBox.querySelector(".fomc-card");
+      if (card && !fomcBox.hidden) { card.insertAdjacentHTML("beforeend", '<button type="button" class="gear cev-b">Look for Individual Events ' + UP + '</button>'); card.appendChild(box); card.classList.toggle("cev-on", on); run(); }
+      return x; };
+    fomcBox.addEventListener("click", function (e) { if (e.target.closest(".cev-b")) toggle(); });
+  })();
 
   function ttSwitch(k, r, chg) { /* the page's data becomes day k (r = its files; chg = other moves, e.g. a week's), or live again for k null */
     if (k) {
@@ -7225,18 +7369,20 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   sqBox.addEventListener("dblclick", function (e) { if (e.target.closest(".sqm-front")) { sqSplit = null; sqDraw(); } });
   window.addEventListener("resize", function () { if (sqVisible) sqDraw(); });
   /* tabs in the Landing Area: drag one by its grip; it glides back to its place, or, dropped on its own button, becomes a PNG with its current settings */
-  function landDrag(box, png) { /* pull a rope out of the grip and tie it to Data Export: the export takes this tab's own settings */
+  function landDrag(box, png) { /* pull a rope out of the grip and tie it to Data Export (or another header button): the export takes this tab's own settings */
+    var T = typeof png === "function" ? [["dx-btn", png]] : png; /* [[header button id, what a drop on it does], ...] */
     box.addEventListener("pointerdown", function (e) {
-      var h = e.target.closest(".land-grip"); if (!h || e.button !== 0) return; var btn = document.getElementById("dx-btn"); if (!btn) return;
+      var h = e.target.closest(".land-grip"); if (!h || e.button !== 0) return;
+      var tg = T.map(function (x) { return { b: document.getElementById(x[0]), f: x[1] }; }).filter(function (x) { return x.b && x.b.getBoundingClientRect().width > 0; }); if (!tg.length) return; var btn = null;
       e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {}
       var r0 = h.getBoundingClientRect(), x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2, hot = false, NS = "http://www.w3.org/2000/svg";
-      btn.classList.add("land-tgt");
+      tg.forEach(function (x) { x.b.classList.add("land-tgt"); });
       var sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "land-rope"); sv.style.cssText = "display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;overflow:visible"; var p = document.createElementNS(NS, "path"), k = document.createElementNS(NS, "circle"); k.setAttribute("r", "5"); sv.appendChild(p); sv.appendChild(k); document.body.appendChild(sv);
       var mv = function (ev) { var x = ev.clientX, y = ev.clientY, sag = Math.min(120, Math.hypot(x - x0, y - y0) * 0.25);
         p.setAttribute("d", "M" + x0 + " " + y0 + " Q" + (x0 + x) / 2 + " " + (Math.max(y0, y) + sag) + " " + x + " " + y); k.setAttribute("cx", x); k.setAttribute("cy", y);
-        var r = btn.getBoundingClientRect(); hot = x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6; btn.classList.toggle("land-hot", hot); sv.classList.toggle("hot", hot); };
+        btn = null; tg.forEach(function (t) { var r = t.b.getBoundingClientRect(), on = !btn && x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6; if (on) btn = t; t.b.classList.toggle("land-hot", on); }); hot = !!btn; sv.classList.toggle("hot", hot); };
       var up = function () { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
-        btn.classList.remove("land-hot", "land-tgt"); sv.classList.add("gone"); setTimeout(function () { sv.remove(); }, 300); if (hot) png(); };
+        tg.forEach(function (t) { t.b.classList.remove("land-hot", "land-tgt"); }); sv.classList.add("gone"); setTimeout(function () { sv.remove(); }, 300); if (hot && btn) btn.f(); };
       mv(e); h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
     });
   }
@@ -7254,7 +7400,13 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   })();
   /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
   (function () {
-    var M = [["fg-btn","fg-chart-container"],["ratio-btn","ratio-container"],["t200-btn","t200-container"],["dom-btn","dom-container"],["fomc-btn","fomc-container"],["pf-btn","portfolio-container"],["sq-btn","sq-container"],["set-btn","set-container"],["stake-btn","stake-container"],["btc-btn","btc-container"],["roadmap-btn","roadmap-container"],["snap-btn","snap-container"],["dx-btn","dx-container"],["tt-btn","tt-container"]]
+    if (!document.documentElement.classList.contains("mob")) { /* desktop: Transactions as its own tab, its button right after the Portfolio Manager (mobile builds its own) */
+      var pb = document.getElementById("pf-btn"), pc = document.getElementById("portfolio-container");
+      if (pb && !document.getElementById("tx-btn")) { var tb = document.createElement("button"); tb.className = "gear"; tb.type = "button"; tb.id = "tx-btn"; tb.textContent = "Transactions"; pb.after(tb); }
+      if (pc && !document.getElementById("tx-container")) { var tc = document.createElement("div"); tc.id = "tx-container"; tc.hidden = true; pc.before(tc); }
+      var hr = document.querySelector('[data-hb="pf-btn"]'), hg = hr && hr.closest(".grp"); if (hg && !document.querySelector('[data-hb="tx-btn"]')) hg.insertAdjacentHTML("afterend", '<div class="grp"><span class="lbl">Transactions</span><button class="toggle" type="button" data-hb="tx-btn" role="switch" aria-checked="true" aria-label="Show Transactions in the header"><span></span></button></div>');
+    }
+    var M = [["fg-btn","fg-chart-container"],["ratio-btn","ratio-container"],["t200-btn","t200-container"],["dom-btn","dom-container"],["fomc-btn","fomc-container"],["pf-btn","portfolio-container"],["tx-btn","tx-container"],["sq-btn","sq-container"],["set-btn","set-container"],["stake-btn","stake-container"],["btc-btn","btc-container"],["roadmap-btn","roadmap-container"],["snap-btn","snap-container"],["dx-btn","dx-container"],["tt-btn","tt-container"]]
       .map(function (p) { return { b: document.getElementById(p[0]), c: document.getElementById(p[1]) }; }).filter(function (p) { return p.b && p.c; });
     var busy = false;
     function order() {
@@ -7712,10 +7864,12 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
       "Steps: 1. Account ID, Password and synced Settings. 2. Bitcoin Payment. 3. USDC / ETH later via a low-fee Network or a Payment Service. Replaces the 4 digit Code Screen."],
       desc: "To Allow Users to save their Settings, Customized Lists, Portfolios and use future features, Personal Accounts have to be introduced. Because i dont believe in Google or Phone Number Accounts, and prioritize Privacy, we're going to be taking a different Approach: an Account is unlocked like a Giftcard, by supporting CoinAtlas with Bitcoin." },
     { title: "Community Forum", notes: ["Not started. Depends on Accounts.", "The Forum Tab becomes the Community Forum.", "Total Coinflips: every Coinflip anyone makes on the Website is saved, and the Forum shows every user the total of all Coinflips. Under it, in low opacity, how many of them came up Heads and how many Tails.", "Needs the Backend: one shared counter that every Coinflip adds to, so the number is the same for everyone."], desc: "Allows Users to communicate via Forums we Provide. Certain Users might also be allowed to create their Own Forums with their own features. This is the main Usecase for Accounts." },
+    { title: "Community Tab", notes: ["Not started. Goes hand in hand with the Community Forum; depends on Accounts and the Backend.", "Coin Of The Day Voting: everyone votes on the Coin Of The Day for the next day. Today the Coin Of The Day is picked at random (hold the Data Export preview on mobile).", "Public Statistics: Total Coinflips of everyone, how many came up Heads and how many Tails.", "More gimmick stats from the easter eggs, then the Forums and more."], desc: "One place for everything the community does together: Coin Of The Day voting, public statistics like Total Coinflips and Heads / Tails, gimmick stats and the Forums." },
     { title: "Snapshots & Time Travel", st: "done", notes: ["Works: Snapshots for everyone in the Landing Area: every recorded day with Market Cap, Dominance, Fear & Greed, Ratio, the BTC|ETH Reading, Derivatives, Staking rates, coins that came or left, best and worst, the full Top 300, and a download as CSV or JSON. The backup history from other sources shows only in Dev Mode.", "Works: Time Travel (was Years Ago) in the Landing Area: pick a recorded day in a calendar and the whole page shows that day as if it were live, with a jump animation and a Sepia or Gold tone (Settings, Customization). Charts stay live and get their own Backtesting."], desc: "Look at every day CoinAtlas recorded, and travel back to it." },
     { title: "Price Alerts & Watchlists", notes: ["Not started. The daily Snapshots could later power Alerts for Coins entering or leaving the Top 200."], desc: "Allows Users to Set Alerts that are going to immediately announce when a Token Reaches a Certain, customizable price threshold. Watchlists are going to be integrated alongside that. users will be able to create and share their own Lists." },
     { title: "CoinAtlas Sentiment Squares", st: "done", notes: ["Done. Reworked: every coin a square with its logo, sized by how far it moved, colour stronger the bigger the move. Green squares left, red right, the strongest at the outer edges; the glowing Sentiment Front between them shows the share of coins up and can be dragged like a window to reveal the hidden side, without moving a single square.", "Squares glide to their new place on every update, flash on a sudden move and fly into the new picture when the timeframe changes. A click locks the coin's chart in the Landing Area. Today, 1H, 24H, 7D, 30D, 1Y (Coinpaprika), Top 50 / 100 / 200, stablecoins left out.", "On a new timeframe and on first load the squares come in a handful at a time, the strongest first, gliding to their place; a coin that changes sides flies across the front while its colour fades over. Golden Squares (Experimental setting) for coins up 50% or more. Later ideas: a replay of the last 24 hours, and a size option by Market Cap."], desc: "200 Assets, 200 Squares. Every Square is one Asset — green means it's up, red means it's down. No numbers, no noise. One glance and you know exactly where the Market's Head is at." },
     { title: "Charting History", notes: ["Planned. TOTAL200, BTC.D and USDT.D are house-made from the daily snapshots, so their charts start on 12 Nov 2026. Their history before that will be fetched at some point."], desc: "Complete the history of the house-made charts on the Charts screen." },
+    { title: "Real Market Cap history", notes: ["Planned. Today every coin's Market Cap chart reaches back one year with CoinGecko's real daily market caps; 54 coins (Coin Metrics, DefiLlama) go back their whole life. Older years for the other coins need a licensed full history.", "No estimates: a coin only gets an older Market Cap history from a real, licensed source of its daily circulating supply."], desc: "The real Market Cap of every coin for its whole life, day by day: price times the circulating supply of that day, not today's supply carried back." },
     { title: "Fear and Greed Index Rework", st: "done", notes: ["Done: Average Monthly and Average Yearly are one section now, Past Years. Every year shows the average of all its days and opens into its twelve months; All Years on top averages each month over every year. Several years can be open at once to compare.", "Findings from the history since February 2018, as the base for the rest of the rework:", "Periods: Fear lasts a median of 21 days, Greed 31, Neutral only 8. Neutral is mostly a passage, not a state.", "After Greed: 9 of 13 Neutral periods that came out of Greed went on into Fear, the first Fear day a median of 8 days later and within 28 days in three of four cases. The Reading already says \"Prepare your USDC for the next period of Fear\" there.", "After Fear: 17 of 29 Neutral periods that came out of Fear went back into Fear.", "Extremes come in series: after Extreme Fear the next extreme was Extreme Fear again 30 times and Extreme Greed 4 times; after Extreme Greed, Extreme Greed again 9 times and Extreme Fear 4 times.", "Bear Years (2018, 2022, 2026): 72 to 93% of the days in Fear, almost never Extreme Greed. June was the lowest month every time (average 18), in line with the Bear Year Extreme Window of June and July.", "Bull Years (2021, 2025): January in Greed (81 and 72), December in Fear (29 and 22).", "Bridge Years: the second Bridge Year ended in Extreme Greed both times (November and December 2020: 86 and 92, 2024: 80 and 76). The first Bridge Year is mixed: 2019 ended in Fear, 2023 in Greed.", "Every year type rests on only two to four years, so these are patterns to watch, not rules."], desc: "Rework the Fear and Greed Index around how its periods change: show the current period with its length, what usually follows it, and how the year type has behaved month by month, so it can point to the next period of Fear or Greed before it starts." },
     { title: "Settings Window Overhaul", st: "done", notes: ["Done. The Settings open as Tabs: the Sections on the left, their Settings on the right, so the Window fits the Screen without scrolling. Every Header Button can be switched off."], desc: "A new Settings Window: grouped, searchable and easier to scan, without growing endlessly." },
     { title: "Crypto Investor Cheatsheet", notes: ["Not started. If the owner has published the sheet to the web, it can be embedded as it is instead of copied, so it always stays up to date.", "Research: why does the bottom of a Bear Year so often come in Q4? Is there a tax reason, such as investors selling at a loss in Q4 to write the losses off before the tax year ends (tax-loss harvesting)? Look at every kind of tax and investment situation: private investors in different countries, companies and their fiscal years, funds and their year-end reporting (window dressing), and look for a reason why this happens."], desc: "Bring the Crypto Investor Cheatsheet onto the site as a reference next to the other tools." },
@@ -9498,7 +9652,8 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   var txEditId = null, txType = "buy", txDraft = {}, txLast = "amt";
   function txOv() { var ov = document.getElementById("tx-ov"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-ov"; ov.className = "pf-sh"; document.body.appendChild(ov); } return ov; }
   var TX_X = '<button class="chart-close-btn" type="button" data-tx="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
-  var TX_BTN = '<button class="gear pf-tx-open" type="button" id="pf-tx-open" title="Add a transaction">Add Transaction</button>';
+  var TX_OWN = !document.documentElement.classList.contains("mob"); /* desktop: Transactions is its own tab (header button "Transactions"); mobile keeps them in the Portfolio Manager's window */
+  var TX_BTN0 = '<button class="gear pf-tx-open" type="button" id="pf-tx-open" title="Add a transaction">Add Transaction</button>', TX_BTN = TX_OWN ? '' : TX_BTN0;
   function txIn(k, label, v, ph, extra) { return '<label class="tx-f"><span>' + label + '</span><input data-tf="' + k + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '"' + (extra || "") + '></label>'; }
   function txExSel(v) { /* Other: the user types the name; a name not in the list comes back as Other with its text */
     var own = !!v && TX_EX.indexOf(v) < 0 || v === "Other";
@@ -9661,7 +9816,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
   var txOpenRow = null, txF = { ty: {}, sort: "new", coin: "" }, txFOpen = false; /* the list's filter: types, order, coin */
   function txPanelRender() {
     var p = document.getElementById("tx-panel"); if (!p) return;
-    if (!txList.length && !txPlans.length) { p.innerHTML = ""; return; }
+    if (!txList.length && !txPlans.length) { p.innerHTML = TX_OWN ? '<div class="pf-msg tx-none0">No transactions yet. Add your first one above.</div>' : ""; return; }
     var asc = txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }), no = {}; asc.forEach(function (t, i) { no[t.id] = i + 1; });
     var row = function (k, v) { return v == null || v === "" ? "" : '<span>' + k + '</span><b>' + v + '</b>'; };
     var TXS = [["new", "Newest first"], ["old", "Oldest first"], ["valh", "Value: high to low"], ["vall", "Value: low to high"], ["amth", "Amount: high to low"], ["coin", "Coin A–Z"]];
@@ -9688,8 +9843,42 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
       return '<div class="tx-plan' + (pl.off ? ' off' : '') + '" data-plan="' + esc(pl.id) + '">' + logoHtml(txCoin(pl.sym)) + '<b>' + price(pl.usd) + ' of ' + esc(pl.sym) + '</b><span>every ' + TXP_F[pl.freq] + ' · ' + n + (n === 1 ? ' buy' : ' buys') + (pl.off ? ' · stopped' : '') + '</span>' +
         '<span class="tx-pa"><button type="button" data-txp="share">Share</button>' + (pl.off ? '' : '<button type="button" data-txp="stop">Stop</button>') + '<button type="button" data-txp="del">Delete</button></span></div>'; }).join("");
     p.innerHTML = '<div class="tx-ph"><b>Transactions</b><span>' + (shown.length !== txList.length ? shown.length + ' of ' : '') + txList.length + '</span>' + (txList.length ? '<div class="tx-fw"><button type="button" class="csn-fbtn tx-flbtn' + (nF ? ' on' : '') + '" data-txfbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i>' + (nF || '') + '</i></button>' + fpop + '</div>' : '') + '</div>' + (plans ? '<div class="tx-plans">' + plans + '</div>' : '') + '<div class="tx-list">' + (rows || '<div class="tx-none">No transaction matches the filter.</div>') + '</div>' +
-      (txList.length ? '<div class="tx-exp"><button class="gear" type="button" data-txa="csv">Export CSV</button><button class="gear" type="button" data-txa="xls">Export Excel</button></div>' : '');
+      (txList.length ? '<div class="tx-exp"><button class="gear" type="button" data-txa="csv">Export CSV</button><button class="gear" type="button" data-txa="xls">Export Excel</button>' + '</div>' : '');
   }
+  /* Transactions -> Portfolio Manager (as on mobile): ONE wallet "From Transactions". Saved wallets lose the fromTx mark, so it is also found by its name; extra copies (each counted the coins again) are removed */
+  function txIsW(x) { return x && x.manual && (x.fromTx || x.name === "From Transactions" || x.name === "Transactions"); }
+  function txWallet() { var all = pfWallets.filter(txIsW); if (!all.length) return null; var keep = all[all.length - 1]; keep.fromTx = true; /* the newest one has the latest coins */
+    if (all.length > 1) { for (var i = pfWallets.length - 1; i >= 0; i--) if (txIsW(pfWallets[i]) && pfWallets[i] !== keep) pfWallets.splice(i, 1); try { pfWalletsSave(); } catch (er) {} } return keep; }
+  setTimeout(function () { try { if (pfWallets.filter(txIsW).length > 1) { txWallet(); pfLoadAll(); } } catch (er) {} }, 0); /* duplicates made before: gone on the next start */
+  /* the Transactions tab (desktop): Add Transaction, the list; the rope at the top left goes to the Portfolio Manager (your transactions become the wallet "From Transactions") or to Data Export (the share image) */
+  var txVisible = false, txTabBtn = document.getElementById("tx-btn"), txBox = document.getElementById("tx-container");
+  function txTabRender() { if (!txBox) return;
+    if (!txVisible) { txBox.hidden = true; txBox.innerHTML = ""; updatePinnedColVisibility(); return; }
+    txBox.hidden = false; updatePinnedColVisibility();
+    txBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target tx-card0" data-dev-name="Transactions" data-dev-color="#38bdf8"><div class="snap-top"><span class="cs-grip land-grip" title="Pull the rope to Portfolio Manager (your transactions become a wallet there) or to Data Export (share image)">⠿</span><div class="pf-title">Transactions</div></div>' + TX_BTN0 + '<div id="tx-panel"></div></div>';
+    txPanelRender(); }
+  if (txTabBtn && txBox) {
+    txTabBtn.addEventListener("click", function () { txVisible = !txVisible; txTabBtn.classList.toggle("active", txVisible); txTabRender(); });
+    landDrag(txBox, [["pf-btn", function () { var w = txToWallet(null); if (w === false) return txFlash("Nothing to move yet: add a Buy or Swap first.");
+        if (!portfolioVisible) pfBtn.click(); else pfLoadAll(); txFlash("Moved to the wallet \u201cFrom Transactions\u201d in the Portfolio Manager."); }],
+      ["dx-btn", function () { if (!txList.length) return txFlash("No transactions to export yet.");
+        var t = txList.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; })[0]; txShareOpen(txShareModel(t), false); }]]);
+  }
+  function txFlash(msg) { var c = txBox && txBox.querySelector(".tx-card0"); if (!c) return; var n = c.querySelector(".tx-flash"); if (!n) { n = document.createElement("div"); n.className = "pf-msg tx-flash"; c.querySelector(".snap-top").after(n); }
+    n.textContent = msg; clearTimeout(n._t); n._t = setTimeout(function () { n.remove(); }, 3200); }
+  function txToWallet(btn) { /* every transaction, added up: what you hold of each coin now and what it cost you on average */
+    var q = {}, c = {}, U = function (x) { return String(x || "").toUpperCase(); }, sub = function (S, n) { if (!q[S]) return; var f = Math.min(1, n / q[S]); c[S] = (c[S] || 0) * (1 - f); q[S] = Math.max(0, q[S] - n); };
+    txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).forEach(function (t) { var S = U(t.sym), amt = +t.amt || 0, usd = t.usd != null ? +t.usd : amt * (+t.px || 0);
+      if (t.type === "buy" || t.type === "plan") { q[S] = (q[S] || 0) + amt; c[S] = (c[S] || 0) + usd; }
+      else if (t.type === "sell") sub(S, amt);
+      else if (t.type === "swap") { if (t.psym) sub(U(t.psym), +t.pamt || 0); q[S] = (q[S] || 0) + amt; c[S] = (c[S] || 0) + usd; } }); /* transfers only move coins between your wallets */
+    var syms = Object.keys(q).filter(function (S) { return q[S] > 1e-12; }), lbl = "Move Data to Portfolio Manager";
+    if (!syms.length) { if (btn) { btn.textContent = "Nothing left to move"; setTimeout(function () { btn.textContent = lbl; }, 1800); } return false; }
+    var w = txWallet(); if (!w) { w = { manual: true, fromTx: true, id: "m" + Date.now(), def: pfNextManual(), name: "From Transactions", on: true, holdings: [] }; pfWallets.push(w); } if (w.name === "Transactions") w.name = "From Transactions";
+    w.on = true; w.holdings = syms.map(function (S) { return { sym: S, amount: +q[S].toPrecision(10), chains: [] }; }); pfWalletsSave();
+    var k = pfKey(); pfAvg[k] = pfAvg[k] || {}; syms.forEach(function (S) { if (!pfStable(S) && c[S] > 0) pfAvg[k][S] = +(c[S] / q[S]).toPrecision(8); }); pfSaveAvg();
+    try { pfLoadAll(); } catch (er) {}
+    return w; }
   var TX_COLS = [["Number", function (t, i) { return i + 1; }], ["Date (UTC)", function (t) { var d = new Date(t.t); return isNaN(d) ? "" : d.toISOString().replace("T", " ").slice(0, 19); }], ["Local date and time", function (t) { return String(t.t || "").replace("T", " "); }], ["Type", function (t) { return txTypeName(t.type) + (t.plan ? " (plan)" : ""); }],
     ["Coin", function (t) { return t.sym; }], ["Amount", function (t) { return t.amt; }], ["Price per coin (USD)", function (t) { return t.px; }], ["Total (USD)", function (t) { return t.usd; }], ["Gave asset", function (t) { return t.psym; }], ["Gave amount", function (t) { return t.pamt; }],
     ["Fee", function (t) { return t.fee; }], ["Fee coin", function (t) { return t.fsym; }], ["Fee (USD)", function (t) { return t.fusd; }], ["Exchange or wallet", function (t) { return t.ex || t.wallet; }], ["From address", function (t) { return t.from; }], ["To address", function (t) { return t.to; }], ["Hash", function (t) { return t.hash; }], ["Note", function (t) { return t.note; }]];
@@ -10162,7 +10351,13 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
 
   /* ---- CoinAtlas Assets: any coin of the Top 200 as a dot coin, with its price chart over the range you pick ---- */
   var AS_R = [["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["year", String(new Date().getFullYear())], ["all", "All"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
-  function asLoad(c, r) { /* closes over the range: Binance first, CoinGecko if Binance has no pair */
+  var AS_TF = { today: "1D", "7d": "1W", "30d": "1M", year: "1Y", all: "ALL" };
+  function asLoad(c, r) { /* the coin export: the very same data as the coin's chart (same exchange, Today from the day's open in New York), so its change, Low and High agree; its own loader only if that fails */
+    if (!AS_TF[r] || typeof fetchChart !== "function") return asLoadEx(c, r);
+    var pr = r === "today" ? fetchChart(c) : fetchAll(c, AS_TF[r]).then(function (d) { if (!d) throw 0; var sl = sliceTf(d, AS_TF[r]); if (sl.empty) throw 0; return sl; });
+    return pr.then(function (d) { var tt = d && d.times, v = d && d.v; if (!tt || !v || v.length < 2) throw 0; return v.map(function (x, i) { return { t: tt[i], v: x }; }); }).catch(function () { return asLoadEx(c, r); });
+  }
+  function asLoadEx(c, r) { /* closes over the range: Binance first, CoinGecko if Binance has no pair */
     var now = Date.now(), y0 = Date.UTC(new Date().getUTCFullYear(), 0, 1), d0 = nyDay(now).start;
     var cfg = { today: ["15m", 96, d0, 1], "7d": ["1h", 168, now - 7 * 864e5, 7], "30d": ["4h", 180, now - 30 * 864e5, 30], year: ["1d", 366, y0, Math.ceil((now - y0) / 864e5) + 1], all: ["1w", 1000, 0, "max"] }[r];
     var pair = (c.pairs && c.pairs.binance) || String(c.symbol).toUpperCase().replace(/[^A-Z0-9]/g, "") + "USDT";
@@ -10651,7 +10846,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
       '<div class="pf-share-m" id="pf-share-m" role="menu" hidden><button type="button" role="menuitem" data-share="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-share="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-share="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button><button type="button" role="menuitem" data-share="coins"><b>Share Individual Coins</b><span>Pick coins: amount and value</span></button></div></div>' +
       '<form class="pf-form" id="pf-form" autocomplete="off"><input id="pf-addr" type="text" placeholder="Wallet address (Solana or EVM, 0x…)" spellcheck="false" aria-label="Wallet address"><button class="gear" type="submit">Save</button></form><div class="pf-wl" id="pf-wl" hidden></div>' +
       '<div id="pf-manual-wrap" class="pf-manual-wrap"><div class="pf-or">or</div><button class="gear pf-manual" type="button" id="pf-manual" hidden>Add Manually</button><div class="pf-explain">No wallet address needed. Pick your coins and amounts by hand. If you do enter a wallet address, CoinAtlas only reads the publicly available blockchain data to see what the wallet holds. Nothing is connected or signed.</div></div>' +
-      '<div id="pf-body"></div><div id="tx-panel"></div><div id="pf-lock"></div></div>';
+      '<div id="pf-body"></div>' + (TX_OWN ? '' : '<div id="tx-panel"></div>') + '<div id="pf-lock"></div></div>';
     pfMigrate(); pfWlRender();
     updatePinnedColVisibility();
     pfRenderBody(); pfRenderLock(); txPanelRender();
@@ -12053,17 +12248,17 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     open(cust.querySelector('[data-pane="' + ck + '"]') ? ck : "");
   })();
 
-  /* ---------- HOVERCHARTS: on/off and size (25% to 150%, Default 100%) ---------- */
+  /* ---------- HOVERCHARTS: on/off and size (35% to 200%, Default 100% = HC_BASE) ---------- */
   (function () {
     var tg = document.getElementById("hc-toggle"), sz = document.getElementById("hc-size"), sv = document.getElementById("hc-size-v");
     function apply() {
       tg.setAttribute("aria-checked", hcOn ? "true" : "false"); sz.value = hcSize; sv.textContent = hcSize === 100 ? "Default" : hcSize + "%";
       sz.closest(".grp").classList.toggle("dim", !hcOn);
-      popEl.style.zoom = hcSize === 100 ? "" : String(hcSize / 100); if (!hcOn) popEl.classList.remove("on");
-      try { localStorage.setItem(HC_KEY, JSON.stringify({ on: hcOn, size: hcSize })); } catch (e) {}
+      popEl.style.zoom = String(hcZ()); if (!hcOn) popEl.classList.remove("on");
+      try { localStorage.setItem(HC_KEY, JSON.stringify({ on: hcOn, size: hcSize, v: 2 })); } catch (e) {}
     }
     tg.addEventListener("click", function () { hcOn = !hcOn; apply(); });
-    sz.addEventListener("input", function () { hcSize = Math.max(25, Math.min(150, Math.round(+sz.value / 5) * 5)) || 100; popFullH = 330 * hcSize / 100; apply(); });
+    sz.addEventListener("input", function () { hcSize = Math.max(35, Math.min(200, Math.round(+sz.value / 5) * 5)) || 100; popFullH = 330 * hcZ(); apply(); });
     apply();
   })();
 
@@ -12168,7 +12363,7 @@ html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 11:54 UTC \u00b7 3201f77"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 12:13 UTC \u00b7 a8bdf40"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +

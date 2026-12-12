@@ -476,3 +476,6 @@ html.mob .pf-sh-img .mb-wov { position: absolute; inset: 0; padding: 0; backgrou
 html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; opacity: .35; }
 
 html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html.mob .mb-bipd .mb-bips { color: #f5c451; font-weight: 600; }
+
+/* Dami 12-12: Add Transaction lives only in the Transactions tab, never in the Portfolio Manager (the hidden button still serves the tab's own + Add Transaction) */
+html.mob #pf-tx-open { display: none !important; }
