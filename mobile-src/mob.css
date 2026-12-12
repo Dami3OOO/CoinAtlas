@@ -504,3 +504,55 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
 
 /* no grey flash or focus ring left on a tapped button (Dami 12-12) */
 html.mob { -webkit-tap-highlight-color: transparent; } html.mob button:focus:not(:focus-visible), html.mob .gear:focus:not(:focus-visible) { outline: none; }
+
+/* ---- Liquid Glass (Dami 12-12): the lens that picks, the pickers as Bottom Popup Window, the switches you push ---- */
+.mb-lg { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform, width, height; transition: opacity .2s; }
+.mb-lg > .mb-lgi { position: absolute; inset: 0; display: block; border-radius: 999px; background: rgba(255,255,255,.10); transform-origin: 50% 50%;
+  box-shadow: inset 0 1px .5px rgba(255,255,255,.34), inset 0 -1px .5px rgba(255,255,255,.08), inset 0 0 0 .5px rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.28);
+  -webkit-backdrop-filter: saturate(1.5) brightness(1.12); backdrop-filter: saturate(1.5) brightness(1.12); transition: background-color .25s, box-shadow .25s; }
+.mb-lg > .mb-lgi::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 28% 8%, rgba(255,255,255,.28), rgba(255,255,255,0) 52%); opacity: .55; transition: opacity .25s; }
+.mb-lg.lift > .mb-lgi { background: rgba(255,255,255,.035);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.72), inset 0 -1.5px 1px rgba(255,255,255,.26), inset 3px 0 4px -1px rgba(110,180,255,.42), inset -3px 0 4px -1px rgba(255,120,100,.38), 0 0 0 .5px rgba(255,255,255,.3), 0 8px 22px rgba(0,0,0,.5);
+  -webkit-backdrop-filter: saturate(1.8) brightness(1.2) contrast(1.05); backdrop-filter: saturate(1.8) brightness(1.2) contrast(1.05); }
+.mb-lg.lift > .mb-lgi::after { opacity: 1; }
+.mb-lg.mb-lg-sq > .mb-lgi { border-radius: 12px; }
+.mb-lz { transition: transform .2s cubic-bezier(.22,1,.36,1), color .2s, opacity .2s; }
+
+/* the bottom bar: names stand still, the lens travels */
+html.mob #mb-dots.mb-names { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+html.mob .mb-nmw { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+html.mob .mb-nmr button, html.mob .mb-nmr button.on { font-size: 12.5px; font-weight: 600; color: var(--muted); opacity: .62; transition: transform .22s cubic-bezier(.22,1,.36,1), color .2s, opacity .2s; }
+html.mob .mb-nmr button.mb-lz { color: var(--fg); opacity: 1; font-weight: 700; transform: scale(1.06); }
+html.mob #mb-dots.mb-lgon .mb-nmr button.mb-lz { transform: scale(1.16); }
+html.mob #mb-dots .mb-lg { top: 0; }
+
+/* Charts: the timeframes at the bottom */
+html.mob #mb-csb { position: relative; } html.mob #mb-csb .cs-tfs { touch-action: none; }
+html.mob #mb-csb .cs-tfs button.active, html.mob #chart-screen.atlas #mb-csb .cs-tfs button.active { background: transparent !important; color: var(--fg) !important; }
+html.mob #mb-csb .cs-tfs button.mb-lz { color: var(--fg); transform: scale(1.08); } html.mob #mb-csb .cs-tfs.mb-lgon button.mb-lz { transform: scale(1.18); }
+html.mob #chart-screen.atlas #mb-csb .mb-lg > .mb-lgi { background: rgba(201,164,92,.2); }
+
+/* every timeframe picker: never the little window under the button, always the Bottom Popup Window */
+html.mob .fg-yr-pick .fg-tf-menu, html.mob .fg-yr-pick .fg-yr-menu { display: none !important; }
+.mb-lgp { position: relative; display: grid; gap: 10px; padding: 2px 2px 10px; touch-action: none; -webkit-user-select: none; user-select: none; }
+.mb-lgc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mb-lgs { padding: 4px 12px 6px; font: 700 10.5px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mb-lgo { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: 600 14px/1.2 var(--font); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mb-lgo > span { display: block; transform-origin: 0 50%; transition: transform .2s cubic-bezier(.22,1,.36,1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-lgo.active { color: var(--fg); font-weight: 700; } .mb-lgo:disabled { opacity: .4; }
+.mb-lgo.mb-lz { color: var(--fg); } .mb-lgo.mb-lz > span { transform: scale(1.06); } .mb-lgp.mb-lgon .mb-lgo.mb-lz > span { transform: scale(1.12); }
+.mb-lgo b { font-weight: inherit; } .mb-lgo i { display: none; }
+#mb-bs.mb-bs-lgp .mb-bs-in { overscroll-behavior: contain; }
+
+/* the switches: the knob swells into glass while held, the green comes in as it crosses */
+html.mob .toggle { touch-action: pan-y; overflow: visible; }
+html.mob .toggle span { z-index: 1; transition: left .32s cubic-bezier(.3,1.5,.5,1), background-color .2s, transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s; }
+html.mob .toggle::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: var(--up); opacity: 0; pointer-events: none; transition: opacity .2s; }
+html.mob .toggle.mb-tgd { background: var(--hover) !important; border-color: var(--line) !important; } html.mob .toggle.mb-tgd::before { opacity: var(--tp, 0); transition: none; }
+html.mob .toggle.mb-tgd span { transform: scale(1.55, 1.4); background: rgba(255,255,255,.12) !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.8), inset 0 -1px 1px rgba(255,255,255,.3), inset 2px 0 2px -1px rgba(110,180,255,.5), inset -2px 0 2px -1px rgba(255,120,100,.45), 0 3px 10px rgba(0,0,0,.4);
+  -webkit-backdrop-filter: saturate(1.8) brightness(1.15); backdrop-filter: saturate(1.8) brightness(1.15); }
+.mb-lgo b + .st, .mb-lgo b + span { margin-left: 8px; }
+html.mob #mb-dots .mb-lg .mb-lgi { width: auto; height: auto; margin: 0; }
+html.mob .mb-lgz button.mb-hov:not(.mb-lz) { background: transparent !important; }
+.mb-lgo > span > b:first-child { display: inline-block; min-width: 2.6em; }

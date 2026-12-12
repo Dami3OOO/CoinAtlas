@@ -102,6 +102,88 @@
       new MutationObserver(function (ms) { ms.forEach(function (r) { if (r.type === "attributes") menu(r.target); else [].forEach.call(r.addedNodes, function (x) { if (x.nodeType !== 1) return; menu(x); if (x.querySelectorAll) [].forEach.call(x.querySelectorAll(".pf-share-m"), menu); }); }); })
         .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); })();
 
+    /* ---- Liquid Glass (Dami 12-12): the choice is a glass lens. Press anywhere on the options, slide the lens with your thumb, let go where you want: that one is chosen.
+       The options stay where they are, only the lens travels; the option under it grows a little (the glass magnifies what it passes). Used by the bottom bar's tab names,
+       the Charts timeframes and every timeframe picker (now a Bottom Popup Window). ---- */
+    function mbLens(o) { var L = document.createElement("div"); L.className = "mb-lg" + (o.cls ? " " + o.cls : ""); L.innerHTML = "<span class=\"mb-lgi\"></span>"; o.host.appendChild(L); var I = L.firstChild;
+      /* the geometry is measured once (on a press, after a redraw) and then only shifted: reading positions every frame makes the whole app lay out again and the thumb lags */
+      var K = ["x", "y", "w", "h"], s = {}, v = {}, on = false, raf = 0, until = 0, last = 0, drag = null, lz = null, swal = 0, pend = null, geo = null;
+      var sh = function () { return o.shift ? o.shift() : { x: 0, y: 0 }; }, hs = function () { return o.hshift ? o.hshift() : { x: 0, y: 0 }; };
+      function measure() { var h = o.host.getBoundingClientRect(), a = sh(), hh = hs(), list = o.items(); geo = [];
+        list.forEach(function (b) { if (b.disabled || !b.isConnected) return; var r = b.getBoundingClientRect(); if (!r.width) return; geo.push({ b: b, x: r.left - h.left + r.width / 2 - a.x, y: r.top - h.top + r.height / 2 - a.y, w: b.offsetWidth || r.width, h: b.offsetHeight || r.height }); });
+        geo.n = list.length; geo.hl = h.left - hh.x; geo.ht = h.top - hh.y; geo.f = list[0] || null; var vr = (o.view || o.host).getBoundingClientRect(); geo.vr = vr; geo.vb = { l: vr.left - h.left, r: vr.right - h.left }; }
+      function stale() { if (!geo) return true; var list = o.items(); return list.length !== geo.n || list[0] !== geo.f || (geo.f && !geo.f.isConnected); }
+      function gOf(b) { for (var i = 0; i < geo.length; i++) if (geo[i].b === b) return geo[i]; return null; }
+      function pos(g) { var a = sh(); return { x: g.x + a.x, y: g.y + a.y, w: g.w, h: g.h }; }
+      function fin(cx, cy) { var hh = hs(); return { x: cx - geo.hl - hh.x, y: cy - geo.ht - hh.y }; } /* a finger point in the host's own coordinates */
+      function near(cx, cy) { var f = fin(cx, cy), best = null, bd = 1e12; geo.forEach(function (g) { var p = pos(g), dx = Math.max(0, Math.abs(f.x - p.x) - p.w / 2), dy = Math.max(0, Math.abs(f.y - p.y) - p.h / 2);
+        var d = o.axis === "x" ? dx * dx + dy * dy * 0.01 : o.axis === "y" ? dy * dy + dx * dx * 0.01 : dx * dx * 2 + dy * dy; if (d < bd) { bd = d; best = g.b; } }); return best; }
+      function target() { var b = drag ? drag.hb : (pend && pend.isConnected ? pend : o.cur()); var g = b && gOf(b); if (!g) return null; var t = pos(g);
+        if (drag) { var f = fin(drag.fx, drag.fy), ps = geo.map(pos);
+          if (o.axis === "x") { var xs = ps.filter(function (c) { return Math.abs(c.y - t.y) < 4; }).map(function (c) { return c.x; }); if (xs.length) t.x = Math.max(Math.min.apply(0, xs), Math.min(Math.max.apply(0, xs), f.x)); }
+          else { var ys = ps.filter(function (c) { return Math.abs(c.x - t.x) < 4; }).map(function (c) { return c.y; }); if (ys.length) t.y = Math.max(Math.min.apply(0, ys), Math.min(Math.max.apply(0, ys), f.y)); } }
+        if (o.size) o.size(t, !!drag); else { t.w += 10; t.h += 4; } if (o.axis === "x" && geo.vb) { var l = geo.vb.l + 1, r = geo.vb.r - 1; t.x = t.w >= r - l ? (l + r) / 2 : Math.max(l + t.w / 2, Math.min(r - t.w / 2, t.x)); } return t; } /* the lens never leaves its strip */
+      function mark(b) { if (lz === b) return; if (lz) lz.classList.remove("mb-lz"); lz = b; if (b) b.classList.add("mb-lz"); }
+      function frame(now) { inF = true; try { step(now); } finally { inF = false; raf = 0; if (drag || now < until || !still) raf = requestAnimationFrame(frame); } } /* one loop only, however often it is kicked */
+      var inF = false, still = false;
+      function step(now) { var dt = Math.min(0.034, Math.max(0.001, (now - (last || now - 16)) / 1000)); last = now; if (stale()) measure();
+        if (drag && o.pan) { var E = 26, p = 0, vr = geo.vr; if (o.axis === "y") { if (drag.fy < vr.top + E) p = drag.fy - vr.top - E; else if (drag.fy > vr.bottom - E) p = drag.fy - vr.bottom + E; }
+          else { if (drag.fx < vr.left + E) p = drag.fx - vr.left - E; else if (drag.fx > vr.right - E) p = drag.fx - vr.right + E; } if (p) { o.pan(p * 0.22 + (p > 0 ? 1.5 : -1.5)); var nb = near(drag.fx, drag.fy); if (nb && nb !== drag.hb) { drag.hb = nb; buzz(); } until = now + 300; } }
+        var t = target(); if (!t) { L.style.opacity = "0"; mark(null); still = true; return; } L.style.opacity = "";
+        var k = drag ? 900 : 520, c = 2 * Math.sqrt(k) * (drag ? 0.82 : 0.62); still = true;
+        K.forEach(function (q) { if (!on) { s[q] = t[q]; v[q] = 0; return; } var a = k * (t[q] - s[q]) - c * v[q]; v[q] += a * dt; s[q] += v[q] * dt; if (Math.abs(t[q] - s[q]) > 0.3 || Math.abs(v[q]) > 4) still = false; }); on = true;
+        var sp = o.axis === "y" ? v.y : o.axis === "x" ? v.x : Math.max(Math.abs(v.x), Math.abs(v.y)), st = Math.min(0.32, Math.abs(sp) / 2600), up = drag ? (o.lift || 1.14) : 1;
+        L.style.width = Math.max(4, s.w).toFixed(1) + "px"; L.style.height = Math.max(4, s.h).toFixed(1) + "px"; L.style.transform = "translate3d(" + (s.x - s.w / 2).toFixed(2) + "px," + (s.y - s.h / 2).toFixed(2) + "px,0)";
+        I.style.transform = o.axis === "y" ? "scale(" + (up * (1 - st * 0.45)).toFixed(3) + "," + (up * (1 + st)).toFixed(3) + ")" : "scale(" + (up * (1 + st)).toFixed(3) + "," + (up * (1 - st * 0.5)).toFixed(3) + ")";
+        mark(drag ? drag.hb : (pend && pend.isConnected ? pend : o.cur())); }
+      function kick(ms, re) { if (re || !drag) geo = re ? null : geo; until = Math.max(until, performance.now() + (ms || 700)); if (!raf && !inF) { last = 0; raf = requestAnimationFrame(frame); } }
+      function buzz() { if (navigator.vibrate) try { navigator.vibrate(5); } catch (e) {} }
+      var el = o.el || o.host; el.classList.add("mb-lgz"); /* the mouse drag-scroll leaves it to the lens */
+      el.addEventListener("pointerdown", function (e) { if (e.button > 0 || (o.skip && o.skip(e))) return; e.stopPropagation(); measure(); var hb = near(e.clientX, e.clientY); if (!hb) return;
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, fx: e.clientX, fy: e.clientY, hb: hb, moved: false }; pend = null; try { el.setPointerCapture(e.pointerId); } catch (er) {} L.classList.add("lift"); el.classList.add("mb-lgon"); kick(); }, true);
+      el.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); drag.fx = e.clientX; drag.fy = e.clientY;
+        if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true; var nb = near(e.clientX, e.clientY); if (nb && nb !== drag.hb) { drag.hb = nb; buzz(); } kick(); }, true);
+      function end(e, cancel) { if (!drag || (e && e.pointerId !== drag.id)) return; var d = drag; drag = null; L.classList.remove("lift"); el.classList.remove("mb-lgon"); swal = Date.now() + 450; if (e) e.stopPropagation();
+        if (!cancel && d.hb) { pend = d.hb; o.pick(d.hb, d.moved); } kick(900); }
+      el.addEventListener("pointerup", function (e) { end(e); }, true); el.addEventListener("pointercancel", function (e) { end(e, true); }, true);
+      el.addEventListener("click", function (e) { if (e.isTrusted && Date.now() < swal) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); /* the finger's own click after a pick: already handled */
+      return { kick: kick, el: L, busy: function () { return !!drag; }, settle: function () { pend = null; kick(); }, remeasure: function () { geo = null; kick(); } }; }
+
+    /* ---- every timeframe picker (coin view Price / Today, Sentiment Squares, Portfolio, Staking, F&G, the year pickers...) opens as the Bottom Popup Window, not as a
+       window under the button; inside it the glass lens picks: press anywhere, slide to the option, let go ---- */
+    (function () {
+      function open(pk) { var m = pk.querySelector(".fg-tf-menu, .fg-yr-menu"); if (!m) return false; var cols = [].slice.call(m.querySelectorAll(":scope > .fg-tf-col")); if (!cols.length) cols = [m];
+        var w = document.createElement("div"); w.className = "mb-lgp"; w.style.gridTemplateColumns = "repeat(" + cols.length + ", minmax(0, 1fr))"; var opts = [];
+        cols.forEach(function (col) { var cd = document.createElement("div"); cd.className = "mb-lgc"; [].forEach.call(col.children, function (x) {
+            if (x.tagName === "BUTTON") { var b = document.createElement("button"); b.type = "button"; b.className = "mb-lgo" + (x.classList.contains("active") || x.classList.contains("on") ? " active" : ""); b.innerHTML = '<span>' + x.innerHTML + '</span>'; b.disabled = x.disabled; b._src = x; b._html = x.outerHTML; opts.push(b); cd.appendChild(b); }
+            else if ((x.textContent || "").trim()) { var h = document.createElement("div"); h.className = "mb-lgs"; h.textContent = x.textContent.trim(); cd.appendChild(h); } }); w.appendChild(cd); });
+        if (!opts.length) return false; var done = false;
+        var lens = mbLens({ host: w, el: w, view: BS.slot, axis: cols.length > 1 ? "2d" : "y", cls: "mb-lg-sq", items: function () { return opts; }, cur: function () { return opts.filter(function (b) { return b.classList.contains("active"); })[0] || null; },
+          size: function (t) { t.w += 4; t.h += 2; }, hshift: function () { return { x: 0, y: -(w._st || 0) }; }, pan: function (d) { BS.slot.scrollTop += d; w._st = BS.slot.scrollTop; },
+          pick: function (b) { if (done) return; done = true; opts.forEach(function (x) { x.classList.toggle("active", x === b); }); var src = b._src;
+            if (!src.isConnected) src = [].filter.call(document.querySelectorAll(".fg-tf-menu button, .fg-yr-menu button"), function (x) { return x.outerHTML === b._html; })[0];
+            setTimeout(function () { BS.close(); if (src) src.click(); }, 230); } });
+        var onSc = function () { w._st = BS.slot.scrollTop; lens.kick(200); }; BS.slot.addEventListener("scroll", onSc);
+        BS.open(w, { home: park, cls: "mb-bs-lgp", max: 0.88, onClose: function () { BS.slot.removeEventListener("scroll", onSc); setTimeout(function () { if (!BS.is(w)) w.remove(); }, 600); } }); w._st = BS.slot.scrollTop;
+        requestAnimationFrame(function () { var a = opts.filter(function (b) { return b.classList.contains("active"); })[0]; if (a) { var r = a.getBoundingClientRect(), sr = BS.slot.getBoundingClientRect(); if (r.bottom > sr.bottom - 10) BS.slot.scrollTop += r.bottom - sr.bottom + 40; } lens.kick(); });
+        return true; }
+      document.addEventListener("click", function (e) { if (!H.classList.contains("mob")) return; var bt = e.target.closest && e.target.closest(".fg-yr-btn"); if (!bt) return; var pk = bt.parentNode; if (!pk || !pk.classList.contains("fg-yr-pick")) return;
+        if (document.body.classList.contains("tt-on")) return; e.preventDefault(); e.stopImmediatePropagation(); bt.classList.remove("mb-hov"); pk.classList.remove("mb-hov"); if (bt.blur) bt.blur(); open(pk); }, true);
+    })();
+
+    /* ---- the switches (Dami 12-12): the knob can be pushed left or right with the thumb; it swells into clear glass while it is held, and settles white where you let go ---- */
+    (function () { var tg = null, KN = 16;
+      function geo(t) { var w = t.clientWidth, k = t.querySelector("span"); return { min: 2, max: Math.max(2, w - (k ? k.offsetWidth : KN) - 2), k: k }; }
+      window.addEventListener("pointerdown", function (e) { if (!H.classList.contains("mob") || e.button > 0) return; var t = e.target.closest && e.target.closest(".toggle"); if (!t || t.disabled) return; var g = geo(t); if (!g.k) return;
+        var onNow = t.getAttribute("aria-checked") === "true"; tg = { t: t, g: g, id: e.pointerId, x0: e.clientX, p0: onNow ? g.max : g.min, on: onNow, moved: false, pos: onNow ? g.max : g.min }; t.classList.add("mb-tgd"); t.style.setProperty("--tp", onNow ? 1 : 0); try { t.setPointerCapture(e.pointerId); } catch (er) {} }, true);
+      window.addEventListener("pointermove", function (e) { if (!tg || e.pointerId !== tg.id) return; var dx = e.clientX - tg.x0; if (!tg.moved && Math.abs(dx) < 4) return; tg.moved = true; e.stopPropagation(); if (e.cancelable) e.preventDefault();
+        var g = tg.g, p = Math.max(g.min - 3, Math.min(g.max + 3, tg.p0 + dx)); tg.pos = p; g.k.style.transition = "none"; g.k.style.left = p + "px"; tg.t.style.setProperty("--tp", Math.max(0, Math.min(1, (p - g.min) / (g.max - g.min))).toFixed(3)); }, true);
+      function end(e, cancel) { if (!tg || (e && e.pointerId !== tg.id)) return; var d = tg; tg = null; d.g.k.style.transition = ""; d.g.k.style.left = ""; d.t.classList.remove("mb-tgd"); d.t.style.removeProperty("--tp");
+        if (!d.moved || cancel) return; e.stopPropagation(); var want = d.pos > (d.g.min + d.g.max) / 2; d.t._mbSw = Date.now() + 450; if (want !== d.on) d.t.click(); }
+      window.addEventListener("pointerup", function (e) { end(e); }, true); window.addEventListener("pointercancel", function (e) { end(e, true); }, true);
+      window.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest(".toggle"); if (t && e.isTrusted && t._mbSw && Date.now() < t._mbSw) { t._mbSw = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true); /* a slide already decided it */
+    })();
+
     /* ---- the Portfolio Manager export in the Mobile Format (Dami 12-12): tall, 400 wide; head as everywhere (logo + CoinAtlas, under it the title centred);
        the same four numbers, assets, allocation and all-time chart as the tab, Uncensored / Light Censor / Full Censor as before ---- */
     pfDrawShare = function (cz, ser, logos, brand, noLogos) { /* on the phone always this format (the wide one stays the desktop's) */
@@ -374,7 +456,7 @@
     /* ==== a mouse in the phone frame works like a finger: pressed and moved sideways, a row that scrolls sideways (the blocks of the Bitcoin Network, timeframes, tags) moves along, and glides on; a press without moving is a tap ==== */
     (function () { var d = null;
       function scroller(n) { for (; n && n !== document.body && n.nodeType === 1; n = n.parentNode) { if (n.scrollWidth > n.clientWidth + 2) { var ox = getComputedStyle(n).overflowX; if (ox === "auto" || ox === "scroll") return n; } } return null; }
-      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("input, textarea, #cs-chart, canvas")) return; var sc = scroller(e.target); if (!sc) return;
+      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("input, textarea, #cs-chart, canvas, .mb-lgz")) return; var sc = scroller(e.target); if (!sc) return;
         d = { sc: sc, x: e.clientX, y: e.clientY, l: sc.scrollLeft, moved: false, v: 0, lx: e.clientX, lt: performance.now() }; }, true);
       window.addEventListener("pointermove", function (e) { if (!d) return; if (!e.buttons) { d = null; return; } var dx = e.clientX - d.x;
         if (!d.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { d.moved = true; d.sc.style.scrollBehavior = "auto"; d.sc.style.scrollSnapType = "none"; }
@@ -488,6 +570,9 @@
       /* the timeframes at the bottom with the pen; the pen opens the drawing tools in the sheet */
       cs.insertAdjacentHTML("beforeend", '<div id="mb-csb"><button type="button" id="mb-cs-pen" aria-label="Drawing tools">' + SV('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>', 1.8) + '</button></div>');
       var bar = $("#mb-csb"), pen = $("#mb-cs-pen"), tfs = document.getElementById("cs-tfs"); if (tfs) bar.insertBefore(tfs, bar.firstChild);
+      if (tfs) tfs._lg = mbLens({ host: bar, el: tfs, view: tfs, axis: "x", cls: "mb-lg-tf", items: function () { return $$("button", tfs); }, cur: function () { return $("button.active", tfs); }, /* Dami 12-12: slide between the timeframes with the glass lens */
+        size: function (t) { t.w += 4; t.h += 2; }, shift: function () { return { x: -(tfs._sl || 0), y: 0 }; }, pan: function (d) { var mx = Math.max(0, tfs.scrollWidth - tfs.clientWidth); tfs._sl = Math.max(0, Math.min(mx, (tfs._sl || 0) + d)); tfs.scrollLeft = tfs._sl; }, pick: function (b) { if (!b.classList.contains("active")) b.click(); } });
+      if (tfs) { new MutationObserver(function () { tfs._lg.kick(); }).observe(tfs, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); tfs.addEventListener("scroll", function () { tfs._sl = tfs.scrollLeft; tfs._lg.kick(200); }); }
       var tools = document.getElementById("cs-tools"), FAV_KEY = "coinatlas-mobile-fav-tools", fav = []; try { fav = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) {}
       /* the sheet's content: Favorites, Drawing Tools, Drawing Controls; every tile presses the desktop's own button */
       var dt = document.createElement("div"); dt.id = "mb-dt"; park.appendChild(dt);
@@ -1849,20 +1934,21 @@
     function qnStrip() { var a = $("#mb-ttb").getBoundingClientRect(), b = $("#mb-dxb").getBoundingClientRect(); return [a.right + 10, b.left - 10]; } /* the whole bar between its two buttons */
     /* ---- Dami 12-10: the dots became a row of tab names. The page you are on sits in the middle, bright; its neighbours fade out to the sides.
        A tap on a name goes there; dragging the row slides through the names and the page follows. ---- */
-    (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names"); D.innerHTML = '<div class="mb-nmr">' + TABS.concat([null]).map(function (x, i) { return '<button type="button" data-pg="' + i + '">' + esc(pageName(i)) + '</button>'; }).join("") + '</div>';
-      var row = $(".mb-nmr", D), off = 0, drag = null;
-      function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; }
+    (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names"); D.innerHTML = '<div class="mb-nmw"><div class="mb-nmr">' + TABS.concat([null]).map(function (x, i) { return '<button type="button" data-pg="' + i + '">' + esc(pageName(i)) + '</button>'; }).join("") + '</div></div>';
+      /* Dami 12-12: Liquid Glass. The names stand still, a glass lens sits on the page you are on. Press anywhere on the names and slide: the lens follows the thumb,
+         held at the edge the names roll on to the next ones; where you let go is the page. A tap on a name sends the lens there. */
+      var row = $(".mb-nmr", D), off = 0, lens = null, rowX = 0, Dw = 0;
+      function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; Dw = st[1] - st[0]; }
       function ctr(i) { var b = row.children[i]; return b ? b.offsetLeft + b.offsetWidth / 2 : 0; }
-      function place(anim) { row.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none"; row.style.transform = "translateX(" + (D.clientWidth / 2 - off).toFixed(1) + "px)"; }
-      function sync(anim) { fit(); [].forEach.call(row.children, function (b, i) { b.classList.toggle("on", i === page); }); if (!drag) { off = ctr(page); place(anim !== false); } }
+      function place(anim) { row.style.transition = anim ? "transform .5s cubic-bezier(.22,1,.36,1)" : "none"; rowX = Dw / 2 - off; row.style.transform = "translateX(" + rowX.toFixed(1) + "px)"; if (lens) lens.kick(anim ? 650 : 200); }
+      function sync(anim) { fit(); [].forEach.call(row.children, function (b, i) { b.classList.toggle("on", i === page); }); if (!(lens && lens.busy())) { off = ctr(page); place(anim !== false); } }
       var lay0 = lay; lay = function (dx, anim) { lay0.apply(this, arguments); sync(!!anim); };
-      window.addEventListener("resize", function () { sync(false); });
-      function near() { var best = 0, bd = 1e9; [].forEach.call(row.children, function (b, i) { var d = Math.abs(ctr(i) - off); if (d < bd) { bd = d; best = i; } }); return best; }
-      D.addEventListener("pointerdown", function (e) { e.stopPropagation(); drag = { x: e.clientX, o: off, moved: false, id: e.pointerId, b: e.target.closest("button") }; try { D.setPointerCapture(e.pointerId); } catch (er) {} }, true);
-      D.addEventListener("pointermove", function (e) { if (!drag) return; var dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (!drag.moved) return; e.preventDefault();
-        off = Math.max(ctr(0), Math.min(ctr(row.children.length - 1), drag.o - dx)); place(false); var n = near(); if (n !== page) { page = n; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } });
-      function end() { if (!drag) return; var d = drag; drag = null; if (!d.moved && d.b) { page = +d.b.dataset.pg; lay(0, true); return; } sync(true); }
-      D.addEventListener("pointerup", end); D.addEventListener("pointercancel", end); D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
+      window.addEventListener("resize", function () { D._c0 = 0; sync(false); if (lens) lens.remeasure(); });
+      lens = mbLens({ host: D, el: D, view: D, axis: "x", items: function () { return [].slice.call(row.children); }, cur: function () { return row.children[page]; },
+        size: function (t) { t.w = Math.max(54, t.w + 6); t.h = 28; }, lift: 1.12, shift: function () { return { x: rowX, y: 0 }; },
+        pan: function (d) { if (!D._c0) { D._c0 = ctr(0); D._c1 = ctr(row.children.length - 1); } off = Math.max(D._c0, Math.min(D._c1, off + d)); place(false); },
+        pick: function (b) { var i = +b.dataset.pg; if (i !== page) { page = i; lay(0, true); } else sync(true); setTimeout(function () { if (lens) lens.settle(); }, 520); } });
+      D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
       requestAnimationFrame(function () { sync(false); }); })();
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
