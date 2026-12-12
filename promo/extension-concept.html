@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoinAtlas Chrome Extension · Concept</title>
+<style>
+  :root {
+    --bg: #121211; --fg: #ecece8; --muted: #7d7d78; --line: #232321; --pop: #1e1e1c; --grid: #3a3a36;
+    --up: hsl(145, 60%, 50%); --down: hsl(0, 60%, 60%);
+    --up-tier-2: hsl(145, 60%, 65%); --down-tier-2: hsl(0, 60%, 70%);
+    --up-tier-1: hsl(145, 60%, 80%); --down-tier-1: hsl(0, 60%, 85%);
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    --feed: #0c0c0d; --feed-line: #26272a; --feed-fg: #e7e9ea; --feed-mut: #71767b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #070707; overflow: hidden; font-family: var(--font); }
+  body { display: grid; place-items: center; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; flex: none;
+    background: radial-gradient(1200px 600px at 50% 0%, #1a1a18 0%, #0b0b0a 60%, #070707 100%); transform-origin: 50% 50%; }
+
+  /* ---------- browser window ---------- */
+  .win { position: absolute; left: 40px; top: 22px; width: 1200px; height: 628px; border-radius: 12px; overflow: hidden;
+    background: #202124; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px #2d2e31; }
+  .tabs { height: 38px; display: flex; align-items: flex-end; padding: 0 10px; gap: 8px; background: #1b1c1e; }
+  .dots { display: flex; gap: 8px; align-self: center; margin-right: 10px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #3a3b3e; }
+  .tab { height: 31px; width: 230px; border-radius: 9px 9px 0 0; background: #2b2c2f; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #e3e3e3; font-size: 12px; }
+  .tab .fav { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(135deg, #4b5563, #9ca3af); }
+  .tab .x { margin-left: auto; color: #9aa0a6; font-size: 13px; }
+  .tab.ghost { background: transparent; width: 26px; padding: 0; justify-content: center; color: #9aa0a6; font-size: 18px; }
+  .bar { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #2b2c2f; border-bottom: 1px solid #3a3b3e; }
+  .ib { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #9aa0a6; position: relative; }
+  .ib svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .omni { flex: 1; height: 32px; border-radius: 16px; background: #1e1f22; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #e3e3e3; font-size: 13px; margin: 0 6px; }
+  .omni svg { width: 13px; height: 13px; fill: none; stroke: #9aa0a6; stroke-width: 2; }
+  .omni span { color: #9aa0a6; }
+  #ext { color: #c4c7c5; }
+  #ext.hot { background: rgba(255,255,255,.1); }
+  #ext .badge { position: absolute; right: 2px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--up); border: 2px solid #2b2c2f; transform: scale(0); }
+  .avatar-me { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #64748b, #334155); }
+
+  /* ---------- the social feed (generic, invented) ---------- */
+  .page { position: absolute; left: 0; right: 0; top: 82px; bottom: 0; background: var(--feed); overflow: hidden; color: var(--feed-fg); }
+  .cols { position: absolute; inset: 0; display: grid; grid-template-columns: 250px 600px 1fr; }
+  .nav { padding: 14px 18px 0 46px; }
+  .brand { width: 34px; height: 34px; border-radius: 10px; border: 2px solid #e7e9ea; display: grid; place-items: center; margin-bottom: 18px; }
+  .brand i { width: 12px; height: 12px; border-radius: 3px; background: #e7e9ea; transform: rotate(45deg); }
+  .navi { display: flex; align-items: center; gap: 14px; height: 44px; color: var(--feed-fg); font-size: 17px; }
+  .navi b { width: 22px; height: 22px; border-radius: 6px; background: #2f3336; }
+  .navi s { text-decoration: none; height: 12px; border-radius: 6px; background: #2f3336; }
+  .postbtn { margin-top: 16px; width: 170px; height: 44px; border-radius: 22px; background: #e7e9ea; }
+  .feed { position: relative; border-left: 1px solid var(--feed-line); border-right: 1px solid var(--feed-line); overflow: hidden; }
+  .fhead { position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; z-index: 3; background: rgba(12,12,13,.88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--feed-line); }
+  .fhead div { flex: 1; display: grid; place-items: center; font-size: 14px; color: var(--feed-mut); font-weight: 500; position: relative; }
+  .fhead div.on { color: var(--feed-fg); font-weight: 700; }
+  .fhead div.on::after { content: ""; position: absolute; bottom: 0; width: 56px; height: 4px; border-radius: 2px; background: #9ca3af; }
+  .list { position: absolute; left: 0; right: 0; top: 50px; will-change: transform; }
+  .compose { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--feed-line); align-items: center; }
+  .compose .av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #64748b, #334155); flex: none; }
+  .compose span { color: var(--feed-mut); font-size: 19px; flex: 1; }
+  .compose i { width: 72px; height: 34px; border-radius: 17px; background: #3a3d41; }
+  .post { display: flex; gap: 12px; padding: 13px 16px 10px; border-bottom: 1px solid var(--feed-line); }
+  .post .av { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: rgba(255,255,255,.92); }
+  .post .bd { flex: 1; min-width: 0; }
+  .post .who { font-size: 15px; display: flex; gap: 5px; align-items: baseline; }
+  .post .who b { font-weight: 700; }
+  .post .who span { color: var(--feed-mut); }
+  .post .tx { font-size: 15px; line-height: 1.5; margin-top: 2px; }
+  .acts { display: flex; justify-content: space-between; max-width: 430px; margin-top: 9px; color: var(--feed-mut); font-size: 13px; }
+  .acts span { display: flex; align-items: center; gap: 6px; }
+  .acts svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .side { padding: 10px 0 0 26px; }
+  .search { width: 300px; height: 42px; border-radius: 21px; background: #202327; margin-bottom: 16px; display: flex; align-items: center; padding: 0 16px; color: var(--feed-mut); font-size: 14px; }
+  .card { width: 300px; border: 1px solid var(--feed-line); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; }
+  .card h4 { margin: 0 0 12px; font-size: 19px; font-weight: 800; }
+  .card .ln { height: 11px; border-radius: 6px; background: #202327; margin: 0 0 7px; }
+  .card .ln.m { width: 45%; height: 9px; margin-bottom: 18px; }
+
+  /* ---------- code word -> CoinAtlas label ---------- */
+  .cw { position: relative; display: inline-block; vertical-align: bottom; height: 22px; white-space: nowrap; }
+  .cw .raw, .cw .pill { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .cw .raw { line-height: 22px; }
+  .cw .pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; margin-top: 0; padding: 0 9px 0 4px; border-radius: 11px;
+    background: #1e1e1c; border: 1px solid #3a3a36; color: var(--fg); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+  .cw .pill img { width: 15px; height: 15px; border-radius: 50%; }
+  .cw .pill em { font-style: normal; color: var(--muted); font-weight: 500; }
+  .cw .glow { position: absolute; inset: -3px; border-radius: 14px; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px rgba(236,236,232,.55), 0 0 18px rgba(236,236,232,.35); }
+
+  /* ---------- extension popup ---------- */
+  .xp { position: absolute; width: 300px; right: 52px; top: 80px; background: #121211; border: 1px solid #2d2e2b; border-radius: 12px; padding: 14px; z-index: 30;
+    box-shadow: 0 18px 50px rgba(0,0,0,.6); color: var(--fg); transform-origin: 92% 0; opacity: 0; }
+  .xp .hd { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+  .xp .hd svg { width: 26px; height: 26px; fill: none; stroke: var(--fg); stroke-width: 1.5; }
+  .xp .hd small { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; letter-spacing: .05em; }
+  .xp .row { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #181817; }
+  .xp .row div { flex: 1; font-size: 13px; font-weight: 600; }
+  .xp .row div span { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .tg { width: 38px; height: 22px; border-radius: 11px; background: #3a3a36; position: relative; flex: none; }
+  .tg i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ecece8; }
+  .xp .q { height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 12px; display: flex; align-items: center; padding: 0 10px; margin-bottom: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,.2); }
+  .xp .it { display: flex; align-items: center; gap: 9px; padding: 6px 4px; font-size: 13px; }
+  .xp .it img { width: 18px; height: 18px; border-radius: 50%; }
+  .xp .it b { font-weight: 600; }
+  .xp .it span { color: var(--muted); font-size: 11px; }
+  .xp .it u { margin-left: auto; text-decoration: none; font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+
+  /* ---------- the CoinAtlas hover chart (same look as #pop in index.html) ---------- */
+  #pop { position: absolute; z-index: 40; width: 560px; background: var(--pop); border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.45); opacity: 0; transform-origin: 0 0; color: var(--fg); pointer-events: none; }
+  .chart-container { padding: 12px; }
+  .chart-container .t { display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; margin-bottom: 6px; gap: 8px; }
+  .chart-container .t b { font-weight: 600; }
+  .tier-tag { font-size: 13px; font-weight: 500; margin-left: 8px; }
+  .cat-tag { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .45; }
+  .t .v { font-variant-numeric: tabular-nums; }
+  .t .m { color: var(--muted); }
+  .hit svg { display: block; width: 100%; height: 202px; overflow: visible; }
+  .frame { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+  .midnight { stroke: var(--muted); stroke-dasharray: 2 3; }
+  .adv-line { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .5; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ln-up { fill: none; stroke: var(--up); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .ln-down { fill: none; stroke: var(--down); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .chart-axis { position: relative; height: 14px; margin-top: 4px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart-axis > span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .chart-axis > span:first-child { transform: none; }
+  .chart-axis > span:last-child { transform: translateX(-100%); }
+  .chart-stats { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 10px; margin-top: 16px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chart-stats > div { text-align: center; }
+  .chart-stats span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+  .chart-stats .mid { font-weight: 500; }
+  .dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -50%); }
+
+  /* ---------- cursor, click ring, captions, end card ---------- */
+  #cur { position: absolute; left: 0; top: 0; width: 22px; height: 28px; z-index: 60; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  #cur svg { position: absolute; left: 0; top: 0; }
+  #ring { position: absolute; z-index: 59; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid rgba(236,236,232,.8); opacity: 0; pointer-events: none; }
+  #cap { position: absolute; left: 0; right: 0; top: 668px; text-align: center; z-index: 50; }
+  #cap span { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-size: 15px; font-weight: 500; letter-spacing: .01em; }
+  #cap b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #3a3a36; font-size: 11px; color: var(--muted); font-weight: 600; }
+  #end { position: absolute; inset: 0; z-index: 80; background: #121211; display: grid; place-items: center; opacity: 0; text-align: center; color: var(--fg); }
+  #end .lg { display: inline-flex; align-items: center; gap: 16px; font-size: 54px; font-weight: 700; letter-spacing: -.01em; }
+  #end .lg svg { width: 64px; height: 64px; fill: none; stroke: var(--fg); stroke-width: 1.5; }
+  #end p { margin: 18px 0 0; font-size: 19px; color: #b9b9b4; }
+  #end .ex { margin-top: 30px; display: inline-flex; align-items: center; gap: 14px; font-size: 15px; color: var(--muted); }
+  #end .ex code { font-family: var(--font); color: var(--fg); border: 1px dashed #3a3a36; border-radius: 8px; padding: 6px 10px; }
+  #end .ex .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 5px; border-radius: 14px; background: #1e1e1c; border: 1px solid #3a3a36; color: var(--fg); font-size: 14px; font-weight: 600; }
+  #end .ex .pill img { width: 18px; height: 18px; border-radius: 50%; }
+  #end .ex .pill em { font-style: normal; color: var(--muted); font-weight: 500; }
+  #end .tag { margin-top: 34px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #ctl { position: fixed; right: 14px; bottom: 12px; font: 12px var(--font); color: #7d7d78; }
+  #ctl button { font: inherit; color: #ecece8; background: #1e1e1c; border: 1px solid #3a3a36; border-radius: 6px; padding: 5px 10px; cursor: pointer; margin-left: 6px; }
+  .capture #ctl { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="win">
+    <div class="tabs">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="tab"><i class="fav"></i>Home / Feed<span class="x">×</span></div>
+      <div class="tab ghost">+</div>
+    </div>
+    <div class="bar">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></div>
+      <div class="ib" style="opacity:.45"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></div>
+      <div class="omni"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>feed.example<span>/home</span></div>
+      <div class="ib" id="ext"><svg viewBox="0 0 24 24" style="stroke-width:1.6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><i class="badge"></i></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3h7z"/></svg></div>
+      <div class="ib"><i class="avatar-me"></i></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="cols">
+        <div class="nav">
+          <div class="brand"><i></i></div>
+          <div class="navi"><b></b><s style="width:60px"></s></div>
+          <div class="navi"><b></b><s style="width:78px"></s></div>
+          <div class="navi"><b></b><s style="width:96px"></s></div>
+          <div class="navi"><b></b><s style="width:70px"></s></div>
+          <div class="navi"><b></b><s style="width:88px"></s></div>
+          <div class="navi"><b></b><s style="width:64px"></s></div>
+          <div class="postbtn"></div>
+        </div>
+        <div class="feed">
+          <div class="fhead"><div class="on">For you</div><div>Following</div></div>
+          <div class="list" id="list">
+            <div class="compose"><i class="av"></i><span>What's happening?</span><i></i></div>
+            <div class="post"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">NL</div><div class="bd">
+              <div class="who"><b>Nova Ledger</b><span>@novaledger · 12m</span></div>
+              <div class="tx">Morning check: <span class="cw" data-sym="BTC"></span> held the range all night. Volume is picking up into the US open, eyes on the highs.</div>
+              <div class="acts" data-n="24,61,412,18K"></div></div></div>
+            <div class="post"><div class="av" style="background:linear-gradient(135deg,#8b5cf6,#4c1d95)">MO</div><div class="bd">
+              <div class="who"><b>Mira Okon</b><span>@mira_onchain · 38m</span></div>
+              <div class="tx">Fees are low again and <span class="cw" data-sym="ETH"></span> is quietly grinding up. L2 activity looks strong this week.</div>
+              <div class="acts" data-n="9,22,187,7.4K"></div></div></div>
+            <div class="post"><div class="av" style="background:linear-gradient(135deg,#14b8a6,#0e7490)">BR</div><div class="bd">
+              <div class="who"><b>Block Ranger</b><span>@blockranger · 1h</span></div>
+              <div class="tx">Rotation watch: <span class="cw" data-sym="SOL"></span> vs <span class="cw" data-sym="DOGE"></span> today. One moves with the market, the other does its own thing.</div>
+              <div class="acts" data-n="41,96,803,31K"></div></div></div>
+            <div class="post"><div class="av" style="background:linear-gradient(135deg,#ef4444,#7f1d1d)">QW</div><div class="bd">
+              <div class="who"><b>Quiet Whale</b><span>@quietwhale · 2h</span></div>
+              <div class="tx">Reminder: zoom out. The <span class="cw" data-sym="BTC"></span> daily chart says more than any headline.</div>
+              <div class="acts" data-n="12,48,529,12K"></div></div></div>
+            <div class="post"><div class="av" style="background:linear-gradient(135deg,#64748b,#1e293b)">DD</div><div class="bd">
+              <div class="who"><b>Dex Diaries</b><span>@dexdiaries · 3h</span></div>
+              <div class="tx">New week, new watchlist. What are you holding into the weekend?</div>
+              <div class="acts" data-n="66,14,230,9.1K"></div></div></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="search">Search</div>
+          <div class="card"><h4>What's happening</h4>
+            <div class="ln" style="width:80%"></div><div class="ln m"></div>
+            <div class="ln" style="width:65%"></div><div class="ln m"></div>
+            <div class="ln" style="width:74%"></div><div class="ln m"></div>
+          </div>
+          <div class="card"><h4>Who to follow</h4>
+            <div class="ln" style="width:70%"></div><div class="ln m"></div>
+            <div class="ln" style="width:58%"></div><div class="ln m"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="xp" id="xp">
+    <div class="hd"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>CoinAtlas<small>EXTENSION</small></div>
+    <div class="row"><div>Hover Charts on this site<span>Turns code words into CoinAtlas labels</span></div><span class="tg" id="tg"><i></i></span></div>
+    <div class="q">Search the Top 200</div>
+    <div id="xpl"></div>
+  </div>
+
+  <div id="pop"></div>
+  <div id="ring"></div>
+  <div id="cur"></div>
+  <div id="cap"><span></span></div>
+
+  <div id="end"><div>
+    <div class="lg"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>CoinAtlas</div>
+    <p>Hover Charts on X and every other site, straight from a code word.</p>
+    <div class="ex"><code>CoinAtlas:"Bitcoin"</code><span>→</span><span class="pill" id="endpill"></span></div>
+    <div class="tag">Chrome Extension · Concept</div>
+  </div></div>
+</div>
+<div id="ctl"><span id="tt">0.0s</span><button id="pp">Pause</button><button id="rs">Restart</button></div>
+
+<script>window.COINS={"BTC": {"name": "Bitcoin", "sym": "BTC", "cat": "Heart of Crypto", "ex": "Bitget", "pts": [[0.0, 46947.138622943574], [0.00347, 46985.34197401616], [0.00694, 47232.52857101053], [0.01042, 47080.750690671215], [0.01389, 47205.44756300041], [0.01736, 47258.194098281325], [0.02083, 47238.73768010865], [0.02431, 47221.42573867535], [0.02778, 47197.182543159135], [0.03125, 47200.080854414125], [0.03472, 47180.667407297806], [0.03819, 47191.69431531524], [0.04167, 47157.40594098008], [0.04514, 47311.12660142715], [0.04861, 47312.42644218302], [0.05208, 47190.19359882202], [0.05556, 47220.99523323368], [0.05903, 47453.51325823762], [0.0625, 47437.37284797101], [0.06597, 47503.95590517158], [0.06944, 47387.9030092211], [0.07292, 47387.074314784186], [0.07639, 47379.447682435515], [0.07986, 47412.40194320285], [0.08333, 47446.21247293402], [0.08681, 47537.77915693922], [0.09028, 47486.56112297564], [0.09375, 47422.05186902242], [0.09722, 47356.185687309306], [0.10069, 47385.18286058039], [0.10417, 47400.528206437564], [0.10764, 47411.05273007477], [0.11111, 47368.72725765128], [0.11458, 47450.36951875432], [0.11806, 47421.293592292765], [0.12153, 47359.964145445905], [0.125, 47393.73255015465], [0.12847, 47410.60864830899], [0.13194, 47397.705376064296], [0.13542, 47412.17430692667], [0.13889, 47388.885587834], [0.14236, 47389.72188813108], [0.14583, 47400.36754253002], [0.14931, 47428.54019215639], [0.15278, 47461.31751266891], [0.15625, 47497.12151496012], [0.15972, 47470.24272393571], [0.16319, 47439.07504938882], [0.16667, 47437.43928392068], [0.17014, 47446.62126274159], [0.17361, 47517.35119775817], [0.17708, 47480.567068444514], [0.18056, 47451.38488554963], [0.18403, 47455.09834763112], [0.1875, 47529.064206460906], [0.19097, 47555.78117825175], [0.19444, 47538.570749852035], [0.19792, 47541.43255282366], [0.20139, 47615.46812187203], [0.20486, 47627.81740727417], [0.20833, 47564.570116465715], [0.21181, 47615.990714644104], [0.21528, 47636.72666519692], [0.21875, 47599.12585341405], [0.22222, 47508.0418236154], [0.22569, 47500.76068474653], [0.22917, 47575.08114523148], [0.23264, 47501.13502201554], [0.23611, 47525.43721782351], [0.23958, 47540.48586451946], [0.24306, 47495.791797653066], [0.24653, 47491.354340865844], [0.25, 47453.699011208264], [0.25347, 47487.76344543943], [0.25694, 47469.540935261284], [0.26042, 47472.95368548411], [0.26389, 47549.86337646534], [0.26736, 47570.55042999636], [0.27083, 47578.165610659205], [0.27431, 47535.24719005091], [0.27778, 47531.855066473894], [0.28125, 47531.30518330871], [0.28472, 47521.285713811616], [0.28819, 47588.181303753685], [0.29167, 47558.71451964324], [0.29514, 47549.36110815022], [0.29861, 47537.00257072759], [0.30208, 47599.68685249895], [0.30556, 47676.35167451424], [0.30903, 47581.74913727334], [0.3125, 47594.80992948472], [0.31597, 47536.06216813575], [0.31944, 47557.0748456308], [0.32292, 47552.85022251063], [0.32639, 47485.44460680599], [0.32986, 47461.022016347], [0.33333, 47467.27546686763], [0.33681, 47455.807736513045], [0.34028, 47502.33563916492], [0.34375, 47404.134359675954], [0.34722, 47436.08955729699], [0.35069, 47513.395460251035], [0.35417, 47487.1675009116], [0.35764, 47439.03821725955], [0.36111, 47433.95396937851], [0.36458, 47467.25589027377], [0.36806, 47465.956883936175], [0.37153, 47528.84395863978], [0.375, 47545.87453028466], [0.37847, 47576.43520567642], [0.38194, 47635.136044295796], [0.38542, 47702.67890298048], [0.38889, 47547.898789305356], [0.39236, 47560.09409199592], [0.39583, 47622.62513015004], [0.39931, 47649.52790671185], [0.40278, 47642.201372961754], [0.40625, 47616.185812175994], [0.40972, 47605.7341550963], [0.41319, 47599.11951026286], [0.41667, 47624.14663900572], [0.42014, 47639.78513715495], [0.42361, 47649.2581912465], [0.42708, 47632.90580817822], [0.43056, 47659.092249115994], [0.43403, 47724.0820373986], [0.4375, 47677.140322789644], [0.44097, 47676.69354593199], [0.44444, 47646.53626262197], [0.44792, 47619.579884109204], [0.45139, 47631.23138096852], [0.45486, 47686.087535953], [0.45833, 47689.05204949973], [0.46181, 47641.04044280364], [0.46528, 47731.177532292175], [0.46875, 47757.49555011334], [0.47222, 47753.50490509066], [0.47569, 47722.48252730795], [0.47917, 47712.724695538294], [0.48264, 47719.27235179253], [0.48611, 47690.0060085872], [0.48958, 47667.07363990971], [0.49306, 47692.79042204503], [0.49653, 47683.793917801326], [0.5, 47653.90969572325], [0.50347, 47660.219632575005], [0.50694, 47642.669007148645], [0.51042, 47675.2624473089], [0.51389, 47681.004547063945], [0.51736, 47658.41504120665], [0.52083, 47675.48951072628], [0.52431, 47670.01445644285], [0.52778, 47562.311566743905], [0.53125, 47617.860164308455], [0.53472, 47659.33940512623], [0.53819, 47704.29464702296], [0.54167, 47745.88359993007], [0.54514, 47721.694969294695], [0.54861, 47732.926866427435], [0.55208, 47706.75829108408], [0.55556, 47707.26154860956], [0.55903, 47816.02339781822], [0.5625, 47861.92242452674], [0.56597, 47853.13727431787], [0.56944, 47790.73184838486], [0.57292, 47849.56215945293], [0.57639, 47850.292835998225], [0.57986, 47758.33025990431], [0.58333, 47803.9208329732], [0.58681, 47912.91120537641], [0.59028, 47904.28124695834], [0.59375, 47990.77279854126], [0.59722, 48015.17966130193], [0.60069, 48115.53887142718], [0.60417, 48142.41463526144], [0.60764, 48065.48867985539], [0.61111, 48066.80008986324], [0.61458, 48098.983893113145], [0.61806, 48085.10895324129], [0.62153, 48041.53572365834], [0.625, 48003.806620229756], [0.62847, 48090.04950234154], [0.63194, 48119.45979882751], [0.63542, 48101.22724321851], [0.63889, 48079.47627104138], [0.64236, 48165.414697688524], [0.64583, 48195.119901381884], [0.64931, 48122.72445086073], [0.65278, 48126.61894545514], [0.65625, 48090.29837923918], [0.65972, 48111.52415898296], [0.66319, 48109.18552817191], [0.66667, 48089.91605324716], [0.67014, 48128.036834005856], [0.67361, 48190.60508951425], [0.67708, 48204.86530194481], [0.68056, 48183.4967531935], [0.68403, 48179.28914853402], [0.6875, 48197.28954715332], [0.69097, 48166.819072096696], [0.69444, 48142.53769265328], [0.69792, 48096.158093280676], [0.70139, 47964.55527489668], [0.70486, 47960.12130891955], [0.70833, 47959.85615792018], [0.71181, 47881.67743570441], [0.71528, 47830.254502136704], [0.71875, 47818.83025792587], [0.72222, 47862.95108423716], [0.72569, 47871.288792571126], [0.72917, 47862.14247400016], [0.73264, 47922.33169837694], [0.73611, 47875.106765172844], [0.73958, 47857.922871525785], [0.74306, 47896.067927977456], [0.74653, 47905.284331099036], [0.75, 47884.39849556056], [0.75347, 47865.1271618691], [0.75683, 47846.69625275853]], "img": "data:image/png;base64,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"}, "ETH": {"name": "Ethereum", "sym": "ETH", "cat": "Layer 1", "ex": "Binance", "pts": [[0.0, 1449.0855167933364], [0.00347, 1449.797433489501], [0.00694, 1452.7783225041387], [0.01042, 1450.141814001028], [0.01389, 1452.388919375104], [0.01736, 1453.086497399], [0.02083, 1452.907423212083], [0.02431, 1452.3662595793276], [0.02778, 1451.5420006347122], [0.03125, 1452.4454657513975], [0.03472, 1452.0701467674164], [0.03819, 1452.1997705602935], [0.04167, 1451.6092157933672], [0.04514, 1454.5762753548224], [0.04861, 1454.7633215529265], [0.05208, 1451.563635625985], [0.05556, 1451.556084616229], [0.05903, 1456.7666792681666], [0.0625, 1456.6507456824884], [0.06597, 1457.922684371038], [0.06944, 1455.9338234828554], [0.07292, 1455.3967406942415], [0.07639, 1455.7942549217105], [0.07986, 1456.3602239985803], [0.08333, 1456.5004899281714], [0.08681, 1458.8592650965288], [0.09028, 1457.2474652424157], [0.09375, 1455.7765154898993], [0.09722, 1453.5660648097407], [0.10069, 1454.3721896846525], [0.10417, 1455.2355986242846], [0.10764, 1456.0914941361918], [0.11111, 1455.0256251569797], [0.11458, 1456.5502499100144], [0.11806, 1455.5610832569214], [0.12153, 1453.913158375098], [0.125, 1454.5480901394048], [0.12847, 1454.9749859770739], [0.13194, 1455.063141227609], [0.13542, 1455.0541301375627], [0.13889, 1454.1890413787035], [0.14236, 1454.3691705036122], [0.14583, 1455.19078650582], [0.14931, 1456.4412030456203], [0.15278, 1456.6916173919478], [0.15625, 1457.5995686912988], [0.15972, 1457.0660897212022], [0.16319, 1456.6886639349973], [0.16667, 1456.8929418879636], [0.17014, 1457.4594530367785], [0.17361, 1459.28232865702], [0.17708, 1458.7229073736112], [0.18056, 1458.2563826086803], [0.18403, 1457.7099973452673], [0.1875, 1458.8772823777692], [0.19097, 1459.3507592141195], [0.19444, 1458.873320161209], [0.19792, 1459.0158026002996], [0.20139, 1462.187649431976], [0.20486, 1460.893844727929], [0.20833, 1459.270921291158], [0.21181, 1459.9911556088725], [0.21528, 1459.5268980923836], [0.21875, 1458.6573610673095], [0.22222, 1457.4485717877521], [0.22569, 1457.6215889380364], [0.22917, 1459.7419427103864], [0.23264, 1458.2997346715122], [0.23611, 1459.2764241248567], [0.23958, 1459.3157548041377], [0.24306, 1457.8035616334537], [0.24653, 1457.8909727337136], [0.25, 1457.7953894500379], [0.25347, 1458.473979497522], [0.25694, 1458.3367473549752], [0.26042, 1458.7577486776815], [0.26389, 1459.9096589447336], [0.26736, 1460.372976396616], [0.27083, 1461.1786670938766], [0.27431, 1460.6458603019757], [0.27778, 1460.7892644594608], [0.28125, 1461.0152844631536], [0.28472, 1461.2705701521913], [0.28819, 1462.2585157519516], [0.29167, 1461.3519940396984], [0.29514, 1460.8636892936393], [0.29861, 1460.7264770224817], [0.30208, 1462.463915289634], [0.30556, 1463.4747474286646], [0.30903, 1462.1719497057964], [0.3125, 1462.5120748722804], [0.31597, 1460.5258419039576], [0.31944, 1461.2657921458585], [0.32292, 1461.1002955457134], [0.32639, 1458.961992734236], [0.32986, 1458.7205333064007], [0.33333, 1458.865683240735], [0.33681, 1458.5951776441027], [0.34028, 1459.4652688877336], [0.34375, 1458.2694154316678], [0.34722, 1459.5808930280045], [0.35069, 1461.5349448207362], [0.35417, 1460.3624974463153], [0.35764, 1459.303837313068], [0.36111, 1458.8465653488938], [0.36458, 1459.282718881589], [0.36806, 1459.7347401340035], [0.37153, 1461.3800053963769], [0.375, 1462.6951994728201], [0.37847, 1464.0386962023035], [0.38194, 1464.848662078642], [0.38542, 1465.8417206489432], [0.38889, 1461.9801009686748], [0.39236, 1462.0525663460214], [0.39583, 1463.4570382226946], [0.39931, 1463.0740015688493], [0.40278, 1462.6134285424632], [0.40625, 1462.3671530098065], [0.40972, 1461.6877605428422], [0.41319, 1461.4910572612816], [0.41667, 1462.3351819709917], [0.42014, 1462.8864111300616], [0.42361, 1462.0626854590853], [0.42708, 1462.1226121798875], [0.43056, 1461.4456998386688], [0.43403, 1463.3226981829698], [0.4375, 1462.5548563820685], [0.44097, 1462.5457915639395], [0.44444, 1461.847248153674], [0.44792, 1461.1546039173809], [0.45139, 1461.385446496046], [0.45486, 1462.3569484741843], [0.45833, 1462.7353433764206], [0.46181, 1461.4625008767814], [0.46528, 1463.4588294837877], [0.46875, 1464.3653572405458], [0.47222, 1463.5882951308242], [0.47569, 1463.3166693344604], [0.47917, 1463.0201636549632], [0.48264, 1463.6929002724153], [0.48611, 1463.6948737009227], [0.48958, 1463.6064731425352], [0.49306, 1463.8157335640778], [0.49653, 1463.4977398516082], [0.5, 1463.5880416409868], [0.50347, 1464.2340303045853], [0.50694, 1463.9736535835907], [0.51042, 1464.585562093803], [0.51389, 1464.8562674626594], [0.51736, 1464.4376092508492], [0.52083, 1464.5847644029104], [0.52431, 1464.1710414444817], [0.52778, 1460.54555110897], [0.53125, 1462.1815938136633], [0.53472, 1463.5020221504271], [0.53819, 1464.9454423957482], [0.54167, 1466.1025022891095], [0.54514, 1465.688856137785], [0.54861, 1465.908141197075], [0.55208, 1465.9579143787455], [0.55556, 1465.5523680801523], [0.55903, 1467.8549968632851], [0.5625, 1468.4923544616802], [0.56597, 1468.4818722464277], [0.56944, 1466.6828110775687], [0.57292, 1468.0458665101935], [0.57639, 1467.6023124235871], [0.57986, 1465.9197575871322], [0.58333, 1467.0207501600814], [0.58681, 1470.3869507737104], [0.59028, 1470.5210430599004], [0.59375, 1471.9981288900613], [0.59722, 1471.7501532671843], [0.60069, 1473.6111483174286], [0.60417, 1473.7879371193515], [0.60764, 1472.9827540704948], [0.61111, 1472.0674361624413], [0.61458, 1472.8390708504705], [0.61806, 1473.9092400260697], [0.62153, 1472.3465052819122], [0.625, 1471.2256421485288], [0.62847, 1472.7510922458591], [0.63194, 1474.2163107047975], [0.63542, 1473.7987999635743], [0.63889, 1473.2821282606678], [0.64236, 1473.8610129731123], [0.64583, 1474.1719352194661], [0.64931, 1472.2834858840913], [0.65278, 1472.4011683801525], [0.65625, 1472.0233373237477], [0.65972, 1473.62546629896], [0.66319, 1473.066142687954], [0.66667, 1471.8140795538354], [0.67014, 1472.2549949137565], [0.67361, 1473.45838414137], [0.67708, 1473.5233346876084], [0.68056, 1472.1706105185576], [0.68403, 1471.3103997112923], [0.6875, 1471.1937110448719], [0.69097, 1469.862799135359], [0.69444, 1469.6726177824519], [0.69792, 1468.3762487355716], [0.70139, 1465.5059063226638], [0.70486, 1466.2198337020932], [0.70833, 1465.8226099370163], [0.71181, 1464.6005067222886], [0.71528, 1463.3634491550742], [0.71875, 1461.9573679533578], [0.72222, 1463.2266203423305], [0.72569, 1463.9272233720228], [0.72917, 1463.7769657039446], [0.73264, 1464.568476544232], [0.73611, 1463.1760429447772], [0.73958, 1462.8643948865288], [0.74306, 1463.7217493878984], [0.74653, 1463.9511171314434], [0.75, 1463.301401595522], [0.75347, 1462.8895265449532], [0.75694, 1463.17677442243], [0.75706, 1463.1091330584156]], "img": "data:image/png;base64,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"}, "SOL": {"name": "Solana", "sym": "SOL", "cat": "Layer 1", "ex": "OKX", "pts": [[0.0, 57.293946304945344], [0.00347, 57.322070499484944], [0.00694, 57.47366338259015], [0.01042, 57.281006141928636], [0.01389, 57.49312373758457], [0.01736, 57.55126956929076], [0.02083, 57.53312581509063], [0.02431, 57.465302272464264], [0.02778, 57.4089592735205], [0.03125, 57.491826264286004], [0.03472, 57.47704974089715], [0.03819, 57.49419218022405], [0.04167, 57.496266069127046], [0.04514, 57.65604680110442], [0.04861, 57.62563375441712], [0.05208, 57.43047571735925], [0.05556, 57.43246755894837], [0.05903, 57.59908173053509], [0.0625, 57.60811937659755], [0.06597, 57.65823912004001], [0.06944, 57.59685577982281], [0.07292, 57.56532681190064], [0.07639, 57.582575182362845], [0.07986, 57.585476289926646], [0.08333, 57.59162658430841], [0.08681, 57.73445640406455], [0.09028, 57.60911943230458], [0.09375, 57.484077731118056], [0.09722, 57.41068736966158], [0.10069, 57.45195337978245], [0.10417, 57.487445922765225], [0.10764, 57.50221391645108], [0.11111, 57.481924120849996], [0.11458, 57.542373809530396], [0.11806, 57.51521983017565], [0.12153, 57.46636748351399], [0.125, 57.51985920397038], [0.12847, 57.535234342287396], [0.13194, 57.50350487190334], [0.13542, 57.503884592168575], [0.13889, 57.41130184036635], [0.14236, 57.41243471984821], [0.14583, 57.492059042410254], [0.14931, 57.57982528443419], [0.15278, 57.6318979464191], [0.15625, 57.69054763014033], [0.15972, 57.66754979949026], [0.16319, 57.661038199444874], [0.16667, 57.68572623285918], [0.17014, 57.75826460684568], [0.17361, 57.845433051265424], [0.17708, 57.803198389526834], [0.18056, 57.78325991753927], [0.18403, 57.79436383352998], [0.1875, 57.82402338035338], [0.19097, 57.89452164151504], [0.19444, 57.9021598806232], [0.19792, 57.92833793472795], [0.20139, 58.06823945261862], [0.20486, 57.997484183471045], [0.20833, 57.91062633816663], [0.21181, 57.9983149822871], [0.21528, 57.96863158239634], [0.21875, 57.95871635631178], [0.22222, 57.90537660685465], [0.22569, 57.951669109278996], [0.22917, 58.07918588423164], [0.23264, 58.0266238471316], [0.23611, 58.015438262565276], [0.23958, 57.981503479220024], [0.24306, 57.81002646020799], [0.24653, 57.776385153802146], [0.25, 57.804913800877856], [0.25347, 57.881659840017825], [0.25694, 57.88175187699692], [0.26042, 57.876362768171], [0.26389, 57.94311433093339], [0.26736, 57.9544414811651], [0.27083, 57.90396369270885], [0.27431, 57.827600697996395], [0.27778, 57.864444875302055], [0.28125, 57.865152209862345], [0.28472, 57.874815919100165], [0.28819, 57.94268008693495], [0.29167, 57.88491160907848], [0.29514, 57.87889860896223], [0.29861, 57.87026222838661], [0.30208, 57.99975643831518], [0.30556, 58.04434900093431], [0.30903, 57.961645228533776], [0.3125, 57.94599449533917], [0.31597, 57.881700443051024], [0.31944, 57.928048267178866], [0.32292, 57.95717915282949], [0.32639, 57.85866977418199], [0.32986, 57.87288426441652], [0.33333, 57.8321191022927], [0.33681, 57.8848720635456], [0.34028, 57.879717691576396], [0.34375, 57.798260933287054], [0.34722, 57.85185899644925], [0.35069, 57.87984040050742], [0.35417, 57.81089666239918], [0.35764, 57.70550809400922], [0.36111, 57.662370223620385], [0.36458, 57.71038069792461], [0.36806, 57.7064926685527], [0.37153, 57.77471927156012], [0.375, 57.75215424808499], [0.37847, 57.790957074244716], [0.38194, 57.850860223418415], [0.38542, 57.90578030601708], [0.38889, 57.72133325399636], [0.39236, 57.6383183148186], [0.39583, 57.67489953526889], [0.39931, 57.64528090110462], [0.40278, 57.703911106601225], [0.40625, 57.73097426009276], [0.40972, 57.716174240227076], [0.41319, 57.72500662653723], [0.41667, 57.78394883679779], [0.42014, 57.849702787783926], [0.42361, 57.897008566359254], [0.42708, 57.888106408615535], [0.43056, 57.937749832022575], [0.43403, 57.9755511986972], [0.4375, 57.9492425938932], [0.44097, 57.945237989616956], [0.44444, 57.98239620333051], [0.44792, 57.97588716014679], [0.45139, 58.02297259529145], [0.45486, 58.053179895078074], [0.45833, 57.96056200172772], [0.46181, 57.95354166975168], [0.46528, 58.06158643881972], [0.46875, 58.0800549910218], [0.47222, 57.99347482494723], [0.47569, 57.953863570890604], [0.47917, 57.911298610796464], [0.48264, 57.975618116088214], [0.48611, 58.02044440072471], [0.48958, 58.035693494933284], [0.49306, 58.03277195169988], [0.49653, 58.050429363883296], [0.5, 58.00725266046445], [0.50347, 58.02793199390081], [0.50694, 57.98597922327833], [0.51042, 57.99328684542778], [0.51389, 58.049043996036325], [0.51736, 58.05357700442684], [0.52083, 58.08308798915724], [0.52431, 58.011519850569364], [0.52778, 57.78197588536453], [0.53125, 57.7941508907792], [0.53472, 57.80708775642948], [0.53819, 57.86366872380184], [0.54167, 57.918437221434154], [0.54514, 57.85999207896379], [0.54861, 57.89924091799756], [0.55208, 57.897278594499646], [0.55556, 57.88834872714901], [0.55903, 57.98089590290202], [0.5625, 57.99955245522807], [0.56597, 57.95526839803705], [0.56944, 57.91106135320184], [0.57292, 57.947761261076366], [0.57639, 57.92081892209126], [0.57986, 57.85853005736978], [0.58333, 57.96197946243535], [0.58681, 58.10577576352115], [0.59028, 58.10207372483171], [0.59375, 58.208848012606595], [0.59722, 58.20226659474183], [0.60069, 58.222827587355546], [0.60417, 58.21996031607318], [0.60764, 58.17396737204368], [0.61111, 58.159834077683534], [0.61458, 58.12731687923667], [0.61806, 58.16111639414553], [0.62153, 58.12408206883188], [0.625, 58.003244873633854], [0.62847, 58.05556857505135], [0.63194, 58.11089417190044], [0.63542, 58.04777909334259], [0.63889, 57.98119668792412], [0.64236, 57.993942972868915], [0.64583, 57.99573452812403], [0.64931, 57.91904138781792], [0.65278, 57.926221714669225], [0.65625, 57.96282523645068], [0.65972, 57.99004553088156], [0.66319, 58.057573796560746], [0.66667, 57.96930244762778], [0.67014, 58.059157819828975], [0.67361, 58.12648692366399], [0.67708, 58.117444993765275], [0.68056, 58.07346659098253], [0.68403, 57.979670262356606], [0.6875, 57.98063641474056], [0.69097, 57.9312516568878], [0.69444, 57.884470899534485], [0.69792, 57.93079428092516], [0.70139, 57.84149477882172], [0.70486, 57.89309520641914], [0.70833, 57.8912691806514], [0.71181, 57.79265622581648], [0.71528, 57.76948167234957], [0.71875, 57.79737339889058], [0.72222, 57.777913479038375], [0.72569, 57.786989790865626], [0.72917, 57.7827990495697], [0.73264, 57.7733424919874], [0.73611, 57.71729741085034], [0.73958, 57.76611236151783], [0.74306, 57.77291990545538], [0.74653, 57.772114213627624], [0.75, 57.774095472602305], [0.75347, 57.74105435262883], [0.75694, 57.70368983479961], [0.75706, 57.70386189951425]], "img": "data:image/png;base64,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"}, "DOGE": {"name": "Dogecoin", "sym": "DOGE", "cat": "Meme", "ex": "Bybit", "pts": [[0.0, 0.047303705301676324], [0.00347, 0.04733602587318518], [0.00694, 0.04745710260794074], [0.01042, 0.04732989343542273], [0.01389, 0.04740961955241187], [0.01736, 0.04747116974399241], [0.02083, 0.047411685990746535], [0.02431, 0.04738984218285156], [0.02778, 0.04734215457023563], [0.03125, 0.047368981801984004], [0.03472, 0.047387323456390004], [0.03819, 0.04739363827603185], [0.04167, 0.04738436299511092], [0.04514, 0.04746925738222492], [0.04861, 0.047497580019923755], [0.05208, 0.04736861723583071], [0.05556, 0.047392321986264536], [0.05903, 0.04757081252448305], [0.0625, 0.04757825284383083], [0.06597, 0.04762109446353264], [0.06944, 0.047552769194439785], [0.07292, 0.04752362846755805], [0.07639, 0.047512464167790744], [0.07986, 0.047548013184974904], [0.08333, 0.0475274243809095], [0.08681, 0.047574209123926015], [0.09028, 0.04753067673779412], [0.09375, 0.047483563341800095], [0.09722, 0.04740938982992559], [0.10069, 0.047437608590965484], [0.10417, 0.047488971494160204], [0.10764, 0.047514992605927515], [0.11111, 0.04748172378355475], [0.11458, 0.047575883251725945], [0.11806, 0.04758027664320327], [0.12153, 0.04755167919220818], [0.125, 0.047614025616831465], [0.12847, 0.04763944605058838], [0.13194, 0.04759824709301349], [0.13542, 0.04762203598331893], [0.13889, 0.04760154320713947], [0.14236, 0.04761801540556171], [0.14583, 0.047663221804993015], [0.14931, 0.04767510209948766], [0.15278, 0.04771231334629012], [0.15625, 0.047744758932425566], [0.15972, 0.04772179182953439], [0.16319, 0.0476858953166125], [0.16667, 0.04772301216798676], [0.17014, 0.047721097492891565], [0.17361, 0.04775562479794012], [0.17708, 0.04771810067905935], [0.18056, 0.04767540609878812], [0.18403, 0.04764084309992907], [0.1875, 0.04771953595501452], [0.19097, 0.04775068160884237], [0.19444, 0.04777459961405379], [0.19792, 0.047781777134547065], [0.20139, 0.04787733720052622], [0.20486, 0.04786863804933588], [0.20833, 0.04782145280111755], [0.21181, 0.047895418476180354], [0.21528, 0.04786644930383036], [0.21875, 0.04780628637976444], [0.22222, 0.04780865288072115], [0.22569, 0.04779252352124067], [0.22917, 0.04789280990091196], [0.23264, 0.04782600686556582], [0.23611, 0.047845170141346954], [0.23958, 0.047815093075783396], [0.24306, 0.047758468923609645], [0.24653, 0.04776142929041297], [0.25, 0.04773868305109553], [0.25347, 0.04773124486949531], [0.25694, 0.04773302257846266], [0.26042, 0.04774188677734317], [0.26389, 0.04777899690662892], [0.26736, 0.047781480876400134], [0.27083, 0.047769786083642955], [0.27431, 0.047814718472186025], [0.27778, 0.04782201488259255], [0.28125, 0.04784933052174845], [0.28472, 0.047867272120035456], [0.28819, 0.04787411385316762], [0.29167, 0.04776344911912329], [0.29514, 0.04774076865452988], [0.29861, 0.04771684970889053], [0.30208, 0.04783781264500986], [0.30556, 0.04787184338034859], [0.30903, 0.04779507242138174], [0.3125, 0.047759526391143114], [0.31597, 0.047689170478409634], [0.31944, 0.04766348736714843], [0.32292, 0.04766721549960064], [0.32639, 0.04762516856928294], [0.32986, 0.047604192394361984], [0.33333, 0.04765248999491184], [0.33681, 0.047657387935921926], [0.34028, 0.047706464303562846], [0.34375, 0.04768336128867392], [0.34722, 0.047756277776818006], [0.35069, 0.04779554411630223], [0.35417, 0.04777051931332213], [0.35764, 0.0477174898360067], [0.36111, 0.04768955560249584], [0.36458, 0.04774211047128175], [0.36806, 0.047751440125530266], [0.37153, 0.04777996716676454], [0.375, 0.04777350728141623], [0.37847, 0.04780899393420752], [0.38194, 0.047828246963742896], [0.38542, 0.04785031130543196], [0.38889, 0.047687706136968766], [0.39236, 0.04764589992998598], [0.39583, 0.047680990371670874], [0.39931, 0.047677177128438275], [0.40278, 0.047682577106967675], [0.40625, 0.047621660700764915], [0.40972, 0.04760827138488896], [0.41319, 0.04758744313381131], [0.41667, 0.04761657265816067], [0.42014, 0.047630219928392455], [0.42361, 0.04764966632349286], [0.42708, 0.04767696615843108], [0.43056, 0.0476861613836044], [0.43403, 0.047709680195397335], [0.4375, 0.047694204627987145], [0.44097, 0.04768941409066872], [0.44444, 0.047677134349314615], [0.44792, 0.047638760161131805], [0.45139, 0.047657553445501065], [0.45486, 0.047715556123074765], [0.45833, 0.04770622146941512], [0.46181, 0.047684911113608], [0.46528, 0.04772661935738243], [0.46875, 0.04777031654420279], [0.47222, 0.04768254419095434], [0.47569, 0.04764684040650519], [0.47917, 0.047615550155183886], [0.48264, 0.047625471522509066], [0.48611, 0.047616774523958454], [0.48958, 0.04758313298766158], [0.49306, 0.04757733815165061], [0.49653, 0.04760399919159348], [0.5, 0.04760492407232392], [0.50347, 0.04762972357695941], [0.50694, 0.04763724642737759], [0.51042, 0.04766112152084471], [0.51389, 0.04768156357014051], [0.51736, 0.047683035942695115], [0.52083, 0.04768474816420705], [0.52431, 0.047680048367504585], [0.52778, 0.04756107338979814], [0.53125, 0.04762207577258738], [0.53472, 0.047679971594310165], [0.53819, 0.04766215945162061], [0.54167, 0.04767397388142419], [0.54514, 0.047682279265187026], [0.54861, 0.047661961937288874], [0.55208, 0.04765453004589357], [0.55556, 0.047609948684415676], [0.55903, 0.047694807281460846], [0.5625, 0.04778705518789759], [0.56597, 0.0478039289039008], [0.56944, 0.047775942387418106], [0.57292, 0.04777798036996468], [0.57639, 0.04777943306792118], [0.57986, 0.047712284101399015], [0.58333, 0.047771523469068315], [0.58681, 0.04782643219233923], [0.59028, 0.04787943516490257], [0.59375, 0.047966406934863016], [0.59722, 0.04795731072298719], [0.60069, 0.04800228447781062], [0.60417, 0.048002748405345984], [0.60764, 0.04796016648619885], [0.61111, 0.04801605079843417], [0.61458, 0.04808108590071604], [0.61806, 0.048126140747746425], [0.62153, 0.04802085995684261], [0.625, 0.047955585945570804], [0.62847, 0.04800237824926525], [0.63194, 0.04797851244725836], [0.63542, 0.04793183809088486], [0.63889, 0.04786417161583065], [0.64236, 0.04787816918223961], [0.64583, 0.0479652085865534], [0.64931, 0.0478757268734135], [0.65278, 0.04788112337548551], [0.65625, 0.04791033187377513], [0.65972, 0.04794821446786307], [0.66319, 0.04797869167250733], [0.66667, 0.047886076263499826], [0.67014, 0.047998274509974556], [0.67361, 0.048061707484624475], [0.67708, 0.04805237208665175], [0.68056, 0.048026469547226176], [0.68403, 0.04795757672777511], [0.6875, 0.04795966198532724], [0.69097, 0.047981013066646386], [0.69444, 0.048001865764633486], [0.69792, 0.047960010793223075], [0.70139, 0.047869186196961726], [0.70486, 0.04793048997042867], [0.70833, 0.04792588908869539], [0.71181, 0.04784465189753681], [0.71528, 0.04777625352192511], [0.71875, 0.04776755372900155], [0.72222, 0.04773308830148557], [0.72569, 0.04775881702091618], [0.72917, 0.047761494363928854], [0.73264, 0.04784345927354424], [0.73611, 0.04780863735331055], [0.73958, 0.047825074703464004], [0.74306, 0.04784765666590499], [0.74653, 0.04787029774671008], [0.75, 0.04783731866957523], [0.75347, 0.04788291020354155], [0.75683, 0.04784065424607673]], "img": "data:image/png;base64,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"}};</script>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var stage = $("#stage"), C = window.COINS, DUR = 22;
+  var BOOK = '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>';
+
+  /* ---------- helpers ---------- */
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lin(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function eout(x) { return 1 - Math.pow(1 - x, 3); }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function fmt(v) {
+    if (v >= 1000) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (v >= 1) return "$" + v.toFixed(2);
+    return "$" + v.toPrecision(4);
+  }
+  function fmtD(v) { var a = Math.abs(v); return (v >= 0 ? "+" : "-") + (a >= 1 ? a.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : a.toPrecision(3)) + "$"; }
+
+  /* ---------- fill the feed ---------- */
+  var ICON = {
+    r: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    p: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    l: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>',
+    v: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+  };
+  $$(".acts").forEach(function (a) {
+    var n = a.dataset.n.split(","), k = ["r", "p", "l", "v"], h = "";
+    k.forEach(function (x, i) { h += '<span><svg viewBox="0 0 24 24">' + ICON[x] + "</svg>" + n[i] + "</span>"; });
+    a.innerHTML = h + '<span><svg viewBox="0 0 24 24"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5"/></svg></span>';
+  });
+  var cws = $$(".cw");
+  cws.forEach(function (el) {
+    var c = C[el.dataset.sym];
+    el.innerHTML = '<span class="raw">CoinAtlas:"' + c.name + '"</span><span class="pill"><img src="' + c.img + '" alt="">CoinAtlas <em>·</em> ' + c.name + '</span><i class="glow"></i>';
+  });
+  $("#endpill").innerHTML = '<img src="' + C.BTC.img + '" alt="">CoinAtlas <em>·</em> Bitcoin';
+  $("#xpl").innerHTML = ["BTC", "ETH", "SOL"].map(function (s) { var c = C[s];
+    return '<div class="it"><img src="' + c.img + '" alt=""><b>' + c.name + '</b><span>' + s + '</span><u>Copy code word</u></div>'; }).join("");
+  /* measured once fonts are in */
+  function measure() { cws.forEach(function (el) { el._rw = $(".raw", el).offsetWidth; el._pw = $(".pill", el).offsetWidth; }); }
+
+  /* ---------- hover chart, built like the one in index.html ---------- */
+  function chartHtml(sym) {
+    var c = C[sym], P = c.pts, o = P[0][1], last = P[P.length - 1][1], lo = Infinity, hi = -Infinity;
+    P.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
+    var ch = (last - o) / o * 100, up = ch >= 0, ac = Math.abs(ch), tier = ac < 1 ? 1 : ac <= 5 ? 2 : 3;
+    var tcol = tier === 3 ? (up ? "var(--up)" : "var(--down)") : "var(--" + (up ? "up" : "down") + "-tier-" + tier + ")";
+    var ttxt = tier === 1 ? "Tier 1 [<1%]" : tier === 2 ? "Tier 2 [1% - 5%]" : "Tier 3 [>5%]";
+    var W = 528, H = 202, pad = 8, pts = P.map(function (p) { return (p[0] * W).toFixed(2) + "," + (pad + (1 - (p[1] - lo) / (hi - lo)) * (H - 2 * pad)).toFixed(2); }).join(" ");
+    var lx = P[P.length - 1][0], ly = pad + (1 - (last - lo) / (hi - lo)) * (H - 2 * pad);
+    c._end = [lx, ly / H];
+    return '<div class="chart-container"><div class="t"><div><div><b>' + c.name + '</b><span class="tier-tag" style="color:' + tcol + '">' + ttxt + '</span></div><div class="cat-tag">' + c.cat + '</div></div>' +
+      '<div><span class="v"><span style="color:' + tcol + '">' + (up ? "+" : "") + ch.toFixed(2) + "% [" + fmtD(last - o) + ']</span> <span class="m">· Today · ' + c.ex + '</span></span></div></div>' +
+      '<div class="hit" style="position:relative"><svg viewBox="0 0 528 202" preserveAspectRatio="none"><defs><clipPath id="clip-' + sym + '"><rect class="rv" x="0" y="-10" width="0" height="222"/></clipPath></defs>' +
+      '<rect x=".5" y=".5" width="527" height="201" class="frame"/><line x1="1" y1="0" x2="1" y2="202" class="midnight"/><line x1="527" y1="0" x2="527" y2="202" class="midnight"/>' +
+      '<line x1="66" y1="0" x2="66" y2="202" class="adv-line"/><line x1="209" y1="0" x2="209" y2="202" class="adv-line"/>' +
+      '<polyline clip-path="url(#clip-' + sym + ')" class="' + (up ? "ln-up" : "ln-down") + '" points="' + pts + '"/></svg>' +
+      '<i class="dot" style="left:' + (lx * 100) + '%;top:' + (ly / H * 100) + '%;background:' + (up ? "var(--up)" : "var(--down)") + ';opacity:0"></i></div>' +
+      '<div class="chart-axis"><span style="left:0">00:00</span><span style="left:12.5%">03:00</span><span style="left:39.58%">09:30</span><span style="left:50%">12:00</span><span style="left:100%">00:00</span></div>' +
+      '<div class="chart-stats"><div><span>Low</span>' + fmt(lo) + '</div><div class="mid"><span>Current Price</span>' + fmt(last) + '</div><div><span>High</span>' + fmt(hi) + '</div></div></div>';
+  }
+  var pop = $("#pop"), popSym = null;
+
+  /* ---------- the timeline ---------- */
+  var scrollKeys = [[0, 0], [0.8, 0], [2.6, 70], [11.6, 70], [12.9, 190], [15.9, 190], [17.1, 312], [DUR, 312]];
+  function scrollAt(t) {
+    for (var i = 1; i < scrollKeys.length; i++) if (t <= scrollKeys[i][0]) { var a = scrollKeys[i - 1], b = scrollKeys[i]; return lerp(a[1], b[1], ease(lin(t, a[0], b[0]))); }
+    return scrollKeys[scrollKeys.length - 1][1];
+  }
+  /* each code word turns into a label one after the other */
+  var MORPH = 6.55;
+  function morphP(i, t) { return ease(lin(t, MORPH + i * 0.16, MORPH + i * 0.16 + 0.55)); }
+
+  function rel(el, fx, fy) { var r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width / 1280;
+    return [(r.left - s.left + r.width * (fx == null ? .5 : fx)) / k, (r.top - s.top + r.height * (fy == null ? .5 : fy)) / k]; }
+  var raw0 = function () { return rel($(".raw", cws[0]), .62, .55); };
+  var lab = function (i, fx) { return function () { return rel(cws[i], fx, .6); }; };
+  var extP = function () { return rel($("#ext"), .55, .6); };
+  var tgP = function () { return rel($("#tg"), .6, .55); };
+  /* cursor keyframes: [time, point] (a point may be a function, read at that frame) */
+  var curKeys = [
+    [0, [700, 560]], [0.9, [700, 560]], [2.2, raw0], [3.0, lab(0, .75)],
+    [4.3, extP], [5.3, extP], [5.9, tgP], [6.3, tgP], [6.9, [1010, 300]],
+    [8.6, lab(0, .4)], [9.2, lab(0, .4)], [11.0, lab(0, .62)], [11.5, [620, 470]], [12.9, [620, 470]],
+    [13.6, lab(1, .45)], [15.3, lab(1, .62)], [15.8, [700, 470]], [17.1, [700, 470]], [17.7, lab(3, .45)], [19.6, lab(3, .62)], [20.2, [900, 560]], [DUR, [900, 560]]
+  ];
+  function pt(p) { return typeof p === "function" ? p() : p; }
+  function curAt(t) {
+    for (var i = 1; i < curKeys.length; i++) if (t <= curKeys[i][0]) { var a = curKeys[i - 1], b = curKeys[i], pa = pt(a[1]), pb = pt(b[1]), e = ease(lin(t, a[0], b[0]));
+      return [lerp(pa[0], pb[0], e), lerp(pa[1], pb[1], e) - Math.sin(Math.PI * e) * 18 * (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) > 200 ? 1 : 0)]; }
+    return pt(curKeys[curKeys.length - 1][1]);
+  }
+  var CLICKS = [4.75, 6.05];
+  /* hover windows: [from, to, symbol, code word index] */
+  var HOVERS = [[9.05, 11.35, "BTC", 0], [13.55, 15.65, "ETH", 1], [17.65, 19.95, "DOGE", 3]];
+  var CAPS = [[0.3, 3.9, 1, 'Posts carry a code word like CoinAtlas:"Bitcoin"'], [3.9, 6.6, 2, "Turn on CoinAtlas in the toolbar"], [6.6, 8.6, 3, "Code words become CoinAtlas labels"], [8.6, 20.3, 4, "Hover a label for the live CoinAtlas Hover Chart"]];
+
+  var ARROW = '<svg width="22" height="28" viewBox="0 0 22 28"><path d="M2 2v20l5.2-4.8 3.6 8 3.4-1.5-3.6-7.9H18z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  var HAND = '<svg width="24" height="28" viewBox="0 0 24 28" style="left:-6px"><path d="M8.5 2.5c1 0 1.8.8 1.8 1.8v8.2l.3-.1V9.6c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v2.6c0-1 .8-1.7 1.8-1.7s1.8.8 1.8 1.8v1.6c0-1 .8-1.6 1.7-1.6 1 0 1.8.8 1.8 1.8v6c0 4-3 7.4-7.2 7.4h-1.6c-2.4 0-4.4-1.1-5.7-3L2.3 17c-.6-.9-.4-2 .5-2.6.8-.5 1.9-.4 2.5.4l1.4 1.8V4.3c0-1 .8-1.8 1.8-1.8z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+  var cur = $("#cur"), ring = $("#ring"), curShape = "";
+
+  window.renderAt = function (t) {
+    t = clamp(t, 0, DUR);
+    /* feed scroll */
+    $("#list").style.transform = "translateY(" + (-scrollAt(t)).toFixed(2) + "px)";
+    /* extension popup and toggle */
+    var on = lin(t, 6.05, 6.3), xo = t < 6.55 ? eout(lin(t, 4.8, 5.05)) : 1 - lin(t, 6.55, 6.8);
+    var xp = $("#xp"); xp.style.opacity = xo; xp.style.transform = "scale(" + (0.94 + 0.06 * xo) + ")";
+    $("#tg").style.background = "color-mix(in srgb, var(--up) " + Math.round(on * 100) + "%, #3a3a36)";
+    $("#tg i").style.transform = "translateX(" + (16 * ease(on)) + "px)";
+    $("#ext .badge").style.transform = "scale(" + eout(lin(t, 6.1, 6.35)) + ")";
+    $("#ext").classList.toggle("hot", t > 4.3 && t < 6.8);
+    /* code words -> labels */
+    cws.forEach(function (el, i) {
+      var p = morphP(i, t), raw = $(".raw", el), pill = $(".pill", el), g = $(".glow", el);
+      el.style.width = lerp(el._rw, el._pw, p).toFixed(2) + "px";
+      raw.style.opacity = 1 - clamp(p * 1.8, 0, 1); raw.style.filter = "blur(" + (p * 4).toFixed(2) + "px)";
+      pill.style.opacity = clamp((p - .25) / .75, 0, 1); pill.style.transform = "scale(" + (0.9 + 0.1 * p) + ")";
+      var gp = lin(t, MORPH + i * 0.16 + 0.3, MORPH + i * 0.16 + 1.2); g.style.opacity = gp > 0 && gp < 1 ? Math.sin(Math.PI * gp) * .9 : 0;
+      var hov = HOVERS.some(function (h) { return h[3] === i && t >= h[0] - 0.15 && t <= h[1]; });
+      pill.style.borderColor = hov ? "#7d7d78" : ""; pill.style.background = hov ? "#262624" : "";
+    });
+    /* cursor */
+    var c = curAt(t), down = CLICKS.some(function (k) { return t >= k - 0.08 && t < k + 0.1; });
+    var hand = (t > 4.2 && t < 6.4) || HOVERS.some(function (h) { return t >= h[0] - 0.2 && t <= h[1]; });
+    var shp = hand ? HAND : ARROW; if (shp !== curShape) { cur.innerHTML = shp; curShape = shp; }
+    cur.style.transform = "translate(" + c[0].toFixed(1) + "px," + c[1].toFixed(1) + "px) scale(" + (down ? .86 : 1) + ")";
+    cur.style.opacity = 1 - lin(t, 20.4, 20.8);
+    var rk = CLICKS.filter(function (k) { return t >= k && t < k + 0.45; })[0];
+    if (rk != null) { var rp = (t - rk) / 0.45; ring.style.opacity = (1 - rp) * .9; ring.style.transform = "translate(" + c[0] + "px," + c[1] + "px) scale(" + (0.4 + rp) + ")"; } else ring.style.opacity = 0;
+    /* hover chart */
+    var hv = HOVERS.filter(function (h) { return t >= h[0] && t < h[1] + 0.12; })[0];
+    if (hv) {
+      if (popSym !== hv[2]) { pop.innerHTML = chartHtml(hv[2]); popSym = hv[2]; }
+      var z = 0.75, w = 560 * z, h = pop.offsetHeight * z, x = c[0] + 16, y = c[1] + 16;
+      if (x + w > 1272) x = c[0] - w - 16; if (y + h > 712) y = c[1] - h - 16;
+      var fi = lin(t, hv[0], hv[0] + 0.1), fo = 1 - lin(t, hv[1], hv[1] + 0.1);
+      pop.style.opacity = Math.min(fi, fo); pop.style.left = x + "px"; pop.style.top = y + "px"; pop.style.transform = "scale(" + z + ")";
+      var dp = eout(lin(t, hv[0] + 0.05, hv[0] + 1.0));
+      $(".rv", pop).setAttribute("width", (528 * C[hv[2]]._end[0] * dp + 2).toFixed(1));
+      $(".dot", pop).style.opacity = lin(t, hv[0] + 0.9, hv[0] + 1.1);
+    } else pop.style.opacity = 0;
+    /* captions */
+    var cp = CAPS.filter(function (k) { return t >= k[0] && t < k[1]; })[0], cs = $("#cap span");
+    if (cp) { if (cs._k !== cp[2]) { cs.innerHTML = "<b>" + cp[2] + "</b>" + cp[3].replace(/CoinAtlas:"Bitcoin"/, '<span style="font-weight:600">CoinAtlas:"Bitcoin"</span>'); cs._k = cp[2]; }
+      cs.style.opacity = Math.min(lin(t, cp[0], cp[0] + .3), 1 - lin(t, cp[1] - .3, cp[1])); } else cs.style.opacity = 0;
+    /* end card */
+    var ep = lin(t, 20.4, 21.0); $("#end").style.opacity = ep; $("#end > div").style.transform = "translateY(" + (10 * (1 - eout(ep))) + "px)";
+  };
+
+  /* ---------- playback (the recorder calls renderAt itself) ---------- */
+  var capture = /capture/.test(location.search);
+  if (capture) document.documentElement.className = "capture";
+  function fit() { if (capture) return; var k = Math.min(innerWidth / 1280, (innerHeight - 40) / 720); stage.style.transform = "scale(" + k + ")"; }
+  addEventListener("resize", fit); fit();
+  var start = null, paused = false, pt0 = 0;
+  function loop(now) {
+    if (!paused) { if (start == null) start = now; var t = ((now - start) / 1000) % (DUR + 1.5); renderAt(Math.min(t, DUR)); $("#tt").textContent = Math.min(t, DUR).toFixed(1) + "s"; pt0 = t; }
+    requestAnimationFrame(loop);
+  }
+  $("#pp").onclick = function () { paused = !paused; this.textContent = paused ? "Play" : "Pause"; if (!paused) start = performance.now() - pt0 * 1000; };
+  $("#rs").onclick = function () { start = null; paused = false; $("#pp").textContent = "Pause"; };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    measure(); window.READY = true; if (!capture) requestAnimationFrame(loop); else renderAt(0);
+  });
+  window.DUR = DUR;
+})();
+</script>
+</body>
+</html>
