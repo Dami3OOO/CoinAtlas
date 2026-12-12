@@ -605,9 +605,9 @@ html.mob #cs-dbar { top: calc(var(--sat) + 8px) !important; }
   border: 0; background: rgba(28,24,18,.58); -webkit-backdrop-filter: blur(12px) saturate(1.7); backdrop-filter: blur(12px) saturate(1.7);
   box-shadow: inset 0 1px 1px rgba(255,255,255,.55), inset 0 -1px 1px rgba(255,255,255,.16), inset 2px 0 3px -1px rgba(110,180,255,.32), inset -2px 0 3px -1px rgba(255,120,100,.3), 0 0 0 .5px rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.35);
   transition: transform .25s cubic-bezier(.3,1.6,.5,1); -webkit-tap-highlight-color: transparent; }
-.mb-glb svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); } .mb-glb:active { transform: scale(1.1); }
+.mb-glb svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); } 
 .mb-glb.mb-wig { animation: mbWig .62s cubic-bezier(.3,1.4,.5,1); }
-@keyframes mbWig { 0% { transform: scale(1); } 18% { transform: scale(1.14, .9) rotate(-5deg); } 36% { transform: scale(.94, 1.08) rotate(4deg); } 54% { transform: scale(1.05, .97) rotate(-2.5deg); } 72% { transform: scale(.99, 1.02) rotate(1deg); } 100% { transform: none; } }
+@keyframes mbWig { 0% { transform: scale(1); } 22% { transform: scale(1.1, .92); } 44% { transform: scale(.96, 1.05); } 66% { transform: scale(1.03, .98); } 100% { transform: scale(1); } } /* only a soft squash, no turning (Dami 12-12) */
 #mb-csg2 { right: 58px; } html.mob.mb-csc #mb-csg2 { display: none; }
 
 /* the bar at the bottom */
@@ -679,3 +679,6 @@ html.mob .mb-curp.mb-press { transform: scale(.96); background: rgba(255,255,255
 .mb-pgt.mb-pgl::before { left: 14px; } .mb-pgt.mb-pgl::after { right: 14px; } /* copper double lines like two columns: the middle of everything */
 /* the switch: no glass knob, it just widens while held */
 html.mob .toggle.mb-tgd span { transform: scale(1.12); background: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the watchlist in the Chart Viewer's popup: every watchlist with its title in the middle, between copper double lines like pillars (Dami 12-12) */
+#mb-bs .cs-side .csn-sg { display: flex !important; align-items: center; gap: 12px; padding: 12px 2px 2px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: none; color: #c9a45c; white-space: nowrap; }
+#mb-bs .cs-side .csn-sg::before, #mb-bs .cs-side .csn-sg::after { content: ""; flex: 1; height: 4px; border-top: 1px solid rgba(201,164,92,.55); border-bottom: 1px solid rgba(201,164,92,.55); }

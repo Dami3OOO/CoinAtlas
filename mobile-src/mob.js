@@ -709,8 +709,8 @@
         function inAny(id) { return chnGroups.some(function (g) { return g.ids.indexOf(id) > -1; }); }
         function name() { var x = chAssetById(wid); return esc(x ? x.label || x.id : wid); }
         function opt(k, t, sub, cls) { return '<button type="button" class="mb-wlm-o' + (cls || "") + '" ' + k + '><b>' + t + '</b><span>' + sub + '</span></button>'; }
-        function main(fromSide) { var on = inAny(wid), all = chnGroups.every(function (g) { return g.ids.indexOf(wid) > -1; });
-          return (!fromSide && !all ? opt('data-wlm="add"', "Add to Watchlist", name()) : '') + (on ? opt('data-wlm="rm"', "Remove from Watchlist", name() + (chnGroups.length > 1 ? " · from every watchlist" : "")) : ''); }
+        function main(fromSide) { var g = chnGroups.filter(function (x) { return x.ids.indexOf(wid) > -1; })[0]; /* Dami 12-12: an asset sits in one watchlist only */
+          return g ? opt('data-wlm="rm"', "Remove from Watchlist", name() + (chnGroups.length > 1 ? " · " + esc(g.n) : "")) : fromSide ? '' : opt('data-wlm="add"', "Add to Watchlist", name()); }
         function lists() { return chnGroups.map(function (g, gi) { var on = g.ids.indexOf(wid) > -1;
             return opt('data-wlg="' + gi + '"', esc(g.n), g.ids.length + " asset" + (g.ids.length === 1 ? "" : "s") + (on ? " · " + name() + " is in it" : ""), on ? " on" : ""); }).join(""); }
         function menu(el) { box.style.background = csBg(); wid = idOf(el); wm._el = el; wm._side = !!el.closest(".cs-side"); show(main(wm._side)); box.style.height = ""; wm.classList.add("on"); }
@@ -720,10 +720,11 @@
         ["pointerup", "pointercancel"].forEach(function (t) { pl.addEventListener(t, function (e) { if (py == null) return; var d = e.clientY - py; py = null; box.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; box.style.transform = ""; if (d > 40 || Math.abs(d) < 6) close(); }); });
         function save() { chnGSave(); chnRender(); chnSide(); }
         wm.addEventListener("click", function (e) { var b = e.target.closest("[data-wlm], [data-wlg]"); if (!b) { if (e.target === wm) close(); return; }
-          if (b.dataset.wlg != null) { var g = chnGroups[+b.dataset.wlg]; if (!g) return; var i = g.ids.indexOf(wid); if (i > -1) { g.ids.splice(i, 1); save(); show(lists()); } else { g.ids.push(wid); save(); show(lists()); setTimeout(close, 380); } return; }
+          if (b.dataset.wlg != null) { var g = chnGroups[+b.dataset.wlg]; if (!g) return; var i = g.ids.indexOf(wid); if (i < 0) { chnGroups.forEach(function (o) { var j = o.ids.indexOf(wid); if (j > -1) o.ids.splice(j, 1); }); g.ids.push(wid); save(); show(lists()); } setTimeout(close, 380); return; }
           var k = b.dataset.wlm;
-          if (k === "rm") { chnStar(wid); close(); return; }
+          if (k === "rm") { chnGroups.forEach(function (o) { var j = o.ids.indexOf(wid); if (j > -1) o.ids.splice(j, 1); }); save(); close(); return; }
           if (k === "add") { var free = chnGroups.filter(function (g) { return g.ids.indexOf(wid) < 0; }); if (chnGroups.length > 1) { show(lists()); return; } if (free[0]) { free[0].ids.push(wid); save(); } close(); } });
+        (function () { var seen = {}, ch = false; chnGroups.forEach(function (g) { g.ids = g.ids.filter(function (id) { if (seen[id]) { ch = true; return false; } return (seen[id] = 1); }); }); if (ch) { try { chnGSave(); } catch (er) {} } })(); /* an asset that was in several watchlists stays only in the first */
       })();
       /* chart or picker: the bar shows what fits */
       function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
@@ -846,22 +847,23 @@
       /* the timeframe wheel: like the date wheels of a transaction, shorter up, longer down. Press and slide: the wheel opens above the bar and the glass band picks where you let go; a tap leaves it open */
       (function () { var tw = $("#mb-tfw"), twi = $(".mb-tfw-in", tw), IH = 40, ROWS = 7, drum = document.createElement("div"); drum.id = "mb-tfd";
         drum.innerHTML = '<div class="mb-tfd-w"><div class="mb-tfd-l"></div></div><div class="mb-lg lift mb-lg-sq mb-tfd-b"><i class="mb-lgi"></i></div>'; cs.appendChild(drum);
-        var dl = $(".mb-tfd-l", drum), lens = $(".mb-tfd-b .mb-lgi", drum), st = null, off = 0, open = false, vel = 0, BAND = (ROWS - 1) / 2 * IH;
+        var dl = $(".mb-tfd-l", drum), lens = $(".mb-tfd-b .mb-lgi", drum), st = null, off = 0, open = false, vel = 0, BAND = (ROWS - 1) / 2 * IH; /* Dami 12-12: the wheel goes round, after 1M comes 1m again and the other way */
+        function N() { return Math.max(1, L().length); } function md(i) { var n = N(); return ((i % n) + n) % n; }
         function L() { return tfs ? $$("button[data-tf]", tfs) : []; }
         function cur() { var l = L(); for (var i = 0; i < l.length; i++) if (l[i].classList.contains("active")) return i; return 0; }
-        function mini() { var l = L(), c = cur(); twi.innerHTML = [c - 1, c, c + 1].map(function (i, k) { var b = l[i]; return '<span class="' + (k === 1 ? "on" : "") + (b && b.disabled ? " off" : "") + '">' + (b ? b.dataset.tf : "&nbsp;") + '</span>'; }).join(""); }
-        function fill() { dl.innerHTML = L().map(function (b, i) { return '<div class="mb-tfd-i' + (b.disabled ? " off" : "") + (b.classList.contains("active") ? " cur" : "") + '" data-i="' + i + '"><span>' + b.dataset.tf + '</span></div>'; }).join(""); }
-        function pos(o, anim) { off = o; dl.style.transition = anim ? "transform .26s cubic-bezier(.22,1,.36,1)" : "none"; dl.style.transform = "translateY(" + (BAND - o).toFixed(1) + "px)"; var n = Math.round(o / IH);
-          $$(".mb-tfd-i", dl).forEach(function (it, i) { var d = Math.abs(i * IH - o) / IH; it.classList.toggle("mb-lz", i === n); it.style.opacity = Math.max(0.16, 1 - d * 0.3).toFixed(2); }); }
-        function near(o) { var l = L(), n = Math.max(0, Math.min(l.length - 1, Math.round(o / IH))); if (!l[n] || !l[n].disabled) return n; for (var d = 1; d < l.length; d++) { if (l[n + d] && !l[n + d].disabled) return n + d; if (l[n - d] && !l[n - d].disabled) return n - d; } return n; }
+        function mini() { var l = L(), c = cur(); twi.innerHTML = [c - 1, c, c + 1].map(function (i, k) { var b = l[md(i)]; return '<span class="' + (k === 1 ? "on" : "") + (b && b.disabled ? " off" : "") + '">' + (b ? b.dataset.tf : "&nbsp;") + '</span>'; }).join(""); }
+        function fill() { var l = L(), h = ""; for (var c = -1; c <= 1; c++) h += l.map(function (b, i) { return '<div class="mb-tfd-i' + (b.disabled ? " off" : "") + (b.classList.contains("active") ? " cur" : "") + '" data-i="' + (c * l.length + i) + '"><span>' + b.dataset.tf + '</span></div>'; }).join(""); dl.innerHTML = h; } /* three rounds of the timeframes: the middle one is shown, the wheel jumps a round back unseen */
+        function wrap() { var R = N() * IH; while (off > R - IH * 0.5) { off -= R; if (st) st.o0 -= R; } while (off < -IH * 0.5) { off += R; if (st) st.o0 += R; } }
+        function pos(o, anim) { off = o; if (!anim) wrap(); var R = N() * IH; dl.style.transition = anim ? "transform .26s cubic-bezier(.22,1,.36,1)" : "none"; dl.style.transform = "translateY(" + (BAND - off - R).toFixed(1) + "px)"; var n = Math.round(off / IH);
+          $$(".mb-tfd-i", dl).forEach(function (it) { var i = +it.dataset.i, d = Math.abs(i * IH - off) / IH; it.classList.toggle("mb-lz", i === n); it.style.opacity = Math.max(0.16, 1 - d * 0.3).toFixed(2); }); }
+        function near(o) { var l = L(), n = Math.round(o / IH); for (var d = 0; d < l.length; d++) { if (!l[md(n + d)].disabled) return n + d; if (!l[md(n - d)].disabled) return n - d; } return n; }
         function show() { if (open) return; open = true; fill(); var r = tw.getBoundingClientRect(), cr = cs.getBoundingClientRect(), W = 92; drum.style.left = Math.max(8, Math.min(cr.width - W - 8, r.left - cr.left + r.width / 2 - W / 2)) + "px";
           drum.style.bottom = (cr.bottom - r.top + 8) + "px"; pos(cur() * IH, false); drum.classList.remove("on"); void drum.offsetWidth; drum.classList.add("on"); tw.classList.add("on"); }
         function hide() { if (!open) return; open = false; drum.classList.remove("on"); tw.classList.remove("on"); }
-        function pick(i) { var b = L()[i]; pos(i * IH, true); if (b && !b.disabled && !b.classList.contains("active")) { b.click(); if (navigator.vibrate) navigator.vibrate(8); } setTimeout(hide, 230); }
+        function pick(i) { var b = L()[md(i)]; pos(i * IH, true); if (b && !b.disabled && !b.classList.contains("active")) { b.click(); if (navigator.vibrate) navigator.vibrate(8); } setTimeout(hide, 230); }
         function down(e, inDrum) { if (e.pointerType === "mouse" && e.button !== 0) return; e.preventDefault(); if (!open) show(); st = { id: e.pointerId, y0: e.clientY, o0: off, lt: performance.now(), ly: e.clientY, moved: false, inDrum: inDrum, it: inDrum && e.target.closest(".mb-tfd-i"), el: e.currentTarget };
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} drum.classList.add("press"); }
-        function move(e) { if (!st || e.pointerId !== st.id) return; var dy = e.clientY - st.y0; if (Math.abs(dy) > 5) st.moved = true; if (!st.moved) return; var mx = (L().length - 1) * IH, o = st.o0 - dy * (st.inDrum ? 1 : 1.25);
-          if (o < 0) o = o / 3; if (o > mx) o = mx + (o - mx) / 3; var now = performance.now(); vel = (e.clientY - st.ly) / Math.max(1, now - st.lt); st.ly = e.clientY; st.lt = now; pos(o, false);
+        function move(e) { if (!st || e.pointerId !== st.id) return; var dy = e.clientY - st.y0; if (Math.abs(dy) > 5) st.moved = true; if (!st.moved) return; var o = st.o0 - dy * (st.inDrum ? 1 : 1.25); var now = performance.now(); vel = (e.clientY - st.ly) / Math.max(1, now - st.lt); st.ly = e.clientY; st.lt = now; pos(o, false);
           var sq = Math.min(0.16, Math.abs(vel) * 0.09); lens.style.transform = "scale(" + (1 + sq * 0.5).toFixed(3) + "," + (1 - sq * 0.35 + sq).toFixed(3) + ")"; }
         function up(e) { if (!st || (e && e.pointerId !== st.id)) return; var s = st; st = null; drum.classList.remove("press"); lens.style.transform = "";
           if (s.moved) { pick(near(off - vel * 60)); return; } if (s.inDrum && s.it) { pick(near(+s.it.dataset.i * IH)); return; } if (!s.inDrum && s.y0 != null && s.wasOpen) hide(); }
