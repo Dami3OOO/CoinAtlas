@@ -538,7 +538,7 @@
       /* ---- hold a watchlist tile (in the sheet) or a chart tile (in the list) (Dami 12-12): its border fills in copper from the bottom, up both sides, meeting at the top;
          then a small window from the bottom: Remove from Watchlist, or Add to Watchlist (several watchlists: the window grows and lists them). The + on the tiles is gone on the phone ---- */
       (function () { var CU = "#c9a45c", HOLD = 560, WAIT = 140, lp = null, lit = null, eatAt = 0;
-        document.body.insertAdjacentHTML("beforeend", '<div id="mb-wlm"><div class="mb-wlm-in"><div class="mb-wlm-c"></div></div></div>');
+        document.body.insertAdjacentHTML("beforeend", '<div id="mb-wlm"><div class="mb-wlm-in"><div class="mb-bs-top"><i class="mb-bs-pill"></i></div><div class="mb-wlm-c"></div></div></div>');
         var wm = $("#mb-wlm"), box = $(".mb-wlm-in", wm), ct = $(".mb-wlm-c", wm), wid = null;
         function rim(el) { var w = el.offsetWidth, h = el.offsetHeight, r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2), i = 0.75, m = w / 2;
           var L = "M" + m + " " + (h - i) + "H" + (r + i) + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + i + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + (r + i) + " " + i + "H" + m;
@@ -562,20 +562,24 @@
         document.addEventListener("click", function (e) { if (Date.now() - eatAt < 650) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* the finger lifting after a hold opens no chart and does not hit the new window */
         /* the window: as tall as what it shows; when it changes, it grows (or shrinks) to the new content with a soft overshoot */
         function show(html) { var h0 = box.offsetHeight; ct.innerHTML = html; if (!wm.classList.contains("on")) return; var h1 = box.offsetHeight; if (Math.abs(h1 - h0) < 2) return;
-          box.style.transition = "none"; box.style.height = h0 + "px"; void box.offsetHeight; box.style.transition = "height .5s cubic-bezier(.32,1.28,.52,1)"; box.style.height = h1 + "px"; ct.classList.remove("mb-wlm-in2"); void ct.offsetWidth; ct.classList.add("mb-wlm-in2");
+          box.style.transition = "none"; box.style.height = h0 + "px"; void box.offsetHeight; box.style.transition = "height .36s cubic-bezier(.22,1,.36,1)"; box.style.height = h1 + "px"; ct.classList.remove("mb-wlm-in2"); void ct.offsetWidth; ct.classList.add("mb-wlm-in2");
           clearTimeout(box._t); box._t = setTimeout(function () { box.style.height = ""; box.style.transition = ""; }, 520); }
         function inAny(id) { return chnGroups.some(function (g) { return g.ids.indexOf(id) > -1; }); }
-        function head() { var x = chAssetById(wid); return '<div class="mb-wlm-t">' + esc(x ? x.label || x.id : wid) + '</div>'; }
+        function name() { var x = chAssetById(wid); return esc(x ? x.label || x.id : wid); }
+        function opt(k, t, sub, cls) { return '<button type="button" class="mb-wlm-o' + (cls || "") + '" ' + k + '><b>' + t + '</b><span>' + sub + '</span></button>'; }
         function main(fromSide) { var on = inAny(wid), all = chnGroups.every(function (g) { return g.ids.indexOf(wid) > -1; });
-          return head() + (!fromSide && !all ? '<button type="button" class="gear mb-wlm-p" data-wlm="add">Add to Watchlist</button>' : '') + (on ? '<button type="button" class="gear' + (fromSide || all ? ' mb-wlm-p' : '') + '" data-wlm="rm">Remove from Watchlist</button>' : '') + '<button type="button" class="gear" data-wlm="x">Cancel</button>'; }
-        function lists() { return head() + '<div class="mb-wlm-s">Add to which watchlist?</div><div class="mb-wlm-l">' + chnGroups.map(function (g, gi) { var on = g.ids.indexOf(wid) > -1;
-            return '<button type="button" class="mb-wlm-g' + (on ? " on" : "") + '" data-wlg="' + gi + '"><b>' + esc(g.n) + '</b><i>' + g.ids.length + '</i><span>' + (on ? "✓" : "+") + '</span></button>'; }).join("") + '</div><button type="button" class="gear" data-wlm="x">Cancel</button>'; }
-        function menu(el) { wid = idOf(el); wm._el = el; wm._side = !!el.closest(".cs-side"); show(main(wm._side)); box.style.height = ""; wm.classList.add("on"); }
+          return (!fromSide && !all ? opt('data-wlm="add"', "Add to Watchlist", name()) : '') + (on ? opt('data-wlm="rm"', "Remove from Watchlist", name() + (chnGroups.length > 1 ? " · from every watchlist" : "")) : ''); }
+        function lists() { return chnGroups.map(function (g, gi) { var on = g.ids.indexOf(wid) > -1;
+            return opt('data-wlg="' + gi + '"', esc(g.n), g.ids.length + " asset" + (g.ids.length === 1 ? "" : "s") + (on ? " · " + name() + " is in it" : ""), on ? " on" : ""); }).join(""); }
+        function menu(el) { box.style.background = csBg(); wid = idOf(el); wm._el = el; wm._side = !!el.closest(".cs-side"); show(main(wm._side)); box.style.height = ""; wm.classList.add("on"); }
         function close() { if (!wm.classList.contains("on")) return; wm.classList.remove("on"); unlit(wm._el); wm._el = null; }
+        var pl = $(".mb-bs-top", box), py = null; pl.addEventListener("pointerdown", function (e) { py = e.clientY; e.preventDefault(); try { pl.setPointerCapture(e.pointerId); } catch (er) {} });
+        pl.addEventListener("pointermove", function (e) { if (py == null) return; box.style.transition = "none"; box.style.transform = "translateY(" + Math.max(0, e.clientY - py) + "px)"; });
+        ["pointerup", "pointercancel"].forEach(function (t) { pl.addEventListener(t, function (e) { if (py == null) return; var d = e.clientY - py; py = null; box.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; box.style.transform = ""; if (d > 40 || Math.abs(d) < 6) close(); }); });
         function save() { chnGSave(); chnRender(); chnSide(); }
         wm.addEventListener("click", function (e) { var b = e.target.closest("[data-wlm], [data-wlg]"); if (!b) { if (e.target === wm) close(); return; }
           if (b.dataset.wlg != null) { var g = chnGroups[+b.dataset.wlg]; if (!g) return; var i = g.ids.indexOf(wid); if (i > -1) { g.ids.splice(i, 1); save(); show(lists()); } else { g.ids.push(wid); save(); show(lists()); setTimeout(close, 380); } return; }
-          var k = b.dataset.wlm; if (k === "x") { close(); return; }
+          var k = b.dataset.wlm;
           if (k === "rm") { chnStar(wid); close(); return; }
           if (k === "add") { var free = chnGroups.filter(function (g) { return g.ids.indexOf(wid) < 0; }); if (chnGroups.length > 1) { show(lists()); return; } if (free[0]) { free[0].ids.push(wid); save(); } close(); } });
       })();
