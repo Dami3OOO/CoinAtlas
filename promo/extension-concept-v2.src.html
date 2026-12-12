@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoinAtlas Chrome Extension · Concept</title>
+<meta name="claude:search" content="A concept video for a CoinAtlas browser extension, in the dark and gold look of the CoinAtlas trailer. A generic social feed turns code words into labels, shows hover charts, embeds charts with turning pixel coins under posts, lets the cursor analyze the price and opens the CoinAtlas desktop page. Like a product trailer or demo animation, with music.">
+<style>
+  :root {
+    --bg: #121211; --fg: #ecece8; --muted: #7d7d78; --line: #232321; --pop: #1e1e1c; --grid: #3a3a36;
+    --up: hsl(145, 60%, 50%); --down: hsl(0, 60%, 60%);
+    --up-tier-2: hsl(145, 60%, 65%); --down-tier-2: hsl(0, 60%, 70%);
+    --up-tier-1: hsl(145, 60%, 80%); --down-tier-1: hsl(0, 60%, 85%);
+    --gold: #d2aa4b; --ink: #ebebe6;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    --feed: #0c0c0d; --feed-line: #26272a; --feed-fg: #e7e9ea; --feed-mut: #71767b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0b09; overflow: hidden; font-family: var(--font); }
+  body { display: grid; place-items: center; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; flex: none; transform-origin: 50% 50%;
+    background: radial-gradient(900px 520px at 92% 105%, rgba(92,72,34,.42), transparent 70%), radial-gradient(700px 420px at 8% -10%, rgba(70,58,32,.28), transparent 70%), linear-gradient(115deg, #11110e 0%, #15130f 55%, #1b1812 100%); }
+  #stage::before { content: ""; position: absolute; inset: -20%; background: repeating-linear-gradient(100deg, rgba(210,170,75,.018) 0 2px, transparent 2px 90px); transform: rotate(-4deg); pointer-events: none; }
+
+  /* ---------- headline on the left, like the trailer ---------- */
+  #hl { position: absolute; left: 70px; top: 0; bottom: 0; width: 380px; display: flex; align-items: center; z-index: 5; }
+  #hl div { font-size: 42px; line-height: 1.12; font-weight: 700; letter-spacing: -.012em; color: var(--ink); }
+  #hl span { display: inline-block; white-space: pre; will-change: opacity, transform, filter; }
+  #hl .g { color: var(--gold); }
+
+  /* ---------- browser window ---------- */
+  .win { position: absolute; left: 482px; top: 46px; width: 760px; height: 628px; border-radius: 12px; overflow: hidden;
+    background: #202124; box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 1px #2f2c26; z-index: 4; }
+  .tabs { height: 36px; display: flex; align-items: flex-end; padding: 0 10px; gap: 6px; background: #1b1c1e; position: relative; }
+  .dots { display: flex; gap: 7px; align-self: center; margin-right: 8px; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; background: #3a3b3e; }
+  .tab { height: 29px; width: 200px; border-radius: 9px 9px 0 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #9aa0a6; font-size: 12px; flex: none; overflow: hidden; white-space: nowrap; }
+  .tab.on { background: #2b2c2f; color: #e3e3e3; }
+  .tab .fav { width: 15px; height: 15px; border-radius: 4px; background: linear-gradient(135deg, #4b5563, #9ca3af); flex: none; }
+  .tab .fav.ca { background: none; display: grid; place-items: center; }
+  .tab .fav.ca svg { width: 15px; height: 15px; fill: none; stroke: #ecece8; stroke-width: 1.8; }
+  .tab .x { margin-left: auto; font-size: 13px; }
+  .tab.plus { width: 26px; padding: 0; justify-content: center; font-size: 18px; }
+  .bar { height: 42px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: #2b2c2f; border-bottom: 1px solid #3a3b3e; }
+  .ib { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #9aa0a6; position: relative; flex: none; }
+  .ib svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .omni { flex: 1; height: 30px; border-radius: 15px; background: #1e1f22; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #e3e3e3; font-size: 13px; margin: 0 6px; white-space: nowrap; overflow: hidden; }
+  .omni svg { width: 13px; height: 13px; fill: none; stroke: #9aa0a6; stroke-width: 2; flex: none; }
+  .omni span { color: #9aa0a6; }
+  #ext { color: #c4c7c5; }
+  #ext.hot { background: rgba(255,255,255,.1); }
+  #ext .badge { position: absolute; right: 2px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); border: 2px solid #2b2c2f; transform: scale(0); }
+  .avatar-me { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #64748b, #334155); }
+
+  /* ---------- the feed (generic, invented) ---------- */
+  .page { position: absolute; left: 0; right: 0; top: 78px; bottom: 0; background: var(--feed); overflow: hidden; color: var(--feed-fg); }
+  .cols { position: absolute; inset: 0; display: grid; grid-template-columns: 64px 600px 1fr; }
+  .rail { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 14px; }
+  .brand { width: 30px; height: 30px; border-radius: 9px; border: 2px solid #e7e9ea; display: grid; place-items: center; margin-bottom: 4px; }
+  .brand i { width: 10px; height: 10px; border-radius: 3px; background: #e7e9ea; transform: rotate(45deg); }
+  .rail b { width: 22px; height: 22px; border-radius: 6px; background: #2f3336; }
+  .feed { position: relative; border-left: 1px solid var(--feed-line); border-right: 1px solid var(--feed-line); overflow: hidden; }
+  .fhead { position: absolute; left: 0; right: 0; top: 0; height: 48px; display: flex; z-index: 3; background: rgba(12,12,13,.9); border-bottom: 1px solid var(--feed-line); }
+  .fhead div { flex: 1; display: grid; place-items: center; font-size: 14px; color: var(--feed-mut); font-weight: 500; position: relative; }
+  .fhead div.on { color: var(--feed-fg); font-weight: 700; }
+  .fhead div.on::after { content: ""; position: absolute; bottom: 0; width: 56px; height: 4px; border-radius: 2px; background: #9ca3af; }
+  .list { position: absolute; left: 0; right: 0; top: 48px; will-change: transform; }
+  .compose { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--feed-line); align-items: center; }
+  .compose .av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #64748b, #334155); flex: none; }
+  .compose span { color: var(--feed-mut); font-size: 18px; flex: 1; }
+  .compose i { width: 70px; height: 32px; border-radius: 16px; background: #3a3d41; }
+  .post { display: flex; gap: 12px; padding: 12px 16px 10px; border-bottom: 1px solid var(--feed-line); }
+  .post .av { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: rgba(255,255,255,.92); }
+  .post .bd { flex: 1; min-width: 0; }
+  .post .who { font-size: 15px; display: flex; gap: 5px; align-items: baseline; }
+  .post .who b { font-weight: 700; }
+  .post .who span { color: var(--feed-mut); }
+  .post .tx { font-size: 15px; line-height: 1.5; margin-top: 2px; }
+  .acts { display: flex; justify-content: space-between; max-width: 430px; margin-top: 9px; color: var(--feed-mut); font-size: 13px; }
+  .acts span { display: flex; align-items: center; gap: 6px; }
+  .acts svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .shot { position: absolute; inset: 0; z-index: 10; background: #121211; opacity: 0; overflow: hidden; }
+  .shot img { position: absolute; left: 0; top: 0; width: 760px; transform-origin: 100% 0; }
+
+  /* ---------- code word -> CoinAtlas label ---------- */
+  .cw { position: relative; display: inline-block; vertical-align: bottom; height: 22px; white-space: nowrap; }
+  .cw .raw, .cw .pill { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .cw .raw { line-height: 22px; }
+  .cw .pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 4px; border-radius: 11px;
+    background: #1e1e1c; border: 1px solid #3a3a36; color: var(--fg); font-size: 13px; font-weight: 600; }
+  .cw .pill img { width: 15px; height: 15px; border-radius: 50%; }
+  .cw .pill em { font-style: normal; color: var(--muted); font-weight: 500; }
+  .cw .glow { position: absolute; inset: -3px; border-radius: 14px; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px rgba(210,170,75,.7), 0 0 18px rgba(210,170,75,.45); }
+
+  /* ---------- embedded chart under a post: the coin from Mobile + the Locked Hoverchart ---------- */
+  .emb { overflow: hidden; height: 0; }
+  .card { margin-top: 10px; background: var(--pop); border: 1px solid #2c2c29; border-radius: 12px; padding: 12px 12px 10px; position: relative; color: var(--fg); }
+  .ch { display: flex; align-items: center; gap: 12px; }
+  .ch canvas { width: 60px; height: 60px; flex: none; }
+  .ch .nm { flex: 1; min-width: 0; }
+  .ch .nm b { display: block; font-size: 16px; font-weight: 700; }
+  .ch .nm span { font-size: 12px; color: var(--muted); }
+  .ch .pr { text-align: right; }
+  .ch .pr b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ch .pr span { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ch .pr span i { font-style: normal; color: var(--muted); }
+  .eh { position: relative; margin-top: 10px; }
+  .eh svg { display: block; width: 100%; height: 112px; overflow: visible; }
+  .card .ft { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .card .ft u { text-decoration: none; color: var(--fg); border: 1px solid #3a3a36; border-radius: 7px; padding: 4px 9px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+  .card .ft u svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .card .ft u.hot { border-color: var(--gold); color: var(--gold); }
+  .xh { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255,255,255,.85); opacity: 0; }
+  .price-tooltip { position: absolute; background: var(--pop); border: 1px solid var(--line); padding: 8px 12px; border-radius: 6px; z-index: 10; box-shadow: 0 6px 16px rgba(0,0,0,.4);
+    font-size: 12px; line-height: 1.4; white-space: nowrap; display: flex; flex-direction: column; gap: 4px; min-width: 140px; opacity: 0; }
+  .tt-time { color: var(--muted); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+  .tt-price { font-size: 14px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .tt-gain { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- extension popup ---------- */
+  .xp { position: absolute; width: 310px; right: 46px; top: 124px; background: #121211; border: 1px solid #2d2b26; border-radius: 12px; padding: 14px; z-index: 30;
+    box-shadow: 0 18px 50px rgba(0,0,0,.6); color: var(--fg); transform-origin: 92% 0; opacity: 0; }
+  .xp .hd { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+  .xp .hd svg { width: 26px; height: 26px; fill: none; stroke: var(--fg); stroke-width: 1.5; }
+  .xp .hd small { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; letter-spacing: .05em; }
+  .xp .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #181817; }
+  .xp .row div { flex: 1; font-size: 13px; font-weight: 600; }
+  .xp .row div span { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .tg { width: 38px; height: 22px; border-radius: 11px; background: #3a3a36; position: relative; flex: none; }
+  .tg i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ecece8; }
+  .xp .q { height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 12px; display: flex; align-items: center; padding: 0 10px; margin: 12px 0 6px; }
+  .xp .it { display: flex; align-items: center; gap: 9px; padding: 5px 4px; font-size: 13px; }
+  .xp .it img { width: 18px; height: 18px; border-radius: 50%; }
+  .xp .it b { font-weight: 600; }
+  .xp .it span { color: var(--muted); font-size: 11px; }
+  .xp .it u { margin-left: auto; text-decoration: none; font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+
+  /* ---------- the hover chart (as #pop in index.html) ---------- */
+  #pop { position: absolute; z-index: 40; width: 560px; background: var(--pop); border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.45); opacity: 0; transform-origin: 0 0; color: var(--fg); }
+  .chart-container { padding: 12px; }
+  .chart-container .t { display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; margin-bottom: 6px; gap: 8px; }
+  .chart-container .t b { font-weight: 600; }
+  .tier-tag { font-size: 13px; font-weight: 500; margin-left: 8px; }
+  .cat-tag { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .45; }
+  .t .v { font-variant-numeric: tabular-nums; } .t .m { color: var(--muted); }
+  .hit svg { display: block; width: 100%; height: 202px; overflow: visible; }
+  .frame { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+  .midnight { stroke: var(--muted); stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+  .adv-line { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .5; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ln-up { fill: none; stroke: var(--up); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .ln-down { fill: none; stroke: var(--down); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .chart-axis { position: relative; height: 14px; margin-top: 4px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart-axis > span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .chart-axis > span:first-child { transform: none; } .chart-axis > span:last-child { transform: translateX(-100%); }
+  .chart-stats { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 10px; margin-top: 12px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chart-stats > div { text-align: center; }
+  .chart-stats span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+  .chart-stats .mid { font-weight: 500; }
+  .dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -50%); }
+
+  /* ---------- intro / end, cursor ---------- */
+  #big { position: absolute; left: 50%; top: 50%; width: 230px; height: 230px; margin: -170px 0 0 -115px; z-index: 6; }
+  #ttl { position: absolute; left: 0; right: 0; top: 432px; text-align: center; z-index: 6; color: var(--ink); }
+  #ttl h1 { margin: 0; font-size: 50px; font-weight: 700; letter-spacing: -.015em; display: inline-flex; align-items: center; gap: 14px; }
+  #ttl h1 svg { width: 50px; height: 50px; fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  #ttl p { margin: 12px 0 0; font-size: 19px; color: #b8b5ac; }
+  #ttl .tag { margin-top: 22px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  #cur { position: absolute; left: 0; top: 0; width: 22px; height: 28px; z-index: 60; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  #cur svg { position: absolute; left: 0; top: 0; }
+  #ring { position: absolute; z-index: 59; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid rgba(210,170,75,.9); opacity: 0; pointer-events: none; }
+  #ctl { position: fixed; right: 14px; bottom: 12px; font: 12px var(--font); color: #7d7d78; display: flex; align-items: center; gap: 6px; }
+  #ctl button { font: inherit; color: #ecece8; background: #1e1e1c; border: 1px solid #3a3a36; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  #ctl button:focus-visible { outline: 2px solid var(--gold); }
+  .capture #ctl { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hl"><div></div></div>
+  <canvas id="big" width="460" height="460"></canvas>
+  <div id="ttl"><h1><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>CoinAtlas for <span style="color:var(--gold)">Chrome.</span></span></h1><p id="ttlp">Charts on every site, straight from a code word.</p><div class="tag" id="ttlt">Chrome Extension · Concept</div></div>
+
+  <div class="win" id="win">
+    <div class="tabs">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="tab on" id="tab1"><i class="fav"></i>Home / Feed<span class="x">×</span></div>
+      <div class="tab" id="tab2" style="width:0;padding:0"><i class="fav ca"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></i>CoinAtlas<span class="x">×</span></div>
+      <div class="tab plus">+</div>
+    </div>
+    <div class="bar">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></div>
+      <div class="ib" style="opacity:.45"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></div>
+      <div class="omni" id="omni"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal">feed.example<span>/home</span></em></div>
+      <div class="ib" id="ext"><svg viewBox="0 0 24 24" style="stroke-width:1.6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><i class="badge"></i></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3h7z"/></svg></div>
+      <div class="ib"><i class="avatar-me"></i></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="cols">
+        <div class="rail"><div class="brand"><i></i></div><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="feed">
+          <div class="fhead"><div class="on">For you</div><div>Following</div></div>
+          <div class="list" id="list"></div>
+        </div>
+        <div></div>
+      </div>
+      <div class="shot" id="shot"><img id="shotimg" alt="" src="/*DESK*/"></div>
+    </div>
+  </div>
+
+  <div class="xp" id="xp">
+    <div class="hd"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>CoinAtlas<small>EXTENSION</small></div>
+    <div class="row"><div>Labels &amp; Hover Charts<span>Code words become CoinAtlas labels</span></div><span class="tg" id="tg1"><i></i></span></div>
+    <div class="row"><div>Embed charts in posts<span>A chart under the post, no hover needed</span></div><span class="tg" id="tg2"><i></i></span></div>
+    <div class="q">Search the Top 200</div>
+    <div id="xpl"></div>
+  </div>
+
+  <div id="pop"></div>
+  <div id="ring"></div>
+  <div id="cur"></div>
+</div>
+<div id="ctl"><span id="tt">0.0s</span><button id="snd" type="button">Sound on</button><button id="pp" type="button">Pause</button><button id="rs" type="button">Restart</button></div>
+<audio id="aud" preload="auto" src="/*AUDIO*/"></audio>
+
+<script>/*BACKS*/</script>
+<script>/*COINS*/</script>
+<script>
+{
+  /* ---- the Dot Matrix coin, copied unchanged from index.html (txCoinTex, txCoinBack, txDrawCoin) ---- */
+/*DOTS*/
+
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const stage = $("#stage"), C = window.COINS, DUR = 41;
+  const BOOK = '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lin = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, eout = x => 1 - Math.pow(1 - x, 3), lerp = (a, b, p) => a + (b - a) * p;
+  const grow = k => k >= 1 ? 1 : Math.max(1 / 150, 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2)); /* from one pixel to its size, as on Mobile */
+  function fmt(v) { if (v >= 1000) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (v >= 1) return "$" + v.toFixed(2); return "$" + v.toPrecision(4); }
+  function fmtD(v) { const a = Math.abs(v); return (v >= 0 ? "+" : "-") + (a >= 1 ? a.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : a.toPrecision(3)) + "$"; }
+  function stat(sym) { const c = C[sym], P = c.pts, o = P[0][1], last = P[P.length - 1][1]; let lo = Infinity, hi = -Infinity; P.forEach(p => { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
+    const ch = (last - o) / o * 100, up = ch >= 0, ac = Math.abs(ch), tier = ac < 1 ? 1 : ac <= 5 ? 2 : 3;
+    const tcol = tier === 3 ? (up ? "var(--up)" : "var(--down)") : "var(--" + (up ? "up" : "down") + "-tier-" + tier + ")";
+    return { c, P, o, last, lo, hi, ch, up, tcol, ttxt: tier === 1 ? "Tier 1 [<1%]" : tier === 2 ? "Tier 2 [1% - 5%]" : "Tier 3 [>5%]" }; }
+  function poly(s, W, H, pad) { return s.P.map(p => (p[0] * W).toFixed(2) + "," + (pad + (1 - (p[1] - s.lo) / (s.hi - s.lo)) * (H - 2 * pad)).toFixed(2)).join(" "); }
+
+  /* ---- the posts: one code word each ---- */
+  const POSTS = [
+    ["Nova Ledger", "@novaledger · 12m", "#f59e0b,#b45309", "NL", "BTC", 'Morning check: # held the range all night. Volume is picking up into the US open.', "24,61,412,18K"],
+    ["Mira Okon", "@mira_onchain · 38m", "#8b5cf6,#4c1d95", "MO", "ETH", 'Fees are low again and # is quietly grinding. L2 activity looks strong this week.', "9,22,187,7.4K"],
+    ["Quiet Whale", "@quietwhale · 1h", "#ef4444,#7f1d1d", "QW", "DOGE", 'Somebody check on # holders, the dog is doing its own thing again.', "41,96,803,31K"],
+    ["Dex Diaries", "@dexdiaries · 2h", "#64748b,#1e293b", "DD", "XRP", 'The payments narrative is back on the timeline. # is the one everyone asks about.', "12,48,529,12K"],
+    ["Pine Street", "@pinestreet · 3h", "#22c55e,#14532d", "PS", "ADA", 'Staking numbers on # keep climbing, even on a slow day.', "6,19,240,5.2K"],
+    ["Block Ranger", "@blockranger · 4h", "#14b8a6,#0e7490", "BR", "SOL", 'Rotation watch: # is moving with the market today. Eyes on the highs.', "33,70,611,22K"]
+  ];
+  const ICON = { r: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', p: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    l: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>', v: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+  function cardHtml(sym) { const s = stat(sym), c = s.c;
+    return '<div class="card"><div class="ch"><canvas width="168" height="168"></canvas><div class="nm"><b>' + c.name + '</b><span>' + sym + ' · ' + c.cat + '</span></div>' +
+      '<div class="pr"><b>' + fmt(s.last) + '</b><span style="color:' + s.tcol + '">' + (s.up ? "+" : "") + s.ch.toFixed(2) + '% [' + fmtD(s.last - s.o) + ']</span> <span><i>· Today</i></span></div></div>' +
+      '<div class="eh"><svg viewBox="0 0 516 112" preserveAspectRatio="none"><defs><clipPath id="ec-' + sym + '"><rect class="rv" x="0" y="-10" width="0" height="132"/></clipPath></defs>' +
+      '<rect x=".5" y=".5" width="515" height="111" class="frame"/><line x1="64.5" y1="0" x2="64.5" y2="112" class="adv-line"/><line x1="204.3" y1="0" x2="204.3" y2="112" class="adv-line"/>' +
+      '<polyline clip-path="url(#ec-' + sym + ')" class="' + (s.up ? "ln-up" : "ln-down") + '" points="' + poly(s, 516, 112, 6) + '"/></svg>' +
+      '<i class="dot ed" style="opacity:0;background:' + (s.up ? "var(--up)" : "var(--down)") + '"></i><i class="xh"></i><i class="dot xd" style="opacity:0;background:#fff"></i>' +
+      '<div class="price-tooltip"><div class="tt-time"></div><div class="tt-price"></div><div class="tt-gain"></div></div></div>' +
+      '<div class="chart-axis"><span style="left:0">00:00</span><span style="left:12.5%">03:00</span><span style="left:39.58%">09:30</span><span style="left:50%">12:00</span><span style="left:100%">00:00</span></div>' +
+      '<div class="chart-stats"><div><span>Low</span>' + fmt(s.lo) + '</div><div class="mid"><span>Current Price</span>' + fmt(s.last) + '</div><div><span>High</span>' + fmt(s.hi) + '</div></div>' +
+      '<div class="ft"><span>' + s.ttxt.replace(/ \[.*/, "") + ' · ' + c.ex + '</span><u>Open in CoinAtlas<svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></u></div></div>'; }
+  $("#list").innerHTML = '<div class="compose"><i class="av"></i><span>What\'s happening?</span><i></i></div>' + POSTS.map(p => {
+    const n = p[6].split(","), acts = ["r", "p", "l", "v"].map((k, i) => '<span><svg viewBox="0 0 24 24">' + ICON[k] + "</svg>" + n[i] + "</span>").join("");
+    return '<div class="post"><div class="av" style="background:linear-gradient(135deg,' + p[2] + ')">' + p[3] + '</div><div class="bd"><div class="who"><b>' + p[0] + '</b><span>' + p[1] + '</span></div>' +
+      '<div class="tx">' + p[5].replace("#", '<span class="cw" data-sym="' + p[4] + '"></span>') + '</div><div class="emb">' + cardHtml(p[4]) + '</div><div class="acts">' + acts + '</div></div></div>'; }).join("");
+  const posts = $$(".post"), cws = $$(".cw"), embs = $$(".emb");
+  cws.forEach(el => { const c = C[el.dataset.sym]; el.innerHTML = '<span class="raw">CoinAtlas:"' + c.name + '"</span><span class="pill"><img src="' + c.img + '" alt="">CoinAtlas <em>·</em> ' + c.name + '</span><i class="glow"></i>'; });
+  $("#xpl").innerHTML = ["BTC", "ETH", "SOL"].map(s => '<div class="it"><img src="' + C[s].img + '" alt=""><b>' + C[s].name + '</b><span>' + s + '</span><u>Copy code word</u></div>').join("");
+  function measure() { cws.forEach(el => { el._rw = $(".raw", el).offsetWidth; el._pw = $(".pill", el).offsetWidth; }); embs.forEach(e => { e._h = e.firstElementChild.offsetHeight + 10; }); }
+
+  /* ---- coin textures from the repository's logos, exactly as Desktop and Mobile make them ---- */
+  const TEX = {};
+  const texReady = Promise.all(Object.keys(C).map(S => new Promise(res => { const im = new Image(); im.onload = () => { try { TEX[S] = txCoinTex(im, S); } catch (e) {} res(); }; im.onerror = res; im.src = C[S].img; })));
+  function drawCoin(cv, S, ay, ax) { const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); if (TEX[S]) txDrawCoin(g, cv.width, 56, TEX[S], ay, ax); }
+  const POSE = [0.55, 0.36];
+
+  /* ---- the hover chart, built like the one in index.html ---- */
+  function popHtml(sym) { const s = stat(sym), c = s.c;
+    return '<div class="chart-container"><div class="t"><div><div><b>' + c.name + '</b><span class="tier-tag" style="color:' + s.tcol + '">' + s.ttxt + '</span></div><div class="cat-tag">' + c.cat + '</div></div>' +
+      '<div><span class="v"><span style="color:' + s.tcol + '">' + (s.up ? "+" : "") + s.ch.toFixed(2) + "% [" + fmtD(s.last - s.o) + ']</span> <span class="m">· Today · ' + c.ex + '</span></span></div></div>' +
+      '<div class="hit" style="position:relative"><svg viewBox="0 0 528 202" preserveAspectRatio="none"><defs><clipPath id="pc-' + sym + '"><rect class="rv" x="0" y="-10" width="0" height="222"/></clipPath></defs>' +
+      '<rect x=".5" y=".5" width="527" height="201" class="frame"/><line x1="1" y1="0" x2="1" y2="202" class="midnight"/><line x1="527" y1="0" x2="527" y2="202" class="midnight"/>' +
+      '<line x1="66" y1="0" x2="66" y2="202" class="adv-line"/><line x1="209" y1="0" x2="209" y2="202" class="adv-line"/>' +
+      '<polyline clip-path="url(#pc-' + sym + ')" class="' + (s.up ? "ln-up" : "ln-down") + '" points="' + poly(s, 528, 202, 8) + '"/></svg></div>' +
+      '<div class="chart-axis"><span style="left:0">00:00</span><span style="left:12.5%">03:00</span><span style="left:39.58%">09:30</span><span style="left:50%">12:00</span><span style="left:100%">00:00</span></div>' +
+      '<div class="chart-stats"><div><span>Low</span>' + fmt(s.lo) + '</div><div class="mid"><span>Current Price</span>' + fmt(s.last) + '</div><div><span>High</span>' + fmt(s.hi) + '</div></div></div>'; }
+  const pop = $("#pop"); let popSym = null;
+
+  /* ================= the timeline ================= */
+  const HL = [ /* [from, to, text with *gold* words] */
+    [3.6, 7.0, "Posts carry *code words.* Just plain text."],
+    [7.0, 11.2, "Turn on CoinAtlas. *One click.*"],
+    [11.2, 14.6, "Hover a label. *See the chart.*"],
+    [14.6, 19.0, "Or *embed it,* right under the post."],
+    [19.0, 23.6, "Hover to *analyze.* Like a Locked Hoverchart."],
+    [23.6, 29.6, "Every coin gets its own *artwork.*"],
+    [29.6, 35.2, "One click. Straight to *CoinAtlas.*"]
+  ];
+  HL.forEach(h => { let gold = false; h.words = h[2].split(" ").map(w => { const s = w.startsWith("*"); if (s) gold = true; const html = '<span' + (gold ? ' class="g"' : "") + ">" + w.replace(/\*/g, "") + " </span>"; if (w.endsWith("*")) gold = false; return html; }).join(""); });
+  const MORPH = 10.0, morphP = (i, t) => ease(lin(t, MORPH + i * 0.14, MORPH + i * 0.14 + 0.55));
+  const EMB = 17.0, embP = (i, t) => ease(lin(t, EMB + i * 0.1, EMB + i * 0.1 + 0.7));
+  const SHOT = 31.0;
+  const postTop = i => () => posts[i].offsetTop - 4;
+  const scrollKeys = [[0, 0], [17.0, 0], [18.0, postTop(0)], [23.8, postTop(0)], [24.6, postTop(1)], [25.6, postTop(1)], [26.4, postTop(2)], [27.0, postTop(2)], [27.7, postTop(3)], [28.2, postTop(3)], [28.9, postTop(4)], [29.3, postTop(4)], [30.0, postTop(5)], [DUR, postTop(5)]];
+  const val = v => typeof v === "function" ? v() : v;
+  function keyAt(keys, t, mix) { for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const a = keys[i - 1], b = keys[i]; return mix(val(a[1]), val(b[1]), ease(lin(t, a[0], b[0])), a, b); } return val(keys[keys.length - 1][1]); }
+  const scrollAt = t => keyAt(scrollKeys, t, (a, b, e) => lerp(a, b, e));
+
+  function rel(el, fx, fy) { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width / 1280; return [(r.left - s.left + r.width * (fx == null ? .5 : fx)) / k, (r.top - s.top + r.height * (fy == null ? .5 : fy)) / k]; }
+  const P = (el, fx, fy) => () => rel(typeof el === "function" ? el() : el, fx, fy);
+  const raw0 = P(() => $(".raw", cws[0]), .6, .55), lab0 = f => P(cws[0], f, .6), ext = P(() => $("#ext"), .55, .6);
+  const tg1 = P(() => $("#tg1"), .6, .55), tg2 = P(() => $("#tg2"), .6, .55);
+  const chartAt = f => P(() => $(".eh", embs[0]), f, .55), openSol = P(() => $(".ft u", embs[5]), .45, .55);
+  const curKeys = [
+    [0, [1300, 600]], [4.2, [1300, 600]], [5.0, [900, 470]], [5.6, raw0], [6.6, lab0(.8)],
+    [7.6, ext], [8.6, ext], [9.1, tg1], [9.6, tg1], [10.1, [1010, 420]],
+    [11.6, lab0(.45)], [12.0, lab0(.45)], [14.0, lab0(.62)], [14.4, [900, 420]],
+    [15.2, ext], [15.8, ext], [16.3, tg2], [16.8, tg2], [17.3, [1180, 470]], [19.0, [1180, 470]],
+    [19.8, chartAt(.04)], [21.2, chartAt(.33)], [21.7, chartAt(.42)], [23.0, chartAt(.78)], [23.6, [1205, 520]],
+    [29.6, [1205, 520]], [30.5, openSol], [31.0, openSol], [31.8, [1120, 600]], [35.0, [1120, 600]], [35.6, [1320, 700]], [DUR, [1320, 700]]
+  ];
+  const curAt = t => keyAt(curKeys, t, (pa, pb, e) => [lerp(pa[0], pb[0], e), lerp(pa[1], pb[1], e) - Math.sin(Math.PI * e) * (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) > 200 ? 18 : 0)]);
+  const CLICKS = [8.25, 9.35, 15.45, 16.55, 30.8];
+  const HOVER = [12.0, 14.25, "BTC"];
+
+  const ARROW = '<svg width="22" height="28" viewBox="0 0 22 28"><path d="M2 2v20l5.2-4.8 3.6 8 3.4-1.5-3.6-7.9H18z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  const HAND = '<svg width="24" height="28" viewBox="0 0 24 28" style="left:-6px"><path d="M8.5 2.5c1 0 1.8.8 1.8 1.8v8.2l.3-.1V9.6c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v2.6c0-1 .8-1.7 1.8-1.7s1.8.8 1.8 1.8v1.6c0-1 .8-1.6 1.7-1.6 1 0 1.8.8 1.8 1.8v6c0 4-3 7.4-7.2 7.4h-1.6c-2.4 0-4.4-1.1-5.7-3L2.3 17c-.6-.9-.4-2 .5-2.6.8-.5 1.9-.4 2.5.4l1.4 1.8V4.3c0-1 .8-1.8 1.8-1.8z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+  const CROSS = '<svg width="22" height="22" viewBox="0 0 22 22" style="left:-11px;top:-11px"><path d="M11 2v18M2 11h18" stroke="#111" stroke-width="3.4"/><path d="M11 2v18M2 11h18" stroke="#fff" stroke-width="1.4"/></svg>';
+  const cur = $("#cur"), ring = $("#ring"); let curShape = "";
+  function hours(f) { const m = Math.round(f * 1440), h = Math.floor(m / 60) % 24; return "12 Dec · " + String(h).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+
+  function renderAt(t) {
+    t = clamp(t, 0, DUR);
+    /* intro and end: the big turning coin and the title */
+    const introOut = lin(t, 3.0, 3.6), endIn = lin(t, 35.6, 36.4);
+    const bigOn = t < 3.6 ? 1 - introOut : endIn, big = $("#big");
+    big.style.opacity = bigOn; big.style.transform = "scale(" + (t < 3.6 ? grow(lin(t, 0.2, 1.6)) * (1 - 0.06 * introOut) : grow(lin(t, 35.6, 37.0))) + ")";
+    if (bigOn > 0) drawCoin(big, t < 3.6 ? "BTC" : "SOL", POSE[0] + (t < 3.6 ? (1 - eout(lin(t, 0.2, 2.2))) * 6.283 + Math.sin(t * 1.4) * 0.2 : (1 - eout(lin(t, 35.6, 37.4))) * 6.283 + Math.sin(t * 1.3) * 0.22), POSE[1] + Math.sin(t * 0.9) * 0.06);
+    const ttl = $("#ttl"); ttl.style.opacity = t < 3.6 ? Math.min(lin(t, 1.0, 1.6), 1 - introOut) : lin(t, 36.6, 37.3);
+    ttl.style.transform = "translateY(" + (t < 3.6 ? 10 * (1 - eout(lin(t, 1.0, 1.6))) : 10 * (1 - eout(lin(t, 36.6, 37.3)))) + "px)";
+    $("#ttlp").style.opacity = t < 3.6 ? 0 : lin(t, 37.0, 37.6); $("#ttlt").style.opacity = t < 3.6 ? 0 : lin(t, 37.4, 38.0);
+    stage.style.filter = "brightness(" + (1 - lin(t, 39.6, 41)) + ")";
+    /* browser in and out */
+    const win = $("#win"), wi = eout(lin(t, 3.4, 4.2)), wo = ease(lin(t, 35.0, 35.7));
+    win.style.opacity = Math.min(wi, 1 - wo); win.style.transform = "translateX(" + ((1 - wi) * 90) + "px) scale(" + (1 - 0.05 * wo) + ")";
+    /* headline */
+    const h = HL.find(k => t >= k[0] && t < k[1]), hd = $("#hl div");
+    if (h) { if (hd._k !== h) { hd.innerHTML = h.words; hd._k = h; }
+      const out = lin(t, h[1] - 0.35, h[1]); $$("span", hd).forEach((s, i) => { const p = eout(lin(t, h[0] + 0.1 + i * 0.075, h[0] + 0.45 + i * 0.075));
+        s.style.opacity = p * (1 - out); s.style.transform = "translateY(" + ((1 - p) * 14) + "px)"; s.style.filter = "blur(" + ((1 - p) * 6).toFixed(1) + "px)"; }); }
+    else if (hd._k) { hd.innerHTML = ""; hd._k = null; }
+    /* feed */
+    $("#list").style.transform = "translateY(" + (-scrollAt(t)).toFixed(2) + "px)";
+    /* extension popup: opened twice */
+    const xo = Math.max(t < 9.8 ? eout(lin(t, 8.3, 8.55)) * (1 - lin(t, 9.8, 10.05)) : 0, t < 16.9 ? eout(lin(t, 15.5, 15.75)) * 1 : 1 - lin(t, 16.9, 17.15));
+    const xp = $("#xp"); xp.style.opacity = xo; xp.style.transform = "scale(" + (0.94 + 0.06 * xo) + ")";
+    [["#tg1", 9.35], ["#tg2", 16.55]].forEach(([q, k]) => { const on = lin(t, k, k + 0.25); $(q).style.background = "color-mix(in srgb, var(--gold) " + Math.round(on * 100) + "%, #3a3a36)"; $(q + " i").style.transform = "translateX(" + (16 * ease(on)) + "px)"; });
+    $("#ext .badge").style.transform = "scale(" + eout(lin(t, 9.4, 9.65)) + ")";
+    $("#ext").classList.toggle("hot", (t > 7.6 && t < 10.1) || (t > 15.2 && t < 17.2));
+    /* code words -> labels */
+    cws.forEach((el, i) => { const p = morphP(i, t), raw = $(".raw", el), pill = $(".pill", el), g = $(".glow", el);
+      el.style.width = lerp(el._rw, el._pw, p).toFixed(2) + "px";
+      raw.style.opacity = 1 - clamp(p * 1.8, 0, 1); raw.style.filter = "blur(" + (p * 4).toFixed(2) + "px)";
+      pill.style.opacity = clamp((p - .25) / .75, 0, 1); pill.style.transform = "scale(" + (0.9 + 0.1 * p) + ")";
+      const gp = lin(t, MORPH + i * 0.14 + 0.3, MORPH + i * 0.14 + 1.2); g.style.opacity = gp > 0 && gp < 1 ? Math.sin(Math.PI * gp) * .9 : 0;
+      const hov = i === 0 && t >= HOVER[0] - 0.15 && t <= HOVER[1]; pill.style.borderColor = hov ? "#7d7d78" : ""; pill.style.background = hov ? "#262624" : ""; });
+    /* embedded charts: the card opens, the coin grows from one pixel and turns, the line is drawn in */
+    embs.forEach((e, i) => { const p = embP(i, t); e.style.height = (e._h * p).toFixed(1) + "px"; if (p <= 0) return;
+      const cv = $("canvas", e), k = lin(t, EMB + 0.2 + i * 0.1, EMB + 1.2 + i * 0.1), S = cws[i].dataset.sym;
+      cv.style.transform = "scale(" + grow(k) + ")";
+      drawCoin(cv, S, POSE[0] + (1 - eout(lin(t, EMB + 0.2 + i * 0.1, EMB + 2.2 + i * 0.1))) * 6.283 + Math.sin(t * 1.25 + i * 1.7) * 0.28, POSE[1] + Math.sin(t * 0.8 + i) * 0.07);
+      const s = stat(S), dp = eout(lin(t, EMB + 0.4 + i * 0.1, EMB + 1.4 + i * 0.1)), lx = s.P[s.P.length - 1][0];
+      $(".rv", e).setAttribute("width", (516 * lx * dp + 2).toFixed(1));
+      const ed = $(".ed", e); ed.style.left = (lx * 100) + "%"; ed.style.top = (6 + (1 - (s.last - s.lo) / (s.hi - s.lo)) * 100) / 112 * 100 + "%"; ed.style.opacity = lin(t, EMB + 1.3 + i * 0.1, EMB + 1.5 + i * 0.1); });
+    /* the cursor */
+    const c = curAt(t), down = CLICKS.some(k => t >= k - 0.08 && t < k + 0.1);
+    const onChart = t > 19.7 && t < 23.2, hand = (t > 7.5 && t < 9.8) || (t > 15.1 && t < 16.9) || (t >= HOVER[0] - 0.2 && t <= HOVER[1]) || (t > 30.2 && t < 31.3);
+    const shp = onChart ? CROSS : hand ? HAND : ARROW; if (shp !== curShape) { cur.innerHTML = shp; curShape = shp; }
+    cur.style.transform = "translate(" + c[0].toFixed(1) + "px," + c[1].toFixed(1) + "px) scale(" + (down ? .86 : 1) + ")";
+    cur.style.opacity = Math.min(lin(t, 4.1, 4.4), 1 - lin(t, 35.0, 35.4));
+    const rk = CLICKS.find(k => t >= k && t < k + 0.45);
+    if (rk != null) { const rp = (t - rk) / 0.45; ring.style.opacity = (1 - rp) * .9; ring.style.transform = "translate(" + c[0] + "px," + c[1] + "px) scale(" + (0.4 + rp) + ")"; } else ring.style.opacity = 0;
+    /* analyzing the price on the embedded BTC chart, like a Locked Hoverchart */
+    { const e = embs[0], eh = $(".eh", e), xh = $(".xh", e), xd = $(".xd", e), tip = $(".price-tooltip", e), s = stat("BTC");
+      if (onChart) { const r = rel(eh, 0, 0), w = eh.offsetWidth, f = clamp((c[0] - r[0]) / w, 0, s.P[s.P.length - 1][0]);
+        let j = 0; while (j < s.P.length - 1 && s.P[j + 1][0] <= f) j++; const pv = s.P[j][1], fx = s.P[j][0], y = (6 + (1 - (pv - s.lo) / (s.hi - s.lo)) * 100) / 112 * 112;
+        xh.style.left = (fx * 100) + "%"; xh.style.height = "112px"; xh.style.opacity = .9; xd.style.left = (fx * 100) + "%"; xd.style.top = y + "px"; xd.style.opacity = 1;
+        $(".tt-time", tip).textContent = hours(fx); $(".tt-price", tip).textContent = fmt(pv);
+        const gp = (pv - s.o) / s.o * 100, gg = $(".tt-gain", tip); gg.textContent = (gp >= 0 ? "+" : "") + gp.toFixed(2) + "% [" + fmtD(pv - s.o) + "]"; gg.style.color = gp >= 0 ? "var(--up)" : "var(--down)";
+        const tx = fx * w + 14 + 160 > w ? fx * w - 14 - tip.offsetWidth : fx * w + 14; tip.style.left = tx + "px"; tip.style.top = Math.max(-6, Math.min(y - 30, 50)) + "px"; tip.style.opacity = 1; }
+      else { xh.style.opacity = 0; xd.style.opacity = 0; tip.style.opacity = 0; } }
+    $(".ft u", embs[5]).classList.toggle("hot", t > 30.3 && t < 31.4);
+    /* hover chart over the label */
+    if (t >= HOVER[0] && t < HOVER[1] + 0.12) {
+      if (popSym !== HOVER[2]) { pop.innerHTML = popHtml(HOVER[2]); popSym = HOVER[2]; }
+      const z = 0.75, w = 560 * z, hh = pop.offsetHeight * z; let x = c[0] + 16, y = c[1] + 16; if (x + w > 1272) x = c[0] - w - 16; if (y + hh > 712) y = c[1] - hh - 16;
+      pop.style.opacity = Math.min(lin(t, HOVER[0], HOVER[0] + 0.1), 1 - lin(t, HOVER[1], HOVER[1] + 0.1)); pop.style.left = x + "px"; pop.style.top = y + "px"; pop.style.transform = "scale(" + z + ")";
+      const s = stat(HOVER[2]); $(".rv", pop).setAttribute("width", (528 * s.P[s.P.length - 1][0] * eout(lin(t, HOVER[0] + 0.05, HOVER[0] + 1.0)) + 2).toFixed(1));
+    } else pop.style.opacity = 0;
+    /* a new tab with CoinAtlas Desktop */
+    const nt = ease(lin(t, SHOT - 0.1, SHOT + 0.25)), t2 = $("#tab2");
+    t2.style.width = (200 * nt) + "px"; t2.style.padding = nt > 0 ? "0 12px" : "0"; t2.style.opacity = nt;
+    const sw = t >= SHOT + 0.2; t2.classList.toggle("on", sw); $("#tab1").classList.toggle("on", !sw);
+    const om = $("#omni em"), ov = sw ? 'dami3ooo.github.io<span>/CoinAtlas</span>' : 'feed.example<span>/home</span>'; if (om._v !== ov) { om.innerHTML = ov; om._v = ov; }
+    const sh = $("#shot"); sh.style.opacity = lin(t, SHOT + 0.2, SHOT + 0.6);
+    const kb = ease(lin(t, SHOT + 0.9, 35.0)); $("#shotimg").style.transform = "translate(" + (0) + "px," + (-kb * 40) + "px) scale(" + (1 + kb * 0.32) + ")";
+  }
+
+  /* ================= playback (the recorder calls renderAt itself) ================= */
+  const capture = /capture/.test(location.search), aud = $("#aud");
+  if (capture) document.documentElement.className = "capture";
+  function fit() { if (capture) return; const k = Math.min(innerWidth / 1280, (innerHeight - 50) / 720); stage.style.transform = "scale(" + k + ")"; }
+  addEventListener("resize", fit); fit();
+  let start = null, paused = false, pt0 = 0, sound = false;
+  function syncAudio(t) { if (!sound) return; if (t >= 39.5) { aud.volume = Math.max(0, 1 - (t - 39.5) / 1.5); } else aud.volume = 1; if (Math.abs(aud.currentTime - t) > 0.3 && t < DUR) try { aud.currentTime = t; } catch (e) {} }
+  function loop(now) {
+    if (!paused) { if (start == null) { start = now; if (sound) { aud.currentTime = 0; aud.play().catch(() => {}); } }
+      const t = (now - start) / 1000; if (t > DUR + 1.2) { start = null; } else { renderAt(Math.min(t, DUR)); syncAudio(t); $("#tt").textContent = Math.min(t, DUR).toFixed(1) + "s"; pt0 = t; } }
+    requestAnimationFrame(loop);
+  }
+  $("#pp").onclick = function () { paused = !paused; this.textContent = paused ? "Play" : "Pause"; if (paused) aud.pause(); else { start = performance.now() - pt0 * 1000; if (sound) aud.play().catch(() => {}); } };
+  $("#rs").onclick = function () { start = null; paused = false; $("#pp").textContent = "Pause"; };
+  $("#snd").onclick = function () { sound = !sound; this.textContent = sound ? "Sound off" : "Sound on"; if (sound) { aud.currentTime = pt0; aud.play().catch(() => {}); } else aud.pause(); };
+  Promise.all([document.fonts ? document.fonts.ready : null, texReady]).then(() => { measure(); window.READY = true; if (!capture) requestAnimationFrame(loop); else renderAt(0); });
+  window.renderAt = renderAt; window.DUR = DUR;
+}
+</script>
+</body>
+</html>
