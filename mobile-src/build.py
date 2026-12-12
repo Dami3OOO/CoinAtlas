@@ -26,5 +26,10 @@ i = s.index('<meta charset'); i = s.index('>', i) + 1; s = s[:i] + '\n' + head +
 h2c = open(os.path.join(S, 'vendor', 'html2canvas.min.js')).read(); assert '</script' not in h2c
 i = s.rindex('</head>'); s = s[:i] + '<script>/* html2canvas inside the file: exports work without a network (an app viewer) */\n' + h2c + '\n</script>\n' + s[i:]
 end = '})();\n</script>'; i = s.rindex(end); s = s[:i] + js + s[i:]               # the mobile layer inside the app's own scope
+for _f in ('coin-backs.js', 'btc-net.js'):                                          # shared scripts inside the file, so they load wherever mobile.html is opened (the app viewer has no folder)
+    _tag = '<script src="%s" charset="utf-8"></script>' % _f
+    if _tag in s:
+        _c = open(os.path.join(R, _f), encoding='utf-8').read(); assert '</script' not in _c
+        s = s.replace(_tag, '<script>/* %s */\n%s\n</script>' % (_f, _c), 1)
 s = s.replace('<title>', '<title>Mobile · ', 1)
 open(os.path.join(R, 'mobile.html'), 'w').write(s)

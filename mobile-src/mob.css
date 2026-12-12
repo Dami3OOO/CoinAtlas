@@ -474,3 +474,5 @@ html.mob .mb-txplb { display: flex !important; align-items: center; }
 html.mob .pf-sh-img.mb-wait { position: relative; min-height: 260px; } html.mob .pf-sh-img.mb-wait > canvas { visibility: hidden; }
 html.mob .pf-sh-img .mb-wov { position: absolute; inset: 0; padding: 0; background: inherit; z-index: 3; }
 html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; opacity: .35; }
+
+html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html.mob .mb-bipd .mb-bips { color: #f5c451; font-weight: 600; }
