@@ -307,6 +307,11 @@
   #filters-card .filter-section:has([data-filter="layer1"]) { order: 2; flex: 1 1 100%; }
   #filters-card .filter-section:has([data-filter="layer1"]) .filter-options { display: grid; grid-template-columns: repeat(4, 1fr); }
   .tf-row { justify-content: flex-end; margin: 2px 0 10px; }
+  .snap-ym.ypd, .stk-yrs.ypd { display: none !important; } .yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } .yp .fg-yr-pick { position: relative; }
+  .yp .fg-yr-btn, .yp .fg-yr-menu button { display: grid !important; grid-template-columns: 40px 92px 12px; column-gap: 8px; align-items: center; justify-content: center; text-align: left !important; font-size: 12px; font-weight: 600; }
+  .yp .fg-yr-btn { padding: 6px 14px; min-width: 180px; border-radius: 6px; } .yp .fg-yr-btn i { font-style: normal; font-size: 10px; text-align: right; } .yp b { font-weight: 600; color: inherit; } .yp .st { opacity: 1; font-weight: 600; }
+  .yp .fg-yr-menu { left: 0; right: 0; margin: 0 auto; width: max-content; min-width: 180px; max-height: 300px; } .yp .fg-yr-menu button { background: transparent; border: 0; color: var(--fg); padding: 7px 12px; border-radius: 4px; cursor: pointer; } .yp .fg-yr-menu button:hover, .yp .fg-yr-menu button.active { background: var(--hover); }
+  .t2-src { white-space: normal !important; } /* the source line wraps instead of running out of the window */
   .cev-b.gear { display: flex; width: calc(100% + 32px); max-width: none; box-sizing: border-box; height: 38px; margin: 14px -16px -16px; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--fg); border-radius: 0 0 10px 10px; border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
   .cev-b svg { width: 13px; height: 13px; transition: transform .3s; } .cev-on .cev-b svg { transform: rotate(180deg); } .cev-on .cev-b.gear { margin-bottom: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
   .fomc-card .cev { display: none; } .fomc-card.cev-on .cev { display: block; padding-top: 12px; } /* Calendar: Look for Individual Events */
@@ -6381,7 +6386,7 @@
   var sqVisible = false, sqBtn = document.getElementById("sq-btn"), sqBox = document.getElementById("sq-container");
   var SQ_KEY = "coinatlas-squares", sqS = { tf: "today", top: 200 }; try { var sqo = JSON.parse(localStorage.getItem(SQ_KEY) || "{}"); if (sqo.tf && sqo.tf !== "24h" && !/^y\d{4}$/.test(sqo.tf)) sqS.tf = sqo.tf; /* a calendar year chosen while it existed falls back to Today */ if (sqo.top) sqS.top = Math.max(1, Math.min(200, +sqo.top || 200)); } catch (e) {}
   function sqSave() { try { localStorage.setItem(SQ_KEY, JSON.stringify(sqS)); } catch (e) {} }
-  var SQ_TF = [["1h", "1H"], ["4h", "4H"], ["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["1y", "365D"]]; /* shortest first */
+  var SQ_TF = [["1h", "1H"], ["4h", "4H"], ["today", "Today"], ["7d", "7D"], ["30d", "30D"], ["1y", "365D"]]; /* shortest first */
   var SQ_TIER = { today: [1, 3, 6, 10], "1h": [0.5, 1, 2, 4], "4h": [1, 2, 4, 7], "7d": [3, 8, 15, 25], "30d": [5, 15, 30, 50], "1y": [10, 40, 100, 200] };
   var SQ_UP = ["#1d4a31", "#1f6a3e", "#22864b", "#29a25a", "#31c26a"], SQ_DN = ["#4b1f22", "#6c2228", "#8e272f", "#b02d36", "#d2343e"];
   var FX_SKINS = ["gold", "silver", "diamond", "emerald", "ruby", "sapphire"];
@@ -6621,6 +6626,25 @@
       window.scrollBy({ top: Math.min(over, 120, Math.max(0, r.top - 8)), behavior: "smooth" });
     }
     wrap.classList.add("landed"); /* the hover popup is gone */
+  })();
+  if (!document.documentElement.classList.contains("mob")) { /* as on mobile (mob.js has its own) */
+    /* timeframe menus stay on the screen: moved sideways when they would run off it */
+    var tfKeep = function (e) { var pk = e.target.closest && e.target.closest(".fg-yr-pick"); if (!pk) return; var m = pk.querySelector(".fg-tf-menu, .fg-yr-menu"); if (!m) return;
+      requestAnimationFrame(function () { m.style.transform = ""; var r = m.getBoundingClientRect(); if (!r.width) return; var dx = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0; if (dx) m.style.transform = "translateX(" + dx + "px)"; }); };
+    document.addEventListener("focusin", tfKeep); document.addEventListener("mouseover", tfKeep);
+    /* "Current Year" in a timeframe picker goes to the year itself (2026 today, the new year once it starts): the picker then shows the year */
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.tf-btn[data-tf="1Y"]'); if (!b) return; var m = b.closest(".fg-tf-menu"), y = m && m.querySelector('.tf-btn[data-tf="Y' + new Date().getFullYear() + '"]'); if (!y) return;
+      e.stopPropagation(); e.preventDefault(); y.click(); }, true);
+  }
+  /* ---- a row of year buttons (TOTAL 200, Dominance, Staking, Snapshots) becomes one year picker (as on mobile): the newest year on top, each with its Bull / Bear / Bridge note; the row stays hidden and does the work ---- */
+  if (!document.documentElement.classList.contains("mob")) (function () {
+    function build() { [].forEach.call(document.querySelectorAll(".snap-ym:not(.ypd), .stk-yrs:not(.ypd)"), function (row) { var bs = [].slice.call(row.querySelectorAll("button"));
+      var ys = bs.map(function (b) { for (var k in b.dataset) if (/^\d{4}$/.test(b.dataset[k])) return [b, k, b.dataset[k]]; return null; }); if (!bs.length || ys.some(function (x) { return !x; })) return; /* only rows made of years (not Weeks / Days) */
+      ys.sort(function (x, y) { return +y[2] - +x[2]; }); row.classList.add("ypd"); var act = ys.filter(function (x) { return x[0].classList.contains("active"); })[0] || ys[0], attr = function (x) { return "data-" + x[1].replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }) + '="' + x[2] + '"'; };
+      var html = '<div class="fg-yr-wrap yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn"><b>' + act[2] + '</b>' + stg(+act[2]) + '<i>▾</i></button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '><b>' + x[2] + '</b>' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>';
+      var host = row.classList.contains("stk-yrs") ? row.closest(".stk-ch-h") || row : row; host.insertAdjacentHTML("afterend", html); }); }
+    new MutationObserver(build).observe(document.body, { childList: true, subtree: true }); build();
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".yp .fg-yr-menu button")) setTimeout(function () { var a = document.activeElement; if (a && a.blur) a.blur(); }, 0); }, true); /* a pick closes it */
   })();
   /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
   (function () {
@@ -9575,7 +9599,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var ov = document.getElementById("pf-co"); if (ov) ov.hidden = true; } });
 
   /* ---- CoinAtlas Assets: any coin of the Top 200 as a dot coin, with its price chart over the range you pick ---- */
-  var AS_R = [["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["year", String(new Date().getFullYear())], ["all", "All"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
+  var AS_R = [["today", "Today"], ["7d", "1W"], ["30d", "1M"], ["year", "Current Year"], ["all", "All"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
   var AS_TF = { today: "1D", "7d": "1W", "30d": "1M", year: "1Y", all: "ALL" };
   function asLoad(c, r) { /* the coin export: the very same data as the coin's chart (same exchange, Today from the day's open in New York), so its change, Low and High agree; its own loader only if that fails */
     if (!AS_TF[r] || typeof fetchChart !== "function") return asLoadEx(c, r);
@@ -10119,7 +10143,7 @@
       return { pseudo: { name: "Total Balance", symbol: "TOTAL", pfLbl: "Current Portfolio Balance", current_price: total, market_cap_rank: 0 }, d: pfSumSeries(ok), missing: list.length - ok.length };
     });
   }
-  var PF_TF = [["1D", "1D"], ["1W", "7D"], ["1M", "30D"], ["365D", "365D"], ["ALL", "All"]];
+  var PF_TF = [["1D", "Today"], ["1W", "7D"], ["1M", "30D"], ["365D", "365D"], ["ALL", "All"]];
   function pfTfName(tf) { if (/^Y\d{4}$/.test(tf)) return tf.slice(1) + " · " + cycleStage(+tf.slice(1)); for (var i = 0; i < PF_TF.length; i++) if (PF_TF[i][0] === tf) return PF_TF[i][1]; return tf; }
   function pfGainNow(key) { /* All Time = the gain you have right now: value against what it cost */
     var cost = 0, worth = 0;
