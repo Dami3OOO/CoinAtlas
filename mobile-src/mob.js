@@ -978,20 +978,47 @@
     function chartsCard() { var K = [[18, 150, 132, 120, 158, 1], [44, 134, 118, 108, 140, 1], [70, 120, 138, 112, 146, 0], [96, 136, 100, 92, 142, 1], [122, 102, 112, 96, 120, 0], [148, 110, 80, 72, 116, 1], [174, 82, 60, 52, 88, 1], [200, 62, 74, 56, 82, 0], [226, 72, 48, 40, 78, 1], [252, 50, 36, 28, 58, 1], [278, 38, 46, 30, 52, 0], [304, 44, 26, 20, 50, 1]];
       return '<div class="pinned-card chart-container mb-chcard"><div class="mb-chttl">CoinAtlas Charts</div><svg viewBox="0 0 320 170" preserveAspectRatio="none">' +
         K.map(function (k) { var c = k[5] ? "var(--up)" : "var(--down)", top = Math.min(k[1], k[2]), h = Math.max(3, Math.abs(k[1] - k[2])); return '<line x1="' + k[0] + '" x2="' + k[0] + '" y1="' + k[3] + '" y2="' + k[4] + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (k[0] - 7) + '" y="' + top + '" width="14" height="' + h + '" fill="' + c + '" rx="1"/>'; }).join("") + '</svg></div>'; }
-    /* Dominance: Bitcoin, Ethereum, the Stablecoins ($) and the Altcoins float above the floor, each with its shadow; they breathe a little bigger and smaller, follow the phone's tilt, and now and then one turns */
-    var DOMC = [[1, 112, 112, 148], [2, 250, 86, 100], [4, 244, 206, 112], [3, 98, 246, 84]], domS = null;
+    /* Dominance: Bitcoin, Ethereum, the Stablecoins ($) and the Altcoins float above the floor, each with its shadow; they breathe a little bigger and smaller and follow the phone's tilt.
+       Now and then (Dami 12-11) a random one of them blows up like a balloon, drifts to the middle and pushes the others out of the picture; it shrinks back to its place
+       and the others come back where they were, each growing out of one pixel like the new coin of Data Export */
+    var DOMC = [[1, 112, 112, 148], [2, 250, 86, 100], [4, 244, 206, 112], [3, 98, 246, 84]], domS = null, DOMZ = 350, DOMCX = 170, DOMCY = 160;
+    var DOMT = { up: 1700, hold: 2400, down: 3600, re: 3250, reGap: 230, reDur: 1300 }; DOMT.end = DOMT.re + 2 * DOMT.reGap + DOMT.reDur; /* inflating, big, shrinking back; the others grow again */
     function domScene(el) { if (domS) return domS; var st = $(".mb-dom", el); if (!st || typeof domCoinOf !== "function") return null; var D = Math.min(2, window.devicePixelRatio || 1);
-      domS = DOMC.map(function (d) { var sh = document.createElement("i"); sh.className = "mb-dsh"; st.appendChild(sh); var cv = document.createElement("canvas"); cv.className = "mb-dcv"; cv.width = cv.height = Math.round(d[3] * D); cv.style.width = cv.style.height = d[3] + "px"; st.appendChild(cv);
-        var o = { x: d[1], y: d[2], s: d[3], cv: cv, sh: sh, T: null, ph: Math.random() * 6.3, f: 0.5 + Math.random() * 0.4, spin: 0 }, c = domCoinOf(d[0]);
+      domS = DOMC.map(function (d) { var sh = document.createElement("i"); sh.className = "mb-dsh"; st.appendChild(sh); var cv = document.createElement("canvas"); cv.className = "mb-dcv"; st.appendChild(cv);
+        var o = { x: d[1], y: d[2], s: d[3], cv: cv, sh: sh, T: null, ph: Math.random() * 6.3, f: 0.5 + Math.random() * 0.4, off: 0, px: 0, py: 0, vx: 0, vy: 0, hit: 0, out: 0, grow: 0 }, c = domCoinOf(d[0]);
         if (c.tex) o.T = c.tex(); else txCoinLoad(c).then(function (t) { o.T = t; }); return o; });
-      domS.next = performance.now() + 2500; return domS; }
-    function domAnim(now, el) { var S = domScene(el); if (!S) return; var s = now / 1000;
-      if (now > S.next) { S[Math.floor(Math.random() * S.length)].spin = now; S.next = now + 3500 + Math.random() * 5000; } /* now and then one of them turns once */
-      S.forEach(function (o, k) { var lift = Math.sin(s * o.f + o.ph), sc = 1 + Math.sin(s * o.f * 0.8 + o.ph * 1.7) * 0.06, dx = Math.sin(s * o.f * 0.45 + o.ph) * 4 + tilt.y * (6 + k * 3), dy = -lift * 8 + tilt.x * (5 + k * 2), z = o.s * sc;
-        o.cv.style.transform = "translate(" + (o.x - o.s / 2 + dx).toFixed(1) + "px," + (o.y - o.s / 2 + dy).toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
-        var sw = z * (0.74 - lift * 0.08); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.62 - lift * 0.18).toFixed(2); o.sh.style.transform = "translate(" + (o.x - sw / 2 + dx * 0.6).toFixed(1) + "px," + (o.y + o.s / 2 + 16).toFixed(1) + "px)"; /* higher up: a smaller, fainter shadow */
-        var sp = 0; if (o.spin) { var p = (now - o.spin) / 1500; if (p >= 1) o.spin = 0; else sp = (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) * Math.PI * 2; }
-        var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, TX_POSE[0] + Math.sin(s * 0.9 + o.ph) * 0.1 + tilt.y * 0.5 + sp, TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.06 - tilt.x * 0.4); }); }
+      domS.st = st; domS.D = D; domS.g = null; domS.next = performance.now() + 2500; return domS; }
+    function domGo(now, k, loop) { var S = domS; if (!S || S.g) return; k = k == null ? Math.floor(Math.random() * S.length) : k; /* any of the four, a different one each time by chance */
+      S.g = { k: k, t0: now, loop: loop || 0, peak: 0, re: {} }; S.forEach(function (o) { o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.grow = 0; });
+      S.st.appendChild(S[k].cv); } /* the balloon in front of the others */
+    function domReset(now) { var S = domS; if (!S) return; S.g = null; S.forEach(function (o) { o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.grow = 0; }); S.next = now + 2500; }
+    function domAnim(now, el) { var S = domScene(el); if (!S) return; var dt = Math.min(0.05, Math.max(0, (now - (S.last || now)) / 1000)), G = S.g, D = S.D; S.last = now;
+      if (!G && now > S.next) { domGo(now); G = S.g; }
+      var big = null, BX = 0, BY = 0, BR = 0;
+      if (G) { var t = now - G.t0, b = S[G.k], A = 1, z = b.s, cx = b.x, cy = b.y;
+        if (t < DOMT.up) { var p = t / DOMT.up, e = p * p * (3 - 2 * p), e2 = Math.pow(p, 2.2); z = b.s + (DOMZ - b.s) * e2; cx = b.x + (DOMCX - b.x) * e; cy = b.y + (DOMCY - b.y) * e; A = 1 - e; } /* slow at first, then faster and faster, like a balloon */
+        else if (t < DOMT.hold) { var q = (t - DOMT.up) / (DOMT.hold - DOMT.up); z = DOMZ * (1 + Math.sin(q * Math.PI * 5) * 0.035 * (1 - q)); cx = DOMCX; cy = DOMCY; A = 0; /* full: it wobbles a little */
+          if (!G.peak) { G.peak = 1; b.off += G.loop; } } /* still now, so its own sway can be set to where the loop began */
+        else if (t < DOMT.down) { var r = (t - DOMT.hold) / (DOMT.down - DOMT.hold), e3 = 1 + 2.2 * Math.pow(r - 1, 3) + 1.2 * Math.pow(r - 1, 2); z = DOMZ + (b.s - DOMZ) * e3; var e4 = 1 - Math.pow(1 - r, 3); cx = DOMCX + (b.x - DOMCX) * e4; cy = DOMCY + (b.y - DOMCY) * e4; A = e4; } /* the air goes out: back to its size, a little under it and back */
+        else if (t > DOMT.end) { S.g = G = null; S.forEach(function (o) { o.grow = 0; o.out = 0; o.px = o.py = 0; }); S.next = now + 4500 + Math.random() * 4500; }
+        if (G) { b.A = A; b.z = z; b.cx = cx; b.cy = cy; big = b; BX = cx; BY = cy; BR = z * 0.39; } }
+      var s = now / 1000;
+      S.forEach(function (o, k) { var u = s - o.off, amp = o === big ? o.A : 1, lift = Math.sin(u * o.f + o.ph) * amp, sc = 1 + Math.sin(u * o.f * 0.8 + o.ph * 1.7) * 0.06 * amp, fx = (Math.sin(u * o.f * 0.45 + o.ph) * 4 + tilt.y * (6 + k * 3)) * amp, fy = (-lift * 8 + tilt.x * (5 + k * 2)) * amp, z = o.s * sc, x, y;
+        if (o === big) { z = o.z * (o.A ? sc : 1); x = o.cx + fx; y = o.cy + fy; }
+        else { if (G) { var tt = now - G.t0, j = (k - (k > G.k ? 1 : 0)), g0 = DOMT.re + j * DOMT.reGap;
+            if (tt >= g0) { if (!G.re[k]) { G.re[k] = 1; o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.off += G.loop; } var k3 = Math.min(1, (tt - g0) / DOMT.reDur); o.grow = Math.max(1 / 150, 1 + 2.2 * Math.pow(k3 - 1, 3) + 1.2 * Math.pow(k3 - 1, 2)); if (k3 >= 1) o.grow = 0; } /* back: from one pixel to its size, as in Data Export */
+            else if (!o.out) { var hx = o.x + o.px + fx, hy = o.y + o.py + fy, ddx = hx - BX, ddy = hy - BY, d = Math.hypot(ddx, ddy) || 1, need = BR + z * 0.39 * 0.92; /* pushed: never inside the balloon, and once touched it slides away faster and faster */
+              if (d < need) { var nx = ddx / d, ny = ddy / d, ov = need - d; o.px += nx * ov; o.py += ny * ov; var sp = Math.max(Math.hypot(o.vx, o.vy), dt > 0 ? ov / dt : 0); o.vx = nx * sp; o.vy = ny * sp; o.hit = 1; }
+              if (o.hit) { var vv = Math.hypot(o.vx, o.vy) || 1; o.vx += o.vx / vv * 900 * dt; o.vy += o.vy / vv * 900 * dt; o.px += o.vx * dt; o.py += o.vy * dt; }
+              if (Math.abs(o.x + o.px - DOMCX) > 420 || Math.abs(o.y + o.py - DOMCY) > 460) o.out = 1; } }
+          if (o.grow) z *= o.grow; x = o.x + o.px + fx; y = o.y + o.py + fy; }
+        o.cv.style.visibility = o.sh.style.visibility = o.out ? "hidden" : "";
+        if (o.out) return;
+        var BW = 56 * Math.max(2, Math.round(z * D / 56)); if (o.cv.width !== BW) o.cv.width = o.cv.height = BW; /* whole pixels per cell, then scaled to its size: it grows smoothly, never in cell steps */
+        o.cv.style.width = o.cv.style.height = z.toFixed(2) + "px"; o.cv.style.transform = "translate(" + (x - z / 2).toFixed(1) + "px," + (y - z / 2).toFixed(1) + "px)";
+        var fl = o === big ? o.cy + o.z * 0.39 + o.s * 0.11 + 16 : o.y + o.py + o.s / 2 + 16, sw = z * (0.74 - lift * 0.08); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = ((0.62 - lift * 0.18) * Math.min(1, z / o.s)).toFixed(2); o.sh.style.transform = "translate(" + (x - fx * 0.4 - sw / 2).toFixed(1) + "px," + fl.toFixed(1) + "px)"; /* higher up: a smaller, fainter shadow */
+        var g = o.cv.getContext("2d"), ay = TX_POSE[0] + (Math.sin(u * 0.9 + o.ph) * 0.1 + tilt.y * 0.5) * amp, ax = TX_POSE[1] + (Math.sin(u * 1.1 + o.ph) * 0.06 - tilt.x * 0.4) * amp; g.clearRect(0, 0, BW, BW);
+        txDrawCoin(g, BW, 56, o.T, ay, ax, false, true); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(20,20,22,0.6)"; g.fillRect(0, 0, BW, BW); g.globalCompositeOperation = "source-over"; txDrawCoin(g, BW, 56, o.T, ay, ax); }); } /* solid underneath: the gaps between the pixels are dark coin, so one never shows through another */
 
     /* Fear and Greed: Saturn, a real lit sphere that turns, and the Fear and Greed wheel as half of its ring, slowly going round it; the arrow rides the ring at the mood of the moment,
        wandering between fear and greed. The planet and its ring follow the phone's tilt. Held: the missing half of the ring appears, the ring opens up and the arrow runs twice all the way round */
@@ -1538,7 +1565,7 @@
       tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
     function tpEll(g, x, y, rx, ry, stops) { g.save(); g.translate(x, y); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
     function tpComp(st, kind, S) { /* the stage drawn by hand: its canvases, their shadows and the lit floor; nothing of the page around it */
-      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : 110, b: 60 };
+      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : 110, b: 60 };
       var c = document.createElement("canvas"); c.width = Math.round((sr.width + M.l + M.r) * S); c.height = Math.round((sr.height + M.t + M.b) * S); var g = c.getContext("2d"); g.scale(S, S); g.translate(M.l, M.t);
       [].forEach.call(st.children, function (n) { var r = n.getBoundingClientRect(); if (!r.width || !r.height) return; var x = r.left - sr.left, y = r.top - sr.top;
         if (n.classList.contains("mb-dsh")) { var op = +(n.style.opacity || getComputedStyle(n).opacity); if (op > 0) { g.save(); g.globalAlpha = Math.min(1, op); tpEll(g, x + r.width / 2, y + r.height / 2, r.width / 2, r.height / 2, [[0, "rgba(0,0,0,.95)"], [.55, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); g.restore(); } }
@@ -1559,7 +1586,7 @@
         else if (kind === "t2" && (o = t2S)) { o.flip = null; o.face = 0; var want = [0.6, 0.86, 1.18][Math.floor(Math.random() * 3)], v = Math.max(-1, Math.min(1, ((want - 0.42) / 0.92 - 0.5) * 2)); o.ts0 = (Math.asin(v) - o.ph) / 0.5; o.ts = o.ts0; } /* small, middle or big: each flips its own way */
         else if (kind === "fg" && (o = fgS)) { o.hold = null; o.tint = null; o.unt = 0; o.sp = []; }
         else if (kind === "dx" && (o = dxS)) { o.gim = 0; o.up = 0; o.out = []; o.drift = null; dxStart(V0); o.minis = []; o.seen = V0; }
-        else if (kind === "dom" && (o = domS)) { o.forEach(function (c, k) { c.spin = V0 + 700 + k * 1400; }); o.next = V0 + 1e9; end = V0 + 700 + 4 * 1400 + 600; }
+        else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
@@ -1567,6 +1594,7 @@
             else if (kind === "t2") { t2Flip({ quiet: 1 }); end = v + (o && o.flip ? o.flip.dur : 2000) + 900; }
             else if (kind === "fg") { fgFlip(); end = v + 3400 + 1900; }
             else if (kind === "dx") { dxHold({ quiet: 1 }); end = v + 16000; }
+            else if (kind === "dom") { var NF = Math.ceil((v - V0 + DOMT.end + 450) / DT); end = V0 + (NF - 0.5) * DT; domGo(v, null, NF * DT / 1000); } /* a random coin blows up; the frames are a whole loop: the last leads into the first */
             else if (kind === "ch") { chSweep(); var L = chC && chC.L, c = L && L[L.length - 1]; sw = c && c.sw ? c.sw : null; end = v + (sw ? 9000 : 3000); } }
           if (kind === "t2" && o && !o.flip) o.ts = o.ts0; /* it keeps its size */
           tpDraw(el, ti, v);
@@ -1578,13 +1606,13 @@
           dxStep("Playing the animation… " + Math.min(99, Math.round((v - V0) / Math.max(1, end - V0) * 100)) + "%", 5 + 85 * Math.min(1, (v - V0) / Math.max(1, end - V0)));
           var la = 0; if (lore) { var q = v; la = q < lore.a ? 0 : q < lore.a + 300 ? (q - lore.a) / 300 : q < lore.b - 300 ? 1 : q < lore.b ? (lore.b - q) / 300 : 0; }
           return (k === 0 ? shot(SP).then(function (c) { poster = c; }) : Promise.resolve()).then(function () { return shot(S); }).then(function (c) { var b = tpBox(c);
-            if (b) { U = U ? [Math.min(U[0], b[0]), Math.min(U[1], b[1]), Math.max(U[2], b[2]), Math.max(U[3], b[3])] : b.slice(); fr.push({ c: tpCrop(c, b), x: b[0], y: b[1], la: la, core: k === 0 || (kind === "dx" && trig && v < trig + 2100) }); } else fr.push({ c: null, la: la });
+            if (b) { U = U ? [Math.min(U[0], b[0]), Math.min(U[1], b[1]), Math.max(U[2], b[2]), Math.max(U[3], b[3])] : b.slice(); fr.push({ c: tpCrop(c, b), x: b[0], y: b[1], la: la, core: k === 0 || (kind === "dx" && trig && v < trig + 2100) || (kind === "dom" && !trig) }); } else fr.push({ c: null, la: la });
             return new Promise(function (ok) { setTimeout(ok, 0); }); }).then(function () { return next(k + 1); }); })(0); })
       .then(function () { el._cap = 0; tpReset(kind);
         if (!U) U = [0, 0, 2, 2]; var N = fr.length, FF = getComputedStyle(document.body).fontFamily, uw = (U[2] - U[0]) / S, uh = (U[3] - U[1]) / S, hasL = !!lore;
         var AY = 172, AW = TPW - 28, AH = hasL ? 290 : 350, C = null; fr.forEach(function (f) { if (f.core && f.c) C = C ? [Math.min(C[0], f.x), Math.min(C[1], f.y), Math.max(C[2], f.x + f.c.width), Math.max(C[3], f.y + f.c.height)] : [f.x, f.y, f.x + f.c.width, f.y + f.c.height]; }); C = C || U; /* the card at rest (Data Export: until it lies on its back) */
         var f0 = { x: C[0], y: C[1], c: { width: C[2] - C[0], height: C[3] - C[1] } }, w0 = f0.c.width / S, h0 = f0.c.height / S;
-        var rest = kind === "cal" || kind === "dx", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
+        var rest = kind === "cal" || kind === "dx" || kind === "dom", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
         var dx = rest ? TPW / 2 - ((f0.x - U[0]) / S + w0 / 2) * sc : (TPW - dw) / 2, dy = rest ? AY + AH / 2 - ((f0.y - U[1]) / S + h0 / 2) * sc : AY + (AH - dh) / 2, art = null;
         var paint = function (g, f, hi) { g.fillStyle = bg; g.fillRect(0, 0, TPW, TPH); /* CoinAtlas grey, edge to edge */
           g.textBaseline = "alphabetic"; g.font = "700 23px " + FF; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, lx = (TPW - tw - 36) / 2; if (logo.width) g.drawImage(logo, lx, 99, 28, 28); g.fillText("CoinAtlas", lx + 36, 121); /* line 1: logo + CoinAtlas */
@@ -1607,7 +1635,7 @@
       else if (kind === "t2" && t2S) { t2S.flip = null; t2S.last = null; }
       else if (kind === "fg" && fgS) { fgS.hold = null; fgS.tint = null; fgS.unt = 0; fgS.last = null; fgS.next = 0; fgS.sp = []; }
       else if (kind === "dx" && dxS) { dxS.gim = 0; dxS.up = 0; dxS.out = []; dxS.drift = null; dxStart(n); dxS.seen = n; }
-      else if (kind === "dom" && domS) { domS.forEach(function (c) { c.spin = 0; }); domS.next = n + 2500; }
+      else if (kind === "dom" && domS) { domReset(n); domS.last = n; }
       else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;

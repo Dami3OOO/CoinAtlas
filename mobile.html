@@ -3999,6 +3999,56 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
   }
   var CH_PERP = { "1m": ["1m"], "3m": ["3m"], "5m": ["5m"], "15m": ["15m"], "1h": ["1H"], "4h": ["4H"], "1D": ["1Dutc", "1D"], "1W": ["1Wutc", "1W"], "1M": ["1Mutc", "1M"] };
   var CH_SPOT = { "1m": ["1min"], "3m": ["3min"], "5m": ["5min"], "15m": ["15min"], "1h": ["1h"], "4h": ["4h"], "1D": ["1Dutc", "1day"], "1W": ["1Wutc", "1week"], "1M": ["1Mutc", "1M"] };
+  /* Indices and Forex: the index prices behind the OKX and Bitget index perpetuals (Nasdaq 100, S&P 500, EUR/USD and so on), free, without a key, in every timeframe.
+     Both answer only 300 (OKX) or 200 (Bitget) candles at a time, so the first look asks a few pages side by side; the older pages are kept for a minute so the live update asks only the newest one.
+     The exchanges have daily candles only since their contracts were listed (autumn 2026): weeks and months are built from the days. */
+  var CH_IDX_BAR = { "1h": "1H", "4h": "4H", "1D": "1Dutc" }, chIdxKeep = {};
+  function chIdxPage(a, tf, end) { /* one page, the newest last; end: candles before this time */
+    var bar = CH_IDX_BAR[tf] || tf;
+    if (a.src === "okxidx") return getJson("https://www.okx.com/api/v5/market/" + (end ? "history-index-candles" : "index-candles") + "?instId=" + a.sym + "&bar=" + bar + "&limit=300" + (end ? "&after=" + end : ""), 12000).then(function (j) {
+      if (!j || j.code !== "0" || !j.data) throw new Error((j && j.msg) || "OKX answered without data");
+      return j.data.map(function (r) { return { timestamp: +r[0], open: +r[1], high: +r[2], low: +r[3], close: +r[4], volume: 0 }; }).sort(function (x, y) { return x.timestamp - y.timestamp; }); });
+    return chBitget("https://api.bitget.com/api/v2/mix/market/history-index-candles?symbol=" + a.sym + "&productType=USDT-FUTURES&granularity=GRAN&limit=200" + (end ? "&endTime=" + (end - 1) : ""), bar === "1Dutc" ? ["1Dutc", "1D"] : [bar])
+      .then(function (l) { return l.map(function (x) { return { timestamp: x.timestamp, open: x.open, high: x.high, low: x.low, close: x.close, volume: 0 }; }); }); /* an index has no volume */
+  }
+  /* trading hours, so the index looks like the futures contract and forex rests at the weekend (the exchanges price both around the clock):
+     cme: CME Globex, Sunday 18:00 to Friday 17:00 New York time, with the daily break 17:00 to 18:00; a trading day starts at 18:00 the evening before, like NQ1!.
+     fx: Sunday 17:00 to Friday 17:00 New York time; a day starts at 17:00. rth: the regular session, 9:30 to 16:00 New York time, Monday to Friday. */
+  var CH_IDX_STEP = { "30m": 18e5 };
+  function chEt(t) { /* New York local time as a UTC date: summer time from the second Sunday of March to the first Sunday of November */
+    var y = new Date(t).getUTCFullYear(), sun = function (m, n) { var d = new Date(Date.UTC(y, m, 1)); return Date.UTC(y, m, 1 + (7 - d.getUTCDay()) % 7 + 7 * (n - 1)); };
+    var dst = t >= sun(2, 2) + 7 * 36e5 && t < sun(10, 1) + 6 * 36e5; return new Date(t - (dst ? 4 : 5) * 36e5);
+  }
+  function chInSess(s, t) {
+    var e = chEt(t), wd = e.getUTCDay(), m = e.getUTCHours() * 60 + e.getUTCMinutes();
+    if (s === "rth") return wd >= 1 && wd <= 5 && m >= 570 && m < 960;
+    var open = s === "fx" ? 1020 : 1080; if (wd === 6) return false; if (wd === 0) return m >= open; if (wd === 5) return m < 1020; return s === "fx" || m < 1020 || m >= 1080;
+  }
+  function chSessKeep(a, tf, l) { /* a candle stays if any part of it lies in the trading hours */
+    var st = CH_STEP[tf] || CH_IDX_STEP[tf]; return l.filter(function (x) { for (var t = x.timestamp; t < x.timestamp + st; t += 9e5) if (chInSess(a.sess, t)) return true; return false; });
+  }
+  function chSessDays(a, l) { /* small candles into trading days, dated like NQ1! (the day the session closes) */
+    var sh = a.sess === "cme" ? 6 : a.sess === "fx" ? 7 : 0, out = [];
+    l.forEach(function (x) { var e = chEt(x.timestamp + sh * 36e5), k = Date.UTC(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate()), o = out[out.length - 1];
+      if (o && o.timestamp === k) { o.high = Math.max(o.high, x.high); o.low = Math.min(o.low, x.low); o.close = x.close; } else out.push({ timestamp: k, open: x.open, high: x.high, low: x.low, close: x.close, volume: 0 }); });
+    return out;
+  }
+  function chIdxPages(a, tf, pages) { /* the newest page and pages-1 older ones, side by side; the older ones are kept for a minute */
+    var per = a.src === "okxidx" ? 300 : 200, step = CH_STEP[tf] || CH_IDX_STEP[tf], now = Date.now(), qs = [chIdxPage(a, tf)];
+    for (var k = 1; k < pages; k++) (function (k) {
+      var key = a.sym + tf + k, c = chIdxKeep[key], cut = (Math.floor(now / step) - k * per + 1) * step; /* page k: the per candles before this time */
+      qs.push(c && now - c.at < 6e4 ? Promise.resolve(c.l) : chIdxPage(a, tf, cut).then(function (l) { chIdxKeep[key] = { at: now, l: l }; return l; }, function () { return []; }));
+    })(k);
+    return Promise.all(qs).then(function (q) { var m = {}; q.forEach(function (l) { l.forEach(function (x) { m[x.timestamp] = x; }); }); return Object.keys(m).map(Number).sort(function (x, y) { return x - y; }).map(function (t) { return m[t]; }); });
+  }
+  function chIdx(a, tf, end) {
+    if (tf === "1W" || tf === "1M") return end ? Promise.resolve([]) : chIdx(a, "1D").then(function (l) { return chMerge(l, tf, false); });
+    if (tf === "1D" && a.sess) { /* trading days built from hours (half hours for the regular session), back to the listing in autumn 2026 */
+      if (end) return Promise.resolve([]); var bt = a.sess === "rth" ? "30m" : "1h", per = a.src === "okxidx" ? 300 : 200;
+      return chIdxPages(a, bt, Math.ceil(110 * 864e5 / ((CH_STEP[bt] || CH_IDX_STEP[bt]) * per))).then(function (l) { return chSessDays(a, chSessKeep(a, bt, l)); }); }
+    var p = end ? chIdxPage(a, tf, end) : chIdxPages(a, tf, tf === "1D" ? 1 : Math.ceil(1000 / (a.src === "okxidx" ? 300 : 200)));
+    return a.sess ? p.then(function (l) { return chSessKeep(a, tf, l); }) : p;
+  }
   var CH_BIN = { "1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "1h": "1h", "4h": "4h", "1D": "1d", "1W": "1w", "1M": "1M" };
   function chAgg(list, tf, a) { /* daily or weekly values into weeks (from Monday, UTC) or months */
     if (tf === "1D" || (tf === "1W" && a.weekly) || (tf === "1M" && a.tf.length === 1 && a.tf[0] === "1M")) return list;
@@ -4054,6 +4104,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
     if (a.src === "binance") return getJson("https://data-api.binance.vision/api/v3/klines?symbol=" + a.sym + "&interval=" + CH_BIN[tf] + "&limit=" + lim + e, 12000).then(chRows);
     if (a.src === "bperp") return chBinPerp(a, tf, lim, e);
     if (a.src === "usd") return chUsdSpot(a, tf, end);
+    if (a.src === "okxidx" || a.src === "bgidx") return chIdx(a, tf, end);
     if (a.src === "bgspot") return chBitget("https://api.bitget.com/api/v2/spot/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&granularity=GRAN&limit=" + lim + e, CH_SPOT[tf]);
     if (a.src === "mkt") return end ? Promise.resolve([]) : chMkt(a).then(function (l) { return tf === "1D" ? l : chMerge(l, tf, false); });
     if (a.src === "atlas") return end ? Promise.resolve([]) : chAtlas(a, tf);
@@ -4119,6 +4170,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
     return out;
   }
   function chFill(a, tf, l) { /* resolves to the list with missing candles built from the next smaller timeframe, and how many were built and how many are still missing */
+    if (a.sess) return Promise.resolve({ l: l, built: 0, left: 0 }); /* gaps outside the trading hours are on purpose */
     var miss = chGaps(tf, l), lo = CH_LOWER[tf]; if (!miss.length || !lo) return Promise.resolve({ l: l, built: 0, left: miss.length });
     var groups = [], cur = null; miss.forEach(function (t) { if (cur && t - cur[cur.length - 1] <= (CH_STEP[tf] || 2678400000) * 1.01) cur.push(t); else groups.push(cur = [t]); });
     groups = groups.slice(-10); /* at most ten separate gaps, the newest ones */
@@ -4137,7 +4189,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
     var a = Math.abs(v); return a >= 1e12 ? (v / 1e12).toFixed(3) + "T" : a >= 1e9 ? (v / 1e9).toFixed(2) + "B" : a >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.round(v).toLocaleString("en-US");
   }
   function chRange(x) { return x.lo === x.close ? x.close.toFixed(2) + "%" : x.lo.toFixed(2) + " – " + x.close.toFixed(2) + "%"; } /* the Fed's target range, e.g. 3.75 – 4.00% */
-  function chPrec(v) { return v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 7; }
+  function chPrec(v, a) { if (a && a.prec) return a.prec; /* forex: the decimals a currency pair is quoted in */ return v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 7; }
   var CH_SKEY = "coinatlas-chart-style", CH_DEF = { bg: "#FFE0B2", gridV: false, gridH: false, gridVc: "#d9c3a0", gridHc: "#d9c3a0", cross: "#000000", crossStyle: "dashed",
     body: true, up: "#43b147", dn: "#F23645", border: true, bUp: "#000000", bDn: "#000000", wick: true, wUp: "#000000", wDn: "#000000",
     auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, tdef: null, lineAll: null, per: null };
@@ -4806,10 +4858,10 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
       el.style.background = chEff(a).bg;
       var c = klinecharts.init(el, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tvm" + (a.unit || "") } } }, { type: "xAxis" }] }), live = { el: el, c: c, a: a };
       chMiniLive.push(live); c.setStyles(chMiniStyles(a)); c.setScrollEnabled(false); c.setZoomEnabled(false); chPatchTime(c, function () { return m.tf; });
-      var show = function (l) { var x = l[l.length - 1]; info.textContent = chVal(x.close, a.unit || null) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrec(Math.abs(x.close)), maximumFractionDigits: chPrec(Math.abs(x.close)) }); };
+      var show = function (l) { var x = l[l.length - 1]; info.textContent = chVal(x.close, a.unit || null) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrec(Math.abs(x.close), a), maximumFractionDigits: chPrec(Math.abs(x.close), a) }); };
       chLoad(a, m.tf).then(function (l) {
         if (!l.length) { info.textContent = "No data yet"; return; }
-        c.setPriceVolumePrecision(chPrec(Math.abs(l[l.length - 1].close)), 2);
+        c.setPriceVolumePrecision(chPrec(Math.abs(l[l.length - 1].close), a), 2);
         c.setBarSpace(Math.max(3, Math.min(40, (el.clientWidth - 70) / Math.min(l.length, 90))));
         if (a.unit) c.setStyles({ yAxis: { size: Math.ceil(chMeasure(chVal(Math.max.apply(null, l.map(function (x) { return Math.abs(x.high); })) * 1.5, a.unit), 12) + 26) } });
         c.applyNewData(l, false, function () {
@@ -4873,7 +4925,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
       if (seq !== chSeq) return;
       if (a.daily) chTfs(); /* the timeframes below 1D are greyed out once the chart turned out to have daily candles only */
       if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" || a.src === "mkt" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
-      var last = l[l.length - 1]; chPrecNow = chPrec(Math.abs(last.close)); chChart.setPriceVolumePrecision(chPrecNow, 2);
+      var last = l[l.length - 1]; chPrecNow = chPrec(Math.abs(last.close), a); chChart.setPriceVolumePrecision(chPrecNow, 2);
       var go = function (list) {
         chFree(false);
         if (line) { var w = (chChart.getSize("candle_pane", "main") || {}).width || 800; chChart.setBarSpace(Math.max(8, Math.min(40, w * 0.75 / Math.max(1, list.length)))); chWide = true; }
@@ -4888,7 +4940,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
         if (n >= 25 || list[0].timestamp <= anchor) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
-      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
+      chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "okxidx" || a.src === "bgidx" ? a.ex + (tf === "1W" || tf === "1M" ? ", built from daily candles" : "") : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
       if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
@@ -4923,7 +4975,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
   var chnModeNow = "new", chnWatch = ["BINANCE:BTCUSDT.P", "BINANCE:ETHUSDT.P", "BINANCE:SOLUSDT.P", "BTCUSDT.P", "TOTAL200", "STABLECOINS.D"], chnSec = "fut", chnFutEx = "bperp", chnQ = "", chnSideOn = true, chnCache = {}, chnSideW = 236;
   try { chnModeNow = localStorage.getItem(CHN_MKEY) || "new"; var w0 = JSON.parse(localStorage.getItem(CHN_WKEY) || "null"); if (Array.isArray(w0)) chnWatch = w0; chnSec = localStorage.getItem(CHN_SKEY) || "fut"; chnFutEx = localStorage.getItem(CHN_SKEY + "-ex") || "bperp"; chnSideW = +localStorage.getItem(CHN_SIDE + "-w") || 236;
     if (chnSec === "bperp" || chnSec === "perp") { chnFutEx = chnSec; chnSec = "fut"; } else if (chnSec === "binance" || chnSec === "atlas") chnSec = "spot"; chnSideOn = localStorage.getItem(CHN_SIDE) !== "0"; } catch (e) {}
-  var CHN_SECS = [["fut", "Futures"], ["spot", "Spot"], ["stocks", "Stocks"], ["cme", "CME Futures"], ["watch", "Watchlist"], ["comm", "Commodities"], ["index", "CoinAtlas"], ["eco", "Economy"]], CHN_FUT = [["bperp", "Binance"], ["perp", "Bitget"]]; /* the watchlist in the middle, between the asset classes */
+  var CHN_SECS = [["fut", "Futures"], ["spot", "Spot"], ["stocks", "Stocks"], ["cme", "CME Futures"], ["fx", "Indices & Forex"], ["watch", "Watchlist"], ["comm", "Commodities"], ["index", "CoinAtlas"], ["eco", "Economy"]], CHN_FUT = [["bperp", "Binance"], ["perp", "Bitget"]]; /* the watchlist in the middle, between the asset classes */
   var CHN_ATLAS_TF = ["5m", "15m", "1h", "4h", "1D", "1W", "1M"];
   var chnListed = { bperp: null, perp: null, binance: null, bs: null, cb: null }; /* the symbols each exchange really lists, once it answered */
   function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SKEY + "-ex", chnFutEx); localStorage.setItem(CHN_SIDE + "-w", String(chnSideW)); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
@@ -4977,6 +5029,13 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
   var CHN_MKT = [
     { tab: "comm", sub: "Live Metals", id: "XAUUSD", label: "XAUUSD", ic: "Au", ex: "Binance", name: "Gold / U.S. Dollar", d: "Gold in US dollars, live from Binance's gold perpetual (XAUUSDT). If Binance Futures does not answer, from PAXG, a token backed by gold.", src: "bperp", sym: "XAUUSDT", spotSym: "PAXGUSDT", tf: CH_ALL },
     { tab: "comm", sub: "Live Metals", id: "XAGUSD", label: "XAGUSD", ic: "Ag", ex: "Binance", name: "Silver / U.S. Dollar", d: "Silver in US dollars, live from Binance's silver perpetual (XAGUSDT).", src: "bperp", sym: "XAGUSDT", tf: CH_ALL },
+    { tab: "fx", sub: "Indices", id: "IDX:NAS100", label: "NAS100", ex: "OKX · Index", flags: ["us"], name: "Nasdaq 100 Index", d: "The Nasdaq 100 index in every timeframe down to 1 minute, the index price OKX uses for its US100 contract. Free and live, in the trading hours of NQ1! (CME Globex: Sunday evening to Friday evening, with the daily break), daily candles cut like NQ1!. Not the NQ1! futures contract itself: NQ1! moves the same way but usually stands a little higher (the futures premium), which shrinks to nothing as the contract runs out. Weeks and months are built from the days.", src: "okxidx", sym: "US100-USDT", sess: "cme", tf: CH_ALL },
+    { tab: "fx", sub: "Indices", id: "IDX:SPX500", label: "SPX500", ex: "OKX · Index", flags: ["us"], name: "S&P 500 Index", d: "The S&P 500 index in every timeframe down to 1 minute, the index price OKX uses for its US500 contract, in the trading hours of ES1! (CME Globex). Not the ES1! futures contract itself, which usually stands a little higher. Weeks and months are built from the days.", src: "okxidx", sym: "US500-USDT", sess: "cme", tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:EURUSD", label: "EURUSD", ex: "Bitget · Index", flags: ["eu", "us"], name: "Euro / U.S. Dollar", d: "EUR/USD in every timeframe down to 1 minute, the index price Bitget uses for its EURUSD contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "EURUSDUSDT", sess: "fx", prec: 5, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:GBPUSD", label: "GBPUSD", ex: "Bitget · Index", flags: ["gb", "us"], name: "British Pound / U.S. Dollar", d: "GBP/USD in every timeframe down to 1 minute, the index price Bitget uses for its GBPUSD contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "GBPUSDUSDT", sess: "fx", prec: 5, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:USDJPY", label: "USDJPY", ex: "Bitget · Index", flags: ["us", "jp"], name: "U.S. Dollar / Japanese Yen", d: "USD/JPY in every timeframe down to 1 minute, the index price Bitget uses for its USDJPY contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDJPYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:USDBRL", label: "USDBRL", ex: "Bitget · Index", flags: ["us", "br"], name: "U.S. Dollar / Brazilian Real", d: "USD/BRL in every timeframe down to 1 minute, the index price Bitget uses for its USDBRL contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDBRLUSDT", sess: "fx", prec: 4, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:DXY", label: "DXY", ex: "Bitget · Index", flags: ["us"], name: "US Dollar Index", d: "The US Dollar Index (DXY) in every timeframe down to 1 minute, the index price Bitget uses for its DXY contract. Not the DX1! futures contract itself. Weeks and months are built from the days.", src: "bgidx", sym: "DXYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
     { tab: "cme", sub: "Equity Index", id: "NQ1!", label: "NQ1!", ic: "NQ1", ex: "CME", name: "Nasdaq 100 E-mini", d: "Nasdaq 100 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "NQ1", tf: CH_DAY },
     { tab: "cme", sub: "Equity Index", id: "ES1!", label: "ES1!", ic: "ES1", ex: "CME", name: "S&P 500 E-mini", d: "S&P 500 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ES1", tf: CH_DAY },
     { tab: "cme", sub: "Equity Index", id: "YM1!", label: "YM1!", ic: "YM1", ex: "CME", name: "Dow Jones E-mini", d: "Dow Jones E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "YM1", tf: CH_DAY },
@@ -5388,7 +5447,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
   }
   function chnItems(sec) {
     if (sec === "fut") sec = chnFutEx;
-    if (sec === "cme" || sec === "stocks") return CHN_MKT.filter(function (a) { return a.tab === sec; });
+    if (sec === "cme" || sec === "stocks" || sec === "fx") return CHN_MKT.filter(function (a) { return a.tab === sec; });
     if (sec === "comm") return CHN_MKT.filter(function (a) { return a.tab === "comm"; }).concat(CH_ASSETS.filter(function (a) { return a.sub === "Commodities"; }).map(function (a) { return Object.assign({}, a, { sub: "Spot Prices · FRED", label: a.id, ex: "FRED", ic: a.id.slice(0, 3) }); }));
     if (sec === "index" || sec === "eco") return CH_ASSETS.filter(function (a) { return sec === "eco" ? a.g === "Economy" : a.src !== "perp" && a.g !== "Economy"; }).map(function (a) { a.label = a.label || a.id; a.ex = a.ex || (a.g === "Economy" ? "FRED" : "CoinAtlas"); return a; /* the source, never "daily" or the like */ });
     return chnCoins().map(function (c) { return chnMake(sec, c); }).filter(Boolean);
@@ -5396,12 +5455,12 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
   function chnBlocks(sec, q) { /* [[section title, assets, group index or -1]]: the watchlist by its own sections, CoinAtlas and Economy by their fixed ones */
     var hit = function (x) { return !q || ((x.label || x.id) + " " + x.name + " " + (x.coin || "") + " " + (x.sub || "")).toUpperCase().indexOf(q) > -1; };
     if (sec === "watch") return chnGroups.map(function (g, gi) { return [g.n, g.ids.map(chAssetById).filter(Boolean).filter(hit), gi]; });
-    var L = chnItems(sec).filter(hit); if (["index", "eco", "cme", "comm", "stocks"].indexOf(sec) < 0) return [["", L, -1]];
+    var L = chnItems(sec).filter(hit); if (["index", "eco", "cme", "fx", "comm", "stocks"].indexOf(sec) < 0) return [["", L, -1]];
     var B = []; L.forEach(function (x) { var t = x.sub || "Other", b = B.filter(function (y) { return y[0] === t; })[0]; if (!b) B.push(b = [t, [], -1]); b[1].push(x); });
     return B;
   }
   /* one search over everything, and a filter next to it: which kinds of charts to show, or only the watchlist */
-  var CHN_CATS = [["Crypto", [["spot", "Spot"], ["bperp", "Futures · Binance"], ["perp", "Futures · Bitget"]]], ["Markets", [["stocks", "Stocks"], ["cme", "CME Futures"], ["comm", "Commodities"]]], ["CoinAtlas", [["index", "CoinAtlas"], ["eco", "Economy"]]]];
+  var CHN_CATS = [["Crypto", [["spot", "Spot"], ["bperp", "Futures · Binance"], ["perp", "Futures · Bitget"]]], ["Markets", [["stocks", "Stocks"], ["cme", "CME Futures"], ["fx", "Indices & Forex"], ["comm", "Commodities"]]], ["CoinAtlas", [["index", "CoinAtlas"], ["eco", "Economy"]]]];
   /* like the filters of the list on the home screen: nothing selected shows everything, a click shows only what is selected */
   var chnF = { watch: false }; CHN_CATS.forEach(function (C) { C[1].forEach(function (k) { chnF[k[0]] = false; }); });
   try { var f0 = JSON.parse(localStorage.getItem(CHN_SKEY + "-f2") || "null"); if (f0) Object.keys(chnF).forEach(function (k) { if (k in f0) chnF[k] = !!f0[k]; }); } catch (e) {}
@@ -5484,7 +5543,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
     if (!on) return;
     var row = function (x) {
       var p = chnPx[x.id], ch = p && p.o ? (p.c / p.o - 1) * 100 : null;
-      return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c)) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div></div>';
+      return '<div class="csn-row' + (chAsset && chAsset.id === x.id ? ' live' : '') + '" data-wl="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><div class="csn-px"><span>' + (p ? (chVal(p.c, x.unit || null) || p.c.toLocaleString("en-US", { maximumFractionDigits: chPrec(Math.abs(p.c), x) })) : "…") + '</span>' + (ch == null ? '' : '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</small>') + '</div></div>';
     };
     chScreen.style.setProperty("--sidew", chnSideW + "px"); chnSideEl.classList.toggle("slim", chnSideW < 160);
     chnSideEl.innerHTML = '<div class="csn-drag" title="Drag to change the width"></div><div class="csn-sh">Watchlist <span>' + chnWatch.length + '</span></div>' + (chnWatch.length ? chnGroups.map(function (g) {
@@ -11854,7 +11913,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "11 Dec 2026 16:40 UTC \u00b7 7e91a71"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 11:38 UTC \u00b7 0c20e6f"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12797,20 +12856,47 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
     function chartsCard() { var K = [[18, 150, 132, 120, 158, 1], [44, 134, 118, 108, 140, 1], [70, 120, 138, 112, 146, 0], [96, 136, 100, 92, 142, 1], [122, 102, 112, 96, 120, 0], [148, 110, 80, 72, 116, 1], [174, 82, 60, 52, 88, 1], [200, 62, 74, 56, 82, 0], [226, 72, 48, 40, 78, 1], [252, 50, 36, 28, 58, 1], [278, 38, 46, 30, 52, 0], [304, 44, 26, 20, 50, 1]];
       return '<div class="pinned-card chart-container mb-chcard"><div class="mb-chttl">CoinAtlas Charts</div><svg viewBox="0 0 320 170" preserveAspectRatio="none">' +
         K.map(function (k) { var c = k[5] ? "var(--up)" : "var(--down)", top = Math.min(k[1], k[2]), h = Math.max(3, Math.abs(k[1] - k[2])); return '<line x1="' + k[0] + '" x2="' + k[0] + '" y1="' + k[3] + '" y2="' + k[4] + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (k[0] - 7) + '" y="' + top + '" width="14" height="' + h + '" fill="' + c + '" rx="1"/>'; }).join("") + '</svg></div>'; }
-    /* Dominance: Bitcoin, Ethereum, the Stablecoins ($) and the Altcoins float above the floor, each with its shadow; they breathe a little bigger and smaller, follow the phone's tilt, and now and then one turns */
-    var DOMC = [[1, 112, 112, 148], [2, 250, 86, 100], [4, 244, 206, 112], [3, 98, 246, 84]], domS = null;
+    /* Dominance: Bitcoin, Ethereum, the Stablecoins ($) and the Altcoins float above the floor, each with its shadow; they breathe a little bigger and smaller and follow the phone's tilt.
+       Now and then (Dami 12-11) a random one of them blows up like a balloon, drifts to the middle and pushes the others out of the picture; it shrinks back to its place
+       and the others come back where they were, each growing out of one pixel like the new coin of Data Export */
+    var DOMC = [[1, 112, 112, 148], [2, 250, 86, 100], [4, 244, 206, 112], [3, 98, 246, 84]], domS = null, DOMZ = 350, DOMCX = 170, DOMCY = 160;
+    var DOMT = { up: 1700, hold: 2400, down: 3600, re: 3250, reGap: 230, reDur: 1300 }; DOMT.end = DOMT.re + 2 * DOMT.reGap + DOMT.reDur; /* inflating, big, shrinking back; the others grow again */
     function domScene(el) { if (domS) return domS; var st = $(".mb-dom", el); if (!st || typeof domCoinOf !== "function") return null; var D = Math.min(2, window.devicePixelRatio || 1);
-      domS = DOMC.map(function (d) { var sh = document.createElement("i"); sh.className = "mb-dsh"; st.appendChild(sh); var cv = document.createElement("canvas"); cv.className = "mb-dcv"; cv.width = cv.height = Math.round(d[3] * D); cv.style.width = cv.style.height = d[3] + "px"; st.appendChild(cv);
-        var o = { x: d[1], y: d[2], s: d[3], cv: cv, sh: sh, T: null, ph: Math.random() * 6.3, f: 0.5 + Math.random() * 0.4, spin: 0 }, c = domCoinOf(d[0]);
+      domS = DOMC.map(function (d) { var sh = document.createElement("i"); sh.className = "mb-dsh"; st.appendChild(sh); var cv = document.createElement("canvas"); cv.className = "mb-dcv"; st.appendChild(cv);
+        var o = { x: d[1], y: d[2], s: d[3], cv: cv, sh: sh, T: null, ph: Math.random() * 6.3, f: 0.5 + Math.random() * 0.4, off: 0, px: 0, py: 0, vx: 0, vy: 0, hit: 0, out: 0, grow: 0 }, c = domCoinOf(d[0]);
         if (c.tex) o.T = c.tex(); else txCoinLoad(c).then(function (t) { o.T = t; }); return o; });
-      domS.next = performance.now() + 2500; return domS; }
-    function domAnim(now, el) { var S = domScene(el); if (!S) return; var s = now / 1000;
-      if (now > S.next) { S[Math.floor(Math.random() * S.length)].spin = now; S.next = now + 3500 + Math.random() * 5000; } /* now and then one of them turns once */
-      S.forEach(function (o, k) { var lift = Math.sin(s * o.f + o.ph), sc = 1 + Math.sin(s * o.f * 0.8 + o.ph * 1.7) * 0.06, dx = Math.sin(s * o.f * 0.45 + o.ph) * 4 + tilt.y * (6 + k * 3), dy = -lift * 8 + tilt.x * (5 + k * 2), z = o.s * sc;
-        o.cv.style.transform = "translate(" + (o.x - o.s / 2 + dx).toFixed(1) + "px," + (o.y - o.s / 2 + dy).toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
-        var sw = z * (0.74 - lift * 0.08); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.62 - lift * 0.18).toFixed(2); o.sh.style.transform = "translate(" + (o.x - sw / 2 + dx * 0.6).toFixed(1) + "px," + (o.y + o.s / 2 + 16).toFixed(1) + "px)"; /* higher up: a smaller, fainter shadow */
-        var sp = 0; if (o.spin) { var p = (now - o.spin) / 1500; if (p >= 1) o.spin = 0; else sp = (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) * Math.PI * 2; }
-        var g = o.cv.getContext("2d"); g.clearRect(0, 0, o.cv.width, o.cv.height); txDrawCoin(g, o.cv.width, 56, o.T, TX_POSE[0] + Math.sin(s * 0.9 + o.ph) * 0.1 + tilt.y * 0.5 + sp, TX_POSE[1] + Math.sin(s * 1.1 + o.ph) * 0.06 - tilt.x * 0.4); }); }
+      domS.st = st; domS.D = D; domS.g = null; domS.next = performance.now() + 2500; return domS; }
+    function domGo(now, k, loop) { var S = domS; if (!S || S.g) return; k = k == null ? Math.floor(Math.random() * S.length) : k; /* any of the four, a different one each time by chance */
+      S.g = { k: k, t0: now, loop: loop || 0, peak: 0, re: {} }; S.forEach(function (o) { o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.grow = 0; });
+      S.st.appendChild(S[k].cv); } /* the balloon in front of the others */
+    function domReset(now) { var S = domS; if (!S) return; S.g = null; S.forEach(function (o) { o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.grow = 0; }); S.next = now + 2500; }
+    function domAnim(now, el) { var S = domScene(el); if (!S) return; var dt = Math.min(0.05, Math.max(0, (now - (S.last || now)) / 1000)), G = S.g, D = S.D; S.last = now;
+      if (!G && now > S.next) { domGo(now); G = S.g; }
+      var big = null, BX = 0, BY = 0, BR = 0;
+      if (G) { var t = now - G.t0, b = S[G.k], A = 1, z = b.s, cx = b.x, cy = b.y;
+        if (t < DOMT.up) { var p = t / DOMT.up, e = p * p * (3 - 2 * p), e2 = Math.pow(p, 2.2); z = b.s + (DOMZ - b.s) * e2; cx = b.x + (DOMCX - b.x) * e; cy = b.y + (DOMCY - b.y) * e; A = 1 - e; } /* slow at first, then faster and faster, like a balloon */
+        else if (t < DOMT.hold) { var q = (t - DOMT.up) / (DOMT.hold - DOMT.up); z = DOMZ * (1 + Math.sin(q * Math.PI * 5) * 0.035 * (1 - q)); cx = DOMCX; cy = DOMCY; A = 0; /* full: it wobbles a little */
+          if (!G.peak) { G.peak = 1; b.off += G.loop; } } /* still now, so its own sway can be set to where the loop began */
+        else if (t < DOMT.down) { var r = (t - DOMT.hold) / (DOMT.down - DOMT.hold), e3 = 1 + 2.2 * Math.pow(r - 1, 3) + 1.2 * Math.pow(r - 1, 2); z = DOMZ + (b.s - DOMZ) * e3; var e4 = 1 - Math.pow(1 - r, 3); cx = DOMCX + (b.x - DOMCX) * e4; cy = DOMCY + (b.y - DOMCY) * e4; A = e4; } /* the air goes out: back to its size, a little under it and back */
+        else if (t > DOMT.end) { S.g = G = null; S.forEach(function (o) { o.grow = 0; o.out = 0; o.px = o.py = 0; }); S.next = now + 4500 + Math.random() * 4500; }
+        if (G) { b.A = A; b.z = z; b.cx = cx; b.cy = cy; big = b; BX = cx; BY = cy; BR = z * 0.39; } }
+      var s = now / 1000;
+      S.forEach(function (o, k) { var u = s - o.off, amp = o === big ? o.A : 1, lift = Math.sin(u * o.f + o.ph) * amp, sc = 1 + Math.sin(u * o.f * 0.8 + o.ph * 1.7) * 0.06 * amp, fx = (Math.sin(u * o.f * 0.45 + o.ph) * 4 + tilt.y * (6 + k * 3)) * amp, fy = (-lift * 8 + tilt.x * (5 + k * 2)) * amp, z = o.s * sc, x, y;
+        if (o === big) { z = o.z * (o.A ? sc : 1); x = o.cx + fx; y = o.cy + fy; }
+        else { if (G) { var tt = now - G.t0, j = (k - (k > G.k ? 1 : 0)), g0 = DOMT.re + j * DOMT.reGap;
+            if (tt >= g0) { if (!G.re[k]) { G.re[k] = 1; o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.off += G.loop; } var k3 = Math.min(1, (tt - g0) / DOMT.reDur); o.grow = Math.max(1 / 150, 1 + 2.2 * Math.pow(k3 - 1, 3) + 1.2 * Math.pow(k3 - 1, 2)); if (k3 >= 1) o.grow = 0; } /* back: from one pixel to its size, as in Data Export */
+            else if (!o.out) { var hx = o.x + o.px + fx, hy = o.y + o.py + fy, ddx = hx - BX, ddy = hy - BY, d = Math.hypot(ddx, ddy) || 1, need = BR + z * 0.39 * 0.92; /* pushed: never inside the balloon, and once touched it slides away faster and faster */
+              if (d < need) { var nx = ddx / d, ny = ddy / d, ov = need - d; o.px += nx * ov; o.py += ny * ov; var sp = Math.max(Math.hypot(o.vx, o.vy), dt > 0 ? ov / dt : 0); o.vx = nx * sp; o.vy = ny * sp; o.hit = 1; }
+              if (o.hit) { var vv = Math.hypot(o.vx, o.vy) || 1; o.vx += o.vx / vv * 900 * dt; o.vy += o.vy / vv * 900 * dt; o.px += o.vx * dt; o.py += o.vy * dt; }
+              if (Math.abs(o.x + o.px - DOMCX) > 420 || Math.abs(o.y + o.py - DOMCY) > 460) o.out = 1; } }
+          if (o.grow) z *= o.grow; x = o.x + o.px + fx; y = o.y + o.py + fy; }
+        o.cv.style.visibility = o.sh.style.visibility = o.out ? "hidden" : "";
+        if (o.out) return;
+        var BW = 56 * Math.max(2, Math.round(z * D / 56)); if (o.cv.width !== BW) o.cv.width = o.cv.height = BW; /* whole pixels per cell, then scaled to its size: it grows smoothly, never in cell steps */
+        o.cv.style.width = o.cv.style.height = z.toFixed(2) + "px"; o.cv.style.transform = "translate(" + (x - z / 2).toFixed(1) + "px," + (y - z / 2).toFixed(1) + "px)";
+        var fl = o === big ? o.cy + o.z * 0.39 + o.s * 0.11 + 16 : o.y + o.py + o.s / 2 + 16, sw = z * (0.74 - lift * 0.08); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = ((0.62 - lift * 0.18) * Math.min(1, z / o.s)).toFixed(2); o.sh.style.transform = "translate(" + (x - fx * 0.4 - sw / 2).toFixed(1) + "px," + fl.toFixed(1) + "px)"; /* higher up: a smaller, fainter shadow */
+        var g = o.cv.getContext("2d"), ay = TX_POSE[0] + (Math.sin(u * 0.9 + o.ph) * 0.1 + tilt.y * 0.5) * amp, ax = TX_POSE[1] + (Math.sin(u * 1.1 + o.ph) * 0.06 - tilt.x * 0.4) * amp; g.clearRect(0, 0, BW, BW);
+        txDrawCoin(g, BW, 56, o.T, ay, ax, false, true); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(20,20,22,0.6)"; g.fillRect(0, 0, BW, BW); g.globalCompositeOperation = "source-over"; txDrawCoin(g, BW, 56, o.T, ay, ax); }); } /* solid underneath: the gaps between the pixels are dark coin, so one never shows through another */
 
     /* Fear and Greed: Saturn, a real lit sphere that turns, and the Fear and Greed wheel as half of its ring, slowly going round it; the arrow rides the ring at the mood of the moment,
        wandering between fear and greed. The planet and its ring follow the phone's tilt. Held: the missing half of the ring appears, the ring opens up and the arrow runs twice all the way round */
@@ -13357,7 +13443,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
       tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
     function tpEll(g, x, y, rx, ry, stops) { g.save(); g.translate(x, y); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
     function tpComp(st, kind, S) { /* the stage drawn by hand: its canvases, their shadows and the lit floor; nothing of the page around it */
-      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : 110, b: 60 };
+      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : 110, b: 60 };
       var c = document.createElement("canvas"); c.width = Math.round((sr.width + M.l + M.r) * S); c.height = Math.round((sr.height + M.t + M.b) * S); var g = c.getContext("2d"); g.scale(S, S); g.translate(M.l, M.t);
       [].forEach.call(st.children, function (n) { var r = n.getBoundingClientRect(); if (!r.width || !r.height) return; var x = r.left - sr.left, y = r.top - sr.top;
         if (n.classList.contains("mb-dsh")) { var op = +(n.style.opacity || getComputedStyle(n).opacity); if (op > 0) { g.save(); g.globalAlpha = Math.min(1, op); tpEll(g, x + r.width / 2, y + r.height / 2, r.width / 2, r.height / 2, [[0, "rgba(0,0,0,.95)"], [.55, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); g.restore(); } }
@@ -13378,7 +13464,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
         else if (kind === "t2" && (o = t2S)) { o.flip = null; o.face = 0; var want = [0.6, 0.86, 1.18][Math.floor(Math.random() * 3)], v = Math.max(-1, Math.min(1, ((want - 0.42) / 0.92 - 0.5) * 2)); o.ts0 = (Math.asin(v) - o.ph) / 0.5; o.ts = o.ts0; } /* small, middle or big: each flips its own way */
         else if (kind === "fg" && (o = fgS)) { o.hold = null; o.tint = null; o.unt = 0; o.sp = []; }
         else if (kind === "dx" && (o = dxS)) { o.gim = 0; o.up = 0; o.out = []; o.drift = null; dxStart(V0); o.minis = []; o.seen = V0; }
-        else if (kind === "dom" && (o = domS)) { o.forEach(function (c, k) { c.spin = V0 + 700 + k * 1400; }); o.next = V0 + 1e9; end = V0 + 700 + 4 * 1400 + 600; }
+        else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
@@ -13386,6 +13472,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
             else if (kind === "t2") { t2Flip({ quiet: 1 }); end = v + (o && o.flip ? o.flip.dur : 2000) + 900; }
             else if (kind === "fg") { fgFlip(); end = v + 3400 + 1900; }
             else if (kind === "dx") { dxHold({ quiet: 1 }); end = v + 16000; }
+            else if (kind === "dom") { var NF = Math.ceil((v - V0 + DOMT.end + 450) / DT); end = V0 + (NF - 0.5) * DT; domGo(v, null, NF * DT / 1000); } /* a random coin blows up; the frames are a whole loop: the last leads into the first */
             else if (kind === "ch") { chSweep(); var L = chC && chC.L, c = L && L[L.length - 1]; sw = c && c.sw ? c.sw : null; end = v + (sw ? 9000 : 3000); } }
           if (kind === "t2" && o && !o.flip) o.ts = o.ts0; /* it keeps its size */
           tpDraw(el, ti, v);
@@ -13397,13 +13484,13 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
           dxStep("Playing the animation… " + Math.min(99, Math.round((v - V0) / Math.max(1, end - V0) * 100)) + "%", 5 + 85 * Math.min(1, (v - V0) / Math.max(1, end - V0)));
           var la = 0; if (lore) { var q = v; la = q < lore.a ? 0 : q < lore.a + 300 ? (q - lore.a) / 300 : q < lore.b - 300 ? 1 : q < lore.b ? (lore.b - q) / 300 : 0; }
           return (k === 0 ? shot(SP).then(function (c) { poster = c; }) : Promise.resolve()).then(function () { return shot(S); }).then(function (c) { var b = tpBox(c);
-            if (b) { U = U ? [Math.min(U[0], b[0]), Math.min(U[1], b[1]), Math.max(U[2], b[2]), Math.max(U[3], b[3])] : b.slice(); fr.push({ c: tpCrop(c, b), x: b[0], y: b[1], la: la, core: k === 0 || (kind === "dx" && trig && v < trig + 2100) }); } else fr.push({ c: null, la: la });
+            if (b) { U = U ? [Math.min(U[0], b[0]), Math.min(U[1], b[1]), Math.max(U[2], b[2]), Math.max(U[3], b[3])] : b.slice(); fr.push({ c: tpCrop(c, b), x: b[0], y: b[1], la: la, core: k === 0 || (kind === "dx" && trig && v < trig + 2100) || (kind === "dom" && !trig) }); } else fr.push({ c: null, la: la });
             return new Promise(function (ok) { setTimeout(ok, 0); }); }).then(function () { return next(k + 1); }); })(0); })
       .then(function () { el._cap = 0; tpReset(kind);
         if (!U) U = [0, 0, 2, 2]; var N = fr.length, FF = getComputedStyle(document.body).fontFamily, uw = (U[2] - U[0]) / S, uh = (U[3] - U[1]) / S, hasL = !!lore;
         var AY = 172, AW = TPW - 28, AH = hasL ? 290 : 350, C = null; fr.forEach(function (f) { if (f.core && f.c) C = C ? [Math.min(C[0], f.x), Math.min(C[1], f.y), Math.max(C[2], f.x + f.c.width), Math.max(C[3], f.y + f.c.height)] : [f.x, f.y, f.x + f.c.width, f.y + f.c.height]; }); C = C || U; /* the card at rest (Data Export: until it lies on its back) */
         var f0 = { x: C[0], y: C[1], c: { width: C[2] - C[0], height: C[3] - C[1] } }, w0 = f0.c.width / S, h0 = f0.c.height / S;
-        var rest = kind === "cal" || kind === "dx", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
+        var rest = kind === "cal" || kind === "dx" || kind === "dom", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
         var dx = rest ? TPW / 2 - ((f0.x - U[0]) / S + w0 / 2) * sc : (TPW - dw) / 2, dy = rest ? AY + AH / 2 - ((f0.y - U[1]) / S + h0 / 2) * sc : AY + (AH - dh) / 2, art = null;
         var paint = function (g, f, hi) { g.fillStyle = bg; g.fillRect(0, 0, TPW, TPH); /* CoinAtlas grey, edge to edge */
           g.textBaseline = "alphabetic"; g.font = "700 23px " + FF; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, lx = (TPW - tw - 36) / 2; if (logo.width) g.drawImage(logo, lx, 99, 28, 28); g.fillText("CoinAtlas", lx + 36, 121); /* line 1: logo + CoinAtlas */
@@ -13426,7 +13513,7 @@ html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; 
       else if (kind === "t2" && t2S) { t2S.flip = null; t2S.last = null; }
       else if (kind === "fg" && fgS) { fgS.hold = null; fgS.tint = null; fgS.unt = 0; fgS.last = null; fgS.next = 0; fgS.sp = []; }
       else if (kind === "dx" && dxS) { dxS.gim = 0; dxS.up = 0; dxS.out = []; dxS.drift = null; dxStart(n); dxS.seen = n; }
-      else if (kind === "dom" && domS) { domS.forEach(function (c) { c.spin = 0; }); domS.next = n + 2500; }
+      else if (kind === "dom" && domS) { domReset(n); domS.last = n; }
       else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
