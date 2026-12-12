@@ -3485,15 +3485,43 @@
     return chBitget("https://api.bitget.com/api/v2/mix/market/history-index-candles?symbol=" + a.sym + "&productType=USDT-FUTURES&granularity=GRAN&limit=200" + (end ? "&endTime=" + (end - 1) : ""), bar === "1Dutc" ? ["1Dutc", "1D"] : [bar])
       .then(function (l) { return l.map(function (x) { return { timestamp: x.timestamp, open: x.open, high: x.high, low: x.low, close: x.close, volume: 0 }; }); }); /* an index has no volume */
   }
-  function chIdx(a, tf, end) {
-    if (tf === "1W" || tf === "1M") return end ? Promise.resolve([]) : chIdx(a, "1D").then(function (l) { return chMerge(l, tf, false); });
-    if (end) return chIdxPage(a, tf, end);
-    var per = a.src === "okxidx" ? 300 : 200, step = CH_STEP[tf], pages = tf === "1D" ? 1 : Math.ceil(1000 / per), now = Date.now(), qs = [chIdxPage(a, tf)];
+  /* trading hours, so the index looks like the futures contract and forex rests at the weekend (the exchanges price both around the clock):
+     cme: CME Globex, Sunday 18:00 to Friday 17:00 New York time, with the daily break 17:00 to 18:00; a trading day starts at 18:00 the evening before, like NQ1!.
+     fx: Sunday 17:00 to Friday 17:00 New York time; a day starts at 17:00. rth: the regular session, 9:30 to 16:00 New York time, Monday to Friday. */
+  var CH_IDX_STEP = { "30m": 18e5 };
+  function chEt(t) { /* New York local time as a UTC date: summer time from the second Sunday of March to the first Sunday of November */
+    var y = new Date(t).getUTCFullYear(), sun = function (m, n) { var d = new Date(Date.UTC(y, m, 1)); return Date.UTC(y, m, 1 + (7 - d.getUTCDay()) % 7 + 7 * (n - 1)); };
+    var dst = t >= sun(2, 2) + 7 * 36e5 && t < sun(10, 1) + 6 * 36e5; return new Date(t - (dst ? 4 : 5) * 36e5);
+  }
+  function chInSess(s, t) {
+    var e = chEt(t), wd = e.getUTCDay(), m = e.getUTCHours() * 60 + e.getUTCMinutes();
+    if (s === "rth") return wd >= 1 && wd <= 5 && m >= 570 && m < 960;
+    var open = s === "fx" ? 1020 : 1080; if (wd === 6) return false; if (wd === 0) return m >= open; if (wd === 5) return m < 1020; return s === "fx" || m < 1020 || m >= 1080;
+  }
+  function chSessKeep(a, tf, l) { /* a candle stays if any part of it lies in the trading hours */
+    var st = CH_STEP[tf] || CH_IDX_STEP[tf]; return l.filter(function (x) { for (var t = x.timestamp; t < x.timestamp + st; t += 9e5) if (chInSess(a.sess, t)) return true; return false; });
+  }
+  function chSessDays(a, l) { /* small candles into trading days, dated like NQ1! (the day the session closes) */
+    var sh = a.sess === "cme" ? 6 : a.sess === "fx" ? 7 : 0, out = [];
+    l.forEach(function (x) { var e = chEt(x.timestamp + sh * 36e5), k = Date.UTC(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate()), o = out[out.length - 1];
+      if (o && o.timestamp === k) { o.high = Math.max(o.high, x.high); o.low = Math.min(o.low, x.low); o.close = x.close; } else out.push({ timestamp: k, open: x.open, high: x.high, low: x.low, close: x.close, volume: 0 }); });
+    return out;
+  }
+  function chIdxPages(a, tf, pages) { /* the newest page and pages-1 older ones, side by side; the older ones are kept for a minute */
+    var per = a.src === "okxidx" ? 300 : 200, step = CH_STEP[tf] || CH_IDX_STEP[tf], now = Date.now(), qs = [chIdxPage(a, tf)];
     for (var k = 1; k < pages; k++) (function (k) {
       var key = a.sym + tf + k, c = chIdxKeep[key], cut = (Math.floor(now / step) - k * per + 1) * step; /* page k: the per candles before this time */
       qs.push(c && now - c.at < 6e4 ? Promise.resolve(c.l) : chIdxPage(a, tf, cut).then(function (l) { chIdxKeep[key] = { at: now, l: l }; return l; }, function () { return []; }));
     })(k);
     return Promise.all(qs).then(function (q) { var m = {}; q.forEach(function (l) { l.forEach(function (x) { m[x.timestamp] = x; }); }); return Object.keys(m).map(Number).sort(function (x, y) { return x - y; }).map(function (t) { return m[t]; }); });
+  }
+  function chIdx(a, tf, end) {
+    if (tf === "1W" || tf === "1M") return end ? Promise.resolve([]) : chIdx(a, "1D").then(function (l) { return chMerge(l, tf, false); });
+    if (tf === "1D" && a.sess) { /* trading days built from hours (half hours for the regular session), back to the listing in autumn 2026 */
+      if (end) return Promise.resolve([]); var bt = a.sess === "rth" ? "30m" : "1h", per = a.src === "okxidx" ? 300 : 200;
+      return chIdxPages(a, bt, Math.ceil(110 * 864e5 / ((CH_STEP[bt] || CH_IDX_STEP[bt]) * per))).then(function (l) { return chSessDays(a, chSessKeep(a, bt, l)); }); }
+    var p = end ? chIdxPage(a, tf, end) : chIdxPages(a, tf, tf === "1D" ? 1 : Math.ceil(1000 / (a.src === "okxidx" ? 300 : 200)));
+    return a.sess ? p.then(function (l) { return chSessKeep(a, tf, l); }) : p;
   }
   var CH_BIN = { "1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "1h": "1h", "4h": "4h", "1D": "1d", "1W": "1w", "1M": "1M" };
   function chAgg(list, tf, a) { /* daily or weekly values into weeks (from Monday, UTC) or months */
@@ -3616,6 +3644,7 @@
     return out;
   }
   function chFill(a, tf, l) { /* resolves to the list with missing candles built from the next smaller timeframe, and how many were built and how many are still missing */
+    if (a.sess) return Promise.resolve({ l: l, built: 0, left: 0 }); /* gaps outside the trading hours are on purpose */
     var miss = chGaps(tf, l), lo = CH_LOWER[tf]; if (!miss.length || !lo) return Promise.resolve({ l: l, built: 0, left: miss.length });
     var groups = [], cur = null; miss.forEach(function (t) { if (cur && t - cur[cur.length - 1] <= (CH_STEP[tf] || 2678400000) * 1.01) cur.push(t); else groups.push(cur = [t]); });
     groups = groups.slice(-10); /* at most ten separate gaps, the newest ones */
@@ -4474,13 +4503,13 @@
   var CHN_MKT = [
     { tab: "comm", sub: "Live Metals", id: "XAUUSD", label: "XAUUSD", ic: "Au", ex: "Binance", name: "Gold / U.S. Dollar", d: "Gold in US dollars, live from Binance's gold perpetual (XAUUSDT). If Binance Futures does not answer, from PAXG, a token backed by gold.", src: "bperp", sym: "XAUUSDT", spotSym: "PAXGUSDT", tf: CH_ALL },
     { tab: "comm", sub: "Live Metals", id: "XAGUSD", label: "XAGUSD", ic: "Ag", ex: "Binance", name: "Silver / U.S. Dollar", d: "Silver in US dollars, live from Binance's silver perpetual (XAGUSDT).", src: "bperp", sym: "XAGUSDT", tf: CH_ALL },
-    { tab: "fx", sub: "Indices", id: "IDX:NAS100", label: "NAS100", ex: "OKX · Index", flags: ["us"], name: "Nasdaq 100 Index", d: "The Nasdaq 100 index in every timeframe down to 1 minute, the index price OKX uses for its US100 contract. Free and live, also outside US trading hours. Not the NQ1! futures contract itself: NQ1! moves the same way but usually stands a little higher (the futures premium), which shrinks to nothing as the contract runs out. Weeks and months are built from the days.", src: "okxidx", sym: "US100-USDT", tf: CH_ALL },
-    { tab: "fx", sub: "Indices", id: "IDX:SPX500", label: "SPX500", ex: "OKX · Index", flags: ["us"], name: "S&P 500 Index", d: "The S&P 500 index in every timeframe down to 1 minute, the index price OKX uses for its US500 contract. Not the ES1! futures contract itself, which usually stands a little higher. Weeks and months are built from the days.", src: "okxidx", sym: "US500-USDT", tf: CH_ALL },
-    { tab: "fx", sub: "Forex", id: "FX:EURUSD", label: "EURUSD", ex: "Bitget · Index", flags: ["eu", "us"], name: "Euro / U.S. Dollar", d: "EUR/USD in every timeframe down to 1 minute, the index price Bitget uses for its EURUSD contract. Flat while the forex market is closed at the weekend. Weeks and months are built from the days.", src: "bgidx", sym: "EURUSDUSDT", prec: 5, tf: CH_ALL },
-    { tab: "fx", sub: "Forex", id: "FX:GBPUSD", label: "GBPUSD", ex: "Bitget · Index", flags: ["gb", "us"], name: "British Pound / U.S. Dollar", d: "GBP/USD in every timeframe down to 1 minute, the index price Bitget uses for its GBPUSD contract. Flat while the forex market is closed at the weekend. Weeks and months are built from the days.", src: "bgidx", sym: "GBPUSDUSDT", prec: 5, tf: CH_ALL },
-    { tab: "fx", sub: "Forex", id: "FX:USDJPY", label: "USDJPY", ex: "Bitget · Index", flags: ["us", "jp"], name: "U.S. Dollar / Japanese Yen", d: "USD/JPY in every timeframe down to 1 minute, the index price Bitget uses for its USDJPY contract. Flat while the forex market is closed at the weekend. Weeks and months are built from the days.", src: "bgidx", sym: "USDJPYUSDT", prec: 3, tf: CH_ALL },
-    { tab: "fx", sub: "Forex", id: "FX:USDBRL", label: "USDBRL", ex: "Bitget · Index", flags: ["us", "br"], name: "U.S. Dollar / Brazilian Real", d: "USD/BRL in every timeframe down to 1 minute, the index price Bitget uses for its USDBRL contract. Flat while the forex market is closed at the weekend. Weeks and months are built from the days.", src: "bgidx", sym: "USDBRLUSDT", prec: 4, tf: CH_ALL },
-    { tab: "fx", sub: "Forex", id: "FX:DXY", label: "DXY", ex: "Bitget · Index", flags: ["us"], name: "US Dollar Index", d: "The US Dollar Index (DXY) in every timeframe down to 1 minute, the index price Bitget uses for its DXY contract. Not the DX1! futures contract itself. Weeks and months are built from the days.", src: "bgidx", sym: "DXYUSDT", prec: 3, tf: CH_ALL },
+    { tab: "fx", sub: "Indices", id: "IDX:NAS100", label: "NAS100", ex: "OKX · Index", flags: ["us"], name: "Nasdaq 100 Index", d: "The Nasdaq 100 index in every timeframe down to 1 minute, the index price OKX uses for its US100 contract. Free and live, in the trading hours of NQ1! (CME Globex: Sunday evening to Friday evening, with the daily break), daily candles cut like NQ1!. Not the NQ1! futures contract itself: NQ1! moves the same way but usually stands a little higher (the futures premium), which shrinks to nothing as the contract runs out. Weeks and months are built from the days.", src: "okxidx", sym: "US100-USDT", sess: "cme", tf: CH_ALL },
+    { tab: "fx", sub: "Indices", id: "IDX:SPX500", label: "SPX500", ex: "OKX · Index", flags: ["us"], name: "S&P 500 Index", d: "The S&P 500 index in every timeframe down to 1 minute, the index price OKX uses for its US500 contract, in the trading hours of ES1! (CME Globex). Not the ES1! futures contract itself, which usually stands a little higher. Weeks and months are built from the days.", src: "okxidx", sym: "US500-USDT", sess: "cme", tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:EURUSD", label: "EURUSD", ex: "Bitget · Index", flags: ["eu", "us"], name: "Euro / U.S. Dollar", d: "EUR/USD in every timeframe down to 1 minute, the index price Bitget uses for its EURUSD contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "EURUSDUSDT", sess: "fx", prec: 5, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:GBPUSD", label: "GBPUSD", ex: "Bitget · Index", flags: ["gb", "us"], name: "British Pound / U.S. Dollar", d: "GBP/USD in every timeframe down to 1 minute, the index price Bitget uses for its GBPUSD contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "GBPUSDUSDT", sess: "fx", prec: 5, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:USDJPY", label: "USDJPY", ex: "Bitget · Index", flags: ["us", "jp"], name: "U.S. Dollar / Japanese Yen", d: "USD/JPY in every timeframe down to 1 minute, the index price Bitget uses for its USDJPY contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDJPYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:USDBRL", label: "USDBRL", ex: "Bitget · Index", flags: ["us", "br"], name: "U.S. Dollar / Brazilian Real", d: "USD/BRL in every timeframe down to 1 minute, the index price Bitget uses for its USDBRL contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDBRLUSDT", sess: "fx", prec: 4, tf: CH_ALL },
+    { tab: "fx", sub: "Forex", id: "FX:DXY", label: "DXY", ex: "Bitget · Index", flags: ["us"], name: "US Dollar Index", d: "The US Dollar Index (DXY) in every timeframe down to 1 minute, the index price Bitget uses for its DXY contract. Not the DX1! futures contract itself. Weeks and months are built from the days.", src: "bgidx", sym: "DXYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
     { tab: "cme", sub: "Equity Index", id: "NQ1!", label: "NQ1!", ic: "NQ1", ex: "CME", name: "Nasdaq 100 E-mini", d: "Nasdaq 100 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "NQ1", tf: CH_DAY },
     { tab: "cme", sub: "Equity Index", id: "ES1!", label: "ES1!", ic: "ES1", ex: "CME", name: "S&P 500 E-mini", d: "S&P 500 E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ES1", tf: CH_DAY },
     { tab: "cme", sub: "Equity Index", id: "YM1!", label: "YM1!", ic: "YM1", ex: "CME", name: "Dow Jones E-mini", d: "Dow Jones E-mini, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "YM1", tf: CH_DAY },
