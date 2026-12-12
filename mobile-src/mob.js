@@ -94,6 +94,14 @@
       window.addEventListener("resize", function () { if (cur && !d) { if (cur.fit) fit(true); else tall(true); } });
       return { open: open, close: close, slot: slot, is: function (el) { return !!cur && cur.el === el; }, cls: function (c) { return !!cur && (" " + (cur.o.cls || "") + " ").indexOf(" " + c + " ") > -1; }, on: function () { return !!cur; } }; })();
 
+    /* ---- the choosers (Dami 12-12): Uncensored / Light Censor / Full Censor / Share Individual Coins, Censored, Copy or Download, Desktop or Mobile Format...
+       never a small window floating in the middle of the screen: the options come up from the bottom in the Bottom Popup Window ---- */
+    (function () { function menu(m) { if (!m || !m.classList || !m.classList.contains("pf-share-m")) return;
+        if (!m.hidden && m.isConnected && !BS.is(m)) BS.open(m, { cls: "mb-bs-menu", onClose: function () { if (m.hidden) return; m.hidden = true; if (m._btn) m._btn.classList.remove("active"); var sb = document.getElementById("pf-share"); if (m.id === "pf-share-m" && sb) sb.classList.remove("active"); } });
+        else if (m.hidden && BS.is(m)) BS.close(); }
+      new MutationObserver(function (ms) { ms.forEach(function (r) { if (r.type === "attributes") menu(r.target); else [].forEach.call(r.addedNodes, function (x) { if (x.nodeType !== 1) return; menu(x); if (x.querySelectorAll) [].forEach.call(x.querySelectorAll(".pf-share-m"), menu); }); }); })
+        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); })();
+
     /* ---- Time Travel jump (Dami 12-10): calmer and slower. No clock: the date counts back in gold in the middle, then the tone spreads over the page
        as a slow, uneven golden blob that grows from the middle and bulges out a little here and there (never a perfect circle) ---- */
     var TTC = { gold: "224,176,79", sepia: "214,170,120", live: "236,236,232" };
