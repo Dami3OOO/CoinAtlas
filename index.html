@@ -593,6 +593,7 @@
   body.tag-off-stake #rows .badge-new { margin-left: auto; }
   .stake-note { margin-top: 22px; font-size: 10.5px; line-height: 1.6; color: var(--muted); text-align: center; }
   #snap-container[hidden], #tt-container[hidden] { display: none !important; } body.tt-on #rows .badge-new { display: none; } /* "New in Top 200" is about today */ #tt-container { margin-bottom: 20px; }
+  #tx-container[hidden] { display: none !important; } #tx-container { margin-bottom: 20px; } .tx-card0 #tx-panel { margin-top: 0; border-top: 0; padding-top: 4px; } .tx-card0 .pf-tx-open { margin-top: 12px; } .tx-flash { color: var(--up); margin: 8px 0 0; } .tx-card0 .tx-ph > b { display: none; } /* the window is called Transactions already: only the count stays */
   #snap-container, #sq-container, #dx-container, #t200-container, #dom-container, #fomc-container { margin-bottom: 20px; } #dx-container[hidden], #t200-container[hidden], #dom-container[hidden], #fomc-container[hidden] { display: none !important; } #sq-container[hidden] { display: none !important; }
   .sq-count { display: flex; justify-content: center; gap: 14px; font-size: 12px; font-weight: 600; margin: -6px 0 12px; font-variant-numeric: tabular-nums; }
   .sq-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
@@ -2773,7 +2774,7 @@
     if (typeof dxSilent !== "undefined" && dxSilent) return; /* an export drawing out of sight changes nothing on the page */
     var col = document.getElementById("pinned-col");
     if (!col) return;
-    if (pinnedCoins.length > 0 || (typeof chMinis !== "undefined" && chMinis.length) || roadmapVisible || portfolioVisible || ratioVisible || uiNoteOn || sqVisible || (typeof stkVisible !== "undefined" && stkVisible) || (typeof btcVisible !== "undefined" && btcVisible) || snapVisible || (typeof t2Visible !== "undefined" && (t2Visible || fomcVisible || dxVisible || domVisible)) || (typeof ttVisible !== "undefined" && ttVisible)) col.classList.add("on");
+    if (pinnedCoins.length > 0 || (typeof chMinis !== "undefined" && chMinis.length) || roadmapVisible || portfolioVisible || (typeof txVisible !== "undefined" && txVisible) || ratioVisible || uiNoteOn || sqVisible || (typeof stkVisible !== "undefined" && stkVisible) || (typeof btcVisible !== "undefined" && btcVisible) || snapVisible || (typeof t2Visible !== "undefined" && (t2Visible || fomcVisible || dxVisible || domVisible)) || (typeof ttVisible !== "undefined" && ttVisible)) col.classList.add("on");
     else col.classList.remove("on");
   }
 
@@ -6591,18 +6592,20 @@
   sqBox.addEventListener("dblclick", function (e) { if (e.target.closest(".sqm-front")) { sqSplit = null; sqDraw(); } });
   window.addEventListener("resize", function () { if (sqVisible) sqDraw(); });
   /* tabs in the Landing Area: drag one by its grip; it glides back to its place, or, dropped on its own button, becomes a PNG with its current settings */
-  function landDrag(box, png) { /* pull a rope out of the grip and tie it to Data Export: the export takes this tab's own settings */
+  function landDrag(box, png) { /* pull a rope out of the grip and tie it to Data Export (or another header button): the export takes this tab's own settings */
+    var T = typeof png === "function" ? [["dx-btn", png]] : png; /* [[header button id, what a drop on it does], ...] */
     box.addEventListener("pointerdown", function (e) {
-      var h = e.target.closest(".land-grip"); if (!h || e.button !== 0) return; var btn = document.getElementById("dx-btn"); if (!btn) return;
+      var h = e.target.closest(".land-grip"); if (!h || e.button !== 0) return;
+      var tg = T.map(function (x) { return { b: document.getElementById(x[0]), f: x[1] }; }).filter(function (x) { return x.b && x.b.getBoundingClientRect().width > 0; }); if (!tg.length) return; var btn = null;
       e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {}
       var r0 = h.getBoundingClientRect(), x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2, hot = false, NS = "http://www.w3.org/2000/svg";
-      btn.classList.add("land-tgt");
+      tg.forEach(function (x) { x.b.classList.add("land-tgt"); });
       var sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "land-rope"); sv.style.cssText = "display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;overflow:visible"; var p = document.createElementNS(NS, "path"), k = document.createElementNS(NS, "circle"); k.setAttribute("r", "5"); sv.appendChild(p); sv.appendChild(k); document.body.appendChild(sv);
       var mv = function (ev) { var x = ev.clientX, y = ev.clientY, sag = Math.min(120, Math.hypot(x - x0, y - y0) * 0.25);
         p.setAttribute("d", "M" + x0 + " " + y0 + " Q" + (x0 + x) / 2 + " " + (Math.max(y0, y) + sag) + " " + x + " " + y); k.setAttribute("cx", x); k.setAttribute("cy", y);
-        var r = btn.getBoundingClientRect(); hot = x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6; btn.classList.toggle("land-hot", hot); sv.classList.toggle("hot", hot); };
+        btn = null; tg.forEach(function (t) { var r = t.b.getBoundingClientRect(), on = !btn && x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6; if (on) btn = t; t.b.classList.toggle("land-hot", on); }); hot = !!btn; sv.classList.toggle("hot", hot); };
       var up = function () { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
-        btn.classList.remove("land-hot", "land-tgt"); sv.classList.add("gone"); setTimeout(function () { sv.remove(); }, 300); if (hot) png(); };
+        tg.forEach(function (t) { t.b.classList.remove("land-hot", "land-tgt"); }); sv.classList.add("gone"); setTimeout(function () { sv.remove(); }, 300); if (hot && btn) btn.f(); };
       mv(e); h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
     });
   }
@@ -6620,7 +6623,13 @@
   })();
   /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
   (function () {
-    var M = [["fg-btn","fg-chart-container"],["ratio-btn","ratio-container"],["t200-btn","t200-container"],["dom-btn","dom-container"],["fomc-btn","fomc-container"],["pf-btn","portfolio-container"],["sq-btn","sq-container"],["set-btn","set-container"],["stake-btn","stake-container"],["btc-btn","btc-container"],["roadmap-btn","roadmap-container"],["snap-btn","snap-container"],["dx-btn","dx-container"],["tt-btn","tt-container"]]
+    if (!document.documentElement.classList.contains("mob")) { /* desktop: Transactions as its own tab, its button right after the Portfolio Manager (mobile builds its own) */
+      var pb = document.getElementById("pf-btn"), pc = document.getElementById("portfolio-container");
+      if (pb && !document.getElementById("tx-btn")) { var tb = document.createElement("button"); tb.className = "gear"; tb.type = "button"; tb.id = "tx-btn"; tb.textContent = "Transactions"; pb.after(tb); }
+      if (pc && !document.getElementById("tx-container")) { var tc = document.createElement("div"); tc.id = "tx-container"; tc.hidden = true; pc.before(tc); }
+      var hr = document.querySelector('[data-hb="pf-btn"]'), hg = hr && hr.closest(".grp"); if (hg && !document.querySelector('[data-hb="tx-btn"]')) hg.insertAdjacentHTML("afterend", '<div class="grp"><span class="lbl">Transactions</span><button class="toggle" type="button" data-hb="tx-btn" role="switch" aria-checked="true" aria-label="Show Transactions in the header"><span></span></button></div>');
+    }
+    var M = [["fg-btn","fg-chart-container"],["ratio-btn","ratio-container"],["t200-btn","t200-container"],["dom-btn","dom-container"],["fomc-btn","fomc-container"],["pf-btn","portfolio-container"],["tx-btn","tx-container"],["sq-btn","sq-container"],["set-btn","set-container"],["stake-btn","stake-container"],["btc-btn","btc-container"],["roadmap-btn","roadmap-container"],["snap-btn","snap-container"],["dx-btn","dx-container"],["tt-btn","tt-container"]]
       .map(function (p) { return { b: document.getElementById(p[0]), c: document.getElementById(p[1]) }; }).filter(function (p) { return p.b && p.c; });
     var busy = false;
     function order() {
@@ -8866,7 +8875,8 @@
   var txEditId = null, txType = "buy", txDraft = {}, txLast = "amt";
   function txOv() { var ov = document.getElementById("tx-ov"); if (!ov) { ov = document.createElement("div"); ov.id = "tx-ov"; ov.className = "pf-sh"; document.body.appendChild(ov); } return ov; }
   var TX_X = '<button class="chart-close-btn" type="button" data-tx="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
-  var TX_BTN = '<button class="gear pf-tx-open" type="button" id="pf-tx-open" title="Add a transaction">Add Transaction</button>';
+  var TX_OWN = !document.documentElement.classList.contains("mob"); /* desktop: Transactions is its own tab (header button "Transactions"); mobile keeps them in the Portfolio Manager's window */
+  var TX_BTN0 = '<button class="gear pf-tx-open" type="button" id="pf-tx-open" title="Add a transaction">Add Transaction</button>', TX_BTN = TX_OWN ? '' : TX_BTN0;
   function txIn(k, label, v, ph, extra) { return '<label class="tx-f"><span>' + label + '</span><input data-tf="' + k + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '"' + (extra || "") + '></label>'; }
   function txExSel(v) { /* Other: the user types the name; a name not in the list comes back as Other with its text */
     var own = !!v && TX_EX.indexOf(v) < 0 || v === "Other";
@@ -9029,7 +9039,7 @@
   var txOpenRow = null, txF = { ty: {}, sort: "new", coin: "" }, txFOpen = false; /* the list's filter: types, order, coin */
   function txPanelRender() {
     var p = document.getElementById("tx-panel"); if (!p) return;
-    if (!txList.length && !txPlans.length) { p.innerHTML = ""; return; }
+    if (!txList.length && !txPlans.length) { p.innerHTML = TX_OWN ? '<div class="pf-msg tx-none0">No transactions yet. Add your first one above.</div>' : ""; return; }
     var asc = txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }), no = {}; asc.forEach(function (t, i) { no[t.id] = i + 1; });
     var row = function (k, v) { return v == null || v === "" ? "" : '<span>' + k + '</span><b>' + v + '</b>'; };
     var TXS = [["new", "Newest first"], ["old", "Oldest first"], ["valh", "Value: high to low"], ["vall", "Value: low to high"], ["amth", "Amount: high to low"], ["coin", "Coin A–Z"]];
@@ -9056,13 +9066,29 @@
       return '<div class="tx-plan' + (pl.off ? ' off' : '') + '" data-plan="' + esc(pl.id) + '">' + logoHtml(txCoin(pl.sym)) + '<b>' + price(pl.usd) + ' of ' + esc(pl.sym) + '</b><span>every ' + TXP_F[pl.freq] + ' · ' + n + (n === 1 ? ' buy' : ' buys') + (pl.off ? ' · stopped' : '') + '</span>' +
         '<span class="tx-pa"><button type="button" data-txp="share">Share</button>' + (pl.off ? '' : '<button type="button" data-txp="stop">Stop</button>') + '<button type="button" data-txp="del">Delete</button></span></div>'; }).join("");
     p.innerHTML = '<div class="tx-ph"><b>Transactions</b><span>' + (shown.length !== txList.length ? shown.length + ' of ' : '') + txList.length + '</span>' + (txList.length ? '<div class="tx-fw"><button type="button" class="csn-fbtn tx-flbtn' + (nF ? ' on' : '') + '" data-txfbtn="1" aria-label="Filter" title="Filter">' + CHN_FICON + '<i>' + (nF || '') + '</i></button>' + fpop + '</div>' : '') + '</div>' + (plans ? '<div class="tx-plans">' + plans + '</div>' : '') + '<div class="tx-list">' + (rows || '<div class="tx-none">No transaction matches the filter.</div>') + '</div>' +
-      (txList.length ? '<div class="tx-exp"><button class="gear" type="button" data-txa="csv">Export CSV</button><button class="gear" type="button" data-txa="xls">Export Excel</button>' + (document.documentElement.classList.contains("mob") ? '' : '<button class="gear tx-move" type="button" data-txmove="1" title="Adds every transaction up: what you hold of each coin now and its Average Entry, as one wallet in the Portfolio Manager">Move Data to Portfolio Manager</button>') + '</div>' : '');
+      (txList.length ? '<div class="tx-exp"><button class="gear" type="button" data-txa="csv">Export CSV</button><button class="gear" type="button" data-txa="xls">Export Excel</button>' + '</div>' : '');
   }
   /* Transactions -> Portfolio Manager (as on mobile): ONE wallet "From Transactions". Saved wallets lose the fromTx mark, so it is also found by its name; extra copies (each counted the coins again) are removed */
   function txIsW(x) { return x && x.manual && (x.fromTx || x.name === "From Transactions" || x.name === "Transactions"); }
   function txWallet() { var all = pfWallets.filter(txIsW); if (!all.length) return null; var keep = all[all.length - 1]; keep.fromTx = true; /* the newest one has the latest coins */
     if (all.length > 1) { for (var i = pfWallets.length - 1; i >= 0; i--) if (txIsW(pfWallets[i]) && pfWallets[i] !== keep) pfWallets.splice(i, 1); try { pfWalletsSave(); } catch (er) {} } return keep; }
   setTimeout(function () { try { if (pfWallets.filter(txIsW).length > 1) { txWallet(); pfLoadAll(); } } catch (er) {} }, 0); /* duplicates made before: gone on the next start */
+  /* the Transactions tab (desktop): Add Transaction, the list; the rope at the top left goes to the Portfolio Manager (your transactions become the wallet "From Transactions") or to Data Export (the share image) */
+  var txVisible = false, txTabBtn = document.getElementById("tx-btn"), txBox = document.getElementById("tx-container");
+  function txTabRender() { if (!txBox) return;
+    if (!txVisible) { txBox.hidden = true; txBox.innerHTML = ""; updatePinnedColVisibility(); return; }
+    txBox.hidden = false; updatePinnedColVisibility();
+    txBox.innerHTML = '<div class="pinned-card chart-container pf-card dev-target tx-card0" data-dev-name="Transactions" data-dev-color="#38bdf8"><div class="snap-top"><span class="cs-grip land-grip" title="Pull the rope to Portfolio Manager (your transactions become a wallet there) or to Data Export (share image)">⠿</span><div class="pf-title">Transactions</div></div>' + TX_BTN0 + '<div id="tx-panel"></div></div>';
+    txPanelRender(); }
+  if (txTabBtn && txBox) {
+    txTabBtn.addEventListener("click", function () { txVisible = !txVisible; txTabBtn.classList.toggle("active", txVisible); txTabRender(); });
+    landDrag(txBox, [["pf-btn", function () { var w = txToWallet(null); if (w === false) return txFlash("Nothing to move yet: add a Buy or Swap first.");
+        if (!portfolioVisible) pfBtn.click(); else pfLoadAll(); txFlash("Moved to the wallet \u201cFrom Transactions\u201d in the Portfolio Manager."); }],
+      ["dx-btn", function () { if (!txList.length) return txFlash("No transactions to export yet.");
+        var t = txList.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; })[0]; txShareOpen(txShareModel(t), false); }]]);
+  }
+  function txFlash(msg) { var c = txBox && txBox.querySelector(".tx-card0"); if (!c) return; var n = c.querySelector(".tx-flash"); if (!n) { n = document.createElement("div"); n.className = "pf-msg tx-flash"; c.querySelector(".snap-top").after(n); }
+    n.textContent = msg; clearTimeout(n._t); n._t = setTimeout(function () { n.remove(); }, 3200); }
   function txToWallet(btn) { /* every transaction, added up: what you hold of each coin now and what it cost you on average */
     var q = {}, c = {}, U = function (x) { return String(x || "").toUpperCase(); }, sub = function (S, n) { if (!q[S]) return; var f = Math.min(1, n / q[S]); c[S] = (c[S] || 0) * (1 - f); q[S] = Math.max(0, q[S] - n); };
     txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).forEach(function (t) { var S = U(t.sym), amt = +t.amt || 0, usd = t.usd != null ? +t.usd : amt * (+t.px || 0);
@@ -9070,13 +9096,12 @@
       else if (t.type === "sell") sub(S, amt);
       else if (t.type === "swap") { if (t.psym) sub(U(t.psym), +t.pamt || 0); q[S] = (q[S] || 0) + amt; c[S] = (c[S] || 0) + usd; } }); /* transfers only move coins between your wallets */
     var syms = Object.keys(q).filter(function (S) { return q[S] > 1e-12; }), lbl = "Move Data to Portfolio Manager";
-    if (!syms.length) { btn.textContent = "Nothing left to move"; setTimeout(function () { btn.textContent = lbl; }, 1800); return; }
+    if (!syms.length) { if (btn) { btn.textContent = "Nothing left to move"; setTimeout(function () { btn.textContent = lbl; }, 1800); } return false; }
     var w = txWallet(); if (!w) { w = { manual: true, fromTx: true, id: "m" + Date.now(), def: pfNextManual(), name: "From Transactions", on: true, holdings: [] }; pfWallets.push(w); } if (w.name === "Transactions") w.name = "From Transactions";
     w.on = true; w.holdings = syms.map(function (S) { return { sym: S, amount: +q[S].toPrecision(10), chains: [] }; }); pfWalletsSave();
     var k = pfKey(); pfAvg[k] = pfAvg[k] || {}; syms.forEach(function (S) { if (!pfStable(S) && c[S] > 0) pfAvg[k][S] = +(c[S] / q[S]).toPrecision(8); }); pfSaveAvg();
     try { pfLoadAll(); } catch (er) {}
-    btn.textContent = "Moved to \u201cFrom Transactions\u201d \u2713"; setTimeout(function () { var b2 = document.querySelector("[data-txmove]"); if (b2) b2.textContent = lbl; }, 2200); }
-  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-txmove]"); if (b) { e.stopPropagation(); txToWallet(b); } });
+    return w; }
   var TX_COLS = [["Number", function (t, i) { return i + 1; }], ["Date (UTC)", function (t) { var d = new Date(t.t); return isNaN(d) ? "" : d.toISOString().replace("T", " ").slice(0, 19); }], ["Local date and time", function (t) { return String(t.t || "").replace("T", " "); }], ["Type", function (t) { return txTypeName(t.type) + (t.plan ? " (plan)" : ""); }],
     ["Coin", function (t) { return t.sym; }], ["Amount", function (t) { return t.amt; }], ["Price per coin (USD)", function (t) { return t.px; }], ["Total (USD)", function (t) { return t.usd; }], ["Gave asset", function (t) { return t.psym; }], ["Gave amount", function (t) { return t.pamt; }],
     ["Fee", function (t) { return t.fee; }], ["Fee coin", function (t) { return t.fsym; }], ["Fee (USD)", function (t) { return t.fusd; }], ["Exchange or wallet", function (t) { return t.ex || t.wallet; }], ["From address", function (t) { return t.from; }], ["To address", function (t) { return t.to; }], ["Hash", function (t) { return t.hash; }], ["Note", function (t) { return t.note; }]];
@@ -10044,7 +10069,7 @@
       '<div class="pf-share-m" id="pf-share-m" role="menu" hidden><button type="button" role="menuitem" data-share="uncensored"><b>Uncensored</b><span>With all amounts</span></button><button type="button" role="menuitem" data-share="light"><b>Light Censor</b><span>Every amount hidden</span></button><button type="button" role="menuitem" data-share="full"><b>Full Censor</b><span>Amounts, Average Prices and gains hidden</span></button><button type="button" role="menuitem" data-share="coins"><b>Share Individual Coins</b><span>Pick coins: amount and value</span></button></div></div>' +
       '<form class="pf-form" id="pf-form" autocomplete="off"><input id="pf-addr" type="text" placeholder="Wallet address (Solana or EVM, 0x…)" spellcheck="false" aria-label="Wallet address"><button class="gear" type="submit">Save</button></form><div class="pf-wl" id="pf-wl" hidden></div>' +
       '<div id="pf-manual-wrap" class="pf-manual-wrap"><div class="pf-or">or</div><button class="gear pf-manual" type="button" id="pf-manual" hidden>Add Manually</button><div class="pf-explain">No wallet address needed. Pick your coins and amounts by hand. If you do enter a wallet address, CoinAtlas only reads the publicly available blockchain data to see what the wallet holds. Nothing is connected or signed.</div></div>' +
-      '<div id="pf-body"></div><div id="tx-panel"></div><div id="pf-lock"></div></div>';
+      '<div id="pf-body"></div>' + (TX_OWN ? '' : '<div id="tx-panel"></div>') + '<div id="pf-lock"></div></div>';
     pfMigrate(); pfWlRender();
     updatePinnedColVisibility();
     pfRenderBody(); pfRenderLock(); txPanelRender();
