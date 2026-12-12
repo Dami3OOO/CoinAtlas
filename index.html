@@ -307,10 +307,7 @@
   #filters-card .filter-section:has([data-filter="layer1"]) { order: 2; flex: 1 1 100%; }
   #filters-card .filter-section:has([data-filter="layer1"]) .filter-options { display: grid; grid-template-columns: repeat(4, 1fr); }
   .tf-row { justify-content: flex-end; margin: 2px 0 10px; }
-  .snap-ym.ypd, .stk-yrs.ypd { display: none !important; } .yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } .yp .fg-yr-pick { position: relative; }
-  .yp .fg-yr-btn, .yp .fg-yr-menu button { display: grid !important; grid-template-columns: 40px 92px 12px; column-gap: 8px; align-items: center; justify-content: center; text-align: left !important; font-size: 12px; font-weight: 600; }
-  .yp .fg-yr-btn { padding: 6px 14px; min-width: 180px; border-radius: 6px; } .yp .fg-yr-btn i { font-style: normal; font-size: 10px; text-align: right; } .yp b { font-weight: 600; color: inherit; } .yp .st { opacity: 1; font-weight: 600; }
-  .yp .fg-yr-menu { left: 0; right: 0; margin: 0 auto; width: max-content; min-width: 180px; max-height: 300px; } .yp .fg-yr-menu button { background: transparent; border: 0; color: var(--fg); padding: 7px 12px; border-radius: 4px; cursor: pointer; } .yp .fg-yr-menu button:hover, .yp .fg-yr-menu button.active { background: var(--hover); }
+  .snap-ym.ypd, .stk-yrs.ypd { display: none !important; } .yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } .yp .fg-yr-pick { position: relative; } .yp .fg-yr-menu { left: 0; right: auto; } /* the year picker: the same look as every other year picker (Fear & Greed's Average Monthly) */
   .t2-src { white-space: normal !important; } /* the source line wraps instead of running out of the window */
   .cev-b.gear { display: flex; width: calc(100% + 32px); max-width: none; box-sizing: border-box; height: 38px; margin: 14px -16px -16px; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--fg); border-radius: 0 0 10px 10px; border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
   .cev-b svg { width: 13px; height: 13px; transition: transform .3s; } .cev-on .cev-b svg { transform: rotate(180deg); } .cev-on .cev-b.gear { margin-bottom: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
@@ -6641,7 +6638,7 @@
     function build() { [].forEach.call(document.querySelectorAll(".snap-ym:not(.ypd), .stk-yrs:not(.ypd)"), function (row) { var bs = [].slice.call(row.querySelectorAll("button"));
       var ys = bs.map(function (b) { for (var k in b.dataset) if (/^\d{4}$/.test(b.dataset[k])) return [b, k, b.dataset[k]]; return null; }); if (!bs.length || ys.some(function (x) { return !x; })) return; /* only rows made of years (not Weeks / Days) */
       ys.sort(function (x, y) { return +y[2] - +x[2]; }); row.classList.add("ypd"); var act = ys.filter(function (x) { return x[0].classList.contains("active"); })[0] || ys[0], attr = function (x) { return "data-" + x[1].replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }) + '="' + x[2] + '"'; };
-      var html = '<div class="fg-yr-wrap yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn"><b>' + act[2] + '</b>' + stg(+act[2]) + '<i>▾</i></button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '><b>' + x[2] + '</b>' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>';
+      var html = '<div class="fg-yr-wrap yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + act[2] + ' · ' + cycleStage(+act[2]) + ' ▾</button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '>' + x[2] + ' · ' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>';
       var host = row.classList.contains("stk-yrs") ? row.closest(".stk-ch-h") || row : row; host.insertAdjacentHTML("afterend", html); }); }
     new MutationObserver(build).observe(document.body, { childList: true, subtree: true }); build();
     document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".yp .fg-yr-menu button")) setTimeout(function () { var a = document.activeElement; if (a && a.blur) a.blur(); }, 0); }, true); /* a pick closes it */
@@ -7516,7 +7513,7 @@
     }
     var yrMenu = ""; for (var yy = curY; yy >= 2018; yy--) yrMenu += '<button type="button"' + ((String(yy) === fgYear || (!fgYear && fgTimeframe === "CY" && yy === curY)) ? ' class="active"' : '') + ' onclick="window.setFGYear(' + yy + ')">' + yy + ' · ' + stg(yy) + '</button>';
     var tfOpts = [["30D", "30D"], ["1Y", "365D"], ["CY", "Current Year"], ["ALL", "All"]].map(function (t) { return '<button type="button"' + (!fgYear && fgTimeframe === t[0] ? ' class="active"' : '') + ' onclick="window.setFGTimeframe(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join("");
-    var tfLabel = fgYear ? fgYear + ' · ' + stg(+fgYear) : ({ "30D": "30D", "1Y": "365D", "CY": "Current Year", "ALL": "All" })[fgTimeframe];
+    var tfLabel = fgYear ? fgYear + ' · ' + cycleStage(+fgYear) : ({ "30D": "30D", "1Y": "365D", "CY": "Current Year", "ALL": "All" })[fgTimeframe];
     var yearWrap = '<div class="fg-yr-wrap"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + tfLabel + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfOpts + '</div><div class="fg-tf-col yrs">' + yrMenu + '</div></div></div>' +
       '<button type="button" class="fg-cmp-btn' + (fgCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.fgCompare(true)" onmouseleave="window.fgCompare(false)" onclick="window.fgCmpToggle(this)">Compare</button></div>';
     var valClass = current.value_classification.toLowerCase().replace(" ", "-");
@@ -7734,7 +7731,7 @@
     }
     var canCmp = selYear !== null && selYear !== cy;
     var yrOpts = ["all"]; for (var yy = cy; yy >= 2018; yy--) yrOpts.push(yy);
-    var picker = '<div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (selYear === null ? "All Years" : selYear + " · " + stg(selYear)) + ' ▾</button><div class="fg-yr-menu">' + yrOpts.map(function (y) { return '<button type="button"' + (String(y) === annualRange ? ' class="active"' : '') + ' onclick="window.setAnnualRange(\'' + y + '\')">' + (y === "all" ? "All Years" : y + " · " + stg(y)) + '</button>'; }).join("") + '</div></div>';
+    var picker = '<div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (selYear === null ? "All Years" : selYear + " · " + cycleStage(selYear)) + ' ▾</button><div class="fg-yr-menu">' + yrOpts.map(function (y) { return '<button type="button"' + (String(y) === annualRange ? ' class="active"' : '') + ' onclick="window.setAnnualRange(\'' + y + '\')">' + (y === "all" ? "All Years" : y + " · " + stg(y)) + '</button>'; }).join("") + '</div></div>';
     var cmpBtn = '<button type="button" class="fg-cmp-btn' + (annualCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.annualCompare(true)" onmouseleave="window.annualCompare(false)" onclick="window.annualCmpToggle(this)">Compare</button>';
     container.innerHTML = '<div class="fg-annual-head"><div class="fg-annual-title">Average Monthly Index Value' + (selYear ? ' · ' + selYear + ' ' + stg(selYear) : '') + '</div><div class="fg-yr-wrap">' + picker + cmpBtn + '</div></div>' + grid(selYear) +
       (canCmp ? '<div class="fg-annual-cmp"><div class="fg-annual-title" style="margin:12px 0 8px">' + cy + ' ' + stg(cy) + '</div>' + grid(cy) + '</div>' : '');
