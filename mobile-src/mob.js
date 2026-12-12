@@ -611,11 +611,15 @@
       var TL = { caLong: "Long Position", caShort: "Short Position", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", caPrice: "Price Label", caText: "Text", mag: "Magnet", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
       var csBg = function () { return getComputedStyle(cs).backgroundColor; }, CTL = ["mag", "lock", "hide", "trash"];
       /* the timeframes at the bottom with the pen; the pen opens the drawing tools in the sheet */
-      cs.insertAdjacentHTML("beforeend", '<div id="mb-csb"><button type="button" id="mb-cs-pen" aria-label="Drawing tools">' + SV('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>', 1.8) + '</button></div>');
-      var bar = $("#mb-csb"), pen = $("#mb-cs-pen"), tfs = document.getElementById("cs-tfs"); if (tfs) bar.insertBefore(tfs, bar.firstChild);
-      if (tfs) tfs._lg = mbLens({ host: bar, el: tfs, view: tfs, axis: "x", cls: "mb-lg-tf", items: function () { return $$("button", tfs); }, cur: function () { return $("button.active", tfs); }, /* Dami 12-12: slide between the timeframes with the glass lens */
-        size: function (t) { t.w += 4; t.h += 2; }, shift: function () { return { x: -(tfs._sl || 0), y: 0 }; }, pan: function (d) { var mx = Math.max(0, tfs.scrollWidth - tfs.clientWidth); tfs._sl = Math.max(0, Math.min(mx, (tfs._sl || 0) + d)); tfs.scrollLeft = tfs._sl; }, pick: function (b) { if (!b.classList.contains("active")) b.click(); } });
-      if (tfs) { new MutationObserver(function () { tfs._lg.kick(); }).observe(tfs, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); tfs.addEventListener("scroll", function () { tfs._sl = tfs.scrollLeft; tfs._lg.kick(200); }); }
+      /* Dami 12-12: the bar at the bottom of a chart: search and watchlist as one field, the timeframe wheel, undo (and redo), the pen, the settings */
+      cs.insertAdjacentHTML("beforeend", '<div id="mb-csb"><div class="mb-csq"></div><div id="mb-tfw" role="button" aria-label="Timeframe"><div class="mb-tfw-in"></div></div>' +
+        '<button type="button" id="mb-cs-undo" class="mb-csi" aria-label="Undo" disabled>' + SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 1.8) + '</button>' +
+        '<button type="button" id="mb-cs-redo" class="mb-csi" aria-label="Redo">' + SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>', 1.8) + '</button>' +
+        '<button type="button" id="mb-cs-pen" class="mb-csi" aria-label="Drawing tools">' + SV('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>', 1.8) + '</button>' +
+        '<button type="button" id="mb-cs-gear" class="mb-csi" aria-label="Chart settings">' + SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 1.6) + '</button></div>');
+      var bar = $("#mb-csb"), pen = $("#mb-cs-pen"), tfs = document.getElementById("cs-tfs"), csq = $(".mb-csq", bar);
+      ["cs-asset", "cs-wl"].forEach(function (id) { var el = document.getElementById(id); if (el) csq.appendChild(el); }); /* the search and the watchlist: one field at the bottom left */
+      $("#mb-cs-gear").onclick = function () { var g = document.getElementById("cs-gear"); if (g) g.click(); };
       var tools = document.getElementById("cs-tools"), FAV_KEY = "coinatlas-mobile-fav-tools", fav = []; try { fav = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) {}
       /* the sheet's content: Favorites, Drawing Tools, Drawing Controls; every tile presses the desktop's own button */
       var dt = document.createElement("div"); dt.id = "mb-dt"; park.appendChild(dt);
@@ -656,6 +660,7 @@
       var wlTop = document.getElementById("cs-wl"); if (wlTop) { wlTop.innerHTML = WL_ICON; wlTop.classList.add("mb-wli"); wlTop.setAttribute("aria-label", "Watchlist"); wlTop.title = "Watchlist"; }
       function wlBtn() { var fb = $(".csn-fbtn", pick); if (!fb) return; var b = $(".mb-wlb", pick);
         if (!b) { fb.insertAdjacentHTML("afterend", '<button type="button" class="csn-fbtn mb-wlb" aria-label="Watchlist" title="Watchlist">' + WL_ICON + '</button>'); b = $(".mb-wlb", pick); }
+        var sw = $(".csn-sw", pick); if (sw && b.parentNode !== sw) sw.appendChild(b); /* Dami 12-12: the watchlist inside the search field, the filter on its own at the far right */
         b.classList.toggle("on", !!chnF.watch); b.setAttribute("aria-pressed", chnF.watch ? "true" : "false");
         var n = chnFOn() - (chnF.watch ? 1 : 0), i = $(".csn-fbtn:not(.mb-wlb) i", pick); if (i) i.textContent = n ? n : ""; fb.classList.toggle("on", !!n); } /* the filter's count without the watchlist */
       if (typeof chnRender === "function") { var cnr0 = chnRender; chnRender = function () { var r = cnr0.apply(this, arguments); wlBtn(); return r; }; }
@@ -760,13 +765,108 @@
         e.stopImmediatePropagation(); if (e.cancelable && t !== "mousemove") e.preventDefault(); }, { capture: true, passive: false }); });
 
       /* the finger (or a mouse in the phone): moved at once = the chart moves; held still = the crosshair, with the time below and the price on the right, until you let go */
-      var hold = null;
-      function cross(x, y) { try { var r = area.getBoundingClientRect(); chChart.executeAction("onCrosshairChange", x == null ? { x: -1e5, y: -1e5 } : { x: x - r.left, y: y - r.top }); } catch (er) {} }
+      var hold = null, crossOn = false;
+      function cross(x, y) { var on = x != null; if (on !== crossOn) { crossOn = on; if (typeof legendTop === "function") legendTop(); } try { var r = area.getBoundingClientRect(); chChart.executeAction("onCrosshairChange", !on ? { x: -1e5, y: -1e5 } : { x: x - r.left, y: y - r.top }); } catch (er) {} }
       area.addEventListener("pointerdown", function (e) { if (pg || e.pointerType !== "mouse" || e.button !== 0 || !e.isTrusted || drawing()) return; /* drawing: the press belongs to the drawing */
         var h = hold = { x: e.clientX, y: e.clientY, on: false }; h.tm = setTimeout(function () { if (hold !== h || h.moved) return; h.on = true; cross(h.x, h.y); if (navigator.vibrate) navigator.vibrate(10); }, 420); }, true);
       window.addEventListener("mousemove", function (e) { var h = hold; if (!h || !e.isTrusted) return; if (!h.on) { if (Math.hypot(e.clientX - h.x, e.clientY - h.y) > 5) { clearTimeout(h.tm); h.moved = 1; } return; }
         e.stopImmediatePropagation(); e.preventDefault(); cross(e.clientX, e.clientY); }, true); /* held: the crosshair follows, the chart stays */
       window.addEventListener("mouseup", function (e) { var h = hold; if (!h || !e.isTrusted) return; hold = null; clearTimeout(h.tm); setTimeout(function () { cross(null); }, 0); }, true); /* let go: no crosshair left behind */
+
+      /* ==== Dami 12-12: the Chart Viewer reworked ==== */
+      var SAT = (function () { var d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;height:var(--sat)"; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; })();
+      /* the X floats over the chart in glass, top right; on a chart it opens the list of charts, in the list it closes the charts (back to the tab). The list keeps its settings in a second glass button */
+      cs.insertAdjacentHTML("beforeend", '<button type="button" id="mb-csx" class="mb-glb" aria-label="Close">' + SV('<path d="M17.5 6.5l-11 11M6.5 6.5l11 11"/>', 2.1) + '</button>' +
+        '<button type="button" id="mb-csg2" class="mb-glb" aria-label="Settings of the list">' + $("#mb-cs-gear").innerHTML + '</button>');
+      function wig(b) { b.classList.remove("mb-wig"); void b.offsetWidth; b.classList.add("mb-wig"); clearTimeout(b._wt); b._wt = setTimeout(function () { b.classList.remove("mb-wig"); }, 700); }
+      $$(".mb-glb", cs).forEach(function (b) { b.addEventListener("pointerdown", function () { wig(b); }); });
+      $("#mb-csx").onclick = function () { wig(this); if (H.classList.contains("mb-csc")) { if (BS.on()) BS.close(true); try { chnRender(); } catch (er) {} chPick(true); } else { var x = document.getElementById("cs-close"); if (x) x.click(); } };
+      $("#mb-csg2").onclick = function () { var g = document.getElementById("cs-gear"); if (g) g.click(); };
+
+      /* the timeframe on a timeframe change: the old candles keep their zoom until the new timeframe is there, then the new one comes in fitted (before, the old candles were refitted first) */
+      function bgPatch() { if (!chChart || chChart._mbBg) return; try { var w = chChart.getDrawPaneById("candle_pane").getMainWidget(), v = w && w._overlayView; if (!v) return; chChart._mbBg = 1;
+          var gc = v.getCompleteOverlays, dr = v._drawOverlay, di = v.drawImp, cand = function (ctx) { try { w.updateMainContent(ctx); } catch (er) {} };
+          v.getCompleteOverlays = function (s, p) { var l = gc.call(this, s, p) || [], b = l.filter(isBg); this._mbC = b.length ? 1 : 0; return b.length ? b.concat(l.filter(function (o) { return !isBg(o); })) : l; };
+          v._drawOverlay = function (ctx, o) { if (this._mbC && !isBg(o)) { this._mbC = 0; cand(ctx); } return dr.apply(this, arguments); };
+          v.drawImp = function (ctx) { this._mbC = 0; var r = di.apply(this, arguments); if (this._mbC) { this._mbC = 0; cand(ctx); } return r; }; } catch (er) {} }
+      function isBg(o) { var r = o && chDrawRec[o.id]; return !!(r && r.bg); } /* a drawing sent to the background: drawn first, then the candles over it, then the other drawings */
+      var shw0 = chShow; chShow = function () { var keep = null; try { if (chChart && chShown) keep = Object.assign({}, chChart.getDrawPaneById("candle_pane").getAxisComponent().getRange()); } catch (er) {}
+        var r = shw0.apply(this, arguments); bgPatch(); legendTop();
+        if (keep && keep.range) try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setRange(keep); chChart.adjustPaneViewport(false, true, true, false); } catch (er) {}
+        if (typeof undoUi === "function") undoUi(); return r; };
+
+      /* the legend at the top left (Open, High, Low, Close): only while the crosshair is out; below the status bar */
+      var st1 = chStyles; chStyles = function () { var st = st1.apply(this, arguments), tp = st && st.candle && st.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = SAT + 8; } return st; };
+      function legendTop() { try { if (chChart) chChart.setStyles({ candle: { tooltip: { showRule: crossOn && !drag ? "follow_cross" : "none", offsetTop: SAT + 8 } } }); } catch (er) {} }
+
+      /* moving a drawing: no crosshair, no lines through the chart; the finger shows an arrow for the ways it can go (Take Profit and Stop Loss: only up and down) */
+      var drag = null, lastP = { x: 0, y: 0, t: "touch" }, AR = { v: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>', h: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', a: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>' };
+      var arr = document.createElement("div"); arr.id = "mb-csar"; arr.hidden = true; area.parentNode.appendChild(arr);
+      area.addEventListener("pointermove", function (e) { lastP = { x: e.clientX, y: e.clientY, t: e.pointerType }; if (drag) place(); }, true);
+      area.addEventListener("pointerdown", function (e) { lastP = { x: e.clientX, y: e.clientY, t: e.pointerType }; }, true);
+      function place() { var r = area.parentNode.getBoundingClientRect(); arr.style.transform = "translate(" + (lastP.x - r.left - 19).toFixed(1) + "px," + (lastP.y - r.top - 19 - (lastP.t === "mouse" ? 0 : 46)).toFixed(1) + "px)"; }
+      function dirOf(ov) { var info = {}; try { info = chChart.getChartStore().getOverlayStore().getPressedInstanceInfo() || {}; } catch (er) {} var pm = /point_(\d+)$/.exec(info.figureKey || ""), pt = pm ? +pm[1] : -1, n = ov.name;
+        if (/^ca(Long|Short)$/.test(n)) return pt === 1 || pt === 2 ? "v" : pt === 3 ? "h" : "a"; if (n === "caHLine") return "v"; if (n === "caVLine") return "h"; return "a"; }
+      function dragDir(ov) { if (!drag || drag.dir) return; drag.dir = dirOf(ov); arr.innerHTML = SV(AR[drag.dir], 2); arr.className = "mb-csar-" + drag.dir; place(); arr.hidden = false; } /* the library tells which part is held only after the start */
+      function dragOn(ov) { if (drag) return; drag = { dir: null };
+        try { drag.cross = chChart.getStyles().crosshair.show; chChart.setStyles({ crosshair: { show: false } }); } catch (er) {} legendTop(); }
+      function dragOff() { if (!drag) return; var d = drag; drag = null; arr.hidden = true; try { chChart.setStyles({ crosshair: { show: d.cross !== false } }); } catch (er) {} legendTop(); }
+      window.addEventListener("pointerup", function () { if (drag) setTimeout(dragOff, 0); }, true); window.addEventListener("pointercancel", function () { if (drag) dragOff(); }, true);
+      function hook(id) { var ov = id && chChart && chChart.getOverlayById(id); if (!ov || ov._mbh) return; ov._mbh = 1; var s0 = ov.onPressedMoveStart, m0 = ov.onPressedMoving, e0 = ov.onPressedMoveEnd;
+        ov.onPressedMoveStart = function (e) { if (!this.lock) dragOn(this); return s0 ? s0.call(this, e) : false; };
+        ov.onPressedMoving = function (e) { if (!this.lock) { if (!drag) dragOn(this); dragDir(this); place(); } return m0 ? m0.call(this, e) : false; };
+        ov.onPressedMoveEnd = function (e) { dragOff(); return e0 ? e0.call(this, e) : false; }; }
+      var ov1 = chOv; chOv = function (r) { var id = ov1(r); hook(id); if (r && id && r.zl != null) try { chChart.overrideOverlay({ id: id, zLevel: r.zl }); } catch (er) {} return id; };
+
+      /* the ⋯ at the right of a drawing's bar: Send to Foreground (in front of the candles) or Send to Background (behind the candles) */
+      var zm = document.createElement("div"); zm.className = "pf-share-m"; zm.id = "mb-zm"; zm.hidden = true; park.appendChild(zm);
+      var db0 = chDbarShow; chDbarShow = function () { var r = db0.apply(this, arguments);
+        if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-mbz]", chDbar)) chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbz="1" title="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>'); return r; };
+      chDbar.addEventListener("click", function (e) { if (!e.target.closest("[data-mbz]")) return; e.stopPropagation(); var r = chDrawRec[chSel]; if (!r) return; zm._id = chSel;
+        zm.innerHTML = '<button type="button" data-mbzo="fg"' + (r.bg ? '' : ' class="on"') + '><b>Send to Foreground</b><span>In front of the candles and the other drawings</span></button>' +
+          '<button type="button" data-mbzo="bg"' + (r.bg ? ' class="on"' : '') + '><b>Send to Background</b><span>Behind the candles</span></button>'; zm.hidden = false; }, true);
+      zm.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzo]"); if (!b) return; var id = zm._id, r = chDrawRec[id]; zm.hidden = true; if (!r || !chChart) return;
+        var bg = b.dataset.mbzo === "bg", zs = Object.keys(chDrawRec).map(function (k) { return +chDrawRec[k].zl || 0; }); if (bg) r.bg = 1; else delete r.bg;
+        r.zl = bg ? Math.min.apply(null, zs) - 1 : Math.max.apply(null, zs) + 1; try { chChart.overrideOverlay({ id: id, zLevel: r.zl }); } catch (er) {} chDrawSave(); try { chChart.resize(); } catch (er) {} });
+
+      /* Undo, and Redo next to it only after an Undo, until the next change (Dami 12-12): every change of the drawings of this chart */
+      var U = {}, R = {}, last = {}, ubusy = 0, ub = $("#mb-cs-undo"), rb = $("#mb-cs-redo");
+      function ukey() { return chAsset ? chAsset.id : ""; } function unow() { return JSON.stringify(chDraw[ukey()] || []); }
+      function undoUi() { var k = ukey(); ub.disabled = !(U[k] && U[k].length); var on = !!(R[k] && R[k].length); if (on !== rb.classList.contains("on")) rb.classList.toggle("on", on); }
+      var sv0 = chDrawSave; chDrawSave = function () { var k = ukey(), prev = last[k], r = sv0.apply(this, arguments); if (!ubusy && k) { var n = unow(); if (prev != null && n !== prev) { (U[k] = U[k] || []).push(prev); if (U[k].length > 100) U[k].shift(); R[k] = []; } last[k] = n; } undoUi(); return r; };
+      var ld0 = chDrawLoad; chDrawLoad = function () { var r = ld0.apply(this, arguments), k = ukey(); if (k && last[k] == null) last[k] = unow(); undoUi(); return r; };
+      function ustep(from, to) { var k = ukey(); if (!k || !(from[k] && from[k].length) || !chChart) return; var s = from[k].pop(); (to[k] = to[k] || []).push(unow()); ubusy = 1;
+        try { var l = JSON.parse(s); if (l.length) chDraw[k] = l; else delete chDraw[k]; try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (er) {} last[k] = s; chDrawLoad(); } finally { ubusy = 0; } undoUi(); if (navigator.vibrate) navigator.vibrate(8); }
+      ub.onclick = function () { ustep(U, R); }; rb.onclick = function () { ustep(R, U); };
+
+      /* the timeframe wheel: like the date wheels of a transaction, shorter up, longer down. Press and slide: the wheel opens above the bar and the glass band picks where you let go; a tap leaves it open */
+      (function () { var tw = $("#mb-tfw"), twi = $(".mb-tfw-in", tw), IH = 40, ROWS = 7, drum = document.createElement("div"); drum.id = "mb-tfd";
+        drum.innerHTML = '<div class="mb-tfd-w"><div class="mb-tfd-l"></div></div><div class="mb-lg lift mb-lg-sq mb-tfd-b"><i class="mb-lgi"></i></div>'; cs.appendChild(drum);
+        var dl = $(".mb-tfd-l", drum), lens = $(".mb-tfd-b .mb-lgi", drum), st = null, off = 0, open = false, vel = 0, BAND = (ROWS - 1) / 2 * IH;
+        function L() { return tfs ? $$("button[data-tf]", tfs) : []; }
+        function cur() { var l = L(); for (var i = 0; i < l.length; i++) if (l[i].classList.contains("active")) return i; return 0; }
+        function mini() { var l = L(), c = cur(); twi.innerHTML = [c - 1, c, c + 1].map(function (i, k) { var b = l[i]; return '<span class="' + (k === 1 ? "on" : "") + (b && b.disabled ? " off" : "") + '">' + (b ? b.dataset.tf : "&nbsp;") + '</span>'; }).join(""); }
+        function fill() { dl.innerHTML = L().map(function (b, i) { return '<div class="mb-tfd-i' + (b.disabled ? " off" : "") + (b.classList.contains("active") ? " cur" : "") + '" data-i="' + i + '"><span>' + b.dataset.tf + '</span></div>'; }).join(""); }
+        function pos(o, anim) { off = o; dl.style.transition = anim ? "transform .26s cubic-bezier(.22,1,.36,1)" : "none"; dl.style.transform = "translateY(" + (BAND - o).toFixed(1) + "px)"; var n = Math.round(o / IH);
+          $$(".mb-tfd-i", dl).forEach(function (it, i) { var d = Math.abs(i * IH - o) / IH; it.classList.toggle("mb-lz", i === n); it.style.opacity = Math.max(0.16, 1 - d * 0.3).toFixed(2); }); }
+        function near(o) { var l = L(), n = Math.max(0, Math.min(l.length - 1, Math.round(o / IH))); if (!l[n] || !l[n].disabled) return n; for (var d = 1; d < l.length; d++) { if (l[n + d] && !l[n + d].disabled) return n + d; if (l[n - d] && !l[n - d].disabled) return n - d; } return n; }
+        function show() { if (open) return; open = true; fill(); var r = tw.getBoundingClientRect(), cr = cs.getBoundingClientRect(), W = 92; drum.style.left = Math.max(8, Math.min(cr.width - W - 8, r.left - cr.left + r.width / 2 - W / 2)) + "px";
+          drum.style.bottom = (cr.bottom - r.top + 8) + "px"; pos(cur() * IH, false); drum.classList.remove("on"); void drum.offsetWidth; drum.classList.add("on"); tw.classList.add("on"); }
+        function hide() { if (!open) return; open = false; drum.classList.remove("on"); tw.classList.remove("on"); }
+        function pick(i) { var b = L()[i]; pos(i * IH, true); if (b && !b.disabled && !b.classList.contains("active")) { b.click(); if (navigator.vibrate) navigator.vibrate(8); } setTimeout(hide, 230); }
+        function down(e, inDrum) { if (e.pointerType === "mouse" && e.button !== 0) return; e.preventDefault(); if (!open) show(); st = { id: e.pointerId, y0: e.clientY, o0: off, lt: performance.now(), ly: e.clientY, moved: false, inDrum: inDrum, it: inDrum && e.target.closest(".mb-tfd-i"), el: e.currentTarget };
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} drum.classList.add("press"); }
+        function move(e) { if (!st || e.pointerId !== st.id) return; var dy = e.clientY - st.y0; if (Math.abs(dy) > 5) st.moved = true; if (!st.moved) return; var mx = (L().length - 1) * IH, o = st.o0 - dy * (st.inDrum ? 1 : 1.25);
+          if (o < 0) o = o / 3; if (o > mx) o = mx + (o - mx) / 3; var now = performance.now(); vel = (e.clientY - st.ly) / Math.max(1, now - st.lt); st.ly = e.clientY; st.lt = now; pos(o, false);
+          var sq = Math.min(0.16, Math.abs(vel) * 0.09); lens.style.transform = "scale(" + (1 + sq * 0.5).toFixed(3) + "," + (1 - sq * 0.35 + sq).toFixed(3) + ")"; }
+        function up(e) { if (!st || (e && e.pointerId !== st.id)) return; var s = st; st = null; drum.classList.remove("press"); lens.style.transform = "";
+          if (s.moved) { pick(near(off - vel * 60)); return; } if (s.inDrum && s.it) { pick(near(+s.it.dataset.i * IH)); return; } if (!s.inDrum && s.y0 != null && s.wasOpen) hide(); }
+        tw.addEventListener("pointerdown", function (e) { var was = open; down(e, false); if (st) st.wasOpen = was; }); drum.addEventListener("pointerdown", function (e) { down(e, true); });
+        [tw, drum].forEach(function (el) { el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
+        drum.addEventListener("wheel", function (e) { e.preventDefault(); var n = near(off + (e.deltaY > 0 ? IH : -IH)); pos(n * IH, true); clearTimeout(drum._wt); drum._wt = setTimeout(function () { pick(n); }, 450); }, { passive: false });
+        document.addEventListener("pointerdown", function (e) { if (open && !e.target.closest("#mb-tfd, #mb-tfw")) hide(); }, true);
+        if (tfs) new MutationObserver(function () { mini(); if (open && !st) fill(), pos(off, false); }).observe(tfs, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled"] });
+        new MutationObserver(function () { if (cs.hidden || !H.classList.contains("mb-csc")) hide(); }).observe(H, { attributes: true, attributeFilter: ["class"] }); mini(); })();
     })();
 
     /* ==== Data Export on the phone ==== */

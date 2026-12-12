@@ -596,3 +596,61 @@ html.mob .mb-curp .mb-curt { overflow: hidden; text-overflow: ellipsis; } html.m
 #mb-whl .mb-whl-band::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 28% 6%, rgba(255,255,255,.24), rgba(255,255,255,0) 55%); }
 #mb-whl .mb-whl-l2 { position: absolute; left: -8px; right: -8px; top: -94px; height: 230px; }
 #mb-whl .mb-whl-l2 .mb-whl-r { color: var(--fg); font-weight: 700; }
+/* ---- Chart Viewer rework (Dami 12-12): no bar at the top, the chart up to the rounded corners; a glass X floats top right; everything else in the bar at the bottom ---- */
+html.mob #chart-screen > .cs-bar { display: none !important; }
+html.mob #cs-pick .csn-in { padding-top: calc(var(--sat) + 6px); }
+html.mob #cs-pick .csn-h { padding: 0 96px 0 0; min-height: 44px; } /* the heading leaves room for the floating buttons */
+html.mob #cs-dbar { top: calc(var(--sat) + 8px) !important; }
+.mb-glb { position: absolute; z-index: 7; top: calc(var(--sat) + 8px); right: 10px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; cursor: pointer; color: #c9a45c;
+  border: 0; background: rgba(28,24,18,.58); -webkit-backdrop-filter: blur(12px) saturate(1.7); backdrop-filter: blur(12px) saturate(1.7);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.55), inset 0 -1px 1px rgba(255,255,255,.16), inset 2px 0 3px -1px rgba(110,180,255,.32), inset -2px 0 3px -1px rgba(255,120,100,.3), 0 0 0 .5px rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.35);
+  transition: transform .25s cubic-bezier(.3,1.6,.5,1); -webkit-tap-highlight-color: transparent; }
+.mb-glb svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); } .mb-glb:active { transform: scale(1.1); }
+.mb-glb.mb-wig { animation: mbWig .62s cubic-bezier(.3,1.4,.5,1); }
+@keyframes mbWig { 0% { transform: scale(1); } 18% { transform: scale(1.14, .9) rotate(-5deg); } 36% { transform: scale(.94, 1.08) rotate(4deg); } 54% { transform: scale(1.05, .97) rotate(-2.5deg); } 72% { transform: scale(.99, 1.02) rotate(1deg); } 100% { transform: none; } }
+#mb-csg2 { right: 58px; } html.mob.mb-csc #mb-csg2 { display: none; }
+
+/* the bar at the bottom */
+html.mob #mb-csb { gap: 7px; padding: 8px 10px calc(var(--sab) + 8px); }
+html.mob #mb-csb .mb-csq { flex: 1; min-width: 0; display: flex; align-items: stretch; height: 40px; border: 1px solid var(--rule, var(--line)); border-radius: 12px; background: var(--paper2, var(--bg)); overflow: hidden; }
+html.mob #mb-csb .mb-csq #cs-asset { flex: 1; width: auto; min-width: 0; height: 100%; order: 0; border: 0 !important; border-radius: 0; background: transparent !important; padding: 0 8px 0 11px; gap: 7px; font-size: 14px; }
+html.mob #mb-csb .mb-csq #cs-wl, html.mob #mb-csb .mb-csq #cs-wl.mb-wli { flex: none; order: 1; width: 40px; height: 100%; border: 0; border-left: 1px solid var(--rule, var(--line)) !important; border-radius: 0; background: transparent; display: grid !important; place-items: center; }
+html.mob #mb-csb .mb-csi { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; border: 1px solid var(--rule, var(--line)); background: transparent; color: var(--ink2, var(--fg)); cursor: pointer; }
+html.mob #mb-csb .mb-csi svg { width: 19px; height: 19px; } html.mob #mb-csb .mb-csi:disabled { opacity: .32; cursor: default; }
+html.mob #mb-csb .mb-csi:not(:disabled):active { transform: scale(.94); }
+html.mob #mb-csb #mb-cs-redo { display: none; } html.mob #mb-csb #mb-cs-redo.on { display: grid; animation: mbRedo .34s cubic-bezier(.3,1.5,.5,1); }
+@keyframes mbRedo { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+html.mob #chart-screen #cs-tfs { display: none !important; }
+/* the timeframe wheel in the bar: the timeframe, the shorter one above and the longer one below, as on a wheel */
+#mb-tfw { flex: none; position: relative; width: 54px; height: 40px; border: 1px solid var(--rule, var(--line)); border-radius: 12px; overflow: hidden; touch-action: none; cursor: ns-resize; -webkit-user-select: none; user-select: none;
+  -webkit-mask-image: linear-gradient(rgba(0,0,0,.35), #000 34%, #000 66%, rgba(0,0,0,.35)); mask-image: linear-gradient(rgba(0,0,0,.35), #000 34%, #000 66%, rgba(0,0,0,.35)); }
+#mb-tfw::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.mb-tfw-in { position: absolute; left: 0; right: 0; top: -5px; display: grid; grid-template-rows: 14px 22px 14px; text-align: center; }
+.mb-tfw-in span { font: 600 10px/14px var(--font); color: var(--ink2, var(--muted)); opacity: .7; font-variant-numeric: tabular-nums; } .mb-tfw-in span.off { opacity: .3; }
+.mb-tfw-in span.on { font: 700 14.5px/22px var(--font); color: var(--ink, var(--fg)); opacity: 1; }
+#mb-tfw.on { border-color: var(--brass, var(--fg)); }
+/* opened: a tall wheel above the bar, the glass band in its middle */
+#mb-tfd { position: absolute; z-index: 9; width: 92px; height: 280px; border-radius: 18px; display: none; touch-action: none; -webkit-user-select: none; user-select: none;
+  background: rgba(30,26,20,.62); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 1px 1px rgba(255,255,255,.22), 0 0 0 .5px rgba(255,255,255,.14), 0 14px 40px rgba(0,0,0,.55); transform-origin: 50% 100%; }
+#mb-tfd.on { display: block; animation: mbTfd .3s cubic-bezier(.3,1.35,.5,1); }
+@keyframes mbTfd { from { transform: translateY(14px) scale(.6, .3); opacity: 0; } to { transform: none; opacity: 1; } }
+.mb-tfd-w { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; -webkit-mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent); }
+.mb-tfd-l { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.mb-tfd-i { height: 40px; display: grid; place-items: center; font: 600 15px var(--font); color: var(--ink2, var(--muted)); font-variant-numeric: tabular-nums; cursor: pointer; }
+.mb-tfd-i span { display: block; transition: transform .18s cubic-bezier(.22,1,.36,1); } .mb-tfd-i.off { color: rgba(255,255,255,.2); } .mb-tfd-i.cur { color: var(--brass, var(--fg)); }
+.mb-tfd-i.mb-lz { color: var(--ink, var(--fg)); } .mb-tfd-i.mb-lz span { transform: scale(1.22); font-weight: 700; } .mb-tfd-i.off.mb-lz { color: rgba(255,255,255,.3); }
+#mb-tfd .mb-tfd-b { position: absolute; left: 6px; right: 6px; top: 120px; height: 40px; width: auto; z-index: 2; }
+#mb-tfd .mb-tfd-b .mb-lgi { border-radius: 13px; transition: transform .3s cubic-bezier(.3,1.6,.5,1); } #mb-tfd.press .mb-tfd-b .mb-lgi { transition: transform .08s; }
+#chart-screen.atlas #mb-tfd .mb-tfd-b > .mb-lgi { background: rgba(201,164,92,.16); }
+/* moving a drawing: the arrow for the ways it can go */
+#mb-csar { position: absolute; left: 0; top: 0; z-index: 6; width: 38px; height: 38px; display: grid; place-items: center; pointer-events: none; color: #fff; border-radius: 50%;
+  background: rgba(20,18,14,.55); box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 0 0 .5px rgba(255,255,255,.3), 0 4px 12px rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#mb-csar[hidden] { display: none; } #mb-csar svg { width: 22px; height: 22px; }
+/* the ⋯ in a drawing's bar, and its choice */
+html.mob #cs-dbar [data-mbz] svg { width: 18px; height: 18px; }
+#mb-bs .pf-share-m#mb-zm button.on { border-color: var(--brass, #c9a45c); }
+/* the list: the watchlist inside the search field, the filter at the far right */
+html.mob #cs-pick .csn-sw { position: relative; } html.mob #cs-pick .csn-sw .csn-search { padding-right: 76px; }
+html.mob #cs-pick .csn-sw .mb-wlb { position: absolute; right: 0; top: 0; bottom: 0; height: auto; width: 42px; margin: 0; display: grid; place-items: center; border: 0; border-left: 1px solid var(--rule, var(--line)); border-radius: 0 10px 10px 0; background: transparent; }
+html.mob #cs-pick .csn-sw .q-clear { right: 46px !important; }
+html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
