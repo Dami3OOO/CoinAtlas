@@ -444,6 +444,7 @@
   .pf-sh-box { width: min(760px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: var(--pop); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); padding: 14px 16px; }
   .pf-sh-head { position: static; display: flex; align-items: center; gap: 14px; padding-right: 30px; } .pf-sh-head b { font-size: 15px; } .pf-sh-mode { font-size: 12px; font-weight: 600; color: var(--muted); padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; } .pf-sh-head .chart-close-btn { position: absolute !important; top: 10px; right: 10px; margin: 0; } .pf-sh-box { position: relative; } .pf-sh-head .sh-back { height: 28px; padding: 0 10px; font-size: 12px; flex: none; } .pf-share-w[hidden] { display: none; }
   .pf-sh-note { font-size: 12px; color: var(--muted); margin: 8px 0 10px; }
+  .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > b, .pf-sh-box:has(.pf-sh-img) > .pf-sh-head > .pf-sh-mode, .pf-sh-box > .pf-sh-note { display: none !important; } .pf-sh-box:has(.pf-sh-img) > .pf-sh-head { justify-content: flex-end; } /* export previews (as on mobile): no title, mode or explanation above the picture */
   .pf-sh-img { flex: 1; min-height: 160px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); } .pf-sh-img img { display: block; width: 100%; height: auto; }
   .pf-sh-wait { padding: 60px 0; text-align: center; color: var(--muted); font-size: 13px; }
   .pf-sh-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; } .pf-sh-foot .gear { height: 32px; padding: 0 14px; font-weight: 600; } .pf-sh-dl { color: var(--bg) !important; background: var(--fg) !important; } .pf-sh-dl:disabled { opacity: .5; }
@@ -9085,7 +9086,8 @@
     landDrag(txBox, [["pf-btn", function () { var w = txToWallet(null); if (w === false) return txFlash("Nothing to move yet: add a Buy or Swap first.");
         if (!portfolioVisible) pfBtn.click(); else pfLoadAll(); txFlash("Moved to the wallet \u201cFrom Transactions\u201d in the Portfolio Manager."); }],
       ["dx-btn", function () { if (!txList.length) return txFlash("No transactions to export yet.");
-        var t = txList.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; })[0]; txShareOpen(txShareModel(t), false); }]]);
+        var t = txList.slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; })[0], db = document.getElementById("dx-btn"); /* first Uncensored or Censored, as with Share */
+        setTimeout(function () { txShareMenu(db, txShareModel(t)); }, 60); }]]);
   }
   function txFlash(msg) { var c = txBox && txBox.querySelector(".tx-card0"); if (!c) return; var n = c.querySelector(".tx-flash"); if (!n) { n = document.createElement("div"); n.className = "pf-msg tx-flash"; c.querySelector(".snap-top").after(n); }
     n.textContent = msg; clearTimeout(n._t); n._t = setTimeout(function () { n.remove(); }, 3200); }
