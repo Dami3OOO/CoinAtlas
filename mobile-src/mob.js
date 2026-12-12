@@ -657,6 +657,13 @@
       ch.scrollLeft += d.left + d.width / 2 - (r.left + r.width / 2); try { btcScroll = ch.scrollLeft; } catch (er) {} return true; }
     var btcBtn0 = document.getElementById("btc-btn"); if (btcBtn0) btcBtn0.addEventListener("click", function () { if (!btcBtn0.classList.contains("active")) return; try { btcScroll = null; } catch (er) {} var k = 0, ok = 0; (function go() { if (btcMid()) ok++; if (ok < 3 && ++k < 60) setTimeout(go, 150); })(); });
 
+    /* ---- Bitcoin Network, Future box: status and date as one line on the right, e.g. "Draft of 5 Dec 2026" (Dami 12-12) ---- */
+    (function () { var box = document.getElementById("btc-container"); if (!box) return;
+      function join() { [].forEach.call(box.querySelectorAll(".btc-t-next .btc-card > .btc-row"), function (r) { var st = r.querySelector(".st"), dt = r.lastElementChild;
+        if (!st || !dt || dt.tagName !== "SPAN" || dt.classList.contains("mb-bipd") || dt.contains(st)) return;
+        var d = dt.textContent; dt.classList.add("mb-bipd"); dt.textContent = ""; st.remove(); st.className = "mb-bips"; dt.appendChild(st); dt.appendChild(document.createTextNode(" of " + d)); }); }
+      new MutationObserver(join).observe(box, { childList: true, subtree: true }); join(); })();
+
     /* ---- every export image: colours the image builder cannot read (color-mix, color(srgb …)) become plain rgba first; the Bitcoin Network image failed on them ---- */
     (function () { var RX = /color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([\d.]+%?))?\)/g, P = ["color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "outline-color", "text-decoration-color", "column-rule-color", "caret-color", "fill", "stroke", "background-image", "box-shadow", "text-shadow"];
       var cv = function (m, r, g, b, a) { var A = a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a, c = function (v) { return Math.max(0, Math.min(255, Math.round(v * 255))); }; return "rgba(" + c(+r) + "," + c(+g) + "," + c(+b) + "," + A + ")"; };
