@@ -360,14 +360,20 @@
         [].forEach.call(list.querySelectorAll(".mb-cev-dt"), function (s) { var r = rows[+s.parentNode.dataset.cev]; if (r && r.at - now <= LIM) re = true; }); /* an event comes within 14 days: the date turns into a countdown */
         if (re) draw(); }
       function run() { clearInterval(tick); tick = on ? setInterval(upd, 1000) : 0; }
-      function toTop(el, gap) { setTimeout(function () { col.scrollTo({ top: el.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - gap, behavior: "smooth" }); }, 30); }
+      function toTop(el, gap) { glide(el.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - gap); }
       function toggle() { on = !on; var c = document.getElementById("fomc-container"), card = c && c.querySelector(".fomc-card");
         if (on) { q.value = ""; if (q._qx) q._qx.hidden = true; draw(); }
         if (card) card.classList.toggle("mb-cev-on", on); run();
         if (on) toTop(card.querySelector(".mb-cev-b"), 90); else { q.blur(); col.scrollTo({ top: 0, behavior: "smooth" }); } }
       q.addEventListener("input", draw);
       list.addEventListener("click", function (e) { var b = e.target.closest("[data-cev]"); if (!b) return; var r = rows[+b.dataset.cev]; if (!r) return; /* the event's day opens in the calendar, the list stays */
-        calMonth = r.d.slice(0, 7); calSel = r.d; renderFOMC(); var t = document.querySelector("#fomc-container .fomc-card .cal-grid"); if (t) toTop(t, 70); });
+        var y0 = col.scrollTop; calMonth = r.d.slice(0, 7); calSel = r.d; renderFOMC(); col.scrollTop = y0; /* the card is drawn anew: keep the page where it was, never a jump */
+        var t = document.querySelector("#fomc-container .fomc-card .cal-grid"); if (t) glide(t.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 70); });
+      /* Dami 12-12: up to the calendar without a hitch at the start. Our own glide, started in the same frame as the tap: it moves at once and slows down at the end; a finger stops it */
+      var gl = 0; function glideStop() { if (gl) cancelAnimationFrame(gl); gl = 0; } ["touchstart", "wheel", "pointerdown"].forEach(function (k) { col.addEventListener(k, glideStop, { passive: true }); });
+      function glide(to) { glideStop(); to = Math.max(0, Math.min(to, col.scrollHeight - col.clientHeight)); var from = col.scrollTop, d = to - from; if (Math.abs(d) < 2) return;
+        var dur = Math.min(1000, 380 + Math.sqrt(Math.abs(d)) * 6), t0 = null;
+        gl = requestAnimationFrame(function f(ts) { if (t0 === null) t0 = ts - 16; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3); col.scrollTop = from + d * e; gl = k < 1 ? requestAnimationFrame(f) : 0; }); }
       var rf0 = renderFOMC; renderFOMC = function () { var x = rf0.apply(this, arguments); var c = document.getElementById("fomc-container"), card = c && c.querySelector(".fomc-card");
         if (card && !c.hidden) { card.insertAdjacentHTML("beforeend", '<button type="button" class="gear mb-cev-b">Look for Individual Events ' + IC.up + '</button>'); card.appendChild(box); card.classList.toggle("mb-cev-on", on); run(); }
         return x; };
@@ -941,6 +947,12 @@
       ch.scrollLeft += d.left + d.width / 2 - (r.left + r.width / 2); try { btcScroll = ch.scrollLeft; } catch (er) {} return true; }
     var btcBtn0 = document.getElementById("btc-btn"); if (btcBtn0) btcBtn0.addEventListener("click", function () { if (!btcBtn0.classList.contains("active")) return; try { btcScroll = null; } catch (er) {} var k = 0, ok = 0; (function go() { if (btcMid()) ok++; if (ok < 3 && ++k < 60) setTimeout(go, 150); })(); });
 
+    /* ---- Bitcoin Network, Hashrate and Difficulty: 4Y instead of 3Y, and 4Y by default (Dami 12-12). mempool.space has no 4y period, so 4Y is "all" cut to the last four years ---- */
+    if (typeof BX_HR !== "undefined" && typeof bx !== "undefined" && BX) { BX_HR.forEach(function (c) { if (c[0] === "3y") { c[0] = "4y"; c[1] = "4Y"; } }); bx.hr.p = "4y";
+      var bxHash0 = BX.hashrate; BX.hashrate = function (p) { if (p !== "4y") return bxHash0.apply(this, arguments);
+        return bxHash0.call(this, "all").then(function (d) { var cut = Date.now() - 4 * 365.25 * 864e5, pts = d.points.filter(function (x) { return x.t >= cut; }), df = d.difficulty.filter(function (x) { return x.t >= cut; }), pre = d.difficulty.filter(function (x) { return x.t < cut; }).pop();
+          if (pre) df.unshift({ t: cut, d: pre.d, height: pre.height, change: null }); /* the step starts at the left edge with the difficulty of that day */
+          return { points: pts, difficulty: df, current: d.current }; }); }; }
     /* ---- Bitcoin Network, Future box: status and date as one line on the right, e.g. "Draft of 5 Dec 2026" (Dami 12-12) ---- */
     (function () { var box = document.getElementById("btc-container"); if (!box) return;
       function join() { [].forEach.call(box.querySelectorAll(".btc-t-next .btc-card > .btc-row"), function (r) { var st = r.querySelector(".st"), dt = r.lastElementChild;
@@ -983,7 +995,7 @@
     if (typeof SQ_TF !== "undefined") SQ_TF.forEach(function (t) { if (t[0] === "today") t[1] = "Today"; });
     (function () { var sc = document.getElementById("sq-container"); if (!sc) return; var busy = 0;
       function mid() { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; sc.style.marginTop = ""; if (sc.hidden || !sc.offsetHeight || !H.classList.contains("mb-tab")) return; var top = $("#mb-top"), t = top ? top.getBoundingClientRect().bottom : 0, cb = col.getBoundingClientRect().bottom, r = sc.getBoundingClientRect(), free = cb - t - (r.height + 10);
-        if (free > 8) sc.style.marginTop = Math.round(free / 2) + "px"; }); }
+        if (free / 2 > 14) sc.style.marginTop = Math.round(free / 2) + "px"; }); } /* centred, never closer to the title than the gap of every tab */
       if (window.ResizeObserver) new ResizeObserver(mid).observe(sc); new MutationObserver(mid).observe(H, { attributes: true, attributeFilter: ["class"] }); window.addEventListener("resize", mid); })();
     /* ---- Dami 12-10, Snapshots: no year opens by itself; one full-width "Download Entire Snapshot Database" at the bottom while all years are closed ---- */
     (function () { var sb = document.getElementById("snap-btn"), box = document.getElementById("snap-container"); if (!sb || !box || typeof snapYrOpen === "undefined") return;
