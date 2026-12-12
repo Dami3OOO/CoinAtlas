@@ -304,6 +304,9 @@
     document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".fg-tf-menu button, .fg-yr-menu button, .fg-tf-menu [data-tf], .fg-yr-menu [data-y]")) setTimeout(hovOff, 0); }, true);
     document.addEventListener("pointerdown", function (e) { var bt = e.target.closest && e.target.closest(".fg-yr-btn"); if (bt && bt.classList.contains("mb-hov")) { hovOff(); e.preventDefault(); return; } hovEls.forEach(function (x) { x.classList.remove("mb-hov"); }); hovEls = []; hovPath = [];
       for (var n = e.target; n && n.nodeType === 1 && n !== document.body; n = n.parentNode) { n.classList.add("mb-hov"); hovEls.push(n); if (n.parentNode) hovPath.unshift([[].indexOf.call(n.parentNode.children, n), n.tagName]); } }, true);
+    /* Dami 12-12: a tapped button (Details, gear buttons and the like) does not stay lit up until the next tap; only the menus that open on a tap keep their look */
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button, .gear, [role=button]"); if (!b || b.closest(".fg-yr-pick, .settings, .csn-fw, .tx-fw")) return;
+      setTimeout(function () { hovEls = hovEls.filter(function (x) { var btn = x.matches("button, .gear, [role=button]") && !x.closest(".fg-yr-pick, .settings"); if (btn) x.classList.remove("mb-hov"); return !btn; }); b.classList.remove("mb-hov"); if (document.activeElement === b) b.blur(); }, 0); });
     /* a tab that draws itself again keeps the look of the tapped spot (an open menu stays open) */
     var hovFix = 0; new MutationObserver(function () { if (hovFix || !hovEls.length || hovEls[0].isConnected) return; hovFix = requestAnimationFrame(function () { hovFix = 0; if (!hovPath || !hovEls.length || hovEls[0].isConnected) return;
       var n = document.body, chain = []; for (var k = 0; k < hovPath.length; k++) { n = n && n.children[hovPath[k][0]]; if (!n || n.tagName !== hovPath[k][1]) { n = null; break; } chain.unshift(n); }
