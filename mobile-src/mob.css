@@ -32,6 +32,7 @@
   html.mob #roulette-container, html.mob .pinned-header, html.mob .land-grip { display: none !important; }
   html.mob.mb-coin .pinned-col > :not(#mb-top):not(#mb-coin):not(#pinned-container) { display: none !important; }
   html.mob.mb-tab .pinned-col > #mb-coin, html.mob.mb-tab .pinned-col > #pinned-container { display: none !important; }
+  html.mob.mb-tab .pinned-col > [id$="-container"] { margin-top: var(--mb-gap, 14px); } /* Dami 12-12: the same small gap under the tab title in every tab */
   #mb-top, .mb-shtop { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; padding: calc(var(--sat) + 4px) 14px 4px; background: var(--bg); }
   .mb-ttl { display: flex; align-items: center; justify-content: center; gap: 8px; font: 20px "Iowan Old Style", Palatino, Georgia, serif; color: #e8e2da; white-space: nowrap; } .mb-ttl svg { width: 22px; height: 22px; }
   /* the coin, as in the Mobile Format export: coin, name, price, then the Locked Hoverchart */
