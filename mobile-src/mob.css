@@ -487,3 +487,7 @@ html.mob .mb-pfa-pl { display: flex; flex-wrap: wrap; align-items: baseline; gap
 #mb-bs .pf-share-m { position: static !important; inset: auto !important; width: auto !important; padding: 0 2px 8px; margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; gap: 8px; }
 #mb-bs .pf-share-m button { padding: 12px 14px; gap: 3px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
 #mb-bs .pf-share-m button:active { background: var(--hover); } #mb-bs .pf-share-m b { font-size: 14.5px; } #mb-bs .pf-share-m span { font-size: 12px; }
+
+/* Dami 12-12: no text selection while scrolling or holding (an app, not a page); typing fields keep it */
+html.mob, html.mob body, html.mob body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="true"], html.mob [contenteditable="true"] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
