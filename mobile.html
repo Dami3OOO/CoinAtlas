@@ -322,6 +322,8 @@
   #filters-card .filter-section:has([data-filter="layer1"]) { order: 2; flex: 1 1 100%; }
   #filters-card .filter-section:has([data-filter="layer1"]) .filter-options { display: grid; grid-template-columns: repeat(4, 1fr); }
   .tf-row { justify-content: flex-end; margin: 2px 0 10px; }
+  .snap-ym.ypd, .stk-yrs.ypd { display: none !important; } .yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } .yp .fg-yr-pick { position: relative; } .yp .fg-yr-menu { left: 0; right: auto; } /* the year picker: the same look as every other year picker (Fear & Greed's Average Monthly) */
+  .t2-src { white-space: normal !important; } /* the source line wraps instead of running out of the window */
   .cev-b.gear { display: flex; width: calc(100% + 32px); max-width: none; box-sizing: border-box; height: 38px; margin: 14px -16px -16px; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--fg); border-radius: 0 0 10px 10px; border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
   .cev-b svg { width: 13px; height: 13px; transition: transform .3s; } .cev-on .cev-b svg { transform: rotate(180deg); } .cev-on .cev-b.gear { margin-bottom: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
   .fomc-card .cev { display: none; } .fomc-card.cev-on .cev { display: block; padding-top: 12px; } /* Calendar: Look for Individual Events */
@@ -7170,7 +7172,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
   var sqVisible = false, sqBtn = document.getElementById("sq-btn"), sqBox = document.getElementById("sq-container");
   var SQ_KEY = "coinatlas-squares", sqS = { tf: "today", top: 200 }; try { var sqo = JSON.parse(localStorage.getItem(SQ_KEY) || "{}"); if (sqo.tf && sqo.tf !== "24h" && !/^y\d{4}$/.test(sqo.tf)) sqS.tf = sqo.tf; /* a calendar year chosen while it existed falls back to Today */ if (sqo.top) sqS.top = Math.max(1, Math.min(200, +sqo.top || 200)); } catch (e) {}
   function sqSave() { try { localStorage.setItem(SQ_KEY, JSON.stringify(sqS)); } catch (e) {} }
-  var SQ_TF = [["1h", "1H"], ["4h", "4H"], ["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["1y", "365D"]]; /* shortest first */
+  var SQ_TF = [["1h", "1H"], ["4h", "4H"], ["today", "Today"], ["7d", "7D"], ["30d", "30D"], ["1y", "365D"]]; /* shortest first */
   var SQ_TIER = { today: [1, 3, 6, 10], "1h": [0.5, 1, 2, 4], "4h": [1, 2, 4, 7], "7d": [3, 8, 15, 25], "30d": [5, 15, 30, 50], "1y": [10, 40, 100, 200] };
   var SQ_UP = ["#1d4a31", "#1f6a3e", "#22864b", "#29a25a", "#31c26a"], SQ_DN = ["#4b1f22", "#6c2228", "#8e272f", "#b02d36", "#d2343e"];
   var FX_SKINS = ["gold", "silver", "diamond", "emerald", "ruby", "sapphire"];
@@ -7410,6 +7412,25 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
       window.scrollBy({ top: Math.min(over, 120, Math.max(0, r.top - 8)), behavior: "smooth" });
     }
     wrap.classList.add("landed"); /* the hover popup is gone */
+  })();
+  if (!document.documentElement.classList.contains("mob")) { /* as on mobile (mob.js has its own) */
+    /* timeframe menus stay on the screen: moved sideways when they would run off it */
+    var tfKeep = function (e) { var pk = e.target.closest && e.target.closest(".fg-yr-pick"); if (!pk) return; var m = pk.querySelector(".fg-tf-menu, .fg-yr-menu"); if (!m) return;
+      requestAnimationFrame(function () { m.style.transform = ""; var r = m.getBoundingClientRect(); if (!r.width) return; var dx = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0; if (dx) m.style.transform = "translateX(" + dx + "px)"; }); };
+    document.addEventListener("focusin", tfKeep); document.addEventListener("mouseover", tfKeep);
+    /* "Current Year" in a timeframe picker goes to the year itself (2026 today, the new year once it starts): the picker then shows the year */
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.tf-btn[data-tf="1Y"]'); if (!b) return; var m = b.closest(".fg-tf-menu"), y = m && m.querySelector('.tf-btn[data-tf="Y' + new Date().getFullYear() + '"]'); if (!y) return;
+      e.stopPropagation(); e.preventDefault(); y.click(); }, true);
+  }
+  /* ---- a row of year buttons (TOTAL 200, Dominance, Staking, Snapshots) becomes one year picker (as on mobile): the newest year on top, each with its Bull / Bear / Bridge note; the row stays hidden and does the work ---- */
+  if (!document.documentElement.classList.contains("mob")) (function () {
+    function build() { [].forEach.call(document.querySelectorAll(".snap-ym:not(.ypd), .stk-yrs:not(.ypd)"), function (row) { var bs = [].slice.call(row.querySelectorAll("button"));
+      var ys = bs.map(function (b) { for (var k in b.dataset) if (/^\d{4}$/.test(b.dataset[k])) return [b, k, b.dataset[k]]; return null; }); if (!bs.length || ys.some(function (x) { return !x; })) return; /* only rows made of years (not Weeks / Days) */
+      ys.sort(function (x, y) { return +y[2] - +x[2]; }); row.classList.add("ypd"); var act = ys.filter(function (x) { return x[0].classList.contains("active"); })[0] || ys[0], attr = function (x) { return "data-" + x[1].replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }) + '="' + x[2] + '"'; };
+      var html = '<div class="fg-yr-wrap yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + act[2] + ' · ' + cycleStage(+act[2]) + ' ▾</button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '>' + x[2] + ' · ' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>';
+      var host = row.classList.contains("stk-yrs") ? row.closest(".stk-ch-h") || row : row; host.insertAdjacentHTML("afterend", html); }); }
+    new MutationObserver(build).observe(document.body, { childList: true, subtree: true }); build();
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".yp .fg-yr-menu button")) setTimeout(function () { var a = document.activeElement; if (a && a.blur) a.blur(); }, 0); }, true); /* a pick closes it */
   })();
   /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
   (function () {
@@ -8281,7 +8302,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
     }
     var yrMenu = ""; for (var yy = curY; yy >= 2018; yy--) yrMenu += '<button type="button"' + ((String(yy) === fgYear || (!fgYear && fgTimeframe === "CY" && yy === curY)) ? ' class="active"' : '') + ' onclick="window.setFGYear(' + yy + ')">' + yy + ' · ' + stg(yy) + '</button>';
     var tfOpts = [["30D", "30D"], ["1Y", "365D"], ["CY", "Current Year"], ["ALL", "All"]].map(function (t) { return '<button type="button"' + (!fgYear && fgTimeframe === t[0] ? ' class="active"' : '') + ' onclick="window.setFGTimeframe(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join("");
-    var tfLabel = fgYear ? fgYear + ' · ' + stg(+fgYear) : ({ "30D": "30D", "1Y": "365D", "CY": "Current Year", "ALL": "All" })[fgTimeframe];
+    var tfLabel = fgYear ? fgYear + ' · ' + cycleStage(+fgYear) : ({ "30D": "30D", "1Y": "365D", "CY": "Current Year", "ALL": "All" })[fgTimeframe];
     var yearWrap = '<div class="fg-yr-wrap"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + tfLabel + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfOpts + '</div><div class="fg-tf-col yrs">' + yrMenu + '</div></div></div>' +
       '<button type="button" class="fg-cmp-btn' + (fgCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.fgCompare(true)" onmouseleave="window.fgCompare(false)" onclick="window.fgCmpToggle(this)">Compare</button></div>';
     var valClass = current.value_classification.toLowerCase().replace(" ", "-");
@@ -8499,7 +8520,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
     }
     var canCmp = selYear !== null && selYear !== cy;
     var yrOpts = ["all"]; for (var yy = cy; yy >= 2018; yy--) yrOpts.push(yy);
-    var picker = '<div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (selYear === null ? "All Years" : selYear + " · " + stg(selYear)) + ' ▾</button><div class="fg-yr-menu">' + yrOpts.map(function (y) { return '<button type="button"' + (String(y) === annualRange ? ' class="active"' : '') + ' onclick="window.setAnnualRange(\'' + y + '\')">' + (y === "all" ? "All Years" : y + " · " + stg(y)) + '</button>'; }).join("") + '</div></div>';
+    var picker = '<div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (selYear === null ? "All Years" : selYear + " · " + cycleStage(selYear)) + ' ▾</button><div class="fg-yr-menu">' + yrOpts.map(function (y) { return '<button type="button"' + (String(y) === annualRange ? ' class="active"' : '') + ' onclick="window.setAnnualRange(\'' + y + '\')">' + (y === "all" ? "All Years" : y + " · " + stg(y)) + '</button>'; }).join("") + '</div></div>';
     var cmpBtn = '<button type="button" class="fg-cmp-btn' + (annualCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.annualCompare(true)" onmouseleave="window.annualCompare(false)" onclick="window.annualCmpToggle(this)">Compare</button>';
     container.innerHTML = '<div class="fg-annual-head"><div class="fg-annual-title">Average Monthly Index Value' + (selYear ? ' · ' + selYear + ' ' + stg(selYear) : '') + '</div><div class="fg-yr-wrap">' + picker + cmpBtn + '</div></div>' + grid(selYear) +
       (canCmp ? '<div class="fg-annual-cmp"><div class="fg-annual-title" style="margin:12px 0 8px">' + cy + ' ' + stg(cy) + '</div>' + grid(cy) + '</div>' : '');
@@ -10364,7 +10385,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var ov = document.getElementById("pf-co"); if (ov) ov.hidden = true; } });
 
   /* ---- CoinAtlas Assets: any coin of the Top 200 as a dot coin, with its price chart over the range you pick ---- */
-  var AS_R = [["today", "1D"], ["7d", "7D"], ["30d", "30D"], ["year", String(new Date().getFullYear())], ["all", "All"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
+  var AS_R = [["today", "Today"], ["7d", "1W"], ["30d", "1M"], ["year", "Current Year"], ["all", "All"]], asC = null, asR = "7d", asPts = null, asTex = null, asLogo = null, asId = 0, asTh = 0, asQ = "";
   var AS_TF = { today: "1D", "7d": "1W", "30d": "1M", year: "1Y", all: "ALL" };
   function asLoad(c, r) { /* the coin export: the very same data as the coin's chart (same exchange, Today from the day's open in New York), so its change, Low and High agree; its own loader only if that fails */
     if (!AS_TF[r] || typeof fetchChart !== "function") return asLoadEx(c, r);
@@ -10908,7 +10929,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
       return { pseudo: { name: "Total Balance", symbol: "TOTAL", pfLbl: "Current Portfolio Balance", current_price: total, market_cap_rank: 0 }, d: pfSumSeries(ok), missing: list.length - ok.length };
     });
   }
-  var PF_TF = [["1D", "1D"], ["1W", "7D"], ["1M", "30D"], ["365D", "365D"], ["ALL", "All"]];
+  var PF_TF = [["1D", "Today"], ["1W", "7D"], ["1M", "30D"], ["365D", "365D"], ["ALL", "All"]];
   function pfTfName(tf) { if (/^Y\d{4}$/.test(tf)) return tf.slice(1) + " · " + cycleStage(+tf.slice(1)); for (var i = 0; i < PF_TF.length; i++) if (PF_TF[i][0] === tf) return PF_TF[i][1]; return tf; }
   function pfGainNow(key) { /* All Time = the gain you have right now: value against what it cost */
     var cost = 0, worth = 0;
@@ -12377,7 +12398,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "12 Dec 2026 12:22 UTC \u00b7 b6de087"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "12 Dec 2026 15:23 UTC \u00b7 c54b40b"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -12698,6 +12719,18 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
     var NON_USD = /^(EURC|EUROC|EURS|EURT|EURE|EUROE|AEUR|EURI|EURCV|XSGD|GYEN|JPYC|TRYB|BRZ|BRLA|CADC|XCHF|ZCHF|IDRT|BIDR|MXNT|GBPT|XIDR|ZARP|NZDS|AUDD|XAUT|PAXG)$/;
     function usdStable(c) { var S = String(c && c.symbol || "").toUpperCase(); return STABLECOINS.indexOf(S) > -1 && !NON_USD.test(S) && !/(EUR|CHF|GBP|JPY|SGD|TRY|BRL|CAD|MXN|IDR|AUD|XAU)/.test(S); }
 
+    /* ==== Dami 12-12: a slow finger scrolls too. A slow start is taken for a long press and the browser does not scroll; then the drag scrolls by hand
+       (when the browser does scroll, it cancels the pointer and this stops) ==== */
+    (function () { var v = null;
+      function vsc(n) { for (; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollHeight > n.clientHeight + 2) { var oy = getComputedStyle(n).overflowY; if (oy === "auto" || oy === "scroll") return n; } if (n === document.body) break; } var se = document.scrollingElement; return se && !H.classList.contains("mb-land") && se.scrollHeight > se.clientHeight + 2 ? se : null; }
+      document.addEventListener("pointerdown", function (e) { v = null; if (e.pointerType !== "touch" || e.target.closest("input, textarea, select, canvas, #cs-chart, #mb-bar, .mb-bs-top")) return; var sc = vsc(e.target); if (!sc) return;
+        v = { id: e.pointerId, sc: sc, y: e.clientY, x: e.clientX, top: sc.scrollTop, on: false, ly: e.clientY, lt: performance.now(), vy: 0 }; }, true);
+      document.addEventListener("pointermove", function (e) { if (!v || e.pointerId !== v.id) return; var dy = e.clientY - v.y, dx = e.clientX - v.x;
+        if (!v.on) { if (Math.abs(dy) < 7 || Math.abs(dy) < Math.abs(dx) * 1.2 || (hs && hs.lock === "x")) return; v.on = true; v.y = e.clientY; v.top = v.sc.scrollTop; dy = 0; if (hs && !hs.lock) hs.lock = "y"; }
+        v.sc.scrollTop = v.top - dy; var now = performance.now(); v.vy = (e.clientY - v.ly) / Math.max(1, now - v.lt); v.ly = e.clientY; v.lt = now; });
+      document.addEventListener("pointercancel", function (e) { if (v && e.pointerId === v.id) v = null; }); /* the browser scrolls by itself: nothing to do */
+      document.addEventListener("pointerup", function (e) { if (!v || e.pointerId !== v.id) return; var g = v; v = null; if (!g.on) return; var sp = g.vy * 16; (function glide() { if (Math.abs(sp) < 0.4) return; g.sc.scrollTop -= sp; sp *= 0.94; requestAnimationFrame(glide); })(); });
+    })();
     /* ==== a mouse in the phone frame works like a finger: pressed and moved sideways, a row that scrolls sideways (the blocks of the Bitcoin Network, timeframes, tags) moves along, and glides on; a press without moving is a tap ==== */
     (function () { var d = null;
       function scroller(n) { for (; n && n !== document.body && n.nodeType === 1; n = n.parentNode) { if (n.scrollWidth > n.clientWidth + 2) { var ox = getComputedStyle(n).overflowX; if (ox === "auto" || ox === "scroll") return n; } } return null; }
@@ -13277,7 +13310,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
     function wordsAt(x, anim) { if (!SET.slide) x = 0; ["#mb-name", "#mb-price", "#mb-sub", "#mb-hold"].forEach(function (q) { var el = $(q); if (!el) return; if (anim) void el.offsetWidth;
       el.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1), opacity .45s" : "none"; el.style.transform = x ? "translateX(" + x + "px)" : ""; el.style.opacity = x ? Math.max(0, 1 - Math.abs(x) / SP).toFixed(3) : ""; }); }
     (function () { var pc = document.getElementById("pinned-container"); if (!pc) return; /* the coin view's time picker: 1D is called Today (the Charts tab keeps 1D) */
-      function fix() { $$(".fg-yr-btn, .fg-tf-menu [data-tf='1D']", pc).forEach(function (b) { var n = b.firstChild; if (n && n.nodeType === 3 && /^1D\b/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/^1D/, "Today"); }); }
+      function fix() { $$(".fg-yr-btn, .fg-tf-menu [data-tf='1D']", pc).forEach(function (b) { if (!/^\s*1D\b/.test(b.textContent)) return; var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) if (/\b1D\b/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/\b1D\b/, "Today"); break; } }); }
       new MutationObserver(fix).observe(pc, { childList: true, subtree: true, characterData: true }); fix(); })();
     function tfLabel() { var b = $("#pinned-container .fg-yr-btn"); return b ? b.textContent.replace(/[▾\s]+$/, "").trim() : "Today"; } /* the timeframe the user picked, nothing else */
     function bigOf(c) { return MC && c.market_cap ? MCF(c.market_cap) : price(c.current_price); } /* Dami 12-10: the big number under the name follows the chart: the market cap when the chart shows Market Cap */
@@ -13287,7 +13320,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
       if (anim && old) roll($("#mb-price"), old, p); else if (!$(".mb-roll", $("#mb-price"))) $("#mb-price").textContent = p; }
     function setCoin(i, animate) {
       var c = CLs()[i]; if (!c) return; var oldP = idx >= 0 && CLs()[idx] ? bigOf(CLs()[idx]) : null, card = $(".pinned-card", cont);
-      if (animate && card) { rollNext = numTexts(card).map(function (n) { return n.nodeValue; }); drawNext = true; }
+      if (animate && card) { drawNext = true; } /* Dami 12-12: only the big price under the coin rolls; the card's texts (timeframe, change, Low, High) simply change when they change */
       var tf = idx >= 0 && CLs()[idx] && cardTf[CLs()[idx].symbol] || "1D"; /* the next coin keeps the timeframe */
       var left = cvs[idx]; if (left && idx !== i) setTimeout(function () { if (!left.flip) left.face = 0; }, 450); /* swiped away: back on Heads when you return */
       idx = i; pinnedCoins.length = 0; pinnedCoins.push(c); cardTf[c.symbol] = tf; renderPinned(); /* the real Locked Hoverchart */
@@ -13760,8 +13793,9 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
       if (!o.up && o.win && now - o.win > 900) o.up = now;
       var sw = size * 0.78 * (1 + lay * 0.15); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 + lay * 0.2).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + (cx - DXX)).toFixed(1) + "px,300px)";
       if (o.up && now - o.up > 850) { o.gim = 0; o.up = 0; o.out = []; dxStart(now); } }
-    function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < innerWidth * 0.5;
-      if (vis && !o.gim) { if (now - o.seen > 1500) dxStart(now); o.seen = now; } /* arriving here: the coins fall in again */
+    function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < 3 && !(hs && hs.lock === "x");
+      if (!vis && !o.gim) { o.minis = []; o.lock = 0; o.scL = 0; o.sc = o.tgt = DXB; o.v = 0; o.bump = 0; o.seen = 0; } /* Dami 12-12: away from its card or on the way to it, no coins fly: it starts fresh once you are there */
+      if (vis && !o.gim) { if (!o.seen || now - o.seen > 1500) dxStart(now); o.seen = now; } /* arriving here: the coins fall in again */
       var g = o.cv.getContext("2d"), D = o.D; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, DXCW, DXCH); if (o.gim) { o.seen = now; dxGim(o, g, now, s); return; }
       var dy = 0, mul = 1; o.glow = 0; o.v += ((o.tgt - o.sc) * 60 - o.v * 11) / 60; o.sc += o.v / 60; o.bump *= 0.86; /* a small pop with every coin that falls in */
       if (o.lock) { var t = now - o.lock; if (t > 0) { if (!o.scL) o.scL = o.sc; o.glow = Math.min(1, t / 900);
@@ -13951,7 +13985,7 @@ html.mob input, html.mob textarea, html.mob select, html.mob [contenteditable="t
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
     document.addEventListener("pointermove", function (e) { if (!hs) return; if (e.pointerType === "mouse" && !e.buttons) return hEnd({ type: "lost" }); var dx = e.clientX - hs.x, dy = e.clientY - hs.y;
-      if (!hs.lock && Math.hypot(dx, dy) > 8) { hs.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (hs.lock === "x") try { document.documentElement.setPointerCapture(hs.id); } catch (er) {} }
+      if (!hs.lock && Math.hypot(dx, dy) > 8) { hs.lock = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y"; if (hs.lock === "x") try { document.documentElement.setPointerCapture(hs.id); } catch (er) {} }
       if (hs.lock !== "x") return; if ((page === 0 && dx > 0) || (page === TABS.length && dx < 0)) dx *= 0.3; hs.dx = dx; lay(dx); });
     function hEnd(e) { if (!hs) return; var s = hs; hs = null;
       if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); else t.btn.click(); } return; }
