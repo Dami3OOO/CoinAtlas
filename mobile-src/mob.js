@@ -1928,50 +1928,58 @@
       if (size > 0.5) g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
       var sw = size * (0.78 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,300px)"; }
 
-    /* Staking (Dami 12-13): a Polygon token in the tab's lavender, floating over its shadow. Every second a small piece (a slice of a new token) jumps off it and lands
-       up to the right; after ten pieces, ten seconds, they are a whole new token. It flies into the big one and is swallowed: a small pop and a soft white pulse,
-       much weaker than the white of Data Export. One round is 12 s exactly, so the card's GIF loops without a cut */
-    var stkS = null, STK = { W: 420, H: 450, OX: 40, OY: 120, MX: 170, MY: 196, MS: 150, SX: 284, SY: 52, MZ: 62, N: 10, E0: 400, EV: 1000, FL: 800, HOLD: 10700, IN: 1100, CYC: 12000, PU: 720 };
+    /* Staking (Dami 12-13): a Polygon token in the tab's lavender, floating over its shadow. Every second a small piece (a slice of a new token) breaks off and hovers
+       right there by the token, each one swaying its own way. At ten pieces they all fly up to the right, meet and fuse with a soft white pulse into a new token;
+       it flies into the big one and is swallowed: a small pop and the same soft pulse. No ring where they meet. One round is 14 s exactly, so the card's GIF loops */
+    var stkS = null, STK = { W: 420, H: 450, OX: 40, OY: 120, MX: 170, MY: 196, MS: 150, SX: 284, SY: 56, MZ: 62, N: 10, E0: 400, EV: 1000, BR: 520, GA: 10100, GF: 850, GS: 22, HOLD: 11700, IN: 1100, CYC: 14000, PU: 720 };
+    STK.FU = STK.GA + STK.GF + (STK.N - 1) * STK.GS; /* every piece has arrived: they fuse */
     STK.SW = STK.HOLD + STK.IN * 0.86; /* the moment the new token is hidden in the big one */
     function stkTex() { var c = document.createElement("canvas"), n = 192, h = n / 2; c.width = c.height = n; var g = c.getContext("2d");
       var gr = g.createLinearGradient(0, 0, n, n); gr.addColorStop(0, "#b9a3fb"); gr.addColorStop(1, "#8b62ef"); g.fillStyle = gr; g.beginPath(); g.arc(h, h, h, 0, Math.PI * 2); g.fill(); /* the lavender of the Staking tab, a little deeper: Polygon purple */
       try { var P = new Path2D("M29,10.2c-0.7-0.4-1.6-0.4-2.4,0L21,13.5l-3.8,2.1l-5.5,3.3c-0.7,0.4-1.6,0.4-2.4,0L5,16.3c-0.7-0.4-1.2-1.2-1.2-2.1v-5c0-0.8,0.4-1.6,1.2-2.1l4.3-2.5c0.7-0.4,1.6-0.4,2.4,0L16,7.2c0.7,0.4,1.2,1.2,1.2,2.1v3.3l3.8-2.2V7c0-0.8-0.4-1.6-1.2-2.1l-8-4.7c-0.7-0.4-1.6-0.4-2.4,0L1.2,5C0.4,5.4,0,6.2,0,7v9.4c0,0.8,0.4,1.6,1.2,2.1l8.1,4.7c0.7,0.4,1.6,0.4,2.4,0l5.5-3.2l3.8-2.2l5.5-3.2c0.7-0.4,1.6-0.4,2.4,0l4.3,2.5c0.7,0.4,1.2,1.2,1.2,2.1v5c0,0.8-0.4,1.6-1.2,2.1L29,28.8c-0.7,0.4-1.6,0.4-2.4,0l-4.3-2.5c-0.7-0.4-1.2-1.2-1.2-2.1V21l-3.8,2.2v3.3c0,0.8,0.4,1.6,1.2,2.1l8.1,4.7c0.7,0.4,1.6,0.4,2.4,0l8.1-4.7c0.7-0.4,1.2-1.2,1.2-2.1V17c0-0.8-0.4-1.6-1.2-2.1L29,10.2z"), k = 112 / 38.4;
         g.save(); g.translate(h - 38.4 * k / 2, h - 33.5 * k / 2); g.scale(k, k); g.fillStyle = "#f6f2ff"; g.fill(P); g.restore(); } catch (e) {} /* the Polygon mark, white */
       try { return txCoinTex(c, "POL"); } catch (e) { return null; } }
+    function stkPulse(g, W, N, age) { /* a soft white over the pixels, from the middle out, then it fades: not the full white of Data Export */
+      var cl = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cl * N) / 2), gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, m = (N - 1) / 2, R = N * 0.64, wr = N * 0.1 + R * Math.min(1, age / 300), env = 0.4 * (age < 300 ? 1 : 1 - (age - 300) / (STK.PU - 300));
+      g.globalCompositeOperation = "source-atop"; for (var yy = 0; yy < N; yy++) for (var xx = 0; xx < N; xx++) { var dd = Math.hypot(xx - m, yy - m); if (dd > wr) continue;
+        g.fillStyle = "rgba(255,255,255," + (env * (1 - 0.55 * dd / R) * Math.min(1, (wr - dd) / (N * 0.07))).toFixed(3) + ")"; g.fillRect(off + xx * cl + gp, off + yy * cl + gp, cl - gp, cl - gp); }
+      g.globalCompositeOperation = "source-over"; }
     function stkScene(el) { if (stkS) return stkS; var st = $(".mb-stk", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(STK.W * D); cv.height = Math.round(STK.H * D);
       var T = stkTex(), mini = document.createElement("canvas"), MW = Math.round(STK.MZ * D * 1.25); mini.width = mini.height = MW; var mg = mini.getContext("2d"); /* the new token, drawn once: its slices are cut from it */
       txDrawCoin(mg, MW, 40, T, TX_POSE[0], TX_POSE[1], false, true); mg.globalCompositeOperation = "source-atop"; mg.fillStyle = "rgba(20,20,22,0.5)"; mg.fillRect(0, 0, MW, MW); mg.globalCompositeOperation = "source-over"; txDrawCoin(mg, MW, 40, T, TX_POSE[0], TX_POSE[1]);
-      var ord = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(function () { return Math.random() - 0.5; }), from = ord.map(function () { return -Math.PI * (0.12 + Math.random() * 0.76); });
-      stkS = { st: st, cv: cv, D: D, sh: $(".mb-dsh", st), T: T, big: document.createElement("canvas"), mini: mini, ord: ord, from: from, t0: 0, n: 0 }; return stkS; }
-    function stkStart(o, now) { o.t0 = now; o.n = 0; o.ord.sort(function () { return Math.random() - 0.5; }); for (var k = 0; k < STK.N; k++) o.from[k] = -Math.PI * (0.12 + Math.random() * 0.76); }
+      var mp = document.createElement("canvas"); mp.width = mp.height = MW;
+      stkS = { st: st, cv: cv, D: D, sh: $(".mb-dsh", st), T: T, big: document.createElement("canvas"), mini: mini, mp: mp, ord: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pc: [], t0: 0, n: 0 }; stkRoll(stkS); return stkS; }
+    function stkRoll(o) { o.ord.sort(function () { return Math.random() - 0.5; }); o.pc = []; for (var k = 0; k < STK.N; k++) { var th = -Math.PI * 1.08 + (k + Math.random() * 0.8) / STK.N * Math.PI * 1.16; /* round the top and the sides, never under it */
+        o.pc.push({ th: th, d: 16 + Math.random() * 16, ax: 4 + Math.random() * 5, ay: 3 + Math.random() * 5, fx: 0.6 + Math.random() * 0.7, fy: 0.5 + Math.random() * 0.8, px: Math.random() * 6.3, py: Math.random() * 6.3, r0: (Math.random() - 0.5) * 1.2, rw: 0.15 + Math.random() * 0.2 }); } }
+    function stkStart(o, now) { o.t0 = now; o.n = 0; stkRoll(o); }
     function stkIO(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
     function stkAnim(now, el) { var o = stkScene(el); if (!o) return; var r0 = el.getBoundingClientRect(), vis = el._cap || (Math.abs(r0.left) < 3 && !(hs && hs.lock === "x"));
       if (!vis) o.t0 = 0; else if (!o.t0) stkStart(o, now); /* away from the card: at rest; once you are there it starts fresh */
       var el0 = o.t0 ? now - o.t0 : 0, cyc = Math.floor(el0 / STK.CYC), u = el0 - cyc * STK.CYC, g = o.cv.getContext("2d"), D = o.D, s = u / 1000;
-      if (o.t0 && cyc !== o.n) { o.n = cyc; o.ord.sort(function () { return Math.random() - 0.5; }); } /* a new round: the pieces come in another order */
+      if (o.t0 && cyc !== o.n) { o.n = cyc; stkRoll(o); } /* a new round: other spots, another order */
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, STK.W, STK.H); g.translate(STK.OX, STK.OY);
-      var lift = Math.sin(s * Math.PI / 3) * 5, pa = (u - STK.SW + STK.CYC) % STK.CYC, pulse = 0, pop = 0; if (o.t0 && (u >= STK.SW || cyc > 0) && pa < STK.PU) { pulse = pa; pop = 0.07 * Math.sin(Math.min(1, pa / 460) * Math.PI) * Math.pow(Math.max(0, 1 - pa / 460), 0.4); } /* swallowed: a small pop */
-      for (var k = 0; k < STK.N && o.t0; k++) { var ea = u - (STK.E0 + k * STK.EV); if (ea >= 0 && ea < 320) pop -= 0.018 * Math.sin(ea / 320 * Math.PI); } /* a piece jumps off: it gives a little */
+      var lift = Math.sin(s * Math.PI / 3.5) * 5, pa = (u - STK.SW + STK.CYC) % STK.CYC, pulse = 0, pop = 0; if (o.t0 && (u >= STK.SW || cyc > 0) && pa < STK.PU) { pulse = pa; pop = 0.07 * Math.sin(Math.min(1, pa / 460) * Math.PI) * Math.pow(Math.max(0, 1 - pa / 460), 0.4); } /* swallowed: a small pop */
+      for (var k = 0; k < STK.N && o.t0; k++) { var ea = u - (STK.E0 + k * STK.EV); if (ea >= 0 && ea < 320) pop -= 0.018 * Math.sin(ea / 320 * Math.PI); } /* a piece breaks off: it gives a little */
       var size = STK.MS * (1 + pop), cx = STK.MX + tilt.y * 6, cy = STK.MY - lift + tilt.x * 5, MZ = STK.MZ, MW = o.mini.width;
       var wedge = function (k, x, y, sc, rot, al) { var a0 = -Math.PI / 2 + k * 2 * Math.PI / STK.N, a1 = a0 + 2 * Math.PI / STK.N + 0.02, z = MZ * 1.25 * sc; g.save(); g.globalAlpha = al == null ? 1 : al; g.translate(x, y); g.rotate(rot); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, z, a0, a1); g.closePath(); g.clip(); g.drawImage(o.mini, -z / 2, -z / 2, z, z); g.restore(); }; /* one slice of the new token */
-      var bob = Math.sin(s * Math.PI * 2 / 3) * 3, SX = STK.SX + tilt.y * 9, SY = STK.SY + bob + tilt.x * 7, built = 0, fly = null, front = [];
-      if (o.t0) { for (k = 0; k < STK.N; k++) { var t = u - (STK.E0 + k * STK.EV); if (t < 0) continue; var w = o.ord[k], p = Math.min(1, t / STK.FL);
-          if (p >= 1) { built++; continue; } var e = stkIO(p), th = o.from[k], ex = cx + Math.cos(th) * size * 0.33, ey = cy + Math.sin(th) * size * 0.22, kx = (ex + SX) / 2 - 20, ky = Math.min(ey, SY) - 80 - k % 3 * 14, q = 1 - e; /* from a spot on the big token's face, up in an arc */
-          front.push([w, q * q * ex + 2 * q * e * kx + e * e * SX, q * q * ey + 2 * q * e * ky + e * e * SY, 0.45 + 0.55 * e, (1 - e) * (k % 2 ? 2.4 : -2.4), Math.min(1, p * 6)]); }
-        if (u >= STK.HOLD) { var fp = Math.min(1, (u - STK.HOLD) / STK.IN), fe = stkIO(fp), q2 = 1 - fe, kx2 = SX + 40, ky2 = cy - 150; fly = [q2 * q2 * SX + 2 * q2 * fe * kx2 + fe * fe * cx, q2 * q2 * SY + 2 * q2 * fe * ky2 + fe * fe * cy, 1 - 0.5 * fe]; if (u >= STK.SW) fly = null; } } /* whole: it flies into the big token, behind its face */
-      var done = o.t0 && u >= STK.E0 + (STK.N - 1) * STK.EV + STK.FL && u < STK.HOLD;
-      if (o.t0 && u < STK.HOLD) { var ga = Math.min(1, u / 500) * (done ? Math.max(0, 1 - (u - STK.E0 - (STK.N - 1) * STK.EV - STK.FL) / 300) : 1); if (ga > 0) { g.save(); g.globalAlpha = 0.22 * ga; g.strokeStyle = "#c4b5fd"; g.lineWidth = 1.5; g.setLineDash([2, 4]); g.beginPath(); g.ellipse(SX, SY, MZ * 0.39 * 1.25 * 0.86, MZ * 0.39 * 1.25 * 0.94, 0, 0, Math.PI * 2); g.stroke(); g.restore(); } } /* where the new token takes shape: a faint ring */
-      if (done) { var dk = u - (STK.E0 + (STK.N - 1) * STK.EV + STK.FL), sp = 1 + 0.08 * Math.sin(Math.min(1, dk / 260) * Math.PI); var zz = MZ * 1.25 * sp; g.drawImage(o.mini, SX - zz / 2, SY - zz / 2, zz, zz); } /* whole: it clicks together */
-      else if (o.t0 && u < STK.HOLD) for (k = 0; k < STK.N; k++) { var t2 = u - (STK.E0 + k * STK.EV); if (t2 >= STK.FL) wedge(o.ord[k], SX, SY, 1, 0); } /* the pieces that are already there */
+      var bob = Math.sin(s * Math.PI * 2 / 3.5) * 3, SX = STK.SX + tilt.y * 9, SY = STK.SY + bob + tilt.x * 7, fly = null, front = [], whole = 0;
+      if (o.t0) { for (k = 0; k < STK.N; k++) { var t = u - (STK.E0 + k * STK.EV); if (t < 0 || u >= STK.FU) continue; var P = o.pc[k], w = o.ord[k];
+          var bx = cx + Math.cos(P.th) * size * 0.35, by = cy + Math.sin(P.th) * size * 0.27, hx = cx + Math.cos(P.th) * (size * 0.39 + P.d), hy = cy + Math.sin(P.th) * (size * 0.31 + P.d); /* from its spot on the token, a little way out */
+          var tt = t / 1000, hz = Math.min(1, t / 900), x = hx + Math.sin(tt * P.fx * 2 + P.px) * P.ax * hz, y = hy + Math.cos(tt * P.fy * 2 + P.py) * P.ay * hz, sc = 0.62, rot = P.r0 + Math.sin(tt * 1.3 + P.px) * P.rw * hz; /* hovering there, each its own way */
+          if (t < STK.BR) { var b = stkIO(t / STK.BR), ov = 1 + 0.25 * Math.sin(b * Math.PI); x = bx + (x - bx) * b * ov; y = by + (y - by) * b * ov; sc = 0.3 + 0.32 * b; rot = P.r0 * b; } /* it breaks off: out it pops */
+          var gt = u - (STK.GA + k * STK.GS); if (gt > 0) { var ge = stkIO(Math.min(1, gt / STK.GF)), q = 1 - ge, kx = (x + SX) / 2 + (k % 2 ? 26 : -18), ky = Math.min(y, SY) - 40 - (k % 3) * 12; x = q * q * x + 2 * q * ge * kx + ge * ge * SX; y = q * q * y + 2 * q * ge * ky + ge * ge * SY; sc = sc + (1 - sc) * ge; rot = rot * q; } /* ten: they all fly up to the right and meet */
+          front.push([w, x, y, sc, rot, Math.min(1, t / 120)]); }
+        if (u >= STK.FU && u < STK.HOLD) whole = 1;
+        if (u >= STK.HOLD && u < STK.SW) { var fp = Math.min(1, (u - STK.HOLD) / STK.IN), fe = stkIO(fp), q2 = 1 - fe, kx2 = SX + 40, ky2 = cy - 150; fly = [q2 * q2 * SX + 2 * q2 * fe * kx2 + fe * fe * cx, q2 * q2 * SY + 2 * q2 * fe * ky2 + fe * fe * cy, 1 - 0.5 * fe]; } } /* whole: it flies into the big token, behind its face */
+      if (whole) { var dk = u - STK.FU, sp = 1 + 0.1 * Math.sin(Math.min(1, dk / 300) * Math.PI), zz = MZ * 1.25 * sp, im = o.mini; if (dk < STK.PU) { var pg = o.mp.getContext("2d"); pg.clearRect(0, 0, MW, MW); pg.drawImage(o.mini, 0, 0); stkPulse(pg, MW, 40, dk); im = o.mp; } g.drawImage(im, SX - zz / 2, SY - zz / 2, zz, zz); } /* fused: one token, with the soft pulse */
       if (fly) { var fz = MZ * 1.25 * fly[2]; g.drawImage(o.mini, fly[0] - fz / 2, fly[1] - fz / 2, fz, fz); }
+      var behind = front.filter(function (f) { return f[2] > cy + 6; }), over = front.filter(function (f) { return f[2] <= cy + 6; }); behind.forEach(function (f) { wedge(f[0], f[1], f[2], f[3], f[4], f[5]); });
       var BW = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== BW) o.big.width = o.big.height = BW; var bg = o.big.getContext("2d"); bg.clearRect(0, 0, BW, BW);
-      var ay = TX_POSE[0] + Math.sin(s * Math.PI / 2) * 0.12 + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * Math.PI * 2 / 3) * 0.06 - tilt.x * 0.4;
+      var ay = TX_POSE[0] + Math.sin(s * Math.PI / 3.5) * 0.12 + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * Math.PI * 2 / 7) * 0.06 - tilt.x * 0.4;
       txDrawCoin(bg, BW, 56, o.T, ay, ax, false, true); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "rgba(20,20,22,0.6)"; bg.fillRect(0, 0, BW, BW); bg.globalCompositeOperation = "source-over"; txDrawCoin(bg, BW, 56, o.T, ay, ax);
-      if (pulse) { var cl = BW / 56, gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, wr = 6 + 30 * Math.min(1, pulse / 300), env = 0.4 * (pulse < 300 ? 1 : 1 - (pulse - 300) / (STK.PU - 300)); bg.globalCompositeOperation = "source-atop";
-        for (var yy = 0; yy < 56; yy++) for (var xx = 0; xx < 56; xx++) { var dd = Math.hypot(xx - 27.5, yy - 27.5); if (dd > wr) continue; bg.fillStyle = "rgba(255,255,255," + (env * (1 - 0.55 * dd / 36) * Math.min(1, (wr - dd) / 4)).toFixed(3) + ")"; bg.fillRect(xx * cl + gp, yy * cl + gp, cl - gp, cl - gp); }
-        bg.globalCompositeOperation = "source-over"; } /* only a soft white over the pixels, from the middle out, then it fades: not the full white of Data Export */
+      if (pulse) stkPulse(bg, BW, 56, pulse);
       g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
-      front.forEach(function (f) { wedge(f[0], f[1], f[2], f[3], f[4], f[5]); }); /* the pieces on their way, in front */
+      over.forEach(function (f) { wedge(f[0], f[1], f[2], f[3], f[4], f[5]); }); /* the pieces at the sides and on top, in front */
       var sw = size * (0.74 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + tilt.y * 3).toFixed(1) + "px," + (STK.MY + STK.MS * 0.42 + 12).toFixed(1) + "px)"; }
 
     /* ---- Dami 12-10: Transactions keeps ONE wallet in the Portfolio Manager. The saved wallets lose the fromTx mark, so it is also found by its name; extra copies (each counted the coins again) are removed ---- */
