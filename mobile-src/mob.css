@@ -782,3 +782,8 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
 .mb-tzt.on { background: rgba(255,255,255,.11); border-color: #c9a45c; color: #e0c48a; } .mb-tzt.on b { opacity: 1; }
 /* round dots in charts stretched to the phone: each picture sets --mb-ux / --mb-uy from its own stretch */
 html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; transform-origin: center; transform: scale(var(--mb-ux, 1), var(--mb-uy, 1)); }
+
+/* Dami 12-13: Clear Filters sits on top of the filter sheet, in copper like the lit tiles */
+#mb-flt .csn-ff { padding: 2px 0 4px; order: -1; }
+#mb-flt .csn-fclear { color: #e3c486; background: linear-gradient(180deg, rgba(201,164,92,.2), rgba(201,164,92,.09)); border: 1px solid rgba(201,164,92,.72); box-shadow: 0 0 10px rgba(201,164,92,.2), inset 0 1px 0 rgba(255,232,180,.12); font: 600 14px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; text-transform: none; }
+#mb-flt .csn-fclear:active { background: rgba(201,164,92,.3); }
