@@ -776,7 +776,7 @@
           var L = "M" + m + " " + (h - i) + "H" + (r + i) + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + i + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 1 " + (r + i) + " " + i + "H" + m;
           var R = "M" + m + " " + (h - i) + "H" + (w - r - i) + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - i) + " " + (h - r) + "V" + r + "A" + (r - i) + " " + (r - i) + " 0 0 0 " + (w - r - i) + " " + i + "H" + m;
           var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "mb-rim"); s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", w); s.setAttribute("height", h);
-          s.innerHTML = [L, R].map(function (d) { return '<path d="' + d + '" pathLength="1" fill="none" stroke="' + CU + '" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>'; }).join("");
+          s.innerHTML = [L, R].map(function (d) { return '<path d="' + d + '" pathLength="1" fill="none" style="stroke:var(--mbcu,' + CU + ')" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>'; }).join("");
           s.style.left = -(parseFloat(getComputedStyle(el).borderLeftWidth) || 0) + "px"; s.style.top = -(parseFloat(getComputedStyle(el).borderTopWidth) || 0) + "px"; el.appendChild(s); return s; }
         function fill(s, on, ms) { [].forEach.call(s.querySelectorAll("path"), function (p) { p.style.transition = "stroke-dashoffset " + ms + "ms " + (on ? "cubic-bezier(.45,0,.35,1)" : "ease-out"); p.style.strokeDashoffset = on ? "0" : "1"; }); }
         function unlit(el) { var s = el && el.querySelector(".mb-rim"); if (!s) return; el.classList.remove("mb-lit"); s.style.opacity = "0"; setTimeout(function () { if (s.parentNode) s.remove(); }, 320); }
@@ -999,6 +999,99 @@
         mg.onclick = function () { var b = src(); if (b) b.click(); setTimeout(upd, 0); if (navigator.vibrate) navigator.vibrate(8); };
         if (tools) new MutationObserver(upd).observe(tools, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
         new MutationObserver(upd).observe(chDbar, { attributes: true, attributeFilter: ["hidden"] }); new MutationObserver(upd).observe(H, { attributes: true, attributeFilter: ["class"] }); upd(); })();
+    })();
+
+    /* ==== Sentiment Squares: the green/red/blue count never blinks (Dami 12-13). Dragging the front rebuilt the row with an empty counter until the next paint ==== */
+    (function () { if (typeof sqHeadHtml !== "function") return; var last = "", h0 = sqHeadHtml; sqHeadHtml = function (d) { return (last = h0(d)); };
+      var box = document.getElementById("sq-container"); if (!box) return;
+      new MutationObserver(function () { if (!last) return; Array.prototype.forEach.call(box.querySelectorAll(".sqm-cnt"), function (c) { if (!c.innerHTML) c.innerHTML = last; }); }).observe(box, { childList: true, subtree: true }); })();
+
+    /* ==== Colours in the Chart Viewer (Dami 12-13): a colour picker like TradingView's (preset squares, own colours behind +, opacity), text colour and a two-colour background gradient ==== */
+    (function () { if (typeof chS === "undefined") return;
+      /* the new chart settings: kept by the desktop's chS, but its loader only knows the keys of CH_DEF, so they are read back here */
+      CH_DEF.txt = null; CH_DEF.bgG = false; CH_DEF.bg2 = "#5a4318";
+      try { var x = JSON.parse(localStorage.getItem(CH_SKEY) || "{}") || {}; ["txt", "bgG", "bg2"].forEach(function (k) { chS[k] = k in x ? x[k] : CH_DEF[k]; }); } catch (er) {}
+      var rg0 = chRgba; chRgba = function (h, a) { h = String(h); if (/^#[0-9a-f]{8}$/i.test(h)) return rg0(h.slice(0, 7), +(a * parseInt(h.slice(7), 16) / 255).toFixed(3)); return rg0(h, a); };
+      var st0 = chStyles; chStyles = function (line, a) { var o = st0.apply(this, arguments), S = chEff(a); if (S.txt && o) { try { o.xAxis.tickText.color = S.txt; o.yAxis.tickText.color = S.txt; o.candle.tooltip.text.color = S.txt; } catch (er) {} } return o; };
+      /* the gradient: the desktop sets the plain background in several places; the picture on top follows */
+      var ce = chEl.chart; function grad() { var S = chAsset ? chEff(chAsset) : chS, g = S.bgG && S.bg2 ? "linear-gradient(180deg, " + S.bg + ", " + S.bg2 + ")" : "none"; if (ce.style.backgroundImage !== g && !(g === "none" && !ce.style.backgroundImage)) ce.style.backgroundImage = g; }
+      new MutationObserver(grad).observe(ce, { attributes: true, attributeFilter: ["style"] });
+      var ap0 = chApply; chApply = function () { ap0.apply(this, arguments); grad(); };
+      var se0 = chSettings; chSettings = function (show) { se0.apply(this, arguments); if (!show) return;
+        var one = chScope === "one" && chAsset, S = one ? chEff(chAsset) : chS, bg = chSet.querySelector('[data-cs="bg"]'), row = bg && bg.closest("label"); if (!row) return;
+        row.insertAdjacentHTML("afterend", '<label><input type="checkbox" data-cs="bgG"' + (S.bgG ? ' checked' : '') + '><span>Background gradient (bottom)</span><input type="color" data-cs="bg2" value="' + (S.bg2 || CH_DEF.bg2) + '"></label>' +
+          '<label><i></i><span>Text colour</span><input type="color" data-cs="txt" value="' + (S.txt || "#787B86") + '"></label>'); };
+
+      /* the swatches: every colour field of the Chart Viewer becomes a square that opens the picker (a native colour field knows no opacity) */
+      function sw(root) { Array.prototype.forEach.call((root || document).querySelectorAll('input[type="color"]'), function (i) { if (!i.closest("#chart-screen, #mb-bs, #mb-park")) return;
+        var v = i.getAttribute("value") || i.value; i.type = "text"; i.value = v; i.readOnly = true; i.setAttribute("inputmode", "none"); i.classList.add("mb-sw"); i.style.setProperty("--c", v); }); }
+      new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) if (ms[k].addedNodes.length) { sw(); return; } }).observe(document.body, { childList: true, subtree: true }); sw();
+      document.addEventListener("pointerdown", function (e) { if (e.target.classList && e.target.classList.contains("mb-sw")) e.preventDefault(); }, true);
+      document.addEventListener("click", function (e) { var i = e.target.closest && e.target.closest("input.mb-sw"); if (!i) return; e.preventDefault(); e.stopPropagation(); cpOpen(i); }, true);
+
+      /* the picker: greys, ten colours, their light and dark steps, your own colours with a +, and the opacity */
+      var GR = ["#ffffff", "#d1d4dc", "#b2b5be", "#9598a1", "#787b86", "#5d606b", "#434651", "#2a2e39", "#131722", "#000000"],
+        BA = ["#f23645", "#ff9800", "#ffeb3b", "#4caf50", "#089981", "#00bcd4", "#2962ff", "#673ab7", "#9c27b0", "#e91e63"];
+      function rgb(h) { var n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+      function hex(r, g, b) { return "#" + [r, g, b].map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+      function mix(h, t, f) { var a = rgb(h), b = rgb(t); return hex(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f); }
+      var ROWS = [GR, BA].concat([[.8, "#ffffff"], [.6, "#ffffff"], [.35, "#ffffff"], [.18, "#000000"], [.36, "#000000"], [.52, "#000000"]].map(function (m) { return BA.map(function (c) { return mix(c, m[1], m[0]); }); }));
+      var CK = "coinatlas-mobile-colors", mine = []; try { mine = JSON.parse(localStorage.getItem(CK)) || []; } catch (er) {}
+      function hsv2rgb(h, s, v) { var f = function (n) { var k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5) * 255, f(3) * 255, f(1) * 255]; }
+      function rgb2hsv(r, g, b) { r /= 255; g /= 255; b /= 255; var M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, h = 0; if (d) h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, M ? d / M : 0, M]; }
+      var cp = document.createElement("div"); cp.id = "mb-cp"; cp.hidden = true; document.body.appendChild(cp);
+      var inp = null, base = "#000000", al = 100, hsv = [0, 0, 0];
+      function out() { return al >= 100 ? base : base + (al < 7 ? "0" : "") + Math.round(al * 2.55).toString(16); }
+      function put() { if (!inp) return; var v = out(); inp.value = v; inp.setAttribute("value", v); inp.style.setProperty("--c", v); inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); }
+      function lit() { Array.prototype.forEach.call(cp.querySelectorAll("[data-cpc]"), function (b) { b.classList.toggle("on", b.dataset.cpc === base); });
+        var o = cp.querySelector(".mb-cpo"); if (o) { o.style.setProperty("--c", base); o.querySelector("input").value = al; o.querySelector("b").textContent = al + "%"; } }
+      function grid() { return ROWS.map(function (r, i) { return '<div class="mb-cpr' + (i === 2 ? ' mb-cpgap' : '') + '">' + r.map(function (c) { return '<button type="button" data-cpc="' + c + '" style="background:' + c + '"></button>'; }).join("") + '</div>'; }).join("") +
+        '<div class="mb-cpr mb-cpm">' + mine.map(function (c) { return '<button type="button" data-cpc="' + c + '" style="background:' + c + '"></button>'; }).join("") + '<button type="button" class="mb-cpplus" data-cpadd="1" aria-label="Add your own colour">+</button></div>' +
+        '<div class="mb-cpo"><span>Opacity</span><div><input type="range" min="0" max="100" step="1" value="' + al + '"><b>' + al + '%</b></div></div>'; }
+      function custom() { return '<div class="mb-cpc"><div class="mb-cph"><i style="background:' + base + '"></i><input type="text" class="mb-cphex" value="' + base + '" maxlength="7" spellcheck="false" autocomplete="off"><button type="button" data-cpok="1">Add</button></div>' +
+        '<div class="mb-cpsv"><canvas width="240" height="150"></canvas><b></b><div class="mb-cphue"><b></b></div></div></div>'; }
+      function render(mode) { cp.innerHTML = '<div class="mb-cpin"><div class="mb-cppill"></div>' + (mode === "add" ? custom() : grid()) + '</div>'; cp.dataset.mode = mode || ""; if (mode === "add") svDraw(); lit(); }
+      function svDraw() { var c = cp.querySelector(".mb-cpsv canvas"); if (!c) return; var g = c.getContext("2d"), h = hsv2rgb(hsv[0], 1, 1);
+        g.fillStyle = hex(h[0], h[1], h[2]); g.fillRect(0, 0, 240, 150); var w = g.createLinearGradient(0, 0, 240, 0); w.addColorStop(0, "#fff"); w.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = w; g.fillRect(0, 0, 240, 150);
+        var k = g.createLinearGradient(0, 0, 0, 150); k.addColorStop(0, "rgba(0,0,0,0)"); k.addColorStop(1, "#000"); g.fillStyle = k; g.fillRect(0, 0, 240, 150);
+        var dot = cp.querySelector(".mb-cpsv > b"), hb = cp.querySelector(".mb-cphue b"); dot.style.left = hsv[1] * 100 + "%"; dot.style.top = (1 - hsv[2]) * 100 + "%"; hb.style.top = hsv[0] / 360 * 100 + "%";
+        var r = hsv2rgb(hsv[0], hsv[1], hsv[2]); base = hex(r[0], r[1], r[2]); cp.querySelector(".mb-cph i").style.background = base; var hx = cp.querySelector(".mb-cphex"); if (document.activeElement !== hx) hx.value = base; }
+      function cpOpen(i) { inp = i; var v = String(i.value || "#000000"); base = /^#[0-9a-f]{6}/i.test(v) ? v.slice(0, 7).toLowerCase() : "#000000"; al = /^#[0-9a-f]{8}$/i.test(v) ? Math.round(parseInt(v.slice(7), 16) / 2.55) : 100;
+        render(); cp.hidden = false; cp.classList.remove("mb-cpon"); void cp.offsetWidth; cp.classList.add("mb-cpon"); }
+      function cpClose() { if (cp.hidden) return; cp.classList.remove("mb-cpon"); setTimeout(function () { if (!cp.classList.contains("mb-cpon")) cp.hidden = true; }, 260); inp = null; }
+      cp.addEventListener("click", function (e) { if (e.target === cp) { if (cp.dataset.mode === "add") render(); else cpClose(); return; }
+        var b = e.target.closest("[data-cpc]"); if (b) { base = b.dataset.cpc; lit(); put(); return; }
+        if (e.target.closest("[data-cpadd]")) { var r = rgb(base); hsv = rgb2hsv(r[0], r[1], r[2]); render("add"); return; }
+        if (e.target.closest("[data-cpok]")) { mine = mine.filter(function (c) { return c !== base; }); mine.push(base); if (mine.length > 20) mine.shift(); try { localStorage.setItem(CK, JSON.stringify(mine)); } catch (er) {} render(); put(); } });
+      cp.addEventListener("input", function (e) { if (e.target.type === "range") { al = +e.target.value; lit(); put(); }
+        else if (e.target.classList.contains("mb-cphex") && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) { var v = e.target.value.trim().replace(/^#?/, "#").toLowerCase(), r = rgb(v); hsv = rgb2hsv(r[0], r[1], r[2]); svDraw(); } });
+      cp.addEventListener("pointerdown", function (e) { var sv = e.target.closest(".mb-cpsv"); if (!sv) return; e.preventDefault(); var hue = e.target.closest(".mb-cphue"), el = hue || sv.querySelector("canvas");
+        function mv(ev) { var R = el.getBoundingClientRect(), fx = Math.max(0, Math.min(1, (ev.clientX - R.left) / R.width)), fy = Math.max(0, Math.min(1, (ev.clientY - R.top) / R.height));
+          if (hue) hsv[0] = fy * 359.9; else { hsv[1] = fx; hsv[2] = 1 - fy; } svDraw(); }
+        mv(e); function up() { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); }
+        addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); });
+      /* the picker closes with the sheet it belongs to */
+      new MutationObserver(function () { if (inp && !inp.isConnected) cpClose(); }).observe(document.body, { childList: true, subtree: true });
+
+      /* ==== UI Color (Dami 12-13): Copper (the default of CoinAtlas), Silver or Quartz, the three tenses of the Bitcoin Network tab. Every copper of the mobile app takes the new tone ==== */
+      var UIK = "coinatlas-mobile-ui", UI = { copper: ["Copper", "CoinAtlas Default", "#c9a45c", "#1b1813"], silver: ["Silver", "Bitcoin Network · Present", "#c9ced6", "#18191b"], quartz: ["Quartz", "Bitcoin Network · Future", "#e8b4c8", "#1c1619"] };
+      var MAP = { silver: [["#c9a45c", "#c9ced6"], ["201,164,92", "201,206,214"], ["#e3c486", "#e6e9ee"], ["#dcbc82", "#dfe3e8"], ["#e8c987", "#eef0f3"], ["#1b1813", "#18191b"], ["#231f18", "#202226"], ["#3b3326", "#33363c"], ["#211d16", "#1d1f22"], ["#e9dfc8", "#e4e6ea"], ["#a8987a", "#9aa0a8"], ["22,19,14", "19,20,22"], ["60,50,36", "52,55,60"], ["27,24,19", "24,25,27"], ["20,18,14", "18,19,21"], ["16,15,12", "15,16,17"]],
+        quartz: [["#c9a45c", "#e8b4c8"], ["201,164,92", "232,180,200"], ["#e3c486", "#f3d3df"], ["#dcbc82", "#efc8d6"], ["#e8c987", "#f5dbe5"], ["#1b1813", "#1c1619"], ["#231f18", "#251d21"], ["#3b3326", "#3d2d35"], ["#211d16", "#221a1e"], ["#e9dfc8", "#efe1e7"], ["#a8987a", "#ab8c99"], ["22,19,14", "23,17,20"], ["60,50,36", "62,45,54"], ["27,24,19", "28,21,25"], ["20,18,14", "21,16,19"], ["16,15,12", "17,13,15"]] };
+      function rx(f) { return new RegExp(f.charAt(0) === "#" ? f : f.split(",").join(",\\s*"), "gi"); }
+      var uiNow = "copper"; try { uiNow = localStorage.getItem(UIK) || "copper"; } catch (er) {} if (!UI[uiNow]) uiNow = "copper";
+      function uiSet(t) { uiNow = UI[t] ? t : "copper"; try { localStorage.setItem(UIK, uiNow); } catch (er) {}
+        document.documentElement.style.setProperty("--mbcu", UI[uiNow][2]); document.documentElement.dataset.mbui = uiNow;
+        Array.prototype.forEach.call(document.querySelectorAll("style"), function (el) { if (el.id === "mb-uix") return; if (el._mbo == null) { if (uiNow === "copper") return; el._mbo = el.textContent; }
+          if (!/c9a45c|201,\s*164,\s*92|1b1813|3b3326/i.test(el._mbo)) return;
+          var M = MAP[uiNow], txt = uiNow === "copper" ? el._mbo : el._mbo.split("}").map(function (c) { if (/btc-t-/.test(c)) return c; M.forEach(function (m) { c = c.replace(rx(m[0]), m[1]); }); return c; }).join("}");
+          if (el.textContent !== txt) el.textContent = txt; }); }
+      if (uiNow !== "copper") uiSet(uiNow); else document.documentElement.style.setProperty("--mbcu", UI.copper[2]);
+      var uis = document.createElement("div"); uis.id = "mb-uis"; park.appendChild(uis);
+      function uiPaint() { uis.innerHTML = '<div class="mb-uish">UI Color</div>' + Object.keys(UI).map(function (k) { var u = UI[k]; return '<button type="button" data-ui="' + k + '"' + (k === uiNow ? ' class="on"' : '') + '><i style="background:linear-gradient(150deg,' + u[3] + ' 25%,' + u[2] + ')"></i><b>' + u[0] + '</b><span>' + u[1] + '</span></button>'; }).join(""); }
+      uis.addEventListener("click", function (e) { var b = e.target.closest("[data-ui]"); if (!b) return; uiSet(b.dataset.ui); uiPaint(); setTimeout(function () { if (BS.is(uis)) BS.close(); }, 260); });
+      var ls0 = chListSettings; chListSettings = function (show) { ls0.apply(this, arguments); if (!show) return; var bx = chSet.querySelector(".cs-set-in"); if (!bx) return;
+        bx.insertAdjacentHTML("beforeend", '<button type="button" class="mb-uib" data-mbui="1"><span>UI Color</span><b>' + UI[uiNow][0] + '</b></button>'); };
+      chSet.addEventListener("click", function (e) { if (!e.target.closest("[data-mbui]")) return; uiPaint(); BS.open(uis, { home: park, bg: getComputedStyle(document.getElementById("chart-screen")).backgroundColor, cls: "mb-bs-cs mb-bs-ui" }); });
     })();
 
     /* ==== Data Export on the phone ==== */
