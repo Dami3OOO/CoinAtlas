@@ -195,10 +195,20 @@
           if (ys.length) { var g = document.createElement("div"); g.className = "mb-lgy"; ys.forEach(function (x) { var y = x.textContent.match(/\d{4}/)[0], stn = x.querySelector(".st"), st = stn ? stn.textContent.trim() : (x.textContent.split("·")[1] || "").trim(), sc = /bull/i.test(st) ? "st-bull" : /bear/i.test(st) ? "st-bear" : /bridge/i.test(st) ? "st-bridge" : "";
               g.appendChild(mk(x, "mb-lgyr", '<b>' + y + '</b>' + (st ? '<small class="st ' + sc + '">' + esc(st) + '</small>' : ''))); }); if (secs++) g.classList.add("mb-lgsep"); w.appendChild(g); } });
         if (!opts.length) return false; var done = false;
-        /* Dami 12-12 (later): no glass here. A tap on a tile lights it in a lighter grey, the window closes by itself; opened again, the chosen tile is the lighter grey one */
-        w.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mb-lgo"); if (!b || b.disabled || done) return; done = true; opts.forEach(function (x) { x.classList.toggle("active", x === b); }); b.classList.add("mb-tap"); var src = b._src;
+        /* Dami 12-13: the newest year is the Current Year: one of them chosen, both are lit */
+        (function () { var cy = String(new Date().getFullYear()), a = null, b2 = null; opts.forEach(function (x) { var t = x.textContent.trim(); if (/^Current Year$/i.test(t)) a = x; else if (t.indexOf(cy) === 0 && x.classList.contains("mb-lgyr")) b2 = x; });
+          if (a && b2 && (a.classList.contains("active") || b2.classList.contains("active"))) { a.classList.add("active"); b2.classList.add("active"); } })();
+        /* a tap on a tile lights it in a lighter grey, the window closes by itself. Dami 12-13: or slide the thumb over the tiles: the one under it lights up softly, letting go picks it */
+        function go(b) { if (!b || b.disabled || done) return; done = true; opts.forEach(function (x) { x.classList.toggle("active", x === b); x.classList.remove("mb-hl"); }); b.classList.add("mb-tap"); var src = b._src;
           if (!src.isConnected) src = [].filter.call(document.querySelectorAll(".fg-tf-menu button, .fg-yr-menu button"), function (x) { return x.outerHTML === b._html; })[0];
-          if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} setTimeout(function () { BS.close(); if (src) src.click(); }, 190); });
+          if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} setTimeout(function () { BS.close(); if (src) src.click(); }, 190); }
+        var sw = null; function under(x, y) { var el = document.elementFromPoint(x, y), t = el && el.closest && el.closest(".mb-lgo"); return t && w.contains(t) && !t.disabled ? t : null; }
+        function lit(t) { if (sw.t === t) return; if (sw.t) sw.t.classList.remove("mb-hl"); sw.t = t; if (t) { t.classList.add("mb-hl"); if (sw.moved && navigator.vibrate) try { navigator.vibrate(4); } catch (er) {} } }
+        w.addEventListener("pointerdown", function (e) { if (e.button > 0 || done) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: null, moved: false }; try { w.setPointerCapture(e.pointerId); } catch (er) {} lit(under(e.clientX, e.clientY)); });
+        w.addEventListener("pointermove", function (e) { if (!sw || e.pointerId !== sw.id) return; if (Math.abs(e.clientX - sw.x) + Math.abs(e.clientY - sw.y) > 6) sw.moved = true; lit(under(e.clientX, e.clientY)); });
+        w.addEventListener("pointerup", function (e) { if (!sw || e.pointerId !== sw.id) return; var t = sw.t; sw = null; go(t); });
+        w.addEventListener("pointercancel", function () { if (!sw) return; if (sw.t) sw.t.classList.remove("mb-hl"); sw = null; });
+        w.addEventListener("click", function (e) { e.preventDefault(); }); /* picked on the finger's lift already */
         BS.open(w, { home: park, cls: "mb-bs-lgp", max: 0.88, onClose: function () { setTimeout(function () { if (!BS.is(w)) w.remove(); }, 600); } });
         requestAnimationFrame(function () { var a = opts.filter(function (b) { return b.classList.contains("active"); })[0]; if (a) { var r = a.getBoundingClientRect(), sr = BS.slot.getBoundingClientRect(); if (r.bottom > sr.bottom - 10) BS.slot.scrollTop += r.bottom - sr.bottom + 40; } });
         return true; }
@@ -206,6 +216,30 @@
         if (document.body.classList.contains("tt-on")) return; e.preventDefault(); e.stopImmediatePropagation(); bt.classList.remove("mb-hov"); pk.classList.remove("mb-hov"); if (bt.blur) bt.blur(); open(pk); }, true);
     })();
 
+    /* ---- Dami 12-13: a picker standing on the newest year says "Current Year" (that is what it is, and it moves on by itself each new year) ---- */
+    (function () { var raf = 0; function fix() { raf = 0; var cy = String(new Date().getFullYear());
+        $$(".fg-yr-pick > .fg-yr-btn").forEach(function (bt) { var m = bt.parentNode.querySelector(".fg-tf-menu, .fg-yr-menu"); if (!m) return; var has = [].some.call(m.querySelectorAll("button"), function (x) { return /^\s*Current Year\s*$/.test(x.textContent); }); if (!has) return;
+          var t = bt.textContent.replace(/\s*▾\s*$/, "").trim(); if (t.indexOf(cy) === 0 && t !== "Current Year") bt.textContent = "Current Year ▾"; }); }
+      new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(fix); }).observe(document.body, { childList: true, subtree: true }); fix(); })();
+
+    /* ---- Dami 12-13: the Past Years filter (Bull / Bear / Bridge / All, Fear & Greed and BTC|ETH Ratio): slide between them with the lens, let go = that one ---- */
+    (function () { var raf = 0; function arm() { raf = 0; $$(".fg-annual-head .fg-timeframes").forEach(function (row) { if (row._lg || !row.querySelector("button")) return; row.classList.add("mb-pyf");
+          row._lg = mbLens({ host: row, el: row, view: row, axis: "x", cls: "mb-lg-sq", radius: 8, items: function () { return $$("button", row); }, cur: function () { return $("button.active", row); },
+            size: function (t) { t.w += 2; t.h += 2; }, pick: function (b) { if (!b.classList.contains("active")) b.click(); } }); row._lg.kick(); }); }
+      new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(arm); }).observe(document.body, { childList: true, subtree: true }); arm(); })();
+
+    /* ---- Dami 12-13: what opens below (a year in Past Years, a year of the BTC|ETH Ratio, Look for Individual Events...) slides open and closed, slow at the start, faster, slow at the end; never a jump ---- */
+    function mbGrow(el, h0, ghost) { if (!el || !el.isConnected) return; var h1 = el.offsetHeight; if (Math.abs(h1 - h0) < 2) return; clearTimeout(el._mbG); if (el._mbGh) el._mbGh.remove();
+      var bs = el.style.boxSizing, ov = el.style.overflow; if (ghost && h1 < h0) { var g = document.createElement("div"); g.className = "mb-ghost"; g.appendChild(ghost); el.appendChild(g); el._mbGh = g; }
+      el.style.boxSizing = "border-box"; el.style.overflow = "hidden"; el.style.transition = "none"; el.style.height = h0 + "px"; void el.offsetHeight;
+      el.style.transition = "height .42s cubic-bezier(.45,0,.25,1)"; el.style.height = h1 + "px"; if (h1 > h0) el.classList.add("mb-grow-in");
+      el._mbG = setTimeout(function () { el.style.transition = ""; el.style.height = ""; el.style.overflow = ov; el.style.boxSizing = bs; el.classList.remove("mb-grow-in"); if (el._mbGh) { el._mbGh.remove(); el._mbGh = null; } }, 450); }
+    (function () { var IT = [[".fg-py-head[data-fgy]", ".fg-py", "data-fgy", true], [".rt-pyc[data-rt-year]", ".rt-pyc", "data-rt-year", false], [".roadmap-fold[data-rm]", null, "data-rm", true]];
+      document.addEventListener("click", function (e) { if (!e.target.closest) return; for (var k = 0; k < IT.length; k++) { var q = IT[k], hit = e.target.closest(q[0]); if (!hit) continue;
+          var item = q[1] ? hit.closest(q[1]) : hit.parentNode; if (!item) return; var key = hit.getAttribute(q[2]), h0 = item.offsetHeight, old = item.cloneNode(true), kids = [].map.call(item.children, function (c) { return c.className; });
+          setTimeout(function () { requestAnimationFrame(function () { var h2 = null; [].some.call(document.querySelectorAll(q[0]), function (x) { if (x.getAttribute(q[2]) === key && x.offsetParent) { h2 = x; return true; } return false; }); if (!h2) return;
+            var it2 = q[1] ? h2.closest(q[1]) : h2.parentNode, gh = document.createElement("div"); [].forEach.call(old.children, function (c, i) { if (!it2.querySelector(":scope > ." + String(c.className).trim().split(/\s+/)[0])) gh.appendChild(c.cloneNode(true)); }); /* what was open and is gone: shown while it closes */
+            mbGrow(it2, h0, gh.childNodes.length ? gh : null); }); }, 0); return; } }, true); })();
     /* ---- Dami 12-12: while "Loading chart…" shows, the coin card keeps the height of the loaded card, so nothing under or above it moves ---- */
     (function () { var pc = document.getElementById("pinned-container"); if (!pc) return; var busy = false, KEY = "coinatlas-mb-cardh", sz = function () { return innerWidth + "x" + innerHeight; }, mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {} var rec = mem[sz()] || 0; /* remembered per screen size, so even the very first load keeps it */
       function fix() { if (busy) return; busy = true; try { var card = pc.querySelector(".pinned-card"); if (!card) return; var em = card.querySelector(":scope > .empty");
@@ -403,8 +437,9 @@
       function run() { clearInterval(tick); tick = on ? setInterval(upd, 1000) : 0; }
       function toTop(el, gap) { glide(el.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - gap); }
       function toggle() { on = !on; var c = document.getElementById("fomc-container"), card = c && c.querySelector(".fomc-card");
+        var h0 = card ? card.offsetHeight : 0, gh = null; if (!on && card) { gh = box.cloneNode(true); gh.removeAttribute("id"); gh.classList.add("mb-cev-gh"); }
         if (on) { q.value = ""; if (q._qx) q._qx.hidden = true; draw(); }
-        if (card) card.classList.toggle("mb-cev-on", on); run();
+        if (card) { card.classList.toggle("mb-cev-on", on); mbGrow(card, h0, gh); } run(); /* Dami 12-13: the list slides open and closed */
         if (on) toTop(card.querySelector(".mb-cev-b"), 90); else { q.blur(); col.scrollTo({ top: 0, behavior: "smooth" }); } }
       q.addEventListener("input", draw);
       list.addEventListener("click", function (e) { var b = e.target.closest("[data-cev]"); if (!b) return; var r = rows[+b.dataset.cev]; if (!r) return; /* the event's day opens in the calendar, the list stays */
