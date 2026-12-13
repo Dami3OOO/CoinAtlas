@@ -737,3 +737,19 @@ html.mob:not(.mb-csc) #chart-screen .mb-csur { display: none !important; }
 /* the timeframe wheel gets the room: wider, bigger type */
 #mb-tfw { width: 76px; height: 42px; } .mb-tfw-in { top: -4px; grid-template-rows: 14px 24px 14px; } .mb-tfw-in span { font-size: 10.5px; } .mb-tfw-in span.on { font-size: 16px; line-height: 24px; }
 #mb-tfd { width: 104px; }
+
+/* ---- Charts, round 4 (Dami 12-13) ---- */
+/* opening the list: never the chart behind it for a moment (it flashed light grey) */
+html.mob #chart-screen.picking .cs-chart, html.mob #chart-screen.picking .mb-csur, html.mob #chart-screen.picking #mb-csmag { visibility: hidden !important; }
+html.mob #chart-screen #cs-pick { background: var(--paper, var(--bg)) !important; }
+/* the list changes softly to the watchlist and back */
+html.mob #cs-pick .csn-res.mb-swap { animation: mbSwap .38s cubic-bezier(.22,1,.36,1); } @keyframes mbSwap { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* holding a tool: the copper border runs round the whole tile (the icon size rule made the ring small) */
+#mb-bs .mb-dtile > svg.mb-rim { left: -1px !important; top: -1px !important; width: calc(100% + 2px) !important; height: calc(100% + 2px) !important; margin: 0; z-index: 2; }
+/* moving a drawing with a mouse: the computer's own cursor */
+html.mob #cs-chart.mb-drg-v, html.mob #cs-chart.mb-drg-v * { cursor: ns-resize !important; } html.mob #cs-chart.mb-drg-h, html.mob #cs-chart.mb-drg-h * { cursor: ew-resize !important; } html.mob #cs-chart.mb-drg-a, html.mob #cs-chart.mb-drg-a * { cursor: move !important; }
+/* the drawing's bar: on the left, in the middle of the chart's height */
+html.mob #cs-dbar { top: 50% !important; max-height: calc(100% - 120px); transform: translateY(-50%) !important; }
+html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !important; }
+/* Redo bounces like Undo */
+#chart-screen #mb-cs-redo.mb-shw.mb-wig, #chart-screen #mb-cs-undo.mb-wig { animation: mbWig .62s cubic-bezier(.3,1.4,.5,1); }
