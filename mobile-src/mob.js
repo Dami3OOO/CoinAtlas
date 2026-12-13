@@ -743,7 +743,15 @@
       function penSheet(on) { if (!on) { if (BS.is(dt)) BS.close(); return; } BS.open(dt, { home: park, btn: pen, bg: csBg(), cls: "mb-bs-cs" }); }
       pen.onclick = function () { penSheet(!BS.is(dt)); };
       dt.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-      dt.addEventListener("click", function (e) { var b = e.target.closest("[data-mbdt]"); if (!b) return; if (b._eat && Date.now() - b._eat < 600) return; var k = b.dataset.mbdt, src = tools && $('button[data-dt="' + k + '"]', tools); if (!src) return;
+      /* Delete (Dami 12-13): locked drawings stay unless you say all; a bottom chooser with "Delete All Drawings" on top */
+      var dq = document.createElement("div"); dq.className = "pf-share-m"; dq.id = "mb-delq"; dq.hidden = true; park.appendChild(dq);
+      function delAsk() { var ids = Object.keys(chDrawRec); if (!ids.length) { penSheet(false); return; } var nl = ids.filter(function (id) { return !chDrawRec[id].l; }).length;
+        penSheet(false); setTimeout(function () { dq.innerHTML = '<button type="button" data-mbdel="all"><b>Delete All Drawings</b><span>' + ids.length + (ids.length === 1 ? ' drawing' : ' drawings') + ', locked ones too</span></button>' +
+          '<button type="button" data-mbdel="free"' + (nl ? '' : ' disabled') + '><b>Delete Unlocked Drawings</b><span>' + nl + ' unlocked · the locked ones stay</span></button>'; dq.hidden = false; }, 380); }
+      dq.addEventListener("click", function (e) { var b = e.target.closest("[data-mbdel]"); if (!b || b.disabled) return; dq.hidden = true; if (!chChart) return;
+        if (b.dataset.mbdel === "all") chDrawClear(); else { chDrawBusy = true; Object.keys(chDrawRec).forEach(function (id) { if (!chDrawRec[id].l) { try { chChart.removeOverlay({ id: id }); } catch (er) {} delete chDrawRec[id]; } }); chDrawBusy = false; }
+        try { chSel = null; chDbar.hidden = true; } catch (er) {} chDrawSave(); });
+      dt.addEventListener("click", function (e) { var b = e.target.closest("[data-mbdt]"); if (!b) return; if (b._eat && Date.now() - b._eat < 600) return; var k = b.dataset.mbdt, src = tools && $('button[data-dt="' + k + '"]', tools); if (!src) return; if (k === "trash") { delAsk(); return; }
         src.click(); if (CTL.indexOf(k) < 0 || k === "trash") setTimeout(function () { penSheet(false); }, 160); });
       /* the watchlist: its button opens it in the sheet as tiles; a pick or a tap on the chart closes it */
       var side = document.getElementById("cs-side");
