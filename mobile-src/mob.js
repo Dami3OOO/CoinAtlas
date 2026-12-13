@@ -942,9 +942,9 @@
       var zm = document.createElement("div"); zm.className = "pf-share-m"; zm.id = "mb-zm"; zm.hidden = true; park.appendChild(zm);
       var db0 = chDbarShow; chDbarShow = function () { var r = db0.apply(this, arguments);
         if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-mbz]", chDbar)) { chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbz="1" title="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>');
-          /* Dami 12-13: colours, width and style live in the Settings; the bar is Settings, Lock, Trash, Dots, Magnet */
+          /* Dami 12-13: colours, width and style live in the Settings; the bar is Settings, Lock, Trash, Magnet, Dots */
           Array.prototype.forEach.call(chDbar.querySelectorAll("input[data-o], select[data-o]"), function (x) { x.remove(); });
-          var mgs = tools && $('button[data-dt="mag"]', tools); chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbmag="1"' + (mgs && mgs.classList.contains("on") ? ' class="on"' : '') + ' title="Magnet" aria-label="Magnet">' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>'); }
+          var mgs = tools && $('button[data-dt="mag"]', tools); $("[data-mbz]", chDbar).insertAdjacentHTML("beforebegin", '<button type="button" data-mbmag="1"' + (mgs && mgs.classList.contains("on") ? ' class="on"' : '') + ' title="Magnet" aria-label="Magnet">' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>'); }
         return r; };
       chDbar.addEventListener("click", function (e) { var m = e.target.closest("[data-mbmag]"); if (!m) return; e.stopPropagation(); var src = tools && $('button[data-dt="mag"]', tools); if (src) src.click();
         setTimeout(function () { m.classList.toggle("on", !!(src && src.classList.contains("on"))); }, 0); if (navigator.vibrate) navigator.vibrate(8); }, true);
