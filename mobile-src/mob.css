@@ -682,3 +682,46 @@ html.mob .toggle.mb-tgd span { transform: scale(1.12); background: #fff !importa
 /* the watchlist in the Chart Viewer's popup: every watchlist with its title in the middle, between copper double lines like pillars (Dami 12-12) */
 #mb-bs .cs-side .csn-sg { display: flex !important; align-items: center; gap: 12px; padding: 12px 2px 2px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: none; color: #c9a45c; white-space: nowrap; }
 #mb-bs .cs-side .csn-sg::before, #mb-bs .cs-side .csn-sg::after { content: ""; flex: 1; height: 4px; border-top: 1px solid rgba(201,164,92,.55); border-bottom: 1px solid rgba(201,164,92,.55); }
+
+/* ---- Charts, round 3 (Dami 12-12): copper buttons instead of bubbles; X top left, settings and magnet top right ---- */
+.mb-glb { background: rgba(27,24,19,.88) !important; border: 1px solid rgba(201,164,92,.5) !important; box-shadow: 0 4px 14px rgba(0,0,0,.35) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: background-color .2s, box-shadow .2s, border-color .2s; }
+.mb-glb svg { filter: none; } .mb-glb:active { background: rgba(60,50,36,.95) !important; }
+.mb-glb.on { background: rgba(201,164,92,.22) !important; border-color: #c9a45c !important; box-shadow: 0 0 12px rgba(201,164,92,.38), 0 4px 14px rgba(0,0,0,.35) !important; color: #e8c987; }
+#mb-csx { left: 10px; right: auto; } #mb-csg2 { right: 10px; } #mb-csmag[hidden] { display: none; }
+html.mob #cs-pick .csn-h { padding: 0 54px; } /* the title in the middle between the X and the settings */
+/* a lit button: the watchlist in the list, the filter with a filter on */
+html.mob #cs-pick .csn-sw .mb-wlb.on, html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn].on, html.mob #cs-pick .csn-bar > .csn-fbtn.on { color: #e8c987 !important; background: rgba(201,164,92,.16) !important; box-shadow: inset 0 0 10px rgba(201,164,92,.28), 0 0 10px rgba(201,164,92,.25); }
+html.mob #cs-pick .csn-bar > .csn-fbtn.on { border-color: rgba(201,164,92,.7) !important; }
+/* the filter as the Bottom Popup Window: sections with tiles */
+#mb-flt { display: flex; flex-direction: column; gap: 4px; padding: 0 2px 10px; }
+#mb-flt .csn-fs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; border: 0; }
+#mb-flt .csn-ft { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 0 2px; font: 600 15px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; text-transform: none; color: #c9a45c; }
+#mb-flt .csn-ft::before, #mb-flt .csn-ft::after { content: ""; flex: 1; height: 4px; border-top: 1px solid rgba(201,164,92,.5); border-bottom: 1px solid rgba(201,164,92,.5); }
+#mb-flt button[data-flt] { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 10px; width: auto; border: 1px solid var(--rule, var(--line)); border-radius: 12px; background: rgba(255,255,255,.035); color: var(--ink2, var(--muted)); font: 600 13px/1.2 var(--font); text-align: center; cursor: pointer; }
+#mb-flt button[data-flt] span { display: none; } #mb-flt button[data-flt]:active { background: rgba(255,255,255,.12); }
+#mb-flt button[data-flt].on { color: var(--ink, var(--fg)); background: rgba(201,164,92,.16); border-color: rgba(201,164,92,.7); box-shadow: 0 0 10px rgba(201,164,92,.22); }
+#mb-flt .csn-ff { padding: 10px 0 0; } #mb-flt .csn-fclear { width: 100%; min-height: 42px; border: 1px solid var(--rule, var(--line)); border-radius: 12px; background: transparent; color: var(--ink, var(--fg)); font: 600 13px var(--font); }
+/* the watchlist window's title: copper, in the middle, big enough */
+#mb-bs .cs-side .csn-sh { display: flex !important; justify-content: center; align-items: baseline; gap: 8px; padding: 0 0 4px; font: 600 21px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif !important; letter-spacing: .06em; text-transform: none !important; color: #c9a45c !important; }
+#mb-bs .cs-side .csn-sh span { font: 500 12px var(--font); letter-spacing: 0; color: var(--ink2, var(--muted)); }
+/* a drawing tool held for the Favorites: the copper border fills in like on the chart tiles */
+#mb-bs .mb-dtile { position: relative; -webkit-touch-callout: none; } #mb-bs .mb-dtile .mb-rim { position: absolute; pointer-events: none; }
+/* the drawing's bar: upright on the left, it slides in when a drawing is chosen and out again when not */
+html.mob #cs-dbar { top: calc(var(--sat) + 60px) !important; left: 8px !important; right: auto !important; flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 6px; border-radius: 14px; background: rgba(27,24,19,.94); border-color: rgba(201,164,92,.4);
+  transform: none !important; transition: transform .34s cubic-bezier(.22,1,.36,1), opacity .25s, visibility 0s; max-height: calc(100% - var(--sat) - 80px); overflow-y: auto; scrollbar-width: none; }
+html.mob #cs-dbar[hidden] { display: flex !important; transform: translateX(calc(-100% - 20px)) !important; opacity: 0; visibility: hidden; pointer-events: none; transition: transform .3s cubic-bezier(.4,0,.6,1), opacity .25s, visibility 0s .3s; }
+html.mob #cs-dbar input[type=color] { width: 36px; height: 30px; align-self: center; } html.mob #cs-dbar select { width: 64px; padding: 4px 2px; font-size: 11px; } html.mob #cs-dbar button:has(svg) { width: 36px; height: 32px; align-self: center; }
+html.mob #cs-dbar .cs-dn { display: none; }
+/* moving a drawing: the computer's own small arrows */
+#mb-csar { width: 22px; height: 22px; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; } #mb-csar svg { width: 22px; height: 22px; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+/* the timeframe wheel: no bubble, our own copper look */
+#mb-tfd { background: rgba(27,24,19,.96); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgba(201,164,92,.35), 0 14px 40px rgba(0,0,0,.55); }
+
+/* Undo and Redo: Copperglas at the chart's bottom left, above the dates; Redo only after an Undo, right of it */
+#chart-screen .mb-csur { top: auto !important; bottom: 34px; left: 10px; right: auto; width: 40px; height: 40px; z-index: 6; }
+#chart-screen .mb-csur svg { width: 19px; height: 19px; } #chart-screen #mb-cs-undo:disabled { opacity: .4; cursor: default; }
+#chart-screen #mb-cs-redo { left: 58px; display: none; } #chart-screen #mb-cs-redo.mb-shw { display: grid; animation: mbRedo .34s cubic-bezier(.3,1.5,.5,1); }
+html.mob:not(.mb-csc) #chart-screen .mb-csur { display: none !important; }
+/* the timeframe wheel gets the room: wider, bigger type */
+#mb-tfw { width: 76px; height: 42px; } .mb-tfw-in { top: -4px; grid-template-rows: 14px 24px 14px; } .mb-tfw-in span { font-size: 10.5px; } .mb-tfw-in span.on { font-size: 16px; line-height: 24px; }
+#mb-tfd { width: 104px; }
