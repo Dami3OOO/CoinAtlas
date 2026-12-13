@@ -2266,7 +2266,7 @@ html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; trans
               <div class="grp"><span class="lbl">List range</span><span class="pair"><input class="fix" value="1" readonly tabindex="-1" aria-label="First rank, fixed"><span class="to">to</span><input id="range" type="number" min="2" max="200" step="1" inputmode="numeric" placeholder="200" aria-label="Last rank to show, 2 to 200"></span></div>
               <div class="grp"><span class="lbl">Tags</span><button class="toggle" type="button" id="tags-toggle" role="switch" aria-checked="true" aria-label="Show tags in the Asset List"><span></span></button></div>
               <div class="sub-grp on" id="tags-sub">
-                <div class="grp"><span class="lbl" style="color: #c4b5fd;">Staking</span><button class="toggle" type="button" data-tagv="stake" role="switch" aria-checked="true" aria-label="Show Staking tags"><span></span></button></div>
+                <div class="grp"><span class="lbl" style="color: #c4b5fd;">Staking</span><button class="toggle" type="button" data-tagv="stake" role="switch" aria-checked="false" aria-label="Show Staking tags"><span></span></button></div>
                 <div class="grp"><span class="lbl" style="color: var(--up);">Highest Gain</span><button class="toggle" type="button" data-tagv="gain" role="switch" aria-checked="true" aria-label="Show the Highest Gain tag"><span></span></button></div>
                 <div class="grp"><span class="lbl" style="color: var(--down);">Highest Loss</span><button class="toggle" type="button" data-tagv="loss" role="switch" aria-checked="true" aria-label="Show the Highest Loss tag"><span></span></button></div>
                 <div class="grp"><span class="lbl" style="color: #facc15;">New in Top 200</span><button class="toggle" type="button" data-tagv="new" role="switch" aria-checked="true" aria-label="Show New in Top 200 tags"><span></span></button></div>
@@ -4267,8 +4267,8 @@ html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; trans
   
   /* ---- Asset List tags: all on/off, and each kind on its own ---- */
   (function () {
-    var KEY = "coinatlas-list-tags", st = { on: true, stake: true, gain: true, loss: true, new: true };
-    try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); Object.keys(st).forEach(function (k) { if (o[k] === false) st[k] = false; }); } catch (e) {}
+    var KEY = "coinatlas-list-tags", st = { on: true, stake: false, gain: true, loss: true, new: true }; /* Staking tags start off */
+    try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); Object.keys(st).forEach(function (k) { if (typeof o[k] === "boolean") st[k] = o[k]; }); if (!o.stakeDef) st.stake = false; st.stakeDef = 1; } catch (e) {} /* stakeDef: switch Staking off once for lists saved before it was off by default */
     var main = document.getElementById("tags-toggle"), sub = document.getElementById("tags-sub");
     function apply() {
       main.setAttribute("aria-checked", st.on ? "true" : "false"); sub.classList.toggle("on", st.on); document.body.classList.toggle("tags-off", !st.on);
@@ -12733,7 +12733,7 @@ html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; trans
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 14:24 UTC \u00b7 aa36358"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 14:30 UTC \u00b7 83b8b5e"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13681,6 +13681,14 @@ html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; trans
           if (BS.is(fs)) { BS.close(); return; } paint(); BS.open(fs, { home: park, bg: csBg(), cls: "mb-bs-cs mb-bs-flt", btn: e.target.closest("[data-fbtn]") }); }, true);
         fs.addEventListener("click", function (e) { var f = e.target.closest("[data-flt]"); if (f) { chnF[f.dataset.flt] = !chnF[f.dataset.flt]; chnFSave(); chnRender(); paint(); pick.scrollTop = 0; return; }
           if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); chnRender(); paint(); } }); })();
+
+      /* the list keeps its place (Dami 12-13): back from a chart, the list is exactly where it was left; it never scrolls while it is not shown */
+      (function () { var keep = 0, until = 0;
+        pick.addEventListener("scroll", function () { if (!pick.hidden && performance.now() > until) keep = pick.scrollTop; }, { passive: true });
+        function put() { if (!pick.hidden) pick.scrollTop = keep; }
+        new MutationObserver(function () { if (pick.hidden) return; var y = keep; until = performance.now() + 400; keep = y; put();
+          requestAnimationFrame(function () { put(); requestAnimationFrame(put); }); setTimeout(put, 80); setTimeout(put, 250); setTimeout(put, 390); })
+          .observe(pick, { attributes: true, attributeFilter: ["hidden"] }); })();
 
       /* the magnet (Dami 12-12): a phone has no Ctrl key, so while a drawing is chosen or being placed a magnet waits top right, left of the price scale; lit while it is on */
       (function () { cs.insertAdjacentHTML("beforeend", '<button type="button" id="mb-csmag" class="mb-glb" aria-label="Magnet" hidden>' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>');
