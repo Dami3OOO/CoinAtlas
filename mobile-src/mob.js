@@ -908,7 +908,7 @@
       /* the legend at the top left (Open, High, Low, Close): only while the crosshair is out; below the status bar */
       var st1 = chStyles; chStyles = function () { var st = st1.apply(this, arguments), tp = st && st.candle && st.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = lgTop(); tp.offsetLeft = 12; /* Dami 12-13: under the X */ } return st; };
       function lgTop() { try { var r = document.getElementById("mb-csx").getBoundingClientRect(), c = chEl.chart.getBoundingClientRect(); if (r.height) return Math.round(r.bottom - c.top + 8); } catch (er) {} return SAT + 56; }
-      function legendTop() { try { var S = chChart && chChart.getStyles(), tp = S && S.candle && S.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = lgTop(); tp.offsetLeft = 12; /* Dami 12-13: under the X */ } } catch (er) {} } /* set in place: setStyles would lay the whole chart out again, and a tap on a drawing made it twitch (Dami 12-12) */
+      function legendTop() { try { var S = chChart && chChart.getStyles(), tp = S && S.candle && S.candle.tooltip; if (tp) { if (window.__mbLay) window.__mbLay(tp); tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = lgTop(); tp.offsetLeft = 12; /* Dami 12-13: under the X */ } } catch (er) {} } /* set in place: setStyles would lay the whole chart out again, and a tap on a drawing made it twitch (Dami 12-12) */
 
       /* moving a drawing: no crosshair, no lines through the chart; the finger shows an arrow for the ways it can go (Take Profit and Stop Loss: only up and down) */
       var drag = null, lastP = { x: 0, y: 0, t: "touch" }, AR = { v: '<path d="M12 2l5 5.5h-3.2v9H17L12 22l-5-5.5h3.2v-9H7z"/>', h: '<path d="M2 12l5.5-5v3.2h9V7L22 12l-5.5 5v-3.2h-9V17z"/>', a: '<path d="M12 1.5l3.6 3.6h-2.4v5.7h5.7V8.4l3.6 3.6-3.6 3.6v-2.4h-5.7v5.7h2.4L12 22.5l-3.6-3.6h2.4v-5.7H5.1v2.4L1.5 12l3.6-3.6v2.4h5.7V5.1H8.4z"/>' }; /* the computer's own resize and move cursors */
@@ -1084,6 +1084,14 @@
           var dl = chChart.getDataList(), x = dl[dl.length - 1]; if (!x || Date.now() < x.timestamp + CH_MS[chTf] + 6000) return; var a = chAsset, tf = chTf; busy = true;
           chLoad(a, tf).then(function (n) { busy = false; if (a !== chAsset || tf !== chTf || !chChart) return; var l = chChart.getDataList(), t = l.length ? l[l.length - 1].timestamp : 0; n.forEach(function (y) { if (y.timestamp >= t) chChart.updateData(y); }); }, function () { busy = false; }); }
         setInterval(fill, 4000); document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(fill, 300); }); })();
+      /* the OHLC legend in two rows (Dami 12-13): Open High / Low Close; the library wraps at a width, so that width fits two items (measured on the newest candles) */
+      (function () { var cv = document.createElement("canvas").getContext("2d");
+        function lay(tp) { try { var t = tp.text || {}, W = chEl.chart.clientWidth, dl = chChart && chChart.getDataList(); if (!W || !dl || !dl.length) return;
+          cv.font = (t.weight || "normal") + " " + (t.size || 12) + "px " + (t.family || "sans-serif"); var m = (t.marginLeft == null ? 8 : t.marginLeft) + (t.marginRight == null ? 8 : t.marginRight);
+          var big = dl.slice(-300).reduce(function (a, k) { return Math.max(a, k.high); }, 0), w = cv.measureText("Close: " + big.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow })).width + m;
+          tp.offsetRight = Math.max(0, Math.round(W - (tp.offsetLeft || 0) - (2.6 * w))); } catch (er) {} }
+        var st3 = chStyles; chStyles = function () { var o = st3.apply(this, arguments); if (o && o.candle && o.candle.tooltip) lay(o.candle.tooltip); return o; };
+        window.__mbLay = lay; })();
       /* ==== UI Color (Dami 12-13): Copper (the default of CoinAtlas), Silver or Quartz, the three tenses of the Bitcoin Network tab. Every copper of the mobile app takes the new tone ==== */
       var UIK = "coinatlas-mobile-ui", UI = { copper: ["Copper", "CoinAtlas Default", "#c9a45c", "#1b1813"], silver: ["Silver", "Bitcoin Network · Present", "#c9ced6", "#18191b"], quartz: ["Quartz", "Bitcoin Network · Future", "#e8b4c8", "#1c1619"] };
       var MAP = { silver: [["#c9a45c", "#c9ced6"], ["201,164,92", "201,206,214"], ["#e3c486", "#e6e9ee"], ["#dcbc82", "#dfe3e8"], ["#e8c987", "#eef0f3"], ["#1b1813", "#18191b"], ["#231f18", "#202226"], ["#3b3326", "#33363c"], ["#211d16", "#1d1f22"], ["#e9dfc8", "#e4e6ea"], ["#a8987a", "#9aa0a8"], ["22,19,14", "19,20,22"], ["60,50,36", "52,55,60"], ["27,24,19", "24,25,27"], ["20,18,14", "18,19,21"], ["16,15,12", "15,16,17"]],
