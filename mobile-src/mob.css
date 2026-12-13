@@ -682,6 +682,18 @@ html.mob .toggle.mb-tgd span { transform: scale(1.12); background: #fff !importa
 /* the watchlist in the Chart Viewer's popup: every watchlist with its title in the middle, between copper double lines like pillars (Dami 12-12) */
 #mb-bs .cs-side .csn-sg { display: flex !important; align-items: center; gap: 12px; padding: 12px 2px 2px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: none; color: #c9a45c; white-space: nowrap; }
 #mb-bs .cs-side .csn-sg::before, #mb-bs .cs-side .csn-sg::after { content: ""; flex: 1; height: 4px; border-top: 1px solid rgba(201,164,92,.55); border-bottom: 1px solid rgba(201,164,92,.55); }
+/* the pages wheel (Dami 12-12, latest): goes round without end; our copper look, sharp text (no scaling of the words) */
+#mb-pgd { position: fixed; z-index: 9030; bottom: calc(var(--bar, 64px) + 10px); width: 210px; height: 294px; border-radius: 20px; display: none; touch-action: none; -webkit-user-select: none; user-select: none; transform-origin: 50% 100%;
+  background: rgb(24,23,21); box-shadow: inset 0 0 0 1px rgba(201,164,92,.28), 0 16px 40px rgba(0,0,0,.6); }
+#mb-pgd.on { display: block; animation: mbTfd .3s cubic-bezier(.3,1.35,.5,1); }
+.mb-pgd-w { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); }
+.mb-pgd-l { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.mb-pgd-i { position: relative; height: 42px; display: grid; place-items: center; padding: 0 22px; font: 600 14.5px var(--font); color: var(--muted); white-space: nowrap; cursor: pointer; transition: color .15s; }
+.mb-pgd-i span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .mb-pgd-i.on { color: var(--fg); font-weight: 700; } .mb-pgd-i.cur:not(.on) { color: #c9a45c; }
+.mb-pgd-i.mb-pgdl::before, .mb-pgd-i.mb-pgdl::after { content: ""; position: absolute; top: 11px; bottom: 11px; width: 3px; border-left: 1.5px solid #c9a45c; border-right: 1.5px solid #c9a45c; opacity: .9; }
+.mb-pgd-i.mb-pgdl::before { left: 14px; } .mb-pgd-i.mb-pgdl::after { right: 14px; } /* the Asset List: between copper pillars, the middle of everything */
+.mb-pgd-b { position: absolute; left: 6px; right: 6px; top: 126px; height: 42px; border-radius: 13px; pointer-events: none; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(201,164,92,.6); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+#mb-pgd.press .mb-pgd-b { transform: scale(1.03); transition: transform .08s; }
 
 /* ---- Charts, round 3 (Dami 12-12): copper buttons instead of bubbles; X top left, settings and magnet top right ---- */
 .mb-glb { background: rgba(27,24,19,.88) !important; border: 1px solid rgba(201,164,92,.5) !important; box-shadow: 0 4px 14px rgba(0,0,0,.35) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: background-color .2s, box-shadow .2s, border-color .2s; }

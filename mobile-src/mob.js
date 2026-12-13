@@ -2109,24 +2109,36 @@
     /* ---- Dami 12-10: the dots became a row of tab names. The page you are on sits in the middle, bright; its neighbours fade out to the sides.
        A tap on a name goes there; dragging the row slides through the names and the page follows. ---- */
     (function () { var D = $("#mb-dots"); if (!D) return; D.classList.add("mb-names", "mb-one");
-      /* Dami 12-12: the bar shows only the page you are on. A tap on it (or a swipe up) opens the Bottom Popup Window with a tile for every page:
-         the tabs left of the list, the Asset List in the middle as one wide tile with copper lines, then the tabs right of it. The page you are on is the lighter grey tile. */
+      /* Dami 12-12 (latest): the bar shows the page you are on; press it and slide up or down (or tap it) and a wheel of all pages opens above it, like the Charts timeframe wheel.
+         It goes round without end: after Snapshots comes BTC|ETH Ratio again. The band in the middle picks where you let go; the Asset List row has copper lines so the middle is clear. */
       D.innerHTML = '<button type="button" class="mb-curp" aria-label="Pages"><span class="mb-curt"></span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 6l3-3 3 3M2 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-      var P = $(".mb-curp", D), T = $(".mb-curt", D), N = TABS.length + 1, LI = ORDER.indexOf("LIST"), box = document.createElement("div"); box.className = "mb-pgs";
+      var P = $(".mb-curp", D), T = $(".mb-curt", D), N = TABS.length + 1, LI = ORDER.indexOf("LIST"), IH = 42, ROWS = 7, BAND = (ROWS - 1) / 2 * IH;
       function fit() { var st = qnStrip(); D.style.left = st[0] + "px"; D.style.right = (innerWidth - st[1]) + "px"; }
       function sync(anim) { fit(); var nm = pageName(page); if (T.textContent !== nm) { T.textContent = nm; if (anim !== false) { T.classList.remove("mb-cin"); void T.offsetWidth; T.classList.add("mb-cin"); } } }
       var lay0 = lay; lay = function (dx, anim) { lay0.apply(this, arguments); sync(!!anim); };
-      window.addEventListener("resize", function () { sync(false); });
-      function tile(i) { return '<button type="button" class="mb-pgt' + (i === LI ? " mb-pgl" : "") + (i === page ? " active" : "") + '" data-pg="' + i + '"><span>' + esc(pageName(i)) + '</span></button>'; }
-      function build() { var a = "", b = ""; for (var i = 0; i < N; i++) { if (i < LI) a += tile(i); else if (i > LI) b += tile(i); }
-        box.innerHTML = '<div class="mb-pgg">' + a + '</div>' + tile(LI) + '<div class="mb-pgg">' + b + '</div>'; }
-      function openP() { if (BS.is(box)) { BS.close(); return; } build(); P.classList.add("on"); BS.open(box, { home: park, cls: "mb-bs-pgs", max: 0.88, onClose: function () { P.classList.remove("on"); } }); }
-      box.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest(".mb-pgt"); if (!t || box._busy) return; box._busy = true; [].forEach.call(box.querySelectorAll(".mb-pgt"), function (x) { x.classList.toggle("active", x === t); });
-        if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} var i = +t.dataset.pg; setTimeout(function () { box._busy = false; BS.close(); if (i !== page) { page = i; lay(0, true); } }, 190); });
-      var dn = null; P.addEventListener("pointerdown", function (e) { e.stopPropagation(); dn = { y: e.clientY, id: e.pointerId }; P.classList.add("mb-press"); try { P.setPointerCapture(e.pointerId); } catch (er) {} });
-      P.addEventListener("pointermove", function (e) { if (!dn || e.pointerId !== dn.id) return; if (dn.y - e.clientY > 14) { dn = null; P.classList.remove("mb-press"); openP(); } }); /* a swipe up opens it too */
-      ["pointerup", "pointercancel"].forEach(function (k) { P.addEventListener(k, function (e) { if (!dn || e.pointerId !== dn.id) return; dn = null; P.classList.remove("mb-press"); if (k === "pointerup") openP(); }); });
+      var dr = document.createElement("div"); dr.id = "mb-pgd"; dr.innerHTML = '<div class="mb-pgd-w"><div class="mb-pgd-l"></div></div><div class="mb-pgd-b"></div>'; document.body.appendChild(dr);
+      var dl = $(".mb-pgd-l", dr), its = [], off = 0, open = false, st = null, vel = 0;
+      var h = ""; for (var c = -1; c <= 1; c++) for (var i = 0; i < N; i++) h += '<div class="mb-pgd-i' + (i === LI ? " mb-pgdl" : "") + '" data-i="' + (c * N + i) + '"><span>' + esc(pageName(i)) + '</span></div>'; dl.innerHTML = h; its = [].slice.call(dl.children); /* three rounds: the middle one is shown, the wheel jumps a round back unseen */
+      function md(i) { return ((i % N) + N) % N; }
+      function wrap() { var R = N * IH; while (off > R - IH * 0.5) { off -= R; if (st) st.o0 -= R; } while (off < -IH * 0.5) { off += R; if (st) st.o0 += R; } }
+      function pos(o, anim) { off = o; if (!anim) wrap(); var R = N * IH; dl.style.transition = anim ? "transform .26s cubic-bezier(.22,1,.36,1)" : "none"; dl.style.transform = "translateY(" + Math.round(BAND - off - R) + "px)"; var n = Math.round(off / IH);
+        its.forEach(function (it) { var i = +it.dataset.i, d = Math.abs(i * IH - off) / IH; it.classList.toggle("on", i === n); it.classList.toggle("cur", md(i) === page); it.style.opacity = Math.max(0.18, 1 - d * 0.28).toFixed(2); }); }
+      function place() { var r = P.getBoundingClientRect(), W = 210; dr.style.left = Math.round(Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2))) + "px"; }
+      function show() { if (open) return; open = true; place(); pos(page * IH, false); dr.classList.remove("on"); void dr.offsetWidth; dr.classList.add("on"); P.classList.add("on"); }
+      function hide() { if (!open) return; open = false; dr.classList.remove("on"); P.classList.remove("on"); }
+      function pick(i) { var k = md(i); pos(i * IH, true); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} setTimeout(function () { hide(); if (k !== page) { page = k; lay(0, true); } }, 230); }
+      function down(e, inDr) { if (e.pointerType === "mouse" && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); var was = open; if (!open) show();
+        st = { id: e.pointerId, y0: e.clientY, o0: off, lt: performance.now(), ly: e.clientY, moved: false, inDr: inDr, it: inDr && e.target.closest(".mb-pgd-i"), was: was, n: Math.round(off / IH) }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} dr.classList.add("press"); }
+      function move(e) { if (!st || e.pointerId !== st.id) return; e.stopPropagation(); var dy = e.clientY - st.y0; if (Math.abs(dy) > 5) st.moved = true; if (!st.moved) return; var now = performance.now(); vel = (e.clientY - st.ly) / Math.max(1, now - st.lt); st.ly = e.clientY; st.lt = now;
+        pos(st.o0 - dy * (st.inDr ? 1 : 1.25), false); var n = Math.round(off / IH); if (n !== st.n) { st.n = n; if (navigator.vibrate) try { navigator.vibrate(4); } catch (er) {} } }
+      function up(e) { if (!st || (e && e.pointerId !== st.id)) return; e.stopPropagation(); var s = st; st = null; dr.classList.remove("press");
+        if (s.moved) { pick(Math.round((off - vel * 60) / IH)); return; } if (s.inDr && s.it) { pick(+s.it.dataset.i); return; } if (!s.inDr && s.was) hide(); } /* a tap on the name opens it and leaves it open; another tap closes it */
+      P.addEventListener("pointerdown", function (e) { down(e, false); }); dr.addEventListener("pointerdown", function (e) { down(e, true); });
+      [P, dr].forEach(function (el) { el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
+      dr.addEventListener("wheel", function (e) { e.preventDefault(); var n = Math.round(off / IH) + (e.deltaY > 0 ? 1 : -1); pos(n * IH, true); clearTimeout(dr._wt); dr._wt = setTimeout(function () { pick(n); }, 450); }, { passive: false });
+      document.addEventListener("pointerdown", function (e) { if (open && !e.target.closest("#mb-pgd, .mb-curp")) hide(); }, true);
       D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
+      window.addEventListener("resize", function () { sync(false); if (open) place(); });
       requestAnimationFrame(function () { sync(false); }); })();
     function qnPick(x) { var st = qnStrip(), step = (st[1] - st[0]) / Math.max(1, TABS.length), i = Math.max(0, Math.min(TABS.length, qn.p0 + Math.round((x - qn.x0) / step))); /* moved from where the finger started: no jump on the first touch */
       if (i !== page) { page = i; lay(0, true); if (navigator.vibrate) navigator.vibrate(6); } qnLbl.textContent = pageName(page); }
