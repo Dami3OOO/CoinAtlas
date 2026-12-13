@@ -1,4 +1,4 @@
-{"updated":"2026-10-01","source":"FRED, CPILFESL, change against the same month a year before, %","days":[
+{"updated":"2026-11-01","source":"FRED, CPILFESL, change against the same month a year before, %","days":[
 ["1958-01-01",2.81],
 ["1958-02-01",2.8],
 ["1958-03-01",2.79],
@@ -823,5 +823,6 @@
 ["2026-07-01",2.79],
 ["2026-08-01",2.76],
 ["2026-09-01",2.79],
-["2026-10-01",2.87]
+["2026-10-01",2.87],
+["2026-11-01",2.93]
 ]}

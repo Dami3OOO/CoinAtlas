@@ -1,4 +1,4 @@
-{"updated":"2026-10-01","source":"FRED, CPIAUCSL, change against the same month a year before, %","days":[
+{"updated":"2026-11-01","source":"FRED, CPIAUCSL, change against the same month a year before, %","days":[
 ["1948-01-01",10.24],
 ["1948-02-01",9.48],
 ["1948-03-01",6.82],
@@ -943,5 +943,6 @@
 ["2026-07-01",3.54],
 ["2026-08-01",3.71],
 ["2026-09-01",4.02],
-["2026-10-01",4.08]
+["2026-10-01",4.08],
+["2026-11-01",3.73]
 ]}
