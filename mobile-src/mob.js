@@ -20,7 +20,6 @@
       '<div id="mb-coin"><div id="mb-stage"></div><div id="mb-name"></div><div id="mb-price"></div><div id="mb-sub"></div><div id="mb-hold"></div></div>');
     document.body.insertAdjacentHTML("beforeend", '<div class="mb-toast pinned-card" id="mb-toast"></div><div id="mb-tabs"></div>' +
       '<div class="mb-sheet" id="mb-rm"><div class="mb-shtop"><span></span><div class="mb-ttl">' + IC.journal + 'Roadmap</div><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button></div><div id="mb-rm-in"></div></div>' +
-      '<div class="mb-sheet" id="mb-set"><div class="mb-shtop"><span></span><div class="mb-ttl">' + IC.gear + 'Mobile Settings</div><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button></div><div id="mb-set-in"></div></div>' +
       '<div id="mb-bar"><button class="gear mb-ib" type="button" id="mb-rmb" aria-label="Roadmap">' + IC.journal + '</button><button class="gear mb-ib" type="button" id="mb-ttb" aria-label="Time Travel">' + IC.clock + '</button><div id="mb-dots"></div><span class="mb-rgrp"><button class="gear mb-ib" type="button" id="mb-dxb" aria-label="Export this screen">' + SV('<path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"/>', 1.8) + '</button><button class="gear mb-ib" type="button" id="mb-setb" aria-label="Mobile Settings">' + IC.gear + '</button></span></div>');
 
     /* ---- gyroscope: the phone's tilt, eased; iOS asks once ---- */
@@ -36,7 +35,14 @@
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
     var MB_BUILD = /*BUILD*/""; /* which mobile.html is open: date and commit, stamped by build.py */
-    function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
+    /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
+       then the New York / London session lines of the Today chart */
+    var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
+    function setRender() { setEl.innerHTML = '<div class="mb-set-h">' + IC.gear + 'Mobile Settings</div>' + tzCard() +
+      '<div class="pinned-card chart-container"><div class="pf-title">Today Chart</div>' +
+      '<div class="grp"><span class="lbl">New York and London Session Lines</span><button class="toggle" type="button" data-mbsess="1" role="switch" aria-checked="' + !!advTimeOn + '" aria-label="New York and London Session Lines"><span></span></button></div>' +
+      '<div class="pf-explain">On: two dashed vertical lines in every Today chart where the London Session (8:00 London) and the New York Session (9:30 New York) open, with their time under the chart. Off: only 00:00, 12:00, 00:00.</div></div>' +
+      '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
       '<div class="grp"><span class="lbl">Text moves with the Coin</span><button class="toggle" type="button" data-mbset="slide" role="switch" aria-checked="' + !!SET.slide + '" aria-label="Text moves with the Coin"><span></span></button></div>' +
@@ -44,6 +50,59 @@
       '<div class="grp"><span class="lbl">Incorporate Portfolio Data into Charts</span><button class="toggle" type="button" data-mbset="hold" role="switch" aria-checked="' + !!SET.hold + '" aria-label="Incorporate Portfolio Data into Charts"><span></span></button></div>' +
       '<div class="pf-explain">On: your Portfolio Manager in the coin view. Under the coin a line like "You hold 0.5 BTC" with its value and profit, and your Average Entry as a line in the coin\'s chart (above or below the shown range, a note says so). Off by default.</div></div>' + '<div class="mb-build">Version ' + MB_BUILD + '</div>'; }
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbset]"); if (!b) return; var k = b.dataset.mbset; SET[k] = !SET[k]; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {} b.setAttribute("aria-checked", String(SET[k])); setApply(); });
+    document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbsess]"); if (!b) return; var t = document.getElementById("adv-time-toggle"); if (t) t.click(); else { advTimeOn = !advTimeOn; renderPinned(); } b.setAttribute("aria-checked", String(!!advTimeOn)); setApply(); });
+
+    /* ---- the timezone (Dami 12-13): New York unless chosen otherwise. It moves the times of the Today charts (axis, session times, the time under the finger)
+       and the candle times of the Charts viewer. The Today chart is still the New York day: only its clock changes ---- */
+    var TZ_NY = "America/New_York", TZS = [["NYC", "New York", TZ_NY], ["WAS", "Washington", TZ_NY], ["OTT", "Ottawa", "America/Toronto"], ["MEX", "Mexico City", "America/Mexico_City"], ["HAV", "Havana", "America/Havana"],
+      ["BOG", "Bogotá", "America/Bogota"], ["LIM", "Lima", "America/Lima"], ["PTY", "Panama City", "America/Panama"], ["CCS", "Caracas", "America/Caracas"], ["SCL", "Santiago", "America/Santiago"],
+      ["BUE", "Buenos Aires", "America/Argentina/Buenos_Aires"], ["BSB", "Brasília", "America/Sao_Paulo"], ["MVD", "Montevideo", "America/Montevideo"], ["RKV", "Reykjavík", "Atlantic/Reykjavik"],
+      ["LON", "London", "Europe/London"], ["DUB", "Dublin", "Europe/Dublin"], ["LIS", "Lisbon", "Europe/Lisbon"], ["ABV", "Abuja", "Africa/Lagos"], ["PAR", "Paris", "Europe/Paris"], ["BER", "Berlin", "Europe/Berlin"],
+      ["MAD", "Madrid", "Europe/Madrid"], ["ROM", "Rome", "Europe/Rome"], ["AMS", "Amsterdam", "Europe/Amsterdam"], ["BRU", "Brussels", "Europe/Brussels"], ["LUX", "Luxembourg", "Europe/Luxembourg"],
+      ["BRN", "Bern", "Europe/Zurich"], ["VIE", "Vienna", "Europe/Vienna"], ["PRG", "Prague", "Europe/Prague"], ["WAW", "Warsaw", "Europe/Warsaw"], ["BUD", "Budapest", "Europe/Budapest"],
+      ["CPH", "Copenhagen", "Europe/Copenhagen"], ["OSL", "Oslo", "Europe/Oslo"], ["STO", "Stockholm", "Europe/Stockholm"], ["HEL", "Helsinki", "Europe/Helsinki"], ["ATH", "Athens", "Europe/Athens"],
+      ["BUH", "Bucharest", "Europe/Bucharest"], ["KYV", "Kyiv", "Europe/Kiev"], ["CAI", "Cairo", "Africa/Cairo"], ["PRY", "Pretoria", "Africa/Johannesburg"], ["ANK", "Ankara", "Europe/Istanbul"],
+      ["MOW", "Moscow", "Europe/Moscow"], ["RUH", "Riyadh", "Asia/Riyadh"], ["DOH", "Doha", "Asia/Qatar"], ["NBO", "Nairobi", "Africa/Nairobi"], ["THR", "Tehran", "Asia/Tehran"], ["AUH", "Abu Dhabi", "Asia/Dubai"],
+      ["KBL", "Kabul", "Asia/Kabul"], ["ISB", "Islamabad", "Asia/Karachi"], ["DEL", "New Delhi", "Asia/Kolkata"], ["KTM", "Kathmandu", "Asia/Kathmandu"], ["DAC", "Dhaka", "Asia/Dhaka"],
+      ["BKK", "Bangkok", "Asia/Bangkok"], ["HAN", "Hanoi", "Asia/Ho_Chi_Minh"], ["JKT", "Jakarta", "Asia/Jakarta"], ["BJS", "Beijing", "Asia/Shanghai"], ["SIN", "Singapore", "Asia/Singapore"],
+      ["KUL", "Kuala Lumpur", "Asia/Kuala_Lumpur"], ["MNL", "Manila", "Asia/Manila"], ["TYO", "Tokyo", "Asia/Tokyo"], ["SEL", "Seoul", "Asia/Seoul"], ["CBR", "Canberra", "Australia/Sydney"], ["WLG", "Wellington", "Pacific/Auckland"]]
+      .filter(function (z) { try { new Intl.DateTimeFormat("en-US", { timeZone: z[2] }); return true; } catch (e) { return false; } });
+    if (!SET.tzc || !TZS.some(function (z) { return z[0] === SET.tzc; })) SET.tzc = "NYC";
+    function tzRow() { for (var i = 0; i < TZS.length; i++) if (TZS[i][0] === SET.tzc) return TZS[i]; return TZS[0]; }
+    function TZ() { return tzRow()[2]; }
+    var TZF = {}; function tzFmt(o) { var k = TZ() + "|" + o; if (!TZF[k]) { var op = o === "hm" ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : o === "dhm" ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : o === "off" ? { timeZoneName: "shortOffset" } : { hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }; op.timeZone = TZ(); TZF[k] = new Intl.DateTimeFormat(o === "off" ? "en-US" : "en-GB", op); } return TZF[k]; }
+    function tzOff(tz, ts) { try { var p = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(new Date(ts || Date.now())).filter(function (x) { return x.type === "timeZoneName"; })[0]; var v = p ? p.value.replace("GMT", "") : ""; return "UTC" + (v ? v.replace("-", "−") : "+0"); } catch (e) { return "UTC"; } }
+    function tzMin(tz) { var m = tzOff(tz).replace("−", "-").match(/([+-])(\d+)(?::(\d+))?/); return m ? (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + (+m[3] || 0)) : 0; }
+    function tzWall(ts) { var o = {}; tzFmt("parts").formatToParts(new Date(ts)).forEach(function (p) { o[p.type] = p.value; }); return new Date(+o.year, +o.month - 1, +o.day, +o.hour % 24, +o.minute, +o.second, ts % 1000).getTime(); } /* the clock of the chosen city, as a local date */
+    /* the app's own clock helpers, now in the chosen timezone (they were fixed to New York) */
+    fmtHM = function (ts) { if (!ts) return "--:--"; return tzFmt("hm").format(new Date(ts)); };
+    getUTCOffset = function (ts) { return tzOff(TZ(), ts); };
+    var fmtPt0 = fmtPt; fmtPt = function (t, span) { return span <= 8 * 864e5 ? tzFmt("dhm").format(new Date(t)) : fmtPt0(t, span); };
+    var allAxis0 = allAxis; allAxis = function (ts) { var sp = ts[ts.length - 1] - ts[0]; if (sp > 2 * 864e5) return allAxis0(ts); var f = function (t) { return tzFmt("hm").format(new Date(t)); };
+      return '<div class="chart-axis"><span style="left:0;">' + f(ts[0]) + '</span><span style="left:50%;">' + f(ts[Math.floor(ts.length / 2)]) + '</span><span style="left:100%;">' + f(ts[ts.length - 1]) + '</span></div>'; };
+    var chartTz = chart; chart = function (c, d, tag, showClose, refKey, mode) { var h = chartTz.apply(this, arguments); if (mode === "ALL" || TZ() === TZ_NY || typeof h !== "string") return h; var day = nyDay(Date.now());
+      return h.replace('<span style="left:0;">00:00</span>', '<span style="left:0;">' + fmtHM(day.start) + '</span>').replace('<span style="left:50%;">12:00</span>', '<span style="left:50%;">' + fmtHM(day.start + day.ms / 2) + '</span>').replace('<span style="left:100%;">00:00</span>', '<span style="left:100%;">' + fmtHM(day.end) + '</span>'); };
+    /* Charts: every KLineChart gets the timezone, and its dates are written in that clock */
+    var chDate0 = chDate; chDate = function (dtf, ts, format, type) { return chDate0(dtf, tzWall(ts), format, type); };
+    var KC = []; if (window.klinecharts) { var kInit = klinecharts.init; klinecharts.init = function (el, o) { o = Object.assign({}, o || {}); o.timezone = TZ(); if (o.customApi && o.customApi.formatDate === chDate0) o.customApi = Object.assign({}, o.customApi, { formatDate: chDate }); var c = kInit.call(this, el, o); if (c) KC.push(c); return c; }; }
+    function tzOld(c) { try { if (c && KC.indexOf(c) < 0) { c.setCustomApi({ formatDate: chDate }); c.setTimezone(TZ()); KC.push(c); } } catch (e) {} } /* charts made before this layer ran */
+    tzOld(chChart); try { chMiniLive.forEach(function (l) { tzOld(l.c); }); } catch (e) {}
+    function tzApply() { tzOld(chChart); try { chMiniLive.forEach(function (l) { tzOld(l.c); }); } catch (e) {}  KC = KC.filter(function (c) { try { c.setTimezone(TZ()); return true; } catch (e) { return false; } }); setApply(); try { if (current > -1) showPop(current); } catch (e) {} }
+    function tzCard() { var r = tzRow(), L = TZS.map(function (z, i) { return [z, tzMin(z[2]), i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; });
+      return '<div class="pinned-card chart-container mb-tzc"><div class="pf-title">Timezone<span class="mb-tzn">' + esc(r[1]) + ' · ' + tzOff(r[2]) + '</span></div><div class="mb-tzs">' +
+        L.map(function (x) { var z = x[0]; return '<button type="button" class="mb-tzt' + (z[0] === r[0] ? " on" : "") + '" data-mbtz="' + z[0] + '" title="' + esc(z[1]) + '"><b>' + z[0] + '</b><small>' + tzOff(z[2]) + '</small></button>'; }).join("") +
+        '</div><div class="pf-explain">The clock of the Today charts (axis, session times, the time under your finger) and of the candles in Charts. The Today chart stays the New York day. New York is the default.</div></div>'; }
+    function tzCenter(smooth) { requestAnimationFrame(function () { var s = $(".mb-tzs", setEl), t = s && $(".mb-tzt.on", s); if (!t) return; var x = t.offsetLeft - (s.clientWidth - t.offsetWidth) / 2; if (smooth && s.scrollTo) s.scrollTo({ left: x, behavior: "smooth" }); else s.scrollLeft = x; }); }
+    document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbtz]"); if (!b) return; if (SET.tzc === b.dataset.mbtz) return; SET.tzc = b.dataset.mbtz; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {}
+      $$(".mb-tzt", setEl).forEach(function (x) { x.classList.toggle("on", x === b); }); var r = tzRow(), n = $(".mb-tzn", setEl); if (n) n.textContent = r[1] + " · " + tzOff(r[2]); if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} tzCenter(true); tzApply(); });
+
+    /* ---- round dots (Dami 12-13): a chart stretched to the phone (preserveAspectRatio none) pulled its dots into ellipses. Each such picture tells its circles
+       how much to squeeze back, so they are real circles at the smaller of the two scales (never bigger than before) ---- */
+    (function () { var SEL = 'svg[preserveAspectRatio="none"]', ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { fit(e.target); }); }) : null, seen = new WeakSet();
+      function fit(sv) { var vb = sv.viewBox && sv.viewBox.baseVal; if (!vb || !vb.width || !vb.height) return; var w = sv.clientWidth, h = sv.clientHeight; if (!w || !h) { var r = sv.getBoundingClientRect(); w = r.width; h = r.height; } if (!w || !h) return;
+        var sx = w / vb.width, sy = h / vb.height, m = Math.min(sx, sy); sv.style.setProperty("--mb-ux", (m / sx).toFixed(4)); sv.style.setProperty("--mb-uy", (m / sy).toFixed(4)); }
+      function scan(n) { if (n.nodeType !== 1) return; var l = n.matches(SEL) ? [n] : []; if (n.querySelectorAll) l = l.concat([].slice.call(n.querySelectorAll(SEL))); l.forEach(function (sv) { if (!sv.querySelector("circle")) return; fit(sv); if (!seen.has(sv)) { seen.add(sv); if (ro) ro.observe(sv); } }); }
+      new MutationObserver(function (ms) { ms.forEach(function (r) { [].forEach.call(r.addedNodes, scan); }); }).observe(document.body, { childList: true, subtree: true }); scan(document.body); })();
 
     /* ---- the Roadmap: the desktop Roadmap itself (ROADMAP_FEATURES), so both stay the same ---- */
     var RM_ADD = { "Statistics in the Profile Tab": ["Shows Hours Spent inside Charts", "Shows Amount of Drawings Placed in Total", "Shows Amount of Coinflips", "Shows the Amount of Heads / Tails as a result", "And More"],
@@ -63,7 +122,7 @@
             (open ? '<div class="roadmap-item-desc">' + esc(f.desc || "").replace(/\n/g, "<br>") + '</div>' + rmNotes(f).map(function (n) { return '<div class="roadmap-item-note">[' + esc(n) + ']</div>'; }).join("") : "") + '</div>'; }).join("") + '</div></div>'; }
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbrm]"); if (!b) return; rmOpen[b.dataset.mbrm] = !rmOpen[b.dataset.mbrm]; rmRender(); });
     function sheet(id) { if (id) BS.close(true); $$(".mb-sheet").forEach(function (s) { s.classList.toggle("on", s.id === id && !s.classList.contains("on")); }); }
-    $("#mb-rmb").onclick = function () { rmRender(); sheet("mb-rm"); }; $("#mb-setb").onclick = function () { setRender(); sheet("mb-set"); };
+    $("#mb-rmb").onclick = function () { rmRender(); sheet("mb-rm"); }; $("#mb-setb").onclick = function () { if (BS.is(setEl)) { BS.close(); return; } sheet(null); setRender(); BS.open(setEl, { home: park, btn: $("#mb-setb"), cls: "mb-bs-set" }); tzCenter(); };
     document.addEventListener("click", function (e) { if (e.target.closest("[data-mbclose]")) sheet(null); });
 
     /* ---- one sheet from the bottom for every small window (drawing tools, watchlist, drawing settings, chart settings, Time Travel): a third of the screen,

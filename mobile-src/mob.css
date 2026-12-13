@@ -763,3 +763,22 @@ html.mob #cs-dbar { top: 50% !important; max-height: calc(100% - 120px); transfo
 html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !important; }
 /* Redo bounces like Undo */
 #chart-screen #mb-cs-redo.mb-shw.mb-wig, #chart-screen #mb-cs-undo.mb-wig { animation: mbWig .62s cubic-bezier(.3,1.4,.5,1); }
+/* Mobile Settings in the Bottom Popup Window (Dami 12-13): the page behind stays almost undimmed, so a toggle shows its effect live */
+#mb-bsbg:has(+ #mb-bs.mb-bs-set) { background: rgba(0,0,0,.1); }
+.mb-setw { padding: 0 2px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; } .mb-setw > * { min-width: 0; }
+.mb-setw .pinned-card { padding: 14px; margin: 0; } .mb-setw .grp { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+.mb-set-h { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 0 2px; font: 600 18px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .04em; color: #c9a45c; }
+.mb-set-h svg { width: 18px; height: 18px; }
+.mb-setw .mb-build { margin: 4px 0 0; }
+/* the timezone: a strip of tiles to slide through, code big, its UTC offset under it; the chosen one lighter with a copper line */
+.mb-tzc .pf-title { display: flex; flex-direction: column; align-items: center; gap: 3px; } .mb-tzn { font-size: 12px; font-weight: 600; color: #c9a45c; }
+.mb-tzs { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; margin: 8px -14px 4px; padding: 2px 14px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.mb-tzs::-webkit-scrollbar { display: none; }
+.mb-tzt { flex: none; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 66px; min-height: 52px; padding: 0 4px; border: 1px solid transparent; border-radius: 13px;
+  background: rgba(255,255,255,.035); color: var(--muted); font: 600 11px/1.1 var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s, border-color .18s; }
+.mb-tzt b { font-size: 15px; font-weight: 700; color: var(--fg); opacity: .8; letter-spacing: .03em; } .mb-tzt small { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.mb-tzt:active { background: rgba(255,255,255,.09); }
+.mb-tzt.on { background: rgba(255,255,255,.11); border-color: #c9a45c; color: #e0c48a; } .mb-tzt.on b { opacity: 1; }
+/* round dots in charts stretched to the phone: each picture sets --mb-ux / --mb-uy from its own stretch */
+html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; transform-origin: center; transform: scale(var(--mb-ux, 1), var(--mb-uy, 1)); }
