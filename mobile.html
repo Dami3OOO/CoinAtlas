@@ -12791,7 +12791,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 16:02 UTC \u00b7 64698f2"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 16:03 UTC \u00b7 38d1da6"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -14901,9 +14901,9 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
  /* shot out from the edge: fast, then slowing down where its group meets */ /* each chunk flies to where its group meets; the tenth makes a token */
       if (G.ph === "full" && now - G.tf > 700) { G.ph = "suck"; G.ts = now; G.toks.forEach(function (k) { k.d0 = now + Math.random() * 350; k.in = 0; }); G.n0 = G.toks.length; G.got = 0; }
       G.toks.forEach(function (k) { var L = o.lay[k.sp.k], a0 = Math.min(1, (now - k.t0) / STK.PU), z = L.z * (1 + 0.12 * Math.sin(Math.min(1, (now - k.t0) / 300) * Math.PI)), x = k.sp.x + Math.sin(s * 0.7 + k.sp.ph) * 3 * (k.sp.k + 1) / 2, y = k.sp.y + Math.cos(s * 0.6 + k.sp.ph) * 3 * (k.sp.k + 1) / 2;
-        if (G.ph === "suck") { var q = Math.max(0, Math.min(1, (now - k.d0) / 900)), e = q * q * q; x += (mx - x) * e; y += (my - y) * e; z *= 1 - 0.6 * e; if (q >= 1) { if (!k.in) { k.in = 1; G.got++; G.big = 1 + 1.5 * G.got / G.n0; G.pz = [now, 300, 0.25]; } return; } back.push(function () { g.drawImage(L.cv, x - z / 2, y - z / 2, z, z); }); return; }
+        if (G.ph === "suck") { var q = Math.max(0, Math.min(1, (now - k.d0) / 900)), e = q * q * q; x += (mx - x) * e; y += (my - y) * e; z *= 1 - 0.6 * e; if (q >= 1) { if (!k.in) { k.in = 1; G.got++; G.big = 1 + 1.5 * G.got / G.n0; G.pz = [now, 300, 0.25]; } return; } var fs = function () { g.drawImage(L.cv, x - z / 2, y - z / 2, z, z); }; fs.k = k.sp.k; fore.push(fs); return; }
         var f = function () { g.drawImage(a0 < 1 ? L.pf[Math.min(8, Math.floor(a0 * 9))] : L.cv, x - z / 2, y - z / 2, z, z); }; /* each new one fuses with the soft pulse */
-        f.k = k.sp.k; back.push(f); }); /* every token behind the big one: it never jumps from behind to in front */
+        f.k = k.sp.k; fore.push(f); }); /* every token in front of the big one: it stays behind them all and shows again once they have gone into it */
       var byK = function (a, b) { return a.k - b.k; }; back.sort(byK); fore.sort(byK); /* layer on layer: far ones first */ /* the far ones behind the big token, the near ones in front */
       if (G.ph === "suck" && G.got >= G.n0) { G.ph = "huge"; G.th = now; G.toks = []; } /* all inside */
       if (G.ph === "huge") { var hq = (now - G.th) / 500; size *= 1 + Math.sin(Math.min(1, hq) * Math.PI * 3) * 0.03; if (hq >= 1) { G.ph = "burst"; G.tb = now; G.shards = []; var Rb = STK.MS * G.big * 0.36; for (var i = 0; i < 46; i++) { var a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * Rb, far = Math.min(VW, VH) * (0.38 + Math.random() * 0.5);
