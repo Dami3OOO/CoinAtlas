@@ -1569,6 +1569,10 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   .mb-stage.mb-cal::before { top: 218px; }
   /* Data Export card: the download coin; its canvas reaches far above the stage, where the small coins come from */
   .mb-stage.mb-dxs { display: block; width: 340px; height: 330px; perspective: none; }
+  /* Staking card: the Polygon token; its canvas reaches above the stage, where the new token takes shape */
+  .mb-stage.mb-stk { display: block; width: 340px; height: 330px; perspective: none; }
+  .mb-stkcv { position: absolute; left: -40px; top: -120px; width: 420px; height: 450px; pointer-events: none; }
+  .mb-stage.mb-stk::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 168px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(214,200,255,.085), rgba(214,200,255,.028) 55%, transparent 100%); }
   .mb-dxcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
   .mb-stage.mb-dxs::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 198px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(255,240,215,.075), rgba(255,240,215,.025) 55%, transparent 100%); }
   /* editing a wallet: the X to remove a coin sits at the very left of its row */
@@ -12706,7 +12710,7 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 13:22 UTC \u00b7 a78ea4a"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 13:23 UTC \u00b7 0b32d23"; /* which mobile.html is open: date and commit, stamped by build.py */
     function setRender() { $("#mb-set-in").innerHTML = '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -14136,6 +14140,7 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
       return '<div class="pinned-card chart-container mb-ph mb-pv">' + hd + body + '</div>'; }
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
+      if (id === "stake-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-stk"><i class="mb-dsh"></i><canvas class="mb-stkcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Staking: a Polygon token that makes new tokens */
       if (id === "dx-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dxs"><i class="mb-dsh"></i><canvas class="mb-dxcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Data Export: the download coin that swallows the Top 200 */
       if (id === "fomc-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-cal"><i class="mb-dsh"></i><canvas class="mb-calcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Calendar: a big tear-off calendar */
       if (id === "fg-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-fgs"><i class="mb-dsh"></i><canvas class="mb-fgcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Fear and Greed: Saturn with the Fear and Greed half ring going round it */
@@ -14523,6 +14528,52 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
       if (size > 0.5) g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
       var sw = size * (0.78 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,300px)"; }
 
+    /* Staking (Dami 12-13): a Polygon token in the tab's lavender, floating over its shadow. Every second a small piece (a slice of a new token) jumps off it and lands
+       up to the right; after ten pieces, ten seconds, they are a whole new token. It flies into the big one and is swallowed: a small pop and a soft white pulse,
+       much weaker than the white of Data Export. One round is 12 s exactly, so the card's GIF loops without a cut */
+    var stkS = null, STK = { W: 420, H: 450, OX: 40, OY: 120, MX: 170, MY: 196, MS: 150, SX: 284, SY: 52, MZ: 62, N: 10, E0: 400, EV: 1000, FL: 800, HOLD: 10700, IN: 1100, CYC: 12000, PU: 720 };
+    STK.SW = STK.HOLD + STK.IN * 0.86; /* the moment the new token is hidden in the big one */
+    function stkTex() { var c = document.createElement("canvas"), n = 192, h = n / 2; c.width = c.height = n; var g = c.getContext("2d");
+      var gr = g.createLinearGradient(0, 0, n, n); gr.addColorStop(0, "#b9a3fb"); gr.addColorStop(1, "#8b62ef"); g.fillStyle = gr; g.beginPath(); g.arc(h, h, h, 0, Math.PI * 2); g.fill(); /* the lavender of the Staking tab, a little deeper: Polygon purple */
+      try { var P = new Path2D("M29,10.2c-0.7-0.4-1.6-0.4-2.4,0L21,13.5l-3.8,2.1l-5.5,3.3c-0.7,0.4-1.6,0.4-2.4,0L5,16.3c-0.7-0.4-1.2-1.2-1.2-2.1v-5c0-0.8,0.4-1.6,1.2-2.1l4.3-2.5c0.7-0.4,1.6-0.4,2.4,0L16,7.2c0.7,0.4,1.2,1.2,1.2,2.1v3.3l3.8-2.2V7c0-0.8-0.4-1.6-1.2-2.1l-8-4.7c-0.7-0.4-1.6-0.4-2.4,0L1.2,5C0.4,5.4,0,6.2,0,7v9.4c0,0.8,0.4,1.6,1.2,2.1l8.1,4.7c0.7,0.4,1.6,0.4,2.4,0l5.5-3.2l3.8-2.2l5.5-3.2c0.7-0.4,1.6-0.4,2.4,0l4.3,2.5c0.7,0.4,1.2,1.2,1.2,2.1v5c0,0.8-0.4,1.6-1.2,2.1L29,28.8c-0.7,0.4-1.6,0.4-2.4,0l-4.3-2.5c-0.7-0.4-1.2-1.2-1.2-2.1V21l-3.8,2.2v3.3c0,0.8,0.4,1.6,1.2,2.1l8.1,4.7c0.7,0.4,1.6,0.4,2.4,0l8.1-4.7c0.7-0.4,1.2-1.2,1.2-2.1V17c0-0.8-0.4-1.6-1.2-2.1L29,10.2z"), k = 112 / 38.4;
+        g.save(); g.translate(h - 38.4 * k / 2, h - 33.5 * k / 2); g.scale(k, k); g.fillStyle = "#f6f2ff"; g.fill(P); g.restore(); } catch (e) {} /* the Polygon mark, white */
+      try { return txCoinTex(c, "POL"); } catch (e) { return null; } }
+    function stkScene(el) { if (stkS) return stkS; var st = $(".mb-stk", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(STK.W * D); cv.height = Math.round(STK.H * D);
+      var T = stkTex(), mini = document.createElement("canvas"), MW = Math.round(STK.MZ * D * 1.25); mini.width = mini.height = MW; var mg = mini.getContext("2d"); /* the new token, drawn once: its slices are cut from it */
+      txDrawCoin(mg, MW, 40, T, TX_POSE[0], TX_POSE[1], false, true); mg.globalCompositeOperation = "source-atop"; mg.fillStyle = "rgba(20,20,22,0.5)"; mg.fillRect(0, 0, MW, MW); mg.globalCompositeOperation = "source-over"; txDrawCoin(mg, MW, 40, T, TX_POSE[0], TX_POSE[1]);
+      var ord = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(function () { return Math.random() - 0.5; }), from = ord.map(function () { return -Math.PI * (0.12 + Math.random() * 0.76); });
+      stkS = { st: st, cv: cv, D: D, sh: $(".mb-dsh", st), T: T, big: document.createElement("canvas"), mini: mini, ord: ord, from: from, t0: 0, n: 0 }; return stkS; }
+    function stkStart(o, now) { o.t0 = now; o.n = 0; o.ord.sort(function () { return Math.random() - 0.5; }); for (var k = 0; k < STK.N; k++) o.from[k] = -Math.PI * (0.12 + Math.random() * 0.76); }
+    function stkIO(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function stkAnim(now, el) { var o = stkScene(el); if (!o) return; var r0 = el.getBoundingClientRect(), vis = el._cap || (Math.abs(r0.left) < 3 && !(hs && hs.lock === "x"));
+      if (!vis) o.t0 = 0; else if (!o.t0) stkStart(o, now); /* away from the card: at rest; once you are there it starts fresh */
+      var el0 = o.t0 ? now - o.t0 : 0, cyc = Math.floor(el0 / STK.CYC), u = el0 - cyc * STK.CYC, g = o.cv.getContext("2d"), D = o.D, s = u / 1000;
+      if (o.t0 && cyc !== o.n) { o.n = cyc; o.ord.sort(function () { return Math.random() - 0.5; }); } /* a new round: the pieces come in another order */
+      g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, STK.W, STK.H); g.translate(STK.OX, STK.OY);
+      var lift = Math.sin(s * Math.PI / 3) * 5, pa = (u - STK.SW + STK.CYC) % STK.CYC, pulse = 0, pop = 0; if (o.t0 && (u >= STK.SW || cyc > 0) && pa < STK.PU) { pulse = pa; pop = 0.07 * Math.sin(Math.min(1, pa / 460) * Math.PI) * Math.pow(Math.max(0, 1 - pa / 460), 0.4); } /* swallowed: a small pop */
+      for (var k = 0; k < STK.N && o.t0; k++) { var ea = u - (STK.E0 + k * STK.EV); if (ea >= 0 && ea < 320) pop -= 0.018 * Math.sin(ea / 320 * Math.PI); } /* a piece jumps off: it gives a little */
+      var size = STK.MS * (1 + pop), cx = STK.MX + tilt.y * 6, cy = STK.MY - lift + tilt.x * 5, MZ = STK.MZ, MW = o.mini.width;
+      var wedge = function (k, x, y, sc, rot, al) { var a0 = -Math.PI / 2 + k * 2 * Math.PI / STK.N, a1 = a0 + 2 * Math.PI / STK.N + 0.02, z = MZ * 1.25 * sc; g.save(); g.globalAlpha = al == null ? 1 : al; g.translate(x, y); g.rotate(rot); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, z, a0, a1); g.closePath(); g.clip(); g.drawImage(o.mini, -z / 2, -z / 2, z, z); g.restore(); }; /* one slice of the new token */
+      var bob = Math.sin(s * Math.PI * 2 / 3) * 3, SX = STK.SX + tilt.y * 9, SY = STK.SY + bob + tilt.x * 7, built = 0, fly = null, front = [];
+      if (o.t0) { for (k = 0; k < STK.N; k++) { var t = u - (STK.E0 + k * STK.EV); if (t < 0) continue; var w = o.ord[k], p = Math.min(1, t / STK.FL);
+          if (p >= 1) { built++; continue; } var e = stkIO(p), th = o.from[k], ex = cx + Math.cos(th) * size * 0.33, ey = cy + Math.sin(th) * size * 0.22, kx = (ex + SX) / 2 - 20, ky = Math.min(ey, SY) - 80 - k % 3 * 14, q = 1 - e; /* from a spot on the big token's face, up in an arc */
+          front.push([w, q * q * ex + 2 * q * e * kx + e * e * SX, q * q * ey + 2 * q * e * ky + e * e * SY, 0.45 + 0.55 * e, (1 - e) * (k % 2 ? 2.4 : -2.4), Math.min(1, p * 6)]); }
+        if (u >= STK.HOLD) { var fp = Math.min(1, (u - STK.HOLD) / STK.IN), fe = stkIO(fp), q2 = 1 - fe, kx2 = SX + 40, ky2 = cy - 150; fly = [q2 * q2 * SX + 2 * q2 * fe * kx2 + fe * fe * cx, q2 * q2 * SY + 2 * q2 * fe * ky2 + fe * fe * cy, 1 - 0.5 * fe]; if (u >= STK.SW) fly = null; } } /* whole: it flies into the big token, behind its face */
+      var done = o.t0 && u >= STK.E0 + (STK.N - 1) * STK.EV + STK.FL && u < STK.HOLD;
+      if (o.t0 && u < STK.HOLD) { var ga = Math.min(1, u / 500) * (done ? Math.max(0, 1 - (u - STK.E0 - (STK.N - 1) * STK.EV - STK.FL) / 300) : 1); if (ga > 0) { g.save(); g.globalAlpha = 0.22 * ga; g.strokeStyle = "#c4b5fd"; g.lineWidth = 1.5; g.setLineDash([2, 4]); g.beginPath(); g.ellipse(SX, SY, MZ * 0.39 * 1.25 * 0.86, MZ * 0.39 * 1.25 * 0.94, 0, 0, Math.PI * 2); g.stroke(); g.restore(); } } /* where the new token takes shape: a faint ring */
+      if (done) { var dk = u - (STK.E0 + (STK.N - 1) * STK.EV + STK.FL), sp = 1 + 0.08 * Math.sin(Math.min(1, dk / 260) * Math.PI); var zz = MZ * 1.25 * sp; g.drawImage(o.mini, SX - zz / 2, SY - zz / 2, zz, zz); } /* whole: it clicks together */
+      else if (o.t0 && u < STK.HOLD) for (k = 0; k < STK.N; k++) { var t2 = u - (STK.E0 + k * STK.EV); if (t2 >= STK.FL) wedge(o.ord[k], SX, SY, 1, 0); } /* the pieces that are already there */
+      if (fly) { var fz = MZ * 1.25 * fly[2]; g.drawImage(o.mini, fly[0] - fz / 2, fly[1] - fz / 2, fz, fz); }
+      var BW = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== BW) o.big.width = o.big.height = BW; var bg = o.big.getContext("2d"); bg.clearRect(0, 0, BW, BW);
+      var ay = TX_POSE[0] + Math.sin(s * Math.PI / 2) * 0.12 + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * Math.PI * 2 / 3) * 0.06 - tilt.x * 0.4;
+      txDrawCoin(bg, BW, 56, o.T, ay, ax, false, true); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "rgba(20,20,22,0.6)"; bg.fillRect(0, 0, BW, BW); bg.globalCompositeOperation = "source-over"; txDrawCoin(bg, BW, 56, o.T, ay, ax);
+      if (pulse) { var cl = BW / 56, gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, wr = 6 + 30 * Math.min(1, pulse / 300), env = 0.4 * (pulse < 300 ? 1 : 1 - (pulse - 300) / (STK.PU - 300)); bg.globalCompositeOperation = "source-atop";
+        for (var yy = 0; yy < 56; yy++) for (var xx = 0; xx < 56; xx++) { var dd = Math.hypot(xx - 27.5, yy - 27.5); if (dd > wr) continue; bg.fillStyle = "rgba(255,255,255," + (env * (1 - 0.55 * dd / 36) * Math.min(1, (wr - dd) / 4)).toFixed(3) + ")"; bg.fillRect(xx * cl + gp, yy * cl + gp, cl - gp, cl - gp); }
+        bg.globalCompositeOperation = "source-over"; } /* only a soft white over the pixels, from the middle out, then it fades: not the full white of Data Export */
+      g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
+      front.forEach(function (f) { wedge(f[0], f[1], f[2], f[3], f[4], f[5]); }); /* the pieces on their way, in front */
+      var sw = size * (0.74 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + tilt.y * 3).toFixed(1) + "px," + (STK.MY + STK.MS * 0.42 + 12).toFixed(1) + "px)"; }
+
     /* ---- Dami 12-10: Transactions keeps ONE wallet in the Portfolio Manager. The saved wallets lose the fromTx mark, so it is also found by its name; extra copies (each counted the coins again) are removed ---- */
     function txIsW(x) { return x && x.manual && (x.fromTx || x.name === "From Transactions" || x.name === "Transactions"); }
     function txWallet() { if (typeof pfWallets === "undefined") return null; var all = pfWallets.filter(txIsW); if (!all.length) return null; var keep = all[all.length - 1]; keep.fromTx = true; /* the newest one has the latest coins */
@@ -14683,7 +14734,7 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
       svg.innerHTML = g + chC.L.map(function (k, i) { var x = XA(i); if (x < -12) return ""; var up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
         return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - cw / 2).toFixed(1) + '" y="' + t.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join(""); }
     function sway(now) { $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1 || el._cap) return; tpDraw(el, i, now); }); }
-    function tpDraw(el, i, now) { var s = now / 1000; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else if ($(".mb-cal", el)) calAnim(now, el); else if ($(".mb-dxs", el)) dxAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
+    function tpDraw(el, i, now) { var s = now / 1000; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else if ($(".mb-cal", el)) calAnim(now, el); else if ($(".mb-dxs", el)) dxAnim(now, el); else if ($(".mb-stk", el)) stkAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
@@ -14733,13 +14784,13 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
        so the small preview on X shows them too. Calendar: the first frame is today's sheet, drawn when you export (always the right day), then it goes back to a random day in
        history and today drops back onto the pad: the GIF loops without a cut ---- */
     var TP_FPS = 12.5, TPW = 360, TPH = 640, gifE0 = txGifEncode; txGifEncode = function (f, w, h, d, secs) { return gifE0(f, w, h, d, tkC && tkC.tpOnce ? 0.01 : secs); }; /* a card GIF is one run of its gimmick, no repeats inside the file */
-    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
+    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-stk", el) ? "stk" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
     function vAt(v, fn) { var P = window.performance, own = Object.prototype.hasOwnProperty.call(P, "now"), old = P.now, tx = tilt.x, ty = tilt.y; /* the card's code runs on the export's clock, the phone held still */
       try { Object.defineProperty(P, "now", { value: function () { return v; }, configurable: true, writable: true }); } catch (e) {}
       tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
     function tpEll(g, x, y, rx, ry, stops) { g.save(); g.translate(x, y); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
     function tpComp(st, kind, S) { /* the stage drawn by hand: its canvases, their shadows and the lit floor; nothing of the page around it */
-      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : 110, b: 60 };
+      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : kind === "stk" ? 140 : 110, b: 60 };
       var c = document.createElement("canvas"); c.width = Math.round((sr.width + M.l + M.r) * S); c.height = Math.round((sr.height + M.t + M.b) * S); var g = c.getContext("2d"); g.scale(S, S); g.translate(M.l, M.t);
       [].forEach.call(st.children, function (n) { var r = n.getBoundingClientRect(); if (!r.width || !r.height) return; var x = r.left - sr.left, y = r.top - sr.top;
         if (n.classList.contains("mb-dsh")) { var op = +(n.style.opacity || getComputedStyle(n).opacity); if (op > 0) { g.save(); g.globalAlpha = Math.min(1, op); tpEll(g, x + r.width / 2, y + r.height / 2, r.width / 2, r.height / 2, [[0, "rgba(0,0,0,.95)"], [.55, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); g.restore(); } }
@@ -14761,6 +14812,7 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
         else if (kind === "fg" && (o = fgS)) { o.hold = null; o.tint = null; o.unt = 0; o.sp = []; }
         else if (kind === "dx" && (o = dxS)) { o.gim = 0; o.up = 0; o.out = []; o.drift = null; dxStart(V0); o.minis = []; o.seen = V0; }
         else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
+        else if (kind === "stk" && (o = stkS)) stkStart(o, V0);
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
@@ -14768,6 +14820,7 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
             else if (kind === "t2") { t2Flip({ quiet: 1 }); end = v + (o && o.flip ? o.flip.dur : 2000) + 900; }
             else if (kind === "fg") { fgFlip(); end = v + 3400 + 1900; }
             else if (kind === "dx") { dxHold({ quiet: 1 }); end = v + 16000; }
+            else if (kind === "stk") { end = V0 + STK.CYC - DT * 0.5; } /* one whole round: the last frame leads into the first */
             else if (kind === "dom") { var NF = Math.ceil((v - V0 + DOMT.end + 450) / DT); end = V0 + (NF - 0.5) * DT; domGo(v, null, NF * DT / 1000); } /* a random coin blows up; the frames are a whole loop: the last leads into the first */
             else if (kind === "ch") { chSweep(); var L = chC && chC.L, c = L && L[L.length - 1]; sw = c && c.sw ? c.sw : null; end = v + (sw ? 9000 : 3000); } }
           if (kind === "t2" && o && !o.flip) o.ts = o.ts0; /* it keeps its size */
@@ -14810,6 +14863,7 @@ html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !impo
       else if (kind === "fg" && fgS) { fgS.hold = null; fgS.tint = null; fgS.unt = 0; fgS.last = null; fgS.next = 0; fgS.sp = []; }
       else if (kind === "dx" && dxS) { dxS.gim = 0; dxS.up = 0; dxS.out = []; dxS.drift = null; dxStart(n); dxS.seen = n; }
       else if (kind === "dom" && domS) { domReset(n); domS.last = n; }
+      else if (kind === "stk" && stkS) stkStart(stkS, n);
       else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;

@@ -287,6 +287,10 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   .mb-stage.mb-cal::before { top: 218px; }
   /* Data Export card: the download coin; its canvas reaches far above the stage, where the small coins come from */
   .mb-stage.mb-dxs { display: block; width: 340px; height: 330px; perspective: none; }
+  /* Staking card: the Polygon token; its canvas reaches above the stage, where the new token takes shape */
+  .mb-stage.mb-stk { display: block; width: 340px; height: 330px; perspective: none; }
+  .mb-stkcv { position: absolute; left: -40px; top: -120px; width: 420px; height: 450px; pointer-events: none; }
+  .mb-stage.mb-stk::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 168px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(214,200,255,.085), rgba(214,200,255,.028) 55%, transparent 100%); }
   .mb-dxcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
   .mb-stage.mb-dxs::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 198px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(255,240,215,.075), rgba(255,240,215,.025) 55%, transparent 100%); }
   /* editing a wallet: the X to remove a coin sits at the very left of its row */
