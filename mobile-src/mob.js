@@ -977,7 +977,7 @@
         new MutationObserver(function () { if (cs.hidden || !H.classList.contains("mb-csc")) hide(); }).observe(H, { attributes: true, attributeFilter: ["class"] }); mini(); })();
       /* the filter of the list (Dami 12-12): not a little window under the button, the Bottom Popup Window with the kinds of chart as tiles; it stays open to pick several */
       (function () { var fs = document.createElement("div"); fs.id = "mb-flt"; park.appendChild(fs);
-        function paint() { try { fs.innerHTML = chnFHtml(); } catch (er) { fs.innerHTML = ""; } }
+        function paint() { try { fs.innerHTML = chnFHtml(); } catch (er) { fs.innerHTML = ""; } var ff = fs.querySelector(".csn-ff"); if (ff) fs.insertBefore(ff, fs.firstChild); /* Dami 12-13: Clear Filters on top */ }
         pick.addEventListener("click", function (e) { if (!e.target.closest("[data-fbtn]")) return; e.stopImmediatePropagation(); e.preventDefault(); var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true;
           if (BS.is(fs)) { BS.close(); return; } paint(); BS.open(fs, { home: park, bg: csBg(), cls: "mb-bs-cs mb-bs-flt", btn: e.target.closest("[data-fbtn]") }); }, true);
         fs.addEventListener("click", function (e) { var f = e.target.closest("[data-flt]"); if (f) { chnF[f.dataset.flt] = !chnF[f.dataset.flt]; chnFSave(); chnRender(); paint(); pick.scrollTop = 0; return; }
