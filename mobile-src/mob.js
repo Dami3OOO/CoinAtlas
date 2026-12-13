@@ -1481,6 +1481,25 @@
     function realPx(fn) { return function (c) { var o = c && coins.filter(function (x) { return x.symbol === c.symbol; })[0]; /* Dami 12-10 (ETH 90D "No all-time data"): every coin, not only stablecoins; a "price" 50 times the real one is the Market Cap copy */
       if (o && o.current_price > 0 && c.current_price !== o.current_price && (STABLECOINS.indexOf(String(c.symbol || "").toUpperCase()) > -1 || c.current_price > o.current_price * 50)) { var a = [].slice.call(arguments); a[0] = Object.assign({}, c, { current_price: o.current_price }); return fn.apply(this, a); } return fn.apply(this, arguments); }; }
     fetchChart = realPx(fetchChart); fetchAll = realPx(fetchAll); fetchRange = realPx(fetchRange);
+    /* ---- Dami 12-13 (TRX at $0.276 drew flat steps): Binance prices some cheap coins only to 0.0001, so a coin under $1 moved in visible stairs.
+       In the coin view such a chart takes the same candles from OKX, which quotes them a digit finer (TRX 0.27624); prices under $1 show 4 significant digits. ---- */
+    var FINE = {}, finePrice = price; price = function (n) { if (n == null || !(n > 0) || n >= 1) return finePrice(n); var d = Math.min(20, 3 - Math.floor(Math.log10(n))); return "$" + n.toFixed(d).replace(/0+$/, "").replace(/\.$/, ""); };
+    function fineTick(v) { var m = Infinity; for (var i = 1; i < v.length; i++) { var x = Math.abs(v[i] - v[i - 1]); if (x > 0 && x < m) m = x; } return m; }
+    function fineOkx(c, d) { var v = d && d.v, t = d && d.times; if (!v || !t || v.length < 6 || d._fine || ttDay || d.tag === "CoinGecko" || d.tag === "CoinAtlas") return Promise.resolve(d);
+      var last = v[v.length - 1], tick = fineTick(v); if (!(last > 0) || !(tick / last > 1.2e-4)) return Promise.resolve(d); /* already fine: 4+ significant digits per step */
+      var st = t[1] - t[0], bar = st === 3e5 ? "5m" : st === 36e5 ? "1H" : null; if (!bar) return Promise.resolve(d);
+      var pair = (c.pairs && c.pairs.okx) || String(c.symbol || "").toUpperCase().replace(/[^A-Z0-9]/g, "") + "-USDT", key = pair + "|" + bar + "|" + t[0] + "|" + t[t.length - 1];
+      if (!FINE[key]) { var map = {}, page = function (after, n) { return getJson("https://www.okx.com/api/v5/market/candles?instId=" + pair + "&bar=" + bar + "&limit=300" + (after ? "&after=" + after : ""), 7000).then(function (j) { var rows = (j && j.data) || []; rows.forEach(function (r) { map[+r[0]] = [+r[4], +r[2], +r[3]]; });
+          var old = rows.length ? +rows[rows.length - 1][0] : 0; return rows.length === 300 && old > t[0] && n < 4 ? page(old, n + 1) : map; }); };
+        FINE[key] = page(0, 0).catch(function () { return null; }); }
+      return FINE[key].then(function (m) { d._fine = 1; if (!m) return d; var nv = [], hit = 0;
+        for (var i = 0; i < t.length; i++) { var r = m[t[i]]; if (r && r[0] > 0) { nv.push(r); hit++; } else nv.push(null); }
+        var lr = nv[nv.length - 1] || nv[nv.length - 2]; if (hit < t.length * 0.9 || !lr || Math.abs(lr[0] - last) / last > 0.02) return d;
+        var cl = nv.map(function (r, i) { return r ? r[0] : v[i]; }); if (!(fineTick(cl) < tick * 0.75)) return d; /* OKX is not finer for this coin: keep Binance */
+        nv.forEach(function (r, i) { if (!r) return; v[i] = r[0]; if (d.hi) d.hi[i] = r[1]; if (d.lo) d.lo[i] = r[2]; }); d.tag = "OKX"; return d; }); }
+    function finer(fn) { return function (c) { var pr = fn.apply(this, arguments); if (!H.classList.contains("mb-coin") || !c) return pr; /* the list's many small charts stay as they are: no extra calls */
+      return Promise.resolve(pr).then(function (d) { return fineOkx(c, d); }); }; }
+    fetchChart = finer(fetchChart); fetchRange = finer(fetchRange);
 
     /* ---- numbers that turn like a combination lock ---- */
     function roll(el, from, to, dur) {
