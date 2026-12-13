@@ -933,10 +933,37 @@
       /* the ⋯ at the right of a drawing's bar: Send to Foreground (in front of the candles) or Send to Background (behind the candles) */
       var zm = document.createElement("div"); zm.className = "pf-share-m"; zm.id = "mb-zm"; zm.hidden = true; park.appendChild(zm);
       var db0 = chDbarShow; chDbarShow = function () { var r = db0.apply(this, arguments);
-        if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-mbz]", chDbar)) chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbz="1" title="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>'); return r; };
+        if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-mbz]", chDbar)) { chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbz="1" title="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>');
+          /* Dami 12-13: colours, width and style live in the Settings; the bar is Settings, Lock, Trash, Dots, Magnet */
+          Array.prototype.forEach.call(chDbar.querySelectorAll("input[data-o], select[data-o]"), function (x) { x.remove(); });
+          var mgs = tools && $('button[data-dt="mag"]', tools); chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbmag="1"' + (mgs && mgs.classList.contains("on") ? ' class="on"' : '') + ' title="Magnet" aria-label="Magnet">' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>'); }
+        return r; };
+      chDbar.addEventListener("click", function (e) { var m = e.target.closest("[data-mbmag]"); if (!m) return; e.stopPropagation(); var src = tools && $('button[data-dt="mag"]', tools); if (src) src.click();
+        setTimeout(function () { m.classList.toggle("on", !!(src && src.classList.contains("on"))); }, 0); if (navigator.vibrate) navigator.vibrate(8); }, true);
+      /* "No line" for boxes (Dami 12-13): an empty first choice of the line style; lines keep only their three styles */
+      var ln0 = chLn; chLn = function (c, w, st) { var o = ln0.apply(this, arguments); if (st === "none") { o.color = "rgba(0,0,0,0)"; o.size = 0; } return o; };
+      var ds0 = chDsetShow; chDsetShow = function () { var r0 = ds0.apply(this, arguments), rc = chDrawRec[chSel];
+        if (rc && rc.o && /Rect|Range|Price|Long|Short|Circle|Ellipse|Tri|Poly|Box/.test(rc.n)) Array.prototype.forEach.call(chDset.querySelectorAll('select[data-o="style"]'), function (sl) {
+          if (!sl.querySelector('option[value="none"]')) { sl.insertAdjacentHTML("afterbegin", '<option value="none">\u00a0</option>'); if (rc.o.style === "none") sl.value = "none"; } }); return r0; };
       chDbar.addEventListener("click", function (e) { if (!e.target.closest("[data-mbz]")) return; e.stopPropagation(); var r = chDrawRec[chSel]; if (!r) return; zm._id = chSel;
-        zm.innerHTML = '<button type="button" data-mbzo="fg"' + (r.bg ? '' : ' class="on"') + '><b>Send to Foreground</b><span>In front of the candles and the other drawings</span></button>' +
-          '<button type="button" data-mbzo="bg"' + (r.bg ? ' class="on"' : '') + '><b>Send to Background</b><span>Behind the candles</span></button>'; zm.hidden = false; }, true);
+        zm.innerHTML = '<button type="button" data-mbzm="layer"><b>Change Layer</b><span>In front of or behind the candles</span></button><button type="button" data-mbzm="vis"><b>Timeframe Visibility</b><span>On which timeframes this drawing shows</span></button>'; zm.hidden = false; }, true);
+      function zmLayer(r) { zm.innerHTML = '<button type="button" data-mbzo="fg"' + (r.bg ? '' : ' class="on"') + '><b>Send to Foreground</b><span>In front of the candles and the other drawings</span></button>' +
+          '<button type="button" data-mbzo="bg"' + (r.bg ? ' class="on"' : '') + '><b>Send to Background</b><span>Behind the candles</span></button>'; }
+      /* Timeframe Visibility (Dami 12-13): per unit on/off and a range, like TradingView without ticks, seconds and ranges */
+      var VU = [["m", "Minutes", 59], ["h", "Hours", 24], ["D", "Days", 366], ["W", "Weeks", 52], ["M", "Months", 12]];
+      function tfParse(t) { var m = /^(\d+)([mhDWMY])$/.exec(t || ""); if (!m) return null; var n = +m[1], u = m[2]; if (u === "Y") { u = "M"; n *= 12; } return { n: n, u: u }; }
+      function visOk(r, t) { var v = r && r.vis, q = tfParse(t); if (!v || !q || !v[q.u]) return true; var x = v[q.u], mx = VU.filter(function (k) { return k[0] === q.u; })[0][2]; if (!x.on) return false; return q.n >= x.lo && (x.hi >= mx || q.n <= x.hi); }
+      function visAll() { if (!chChart) return; Object.keys(chDrawRec).forEach(function (id) { try { chChart.overrideOverlay({ id: id, visible: visOk(chDrawRec[id], chTf) }); } catch (er) {} }); }
+      var ov9 = chOv; chOv = function (r) { var id = ov9.apply(this, arguments); if (id && r && r.vis && chChart) { try { chChart.overrideOverlay({ id: id, visible: visOk(r, chTf) }); } catch (er) {} } return id; };
+      if (chEl.tfs) new MutationObserver(function () { setTimeout(visAll, 0); }).observe(chEl.tfs, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+      function zmVis(r) { var v = r.vis || {}; zm.innerHTML = '<div class="mb-vis">' + VU.map(function (k) { var x = v[k[0]] || { on: 1, lo: 1, hi: k[2] };
+          return '<div class="mb-vr" data-u="' + k[0] + '"><label><input type="checkbox" data-von="1"' + (x.on ? ' checked' : '') + '><span>' + k[1] + '</span></label><b>' + x.lo + '</b><div class="mb-dr"><input type="range" data-vlo="1" min="1" max="' + k[2] + '" value="' + x.lo + '"><input type="range" data-vhi="1" min="1" max="' + k[2] + '" value="' + x.hi + '"></div><b>' + x.hi + '</b></div>'; }).join("") + '</div>'; }
+      function visRead(r) { var v = {}; Array.prototype.forEach.call(zm.querySelectorAll(".mb-vr"), function (row) { var lo = $("[data-vlo]", row), hi = $("[data-vhi]", row), a = +lo.value, b = +hi.value;
+          if (a > b) { if (document.activeElement === hi) a = b; else b = a; lo.value = a; hi.value = b; } var bs = row.querySelectorAll("b"); bs[0].textContent = a; bs[1].textContent = b;
+          v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); r.vis = v; }
+      zm.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[zm._id]; if (!r) return; if (b.dataset.mbzm === "layer") zmLayer(r); else zmVis(r); }, true);
+      zm.addEventListener("input", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
+      zm.addEventListener("change", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
       zm.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzo]"); if (!b) return; var id = zm._id, r = chDrawRec[id]; zm.hidden = true; if (!r || !chChart) return;
         var bg = b.dataset.mbzo === "bg", zs = Object.keys(chDrawRec).map(function (k) { return +chDrawRec[k].zl || 0; }); if (bg) r.bg = 1; else delete r.bg;
         r.zl = bg ? Math.min.apply(null, zs) - 1 : Math.max.apply(null, zs) + 1; try { chChart.overrideOverlay({ id: id, zLevel: r.zl }); } catch (er) {} chDrawSave(); try { chChart.resize(); } catch (er) {} });
@@ -982,6 +1009,48 @@
         document.addEventListener("pointerdown", function (e) { if (open && !e.target.closest("#mb-tfd, #mb-tfw")) hide(); }, true);
         if (tfs) new MutationObserver(function () { mini(); if (open && !st) fill(), pos(off, false); }).observe(tfs, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled"] });
         new MutationObserver(function () { if (cs.hidden || !H.classList.contains("mb-csc")) hide(); }).observe(H, { attributes: true, attributeFilter: ["class"] }); mini(); })();
+      /* ==== Edit Timeframe Wheel (Dami 12-13): hold the wheel; hold a timeframe to take it off; + adds own timeframes (5h, 2W, 3M, 2Y ...) built from smaller candles ==== */
+      (function () { var STD = ["1m", "3m", "5m", "15m", "1h", "4h", "1D", "1W", "1M"], K = "coinatlas-mobile-tfw", W = { hide: [], add: [] };
+        try { var w0 = JSON.parse(localStorage.getItem(K)); if (w0) W = { hide: w0.hide || [], add: w0.add || [] }; } catch (er) {}
+        var UM = { m: 6e4, h: 36e5, D: 864e5, W: 6048e5, M: 2629746e3, Y: 31556952e3 };
+        function prs(t) { var m = /^(\d+)([mhDWMY])$/.exec(t); return m ? { n: +m[1], u: m[2] } : null; }
+        function dur(t) { var q = prs(t); return q ? q.n * UM[q.u] : 0; }
+        function cust(t) { return STD.indexOf(t) < 0 && !!prs(t); }
+        function base(t) { var q = prs(t); if (q.u === "m") return q.n % 15 ? q.n % 5 ? q.n % 3 ? "1m" : "3m" : "5m" : "15m"; if (q.u === "h") return q.n % 4 ? "1h" : "4h"; if (q.u === "D") return "1D"; if (q.u === "W") return "1W"; return "1M"; }
+        function apply() { var l = STD.filter(function (t) { return W.hide.indexOf(t) < 0; }).concat(W.add.filter(cust)); l.sort(function (a, b) { return dur(a) - dur(b); });
+          CH_TF.length = 0; l.forEach(function (t) { CH_TF.push(t); }); W.add.filter(cust).forEach(function (t) { var q = prs(t), d = dur(t); CH_STEP[t] = d; if (q.u !== "M" && q.u !== "Y") CH_MS[t] = d;
+            if ("DWMY".indexOf(q.u) > -1 && CH_DAY.indexOf(t) < 0) CH_DAY.push(t); });
+          try { localStorage.setItem(K, JSON.stringify(W)); } catch (er) {} try { chTfs(); } catch (er) {} }
+        var bk0 = chBucket; chBucket = function (tf, t) { if (!cust(tf)) return bk0.apply(this, arguments); var q = prs(tf), d = new Date(t);
+          if (q.u === "M" || q.u === "Y") { var k = q.n * (q.u === "Y" ? 12 : 1), i = d.getUTCFullYear() * 12 + d.getUTCMonth(); i -= i % k; return Date.UTC(Math.floor(i / 12), i % 12, 1); }
+          if (q.u === "W") { var wk = bk0("1W", t), M0 = Date.UTC(1970, 0, 5), P = q.n * 6048e5; return wk - ((wk - M0) % P + P) % P; }
+          var P2 = q.n * UM[q.u]; return t - t % P2; };
+        var lr0 = chLoadRaw; chLoadRaw = function (a, tf, end) { if (!cust(tf)) return lr0.apply(this, arguments); return lr0.call(this, a, base(tf), end).then(function (l) { return chMerge(l, tf, false); }); };
+        apply();
+        var te = document.createElement("div"); te.id = "mb-tfe"; park.appendChild(te); var ta = document.createElement("div"); ta.id = "mb-tfa"; park.appendChild(ta);
+        var UN = [["m", "Minutes"], ["h", "Hours"], ["D", "Days"], ["W", "Weeks"], ["M", "Months"], ["Y", "Years"]], unit = "h";
+        function bg() { return getComputedStyle(cs).backgroundColor; }
+        function edit() { te.innerHTML = '<div class="mb-tfeh">Edit Timeframe Wheel</div><div class="mb-tfeg">' + CH_TF.map(function (t) { return '<button type="button" data-tfe="' + t + '"' + (t === chTf ? ' class="on"' : '') + '>' + t + '</button>'; }).join("") +
+          '</div><button type="button" class="mb-tfeplus" data-tfadd="1" aria-label="Add a timeframe">+</button><div class="mb-tfen">Hold a timeframe to remove it</div>'; BS.open(te, { home: park, bg: bg(), cls: "mb-bs-cs mb-bs-tfe" }); }
+        function addSheet() { ta.innerHTML = '<div class="mb-tfeh">Add Timeframe</div><div class="mb-tfar"><input type="number" min="1" max="999" step="1" inputmode="numeric" value="2" class="mb-tfan"><div class="mb-tfau">' +
+          UN.map(function (u) { return '<button type="button" data-tfu="' + u[0] + '"' + (u[0] === unit ? ' class="on"' : '') + '>' + u[1] + '</button>'; }).join("") + '</div></div><button type="button" class="mb-tfaok" data-tfok="1">Add</button>';
+          BS.close(); setTimeout(function () { BS.open(ta, { home: park, bg: bg(), cls: "mb-bs-cs mb-bs-tfe" }); }, 380); }
+        ta.addEventListener("click", function (e) { var u = e.target.closest("[data-tfu]"); if (u) { unit = u.dataset.tfu; Array.prototype.forEach.call(ta.querySelectorAll("[data-tfu]"), function (b) { b.classList.toggle("on", b === u); }); return; }
+          if (!e.target.closest("[data-tfok]")) return; var n = Math.round(+$(".mb-tfan", ta).value); if (!(n >= 1 && n <= 999)) return; var t = n + unit;
+          if (t === "60m") t = "1h"; if (t === "24h") t = "1D"; if (t === "7D") t = "1W"; if (t === "12M") t = "1Y";
+          var hi = W.hide.indexOf(t); if (hi > -1) W.hide.splice(hi, 1); else if (CH_TF.indexOf(t) < 0 && STD.indexOf(t) < 0) W.add.push(t); apply(); BS.close(); setTimeout(edit, 380); });
+        /* hold a timeframe: it shakes, fades and leaves the wheel (one always stays) */
+        var hT = null; te.addEventListener("pointerdown", function (e) { var b = e.target.closest("[data-tfe]"); if (!b) return; clearTimeout(hT); b.classList.add("hold");
+          hT = setTimeout(function () { b.classList.remove("hold"); if (CH_TF.length < 2) return; var t = b.dataset.tfe; b.classList.add("gone"); if (navigator.vibrate) navigator.vibrate(12);
+            setTimeout(function () { if (STD.indexOf(t) > -1) { if (W.hide.indexOf(t) < 0) W.hide.push(t); } else W.add = W.add.filter(function (x) { return x !== t; }); apply(); b.remove(); }, 260); }, 560); });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { te.addEventListener(ev, function () { clearTimeout(hT); Array.prototype.forEach.call(te.querySelectorAll(".hold"), function (b) { b.classList.remove("hold"); }); }); });
+        te.addEventListener("click", function (e) { if (e.target.closest("[data-tfadd]")) addSheet(); });
+        /* hold the wheel itself: the editor opens */
+        var tw = $("#mb-tfw"), lT = null, p0 = null; if (tw) { tw.addEventListener("pointerdown", function (e) { p0 = [e.clientX, e.clientY]; clearTimeout(lT); lT = setTimeout(function () { lT = null; p0 = null; document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); if (navigator.vibrate) navigator.vibrate(12); edit(); }, 650); }, true);
+          addEventListener("pointermove", function (e) { if (lT && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) { clearTimeout(lT); lT = null; } }, true);
+          addEventListener("pointerup", function () { clearTimeout(lT); lT = null; }, true); addEventListener("pointercancel", function () { clearTimeout(lT); lT = null; }, true); }
+      })();
+
       /* the filter of the list (Dami 12-12): not a little window under the button, the Bottom Popup Window with the kinds of chart as tiles; it stays open to pick several */
       (function () { var fs = document.createElement("div"); fs.id = "mb-flt"; park.appendChild(fs);
         function paint() { try { fs.innerHTML = chnFHtml(); } catch (er) { fs.innerHTML = ""; } var ff = fs.querySelector(".csn-ff"); if (ff) fs.insertBefore(ff, fs.firstChild); /* Dami 12-13: Clear Filters on top */ }
