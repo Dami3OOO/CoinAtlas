@@ -12816,7 +12816,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 16:53 UTC \u00b7 e6d570e"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 17:40 UTC \u00b7 53066a4"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -15334,7 +15334,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
       function show() { if (open) return; open = true; place(); pos(page * IH, false); dr.classList.remove("on"); void dr.offsetWidth; dr.classList.add("on"); P.classList.add("on"); }
       function hide() { if (!open) return; open = false; dr.classList.remove("on"); P.classList.remove("on"); }
       var cmT = 0; function liveOff() { try { var m = getComputedStyle(dl).transform; if (m && m !== "none") return BAND - N * IH - new DOMMatrix(m).m42; } catch (er) {} return off; } /* Dami 12-13: glide slowly, change only after half a second at rest */
-      function pick(i) { var k = md(i); clearTimeout(cmT); pos(i * IH, true); cmT = setTimeout(function () { if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} hide(); if (k !== page) { page = k; lay(0, true); } }, 980); }
+      function pick(i) { var k = md(i); clearTimeout(cmT); pos(i * IH, true); cmT = setTimeout(function () { if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} hide(); if (k !== page) { page = k; lay(0, true); } }, 780); } /* Dami 12-13: the page wheel commits 0.3 s after the glide (was 0.5 s) */
       function down(e, inDr) { if (e.pointerType === "mouse" && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); clearTimeout(cmT); var was = open; if (!open) show(); else pos(liveOff(), false);
         st = { id: e.pointerId, y0: e.clientY, o0: off, lt: performance.now(), ly: e.clientY, moved: false, inDr: inDr, it: inDr && e.target.closest(".mb-pgd-i"), was: was, n: Math.round(off / IH) }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} dr.classList.add("press"); }
       function move(e) { if (!st || e.pointerId !== st.id) return; e.stopPropagation(); var dy = e.clientY - st.y0; if (Math.abs(dy) > 5) st.moved = true; if (!st.moved) return; var now = performance.now(); vel = (e.clientY - st.ly) / Math.max(1, now - st.lt); st.ly = e.clientY; st.lt = now;
