@@ -900,8 +900,9 @@
         if (typeof undoUi === "function") undoUi(); return r; };
 
       /* the legend at the top left (Open, High, Low, Close): only while the crosshair is out; below the status bar */
-      var st1 = chStyles; chStyles = function () { var st = st1.apply(this, arguments), tp = st && st.candle && st.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = SAT + 8; tp.offsetLeft = 60; } return st; };
-      function legendTop() { try { var S = chChart && chChart.getStyles(), tp = S && S.candle && S.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = SAT + 8; tp.offsetLeft = 60; } } catch (er) {} } /* set in place: setStyles would lay the whole chart out again, and a tap on a drawing made it twitch (Dami 12-12) */
+      var st1 = chStyles; chStyles = function () { var st = st1.apply(this, arguments), tp = st && st.candle && st.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = lgTop(); tp.offsetLeft = 12; /* Dami 12-13: under the X */ } return st; };
+      function lgTop() { try { var r = document.getElementById("mb-csx").getBoundingClientRect(), c = chEl.chart.getBoundingClientRect(); if (r.height) return Math.round(r.bottom - c.top + 8); } catch (er) {} return SAT + 56; }
+      function legendTop() { try { var S = chChart && chChart.getStyles(), tp = S && S.candle && S.candle.tooltip; if (tp) { tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = lgTop(); tp.offsetLeft = 12; /* Dami 12-13: under the X */ } } catch (er) {} } /* set in place: setStyles would lay the whole chart out again, and a tap on a drawing made it twitch (Dami 12-12) */
 
       /* moving a drawing: no crosshair, no lines through the chart; the finger shows an arrow for the ways it can go (Take Profit and Stop Loss: only up and down) */
       var drag = null, lastP = { x: 0, y: 0, t: "touch" }, AR = { v: '<path d="M12 2l5 5.5h-3.2v9H17L12 22l-5-5.5h3.2v-9H7z"/>', h: '<path d="M2 12l5.5-5v3.2h9V7L22 12l-5.5 5v-3.2h-9V17z"/>', a: '<path d="M12 1.5l3.6 3.6h-2.4v5.7h5.7V8.4l3.6 3.6-3.6 3.6v-2.4h-5.7v5.7h2.4L12 22.5l-3.6-3.6h2.4v-5.7H5.1v2.4L1.5 12l3.6-3.6v2.4h5.7V5.1H8.4z"/>' }; /* the computer's own resize and move cursors */
@@ -1064,15 +1065,19 @@
         if (e.target.closest("[data-cpadd]")) { var r = rgb(base); hsv = rgb2hsv(r[0], r[1], r[2]); render("add"); return; }
         if (e.target.closest("[data-cpok]")) { mine = mine.filter(function (c) { return c !== base; }); mine.push(base); if (mine.length > 20) mine.shift(); try { localStorage.setItem(CK, JSON.stringify(mine)); } catch (er) {} render(); put(); } });
       cp.addEventListener("input", function (e) { if (e.target.type === "range") { al = +e.target.value; lit(); put(); }
-        else if (e.target.classList.contains("mb-cphex") && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) { var v = e.target.value.trim().replace(/^#?/, "#").toLowerCase(), r = rgb(v); hsv = rgb2hsv(r[0], r[1], r[2]); svDraw(); } });
+        else if (e.target.classList.contains("mb-cphex") && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) { var v = e.target.value.trim().replace(/^#?/, "#").toLowerCase(), r = rgb(v); hsv = rgb2hsv(r[0], r[1], r[2]); svDraw(); put(); } });
       cp.addEventListener("pointerdown", function (e) { var sv = e.target.closest(".mb-cpsv"); if (!sv) return; e.preventDefault(); var hue = e.target.closest(".mb-cphue"), el = hue || sv.querySelector("canvas");
         function mv(ev) { var R = el.getBoundingClientRect(), fx = Math.max(0, Math.min(1, (ev.clientX - R.left) / R.width)), fy = Math.max(0, Math.min(1, (ev.clientY - R.top) / R.height));
-          if (hue) hsv[0] = fy * 359.9; else { hsv[1] = fx; hsv[2] = 1 - fy; } svDraw(); }
+          if (hue) hsv[0] = fy * 359.9; else { hsv[1] = fx; hsv[2] = 1 - fy; } svDraw(); put(); }
         mv(e); function up() { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); }
         addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); });
       /* the picker closes with the sheet it belongs to */
       new MutationObserver(function () { if (inp && !inp.isConnected) cpClose(); }).observe(document.body, { childList: true, subtree: true });
 
+      (function () { var busy = false; function fill() { if (busy || !chChart || !chAsset || chScreen.hidden || !CH_MS[chTf]) return; var line = /^(snap|fred|ratio|mktratio)$/.test(chAsset.src); if (line) return;
+          var dl = chChart.getDataList(), x = dl[dl.length - 1]; if (!x || Date.now() < x.timestamp + CH_MS[chTf] + 6000) return; var a = chAsset, tf = chTf; busy = true;
+          chLoad(a, tf).then(function (n) { busy = false; if (a !== chAsset || tf !== chTf || !chChart) return; var l = chChart.getDataList(), t = l.length ? l[l.length - 1].timestamp : 0; n.forEach(function (y) { if (y.timestamp >= t) chChart.updateData(y); }); }, function () { busy = false; }); }
+        setInterval(fill, 4000); document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(fill, 300); }); })();
       /* ==== UI Color (Dami 12-13): Copper (the default of CoinAtlas), Silver or Quartz, the three tenses of the Bitcoin Network tab. Every copper of the mobile app takes the new tone ==== */
       var UIK = "coinatlas-mobile-ui", UI = { copper: ["Copper", "CoinAtlas Default", "#c9a45c", "#1b1813"], silver: ["Silver", "Bitcoin Network · Present", "#c9ced6", "#18191b"], quartz: ["Quartz", "Bitcoin Network · Future", "#e8b4c8", "#1c1619"] };
       var MAP = { silver: [["#c9a45c", "#c9ced6"], ["201,164,92", "201,206,214"], ["#e3c486", "#e6e9ee"], ["#dcbc82", "#dfe3e8"], ["#e8c987", "#eef0f3"], ["#1b1813", "#18191b"], ["#231f18", "#202226"], ["#3b3326", "#33363c"], ["#211d16", "#1d1f22"], ["#e9dfc8", "#e4e6ea"], ["#a8987a", "#9aa0a8"], ["22,19,14", "19,20,22"], ["60,50,36", "52,55,60"], ["27,24,19", "24,25,27"], ["20,18,14", "18,19,21"], ["16,15,12", "15,16,17"]],
@@ -1088,10 +1093,15 @@
       if (uiNow !== "copper") uiSet(uiNow); else document.documentElement.style.setProperty("--mbcu", UI.copper[2]);
       var uis = document.createElement("div"); uis.id = "mb-uis"; park.appendChild(uis);
       function uiPaint() { uis.innerHTML = '<div class="mb-uish">UI Color</div>' + Object.keys(UI).map(function (k) { var u = UI[k]; return '<button type="button" data-ui="' + k + '"' + (k === uiNow ? ' class="on"' : '') + '><i style="background:linear-gradient(150deg,' + u[3] + ' 25%,' + u[2] + ')"></i><b>' + u[0] + '</b><span>' + u[1] + '</span></button>'; }).join(""); }
-      uis.addEventListener("click", function (e) { var b = e.target.closest("[data-ui]"); if (!b) return; uiSet(b.dataset.ui); uiPaint(); setTimeout(function () { if (BS.is(uis)) BS.close(); }, 260); });
+      function uiWave(t) { if (t === uiNow) return; var c = UI[t][2], w = document.createElement("div"); w.id = "mb-uiw"; w.style.setProperty("--wc", c); document.body.appendChild(w);
+        void w.offsetWidth; w.classList.add("go"); setTimeout(function () { uiSet(t); uiPaint(); }, 430); setTimeout(function () { w.remove(); }, 1200); }
+      uis.addEventListener("click", function (e) { var b = e.target.closest("[data-ui]"); if (!b) return; Array.prototype.forEach.call(uis.querySelectorAll("[data-ui]"), function (x) { x.classList.toggle("on", x === b); });
+        setTimeout(function () { if (BS.is(uis)) BS.close(); }, 200); setTimeout(function () { uiWave(b.dataset.ui); }, 380); });
       var ls0 = chListSettings; chListSettings = function (show) { ls0.apply(this, arguments); if (!show) return; var bx = chSet.querySelector(".cs-set-in"); if (!bx) return;
-        bx.insertAdjacentHTML("beforeend", '<button type="button" class="mb-uib" data-mbui="1"><span>UI Color</span><b>' + UI[uiNow][0] + '</b></button>'); };
-      chSet.addEventListener("click", function (e) { if (!e.target.closest("[data-mbui]")) return; uiPaint(); BS.open(uis, { home: park, bg: getComputedStyle(document.getElementById("chart-screen")).backgroundColor, cls: "mb-bs-cs mb-bs-ui" }); });
+        bx.insertAdjacentHTML("beforeend", '<button type="button" class="mb-uib" data-mbui="1"><span>UI Color</span><b>' + UI[uiNow][0] + '</b></button>');
+        var ub = bx.querySelector(".mb-uib"); ub.addEventListener("click", function (e) { e.stopPropagation(); if (e.isTrusted === false && !window.__mbTest) return; uiOpen(); }); };
+      function uiOpen() { uiPaint(); var bgc = getComputedStyle(document.getElementById("chart-screen")).backgroundColor; if (!chSet.hidden) chSet.hidden = true;
+        setTimeout(function () { BS.open(uis, { home: park, bg: bgc, cls: "mb-bs-cs mb-bs-ui" }); }, 380); }
     })();
 
     /* ==== Data Export on the phone ==== */
