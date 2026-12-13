@@ -12816,7 +12816,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 17:43 UTC \u00b7 669cbc6"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 17:45 UTC \u00b7 5cce05a"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13724,9 +13724,9 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
       var zm = document.createElement("div"); zm.className = "pf-share-m"; zm.id = "mb-zm"; zm.hidden = true; park.appendChild(zm);
       var db0 = chDbarShow; chDbarShow = function () { var r = db0.apply(this, arguments);
         if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-mbz]", chDbar)) { chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbz="1" title="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>');
-          /* Dami 12-13: colours, width and style live in the Settings; the bar is Settings, Lock, Trash, Dots, Magnet */
+          /* Dami 12-13: colours, width and style live in the Settings; the bar is Settings, Lock, Trash, Magnet, Dots */
           Array.prototype.forEach.call(chDbar.querySelectorAll("input[data-o], select[data-o]"), function (x) { x.remove(); });
-          var mgs = tools && $('button[data-dt="mag"]', tools); chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbmag="1"' + (mgs && mgs.classList.contains("on") ? ' class="on"' : '') + ' title="Magnet" aria-label="Magnet">' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>'); }
+          var mgs = tools && $('button[data-dt="mag"]', tools); $("[data-mbz]", chDbar).insertAdjacentHTML("beforebegin", '<button type="button" data-mbmag="1"' + (mgs && mgs.classList.contains("on") ? ' class="on"' : '') + ' title="Magnet" aria-label="Magnet">' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>'); }
         return r; };
       chDbar.addEventListener("click", function (e) { var m = e.target.closest("[data-mbmag]"); if (!m) return; e.stopPropagation(); var src = tools && $('button[data-dt="mag"]', tools); if (src) src.click();
         setTimeout(function () { m.classList.toggle("on", !!(src && src.classList.contains("on"))); }, 0); if (navigator.vibrate) navigator.vibrate(8); }, true);
