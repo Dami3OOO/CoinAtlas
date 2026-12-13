@@ -12791,7 +12791,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 16:01 UTC \u00b7 2125216"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 16:02 UTC \u00b7 64698f2"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -14883,7 +14883,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
       for (var i2 = spots.length - 1; i2 > 0; i2--) { var j2 = Math.floor(Math.random() * (i2 + 1)), tmp = spots[i2]; spots[i2] = spots[j2]; spots[j2] = tmp; } /* in any order: they shoot everywhere at once */
       o.gim = { t0: now, last: now, acc: 0, spots: spots, next: 0, grp: null, pieces: [], grps: [], toks: [], ph: "rain", pz: null, big: 1, shards: null };
       var sr0 = o.st.getBoundingClientRect(), ox = sr0.left - er.left, oy = sr0.top - er.top, G = o.gim; (o.live || []).forEach(function (f) { if (!G.grp || G.grp.n >= 10) G.grp = { sp: spots[G.next++], n: 0, got: 0, arr: [] }; G.grps.push(G.grp); G.grp.n++; var sp = G.grp.sp, x = ox + f[1], y = oy + f[2];
-        G.pieces.push({ ch: f[0], sx: x, sy: y, t0: now, dur: 600 + Math.random() * 300, grp: G.grp, kx: (x + sp.x) / 2 + (Math.random() - 0.5) * 100, ky: (y + sp.y) / 2 + (Math.random() - 0.5) * 100, r: f[4], sc0: f[3] }); }); o.live = []; /* the chunks already out go on: they make the first token */
+        G.pieces.push({ ch: f[0], sx: x, sy: y, io: 1, t0: now, dur: 1300 + Math.random() * 400, grp: G.grp, kx: (x + sp.x) / 2 + (Math.random() - 0.5) * 100, ky: (y + sp.y) / 2 + (Math.random() - 0.5) * 100, r: f[4], sc0: f[3] }); }); o.live = []; /* the chunks already out go on: they make the first token */
       if (navigator.vibrate) navigator.vibrate(20); }
     function stkGimEnd(o) { o.gim = null; o.ov.style.display = "none"; o.t0 = 0; }
     function stkGim(o, now) { var G = o.gim, D = o.D, t = now - G.t0, dt = Math.min(0.05, (now - G.last) / 1000); G.last = now; var cg = o.cv.getContext("2d"); cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, o.cv.width, o.cv.height); /* all of it: the card's own chunks are on the big canvas now */
@@ -14894,7 +14894,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
           G.pieces.push({ ch: o.pool[Math.floor(Math.random() * o.pool.length)], a: a, t0: now, dur: 450 + Math.random() * 300, grp: G.grp, kx: (mx + sp.x) / 2 + (Math.random() - 0.5) * 140, ky: (my + sp.y) / 2 + (Math.random() - 0.5) * 140, r: (Math.random() - 0.5) * 6 });
           if (rate < 4) G.pz = [now, STK.PK, 0.3]; }
         if (G.next >= G.spots.length && (!G.grp || G.grp.n >= 10) && !G.pieces.length) { G.ph = "full"; G.tf = now; } }
-      G.pieces = G.pieces.filter(function (p) { var q = Math.min(1, (now - p.t0) / p.dur), e = 1 - Math.pow(1 - q, 3), m = 1 - e, sx = p.sx != null ? p.sx : mx + Math.cos(p.a) * size * 0.42, sy = p.sx != null ? p.sy : my + Math.sin(p.a) * size * 0.34, x = m * m * sx + 2 * m * e * p.kx + e * e * p.grp.sp.x, y = m * m * sy + 2 * m * e * p.ky + e * e * p.grp.sp.y;
+      G.pieces = G.pieces.filter(function (p) { var q = Math.min(1, (now - p.t0) / p.dur), e = p.io ? stkIO(q) : 1 - Math.pow(1 - q, 3), m = 1 - e, sx = p.sx != null ? p.sx : mx + Math.cos(p.a) * size * 0.42, sy = p.sx != null ? p.sy : my + Math.sin(p.a) * size * 0.34, x = m * m * sx + 2 * m * e * p.kx + e * e * p.grp.sp.x, y = m * m * sy + 2 * m * e * p.ky + e * e * p.grp.sp.y;
         if (q >= 1) { var gp = p.grp; if (++gp.got >= 10) { G.toks.push({ sp: gp.sp, t0: now }); gp.arr = null; } else gp.arr.push({ ch: p.ch, x: x, y: y, r: p.r, ph: Math.random() * 6.3 }); return false; } /* it waits where its group meets until the tenth comes: then the token appears with its pulse, the chunks are gone in the same moment */
         var s0 = p.sc0 || 0.7; top.push(function () { stkPc(g, D, p.ch, x, y, s0 + (1 - s0) * e, p.r * (p.sx != null ? 1 : e)); }); return true; });
       G.grps = G.grps.filter(function (gq) { return gq.arr; }); G.grps.forEach(function (gq) { gq.arr.forEach(function (w) { top.push(function () { stkPc(g, D, w.ch, w.x + Math.sin(s * 3 + w.ph) * 1.5, w.y + Math.cos(s * 2.6 + w.ph) * 1.5, 1, w.r); }); }); });
@@ -14903,7 +14903,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
       G.toks.forEach(function (k) { var L = o.lay[k.sp.k], a0 = Math.min(1, (now - k.t0) / STK.PU), z = L.z * (1 + 0.12 * Math.sin(Math.min(1, (now - k.t0) / 300) * Math.PI)), x = k.sp.x + Math.sin(s * 0.7 + k.sp.ph) * 3 * (k.sp.k + 1) / 2, y = k.sp.y + Math.cos(s * 0.6 + k.sp.ph) * 3 * (k.sp.k + 1) / 2;
         if (G.ph === "suck") { var q = Math.max(0, Math.min(1, (now - k.d0) / 900)), e = q * q * q; x += (mx - x) * e; y += (my - y) * e; z *= 1 - 0.6 * e; if (q >= 1) { if (!k.in) { k.in = 1; G.got++; G.big = 1 + 1.5 * G.got / G.n0; G.pz = [now, 300, 0.25]; } return; } back.push(function () { g.drawImage(L.cv, x - z / 2, y - z / 2, z, z); }); return; }
         var f = function () { g.drawImage(a0 < 1 ? L.pf[Math.min(8, Math.floor(a0 * 9))] : L.cv, x - z / 2, y - z / 2, z, z); }; /* each new one fuses with the soft pulse */
-        f.k = k.sp.k; (k.sp.k < 2 ? back : fore).push(f); });
+        f.k = k.sp.k; back.push(f); }); /* every token behind the big one: it never jumps from behind to in front */
       var byK = function (a, b) { return a.k - b.k; }; back.sort(byK); fore.sort(byK); /* layer on layer: far ones first */ /* the far ones behind the big token, the near ones in front */
       if (G.ph === "suck" && G.got >= G.n0) { G.ph = "huge"; G.th = now; G.toks = []; } /* all inside */
       if (G.ph === "huge") { var hq = (now - G.th) / 500; size *= 1 + Math.sin(Math.min(1, hq) * Math.PI * 3) * 0.03; if (hq >= 1) { G.ph = "burst"; G.tb = now; G.shards = []; var Rb = STK.MS * G.big * 0.36; for (var i = 0; i < 46; i++) { var a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * Rb, far = Math.min(VW, VH) * (0.38 + Math.random() * 0.5);
