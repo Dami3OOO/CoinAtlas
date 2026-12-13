@@ -12728,7 +12728,7 @@ html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; trans
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 13:47 UTC \u00b7 791c4c3"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "13 Dec 2026 13:54 UTC \u00b7 3720051"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13503,11 +13503,19 @@ html.mob svg[preserveAspectRatio="none"] circle { transform-box: fill-box; trans
         pl.addEventListener("pointermove", function (e) { if (py == null) return; box.style.transition = "none"; box.style.transform = "translateY(" + Math.max(0, e.clientY - py) + "px)"; });
         ["pointerup", "pointercancel"].forEach(function (t) { pl.addEventListener(t, function (e) { if (py == null) return; var d = e.clientY - py; py = null; box.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; box.style.transform = ""; if (d > 40 || Math.abs(d) < 6) close(); }); });
         function save() { chnGSave(); chnRender(); chnSide(); }
+        /* FLIP: where every tile, row and heading stands before a change, and after it; each then glides from the old place to the new one */
+        function flipEls() { var m = {}, n = {}; $$("#cs-pick .csn-tile[data-ch], #cs-pick .csn-gh, #cs-pick .csn-h2, #mb-bs .cs-side .csn-row[data-wl], #mb-bs .cs-side .csn-sg, #mb-bs .cs-side .csn-add, #cs-pick [data-gnew]").forEach(function (el) {
+            var k = (el.closest("#cs-pick") ? "p|" : "s|") + (el.dataset.ch || el.dataset.wl || el.className + ":" + el.textContent.trim().slice(0, 40)); n[k] = (n[k] || 0) + 1; m[k + "#" + n[k]] = el; }); return m; }
+        function flip(change) { var A = flipEls(), R = {}; Object.keys(A).forEach(function (k) { R[k] = A[k].getBoundingClientRect(); }); change(); var B = flipEls();
+          Object.keys(B).forEach(function (k) { var el = B[k], r0 = R[k]; if (!r0 || !el.animate) return; var r1 = el.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+            el.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" }); }); }
         wm.addEventListener("click", function (e) { var b = e.target.closest("[data-wlm], [data-wlg]"); if (!b) { if (e.target === wm) close(); return; }
           if (b.dataset.wlg != null) { var g = chnGroups[+b.dataset.wlg]; if (!g) return; var i = g.ids.indexOf(wid); if (i < 0) { chnGroups.forEach(function (o) { var j = o.ids.indexOf(wid); if (j > -1) o.ids.splice(j, 1); }); g.ids.push(wid); save(); show(lists()); } setTimeout(close, 380); return; }
           var k = b.dataset.wlm;
           if (k === "fav") { var fk = wm._fav, fi = fav.indexOf(fk); if (fk) { if (fi > -1) fav.splice(fi, 1); else fav.push(fk); try { localStorage.setItem(FAV_KEY, JSON.stringify(fav)); } catch (er) {} } close(); setTimeout(dtRender, 340); return; }
-          if (k === "rm") { chnGroups.forEach(function (o) { var j = o.ids.indexOf(wid); if (j > -1) o.ids.splice(j, 1); }); save(); close(); return; }
+          if (k === "rm") { var rid = wid, rel = wm._el, gone = rel && (rel.closest(".cs-side") || chnF.watch); close(); /* Dami 12-13: the tile fades away, the others slide to their new places (no teleport) */
+            var doIt = function () { flip(function () { chnGroups.forEach(function (o) { var j = o.ids.indexOf(rid); if (j > -1) o.ids.splice(j, 1); }); save(); }); };
+            if (gone && rel.animate) { var an = rel.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.82)" }], { duration: 260, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" }); an.onfinish = doIt; } else doIt(); return; }
           if (k === "add") { var free = chnGroups.filter(function (g) { return g.ids.indexOf(wid) < 0; }); if (chnGroups.length > 1) { show(lists()); return; } if (free[0]) { free[0].ids.push(wid); save(); } close(); } });
         (function () { var seen = {}, ch = false; chnGroups.forEach(function (g) { g.ids = g.ids.filter(function (id) { if (seen[id]) { ch = true; return false; } return (seen[id] = 1); }); }); if (ch) { try { chnGSave(); } catch (er) {} } })(); /* an asset that was in several watchlists stays only in the first */
       })();
