@@ -983,6 +983,14 @@
         fs.addEventListener("click", function (e) { var f = e.target.closest("[data-flt]"); if (f) { chnF[f.dataset.flt] = !chnF[f.dataset.flt]; chnFSave(); chnRender(); paint(); pick.scrollTop = 0; return; }
           if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); chnRender(); paint(); } }); })();
 
+      /* the list keeps its place (Dami 12-13): back from a chart, the list is exactly where it was left; it never scrolls while it is not shown */
+      (function () { var keep = 0, until = 0;
+        pick.addEventListener("scroll", function () { if (!pick.hidden && performance.now() > until) keep = pick.scrollTop; }, { passive: true });
+        function put() { if (!pick.hidden) pick.scrollTop = keep; }
+        new MutationObserver(function () { if (pick.hidden) return; var y = keep; until = performance.now() + 400; keep = y; put();
+          requestAnimationFrame(function () { put(); requestAnimationFrame(put); }); setTimeout(put, 80); setTimeout(put, 250); setTimeout(put, 390); })
+          .observe(pick, { attributes: true, attributeFilter: ["hidden"] }); })();
+
       /* the magnet (Dami 12-12): a phone has no Ctrl key, so while a drawing is chosen or being placed a magnet waits top right, left of the price scale; lit while it is on */
       (function () { cs.insertAdjacentHTML("beforeend", '<button type="button" id="mb-csmag" class="mb-glb" aria-label="Magnet" hidden>' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>');
         var mg = $("#mb-csmag"); function src() { return tools && $('button[data-dt="mag"]', tools); }
