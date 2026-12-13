@@ -39,9 +39,9 @@
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
     function setRender() { setEl.innerHTML = '<div class="mb-set-h">' + IC.gear + 'Mobile Settings</div>' + tzCard() +
-      '<div class="pinned-card chart-container"><div class="pf-title">Today Chart</div>' +
+      '<div class="pinned-card chart-container"><div class="pf-title">Intraday Charts</div>' +
       '<div class="grp"><span class="lbl">New York and London Session Lines</span><button class="toggle" type="button" data-mbsess="1" role="switch" aria-checked="' + !!advTimeOn + '" aria-label="New York and London Session Lines"><span></span></button></div>' +
-      '<div class="pf-explain">On: two dashed vertical lines in every Today chart where the London Session (8:00 London) and the New York Session (9:30 New York) open, with their time under the chart. Off: only 00:00, 12:00, 00:00.</div></div>' +
+      '<div class="pf-explain">On: two dashed vertical lines in every Intraday chart where the London Session (8:00 London) and the New York Session (9:30 New York) open, with their time under the chart. Off: only 00:00, 12:00, 00:00.</div></div>' +
       '<div class="pinned-card chart-container"><div class="pf-title">Detailed Coin View</div>' +
       '<div class="grp"><span class="lbl">Asset Name under the Coin</span><button class="toggle" type="button" data-mbset="names" role="switch" aria-checked="' + !!SET.names + '" aria-label="Asset Name under the Coin"><span></span></button></div>' +
       '<div class="pf-explain">On: the name in large letters right under the coin, as in the Mobile Format export. Off: the name in small letters under the price.</div>' +
@@ -88,13 +88,18 @@
     function tzOld(c) { try { if (c && KC.indexOf(c) < 0) { c.setCustomApi({ formatDate: chDate }); c.setTimezone(TZ()); KC.push(c); } } catch (e) {} } /* charts made before this layer ran */
     tzOld(chChart); try { chMiniLive.forEach(function (l) { tzOld(l.c); }); } catch (e) {}
     function tzApply() { tzOld(chChart); try { chMiniLive.forEach(function (l) { tzOld(l.c); }); } catch (e) {}  KC = KC.filter(function (c) { try { c.setTimezone(TZ()); return true; } catch (e) { return false; } }); setApply(); try { if (current > -1) showPop(current); } catch (e) {} }
-    function tzCard() { var r = tzRow(), L = TZS.map(function (z, i) { return [z, tzMin(z[2]), i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; });
-      return '<div class="pinned-card chart-container mb-tzc"><div class="pf-title">Timezone<span class="mb-tzn">' + esc(r[1]) + ' · ' + tzOff(r[2]) + '</span></div><div class="mb-tzs">' +
-        L.map(function (x) { var z = x[0]; return '<button type="button" class="mb-tzt' + (z[0] === r[0] ? " on" : "") + '" data-mbtz="' + z[0] + '" title="' + esc(z[1]) + '"><b>' + z[0] + '</b><small>' + tzOff(z[2]) + '</small></button>'; }).join("") +
-        '</div><div class="pf-explain">The clock of the Today charts (axis, session times, the time under your finger) and of the candles in Charts. The Today chart stays the New York day. New York is the default.</div></div>'; }
-    function tzCenter(smooth) { requestAnimationFrame(function () { var s = $(".mb-tzs", setEl), t = s && $(".mb-tzt.on", s); if (!t) return; var x = t.offsetLeft - (s.clientWidth - t.offsetWidth) / 2; if (smooth && s.scrollTo) s.scrollTo({ left: x, behavior: "smooth" }); else s.scrollLeft = x; }); }
-    document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbtz]"); if (!b) return; if (SET.tzc === b.dataset.mbtz) return; SET.tzc = b.dataset.mbtz; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {}
-      $$(".mb-tzt", setEl).forEach(function (x) { x.classList.toggle("on", x === b); }); var r = tzRow(), n = $(".mb-tzn", setEl); if (n) n.textContent = r[1] + " · " + tzOff(r[2]); if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} tzCenter(true); tzApply(); });
+    /* Dami 12-13 (2): in the settings only the row "Timezone" with a button showing the chosen one; the button opens all timezones in their own Bottom Popup Window,
+       sorted from the most negative (top left) to the most positive (bottom right). Picking one goes back to the settings */
+    function tzLbl() { var r = tzRow(); return r[0] + " · " + tzOff(r[2]); }
+    function tzCard() { return '<div class="pinned-card chart-container mb-tzc"><div class="grp"><span class="lbl">Timezone</span><button type="button" class="gear mb-tzb" data-mbtzo="1">' + tzLbl() + '</button></div>' +
+      '<div class="pf-explain">The clock of the Intraday charts (axis, session times, the time under your finger) and of the candles in Charts. The day itself stays the New York day. New York is the default.</div></div>'; }
+    var tzEl = document.createElement("div"); tzEl.className = "mb-tzw";
+    function tzOpen() { var r = tzRow(), L = TZS.map(function (z, i) { return [z, tzMin(z[2]), i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; });
+      tzEl.innerHTML = '<div class="mb-set-h">Timezone</div><div class="mb-tzg">' + L.map(function (x) { var z = x[0]; return '<button type="button" class="mb-tzt' + (z[0] === r[0] ? " on" : "") + '" data-mbtz="' + z[0] + '"><b>' + z[0] + '</b><small>' + tzOff(z[2]) + '</small><i>' + esc(z[1]) + '</i></button>'; }).join("") + '</div>';
+      BS.open(tzEl, { home: park, btn: $("#mb-setb"), cls: "mb-bs-set", onClose: function () { if (tzEl._back) { tzEl._back = false; setTimeout(setOpen, 30); } } });
+      requestAnimationFrame(function () { var t = $(".mb-tzt.on", tzEl); if (t) { var tr = t.getBoundingClientRect(), sr = BS.slot.getBoundingClientRect(); if (tr.bottom > sr.bottom - 10) BS.slot.scrollTop += tr.bottom - sr.bottom + 40; } }); }
+    document.addEventListener("click", function (e) { if (e.target.closest("[data-mbtzo]")) { tzOpen(); return; } var b = e.target.closest("[data-mbtz]"); if (!b) return; var ch = SET.tzc !== b.dataset.mbtz; SET.tzc = b.dataset.mbtz; try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) {}
+      $$(".mb-tzt", tzEl).forEach(function (x) { x.classList.toggle("on", x === b); }); if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} if (ch) tzApply(); tzEl._back = true; setTimeout(function () { BS.close(true); }, 190); });
 
     /* ---- round dots (Dami 12-13): a chart stretched to the phone (preserveAspectRatio none) pulled its dots into ellipses. Each such picture tells its circles
        how much to squeeze back, so they are real circles at the smaller of the two scales (never bigger than before) ---- */
@@ -122,7 +127,8 @@
             (open ? '<div class="roadmap-item-desc">' + esc(f.desc || "").replace(/\n/g, "<br>") + '</div>' + rmNotes(f).map(function (n) { return '<div class="roadmap-item-note">[' + esc(n) + ']</div>'; }).join("") : "") + '</div>'; }).join("") + '</div></div>'; }
     document.addEventListener("click", function (e) { var b = e.target.closest("[data-mbrm]"); if (!b) return; rmOpen[b.dataset.mbrm] = !rmOpen[b.dataset.mbrm]; rmRender(); });
     function sheet(id) { if (id) BS.close(true); $$(".mb-sheet").forEach(function (s) { s.classList.toggle("on", s.id === id && !s.classList.contains("on")); }); }
-    $("#mb-rmb").onclick = function () { rmRender(); sheet("mb-rm"); }; $("#mb-setb").onclick = function () { if (BS.is(setEl)) { BS.close(); return; } sheet(null); setRender(); BS.open(setEl, { home: park, btn: $("#mb-setb"), cls: "mb-bs-set" }); tzCenter(); };
+    $("#mb-rmb").onclick = function () { rmRender(); sheet("mb-rm"); }; function setOpen() { sheet(null); setRender(); BS.open(setEl, { home: park, btn: $("#mb-setb"), cls: "mb-bs-set" }); }
+    $("#mb-setb").onclick = function () { if (BS.is(setEl) || BS.is(tzEl)) { BS.close(); return; } setOpen(); };
     document.addEventListener("click", function (e) { if (e.target.closest("[data-mbclose]")) sheet(null); });
 
     /* ---- one sheet from the bottom for every small window (drawing tools, watchlist, drawing settings, chart settings, Time Travel): a third of the screen,
