@@ -1928,10 +1928,12 @@
       if (size > 0.5) g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
       var sw = size * (0.78 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2).toFixed(1) + "px,300px)"; }
 
-    /* Staking (Dami 12-13): a Polygon token in the tab's lavender, floating over its shadow. Every second a small piece (a slice of a new token) breaks off and hovers
-       right there by the token, each one swaying its own way. At ten pieces they all fly up to the right, meet and fuse with a soft white pulse into a new token;
-       it flies into the big one and is swallowed: a small pop and the same soft pulse. No ring where they meet. One round is 14 s exactly, so the card's GIF loops */
-    var stkS = null, STK = { W: 420, H: 450, OX: 40, OY: 120, MX: 170, MY: 196, MS: 150, SX: 284, SY: 56, MZ: 62, N: 10, E0: 400, EV: 1000, BR: 520, GA: 10100, GF: 850, GS: 22, HOLD: 11700, IN: 1100, CYC: 14000, PU: 720 };
+    /* Staking (Dami 12-13): a Polygon token in the tab's lavender, floating over its shadow. Every second it pulses once and a chunk breaks off, like a stone hit with a hammer:
+       rough pieces of all sizes, with the coin's thickness on their side, flying a good way out and hovering there, each its own way; the token itself stays whole.
+       At ten they fly up to the right, meet and fuse with a soft white pulse into a new token half as wide; it flies into the big one and is swallowed: a pop and the pulse again.
+       One round is 14 s exactly, so the card's GIF loops. Held: chunks break off faster and faster, every ten a token, until the whole screen is full of tokens at
+       different depths; then they all go into the big one, it swells, breaks apart, the pieces shoot away, come back together with a white boom: the token as it was */
+    var stkS = null, STK = { W: 420, H: 450, OX: 40, OY: 120, MX: 170, MY: 196, MS: 150, SX: 278, SY: 40, MZ: 78, N: 10, E0: 400, EV: 1000, PB: 140, BR: 560, GA: 10100, GF: 850, GS: 22, HOLD: 11700, IN: 1100, CYC: 14000, PU: 720, PK: 420 };
     STK.FU = STK.GA + STK.GF + (STK.N - 1) * STK.GS; /* every piece has arrived: they fuse */
     STK.SW = STK.HOLD + STK.IN * 0.86; /* the moment the new token is hidden in the big one */
     function stkTex() { var c = document.createElement("canvas"), n = 192, h = n / 2; c.width = c.height = n; var g = c.getContext("2d");
@@ -1939,48 +1941,99 @@
       try { var P = new Path2D("M29,10.2c-0.7-0.4-1.6-0.4-2.4,0L21,13.5l-3.8,2.1l-5.5,3.3c-0.7,0.4-1.6,0.4-2.4,0L5,16.3c-0.7-0.4-1.2-1.2-1.2-2.1v-5c0-0.8,0.4-1.6,1.2-2.1l4.3-2.5c0.7-0.4,1.6-0.4,2.4,0L16,7.2c0.7,0.4,1.2,1.2,1.2,2.1v3.3l3.8-2.2V7c0-0.8-0.4-1.6-1.2-2.1l-8-4.7c-0.7-0.4-1.6-0.4-2.4,0L1.2,5C0.4,5.4,0,6.2,0,7v9.4c0,0.8,0.4,1.6,1.2,2.1l8.1,4.7c0.7,0.4,1.6,0.4,2.4,0l5.5-3.2l3.8-2.2l5.5-3.2c0.7-0.4,1.6-0.4,2.4,0l4.3,2.5c0.7,0.4,1.2,1.2,1.2,2.1v5c0,0.8-0.4,1.6-1.2,2.1L29,28.8c-0.7,0.4-1.6,0.4-2.4,0l-4.3-2.5c-0.7-0.4-1.2-1.2-1.2-2.1V21l-3.8,2.2v3.3c0,0.8,0.4,1.6,1.2,2.1l8.1,4.7c0.7,0.4,1.6,0.4,2.4,0l8.1-4.7c0.7-0.4,1.2-1.2,1.2-2.1V17c0-0.8-0.4-1.6-1.2-2.1L29,10.2z"), k = 112 / 38.4;
         g.save(); g.translate(h - 38.4 * k / 2, h - 33.5 * k / 2); g.scale(k, k); g.fillStyle = "#f6f2ff"; g.fill(P); g.restore(); } catch (e) {} /* the Polygon mark, white */
       try { return txCoinTex(c, "POL"); } catch (e) { return null; } }
-    function stkPulse(g, W, N, age) { /* a soft white over the pixels, from the middle out, then it fades: not the full white of Data Export */
-      var cl = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cl * N) / 2), gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, m = (N - 1) / 2, R = N * 0.64, wr = N * 0.1 + R * Math.min(1, age / 300), env = 0.4 * (age < 300 ? 1 : 1 - (age - 300) / (STK.PU - 300));
+    function stkPulse(g, W, N, age, dur, amp) { dur = dur || STK.PU; amp = amp || 0.4; if (age < 0 || age >= dur) return; /* white over the pixels, from the middle out, then it fades */
+      var cl = Math.max(1, Math.floor(W / N)), off = Math.floor((W - cl * N) / 2), gp = cl >= 3 ? Math.max(1, Math.round(cl * 0.1)) : 0, m = (N - 1) / 2, R = N * 0.64, rise = dur * 0.42, wr = N * 0.1 + R * Math.min(1, age / rise), env = amp * (age < rise ? 1 : 1 - (age - rise) / (dur - rise));
       g.globalCompositeOperation = "source-atop"; for (var yy = 0; yy < N; yy++) for (var xx = 0; xx < N; xx++) { var dd = Math.hypot(xx - m, yy - m); if (dd > wr) continue;
         g.fillStyle = "rgba(255,255,255," + (env * (1 - 0.55 * dd / R) * Math.min(1, (wr - dd) / (N * 0.07))).toFixed(3) + ")"; g.fillRect(off + xx * cl + gp, off + yy * cl + gp, cl - gp, cl - gp); }
       g.globalCompositeOperation = "source-over"; }
+    function stkChunk(o, sz) { /* a rough chunk of the coin, as square cells: an uneven outline, the face lit from the top left, its thickness showing down to the left in the rim's bands, maybe a bit of the white mark */
+      var D = o.D, c = Math.max(2, Math.round(2.7 * D)), r = Math.max(3, Math.round(sz * D / c / 2)), dep = 2 + (Math.random() < 0.5 ? 1 : 0), n = 2 * r + dep + 3, K = 5 + Math.floor(Math.random() * 4), vs = [];
+      for (var i = 0; i < K; i++) { var a = (i + 0.2 + Math.random() * 0.6) / K * Math.PI * 2, rr = r * (0.5 + Math.random() * 0.5); vs.push([r + 1 + dep + Math.cos(a) * rr * (0.8 + Math.random() * 0.35), r + 1 + Math.sin(a) * rr]); }
+      var inP = function (x, y) { var hit = false; for (var i = 0, j = K - 1; i < K; j = i++) { var a = vs[i], b = vs[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit; } return hit; };
+      var B = o.T ? o.T.base : [167, 139, 250], rA = B.map(function (v) { return v * 0.62 + 255 * 0.38; }), rB = B.map(function (v) { return v * 0.75 + 255 * 0.25; }), mk = Math.random() < 0.45, ma = Math.random() * Math.PI, mo = (Math.random() - 0.5) * r * 0.8, W2 = c >= 3 ? 1 : 0;
+      var cv = document.createElement("canvas"); cv.width = cv.height = n * c; var g = cv.getContext("2d");
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var px = x + 0.5, py = y + 0.5, col = null;
+        if (inP(px, py)) { var lt = 0.9 + 0.3 * (1 - (px + py) / (2 * n)) + (Math.random() - 0.5) * 0.1, edge = !inP(px - 1, py) || !inP(px + 1, py) || !inP(px, py - 1) || !inP(px, py + 1), cc = B;
+          if (mk && Math.abs((px - r) * Math.sin(ma) - (py - r) * Math.cos(ma) - mo) < 1.1) { cc = [244, 240, 255]; lt = Math.min(lt, 1); } /* a piece of the white Polygon mark */
+          if (edge) lt *= 0.84; col = cc.map(function (v) { return v * lt; }); }
+        else for (var s = 1; s <= dep && !col; s++) if (inP(px + s, py - s)) col = (s % 2 ? rA : rB).map(function (v) { return v * (0.92 - s * 0.06); }); /* the thickness of the coin */
+        if (!col) continue; g.fillStyle = "rgb(" + col.map(function (v) { return Math.min(255, v | 0); }).join(",") + ")"; g.fillRect(x * c + (W2 >> 1), y * c + (W2 >> 1), c - W2, c - W2); }
+      return { cv: cv, w: n * c / D }; }
     function stkScene(el) { if (stkS) return stkS; var st = $(".mb-stk", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(STK.W * D); cv.height = Math.round(STK.H * D);
-      var T = stkTex(), mini = document.createElement("canvas"), MW = Math.round(STK.MZ * D * 1.25); mini.width = mini.height = MW; var mg = mini.getContext("2d"); /* the new token, drawn once: its slices are cut from it */
+      var T = stkTex(), mini = document.createElement("canvas"), MW = Math.round(STK.MZ * D); mini.width = mini.height = MW; var mg = mini.getContext("2d"); /* the new token: half as wide as the big one */
       txDrawCoin(mg, MW, 40, T, TX_POSE[0], TX_POSE[1], false, true); mg.globalCompositeOperation = "source-atop"; mg.fillStyle = "rgba(20,20,22,0.5)"; mg.fillRect(0, 0, MW, MW); mg.globalCompositeOperation = "source-over"; txDrawCoin(mg, MW, 40, T, TX_POSE[0], TX_POSE[1]);
       var mp = document.createElement("canvas"); mp.width = mp.height = MW;
-      stkS = { st: st, cv: cv, D: D, sh: $(".mb-dsh", st), T: T, big: document.createElement("canvas"), mini: mini, mp: mp, ord: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pc: [], t0: 0, n: 0 }; stkRoll(stkS); return stkS; }
-    function stkRoll(o) { o.ord.sort(function () { return Math.random() - 0.5; }); o.pc = []; for (var k = 0; k < STK.N; k++) { var th = -Math.PI * 1.08 + (k + Math.random() * 0.8) / STK.N * Math.PI * 1.16; /* round the top and the sides, never under it */
-        o.pc.push({ th: th, d: 16 + Math.random() * 16, ax: 4 + Math.random() * 5, ay: 3 + Math.random() * 5, fx: 0.6 + Math.random() * 0.7, fy: 0.5 + Math.random() * 0.8, px: Math.random() * 6.3, py: Math.random() * 6.3, r0: (Math.random() - 0.5) * 1.2, rw: 0.15 + Math.random() * 0.2 }); } }
+      var ov = document.createElement("canvas"); ov.className = "mb-stkov"; el.insertBefore(ov, el.firstChild); /* the hold gimmick: the whole screen */
+      stkS = { el: el, st: st, cv: cv, D: D, sh: $(".mb-dsh", st), T: T, big: document.createElement("canvas"), mini: mini, mp: mp, ov: ov, pc: [], t0: 0, n: 0, gim: null, pool: [] }; stkRoll(stkS); return stkS; }
+    function stkRoll(o) { o.pc = []; for (var k = 0; k < STK.N; k++) { var th = -Math.PI * 1.12 + (k + 0.15 + Math.random() * 0.7) / STK.N * Math.PI * 1.24; /* round the top and the sides, never under it */
+        o.pc.push({ th: th, d: 34 + Math.random() * 46, ax: 4 + Math.random() * 6, ay: 3 + Math.random() * 6, fx: 0.6 + Math.random() * 0.7, fy: 0.5 + Math.random() * 0.8, px: Math.random() * 6.3, py: Math.random() * 6.3, r0: (Math.random() - 0.5) * 0.8, rw: 0.1 + Math.random() * 0.15, ch: stkChunk(o, 22 + Math.random() * 24) }); } }
     function stkStart(o, now) { o.t0 = now; o.n = 0; stkRoll(o); }
     function stkIO(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function stkBig(o, size, ay, ax, pulse) { var D = o.D, BW = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== BW) o.big.width = o.big.height = BW; var bg = o.big.getContext("2d"); bg.clearRect(0, 0, BW, BW);
+      txDrawCoin(bg, BW, 56, o.T, ay, ax, false, true); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "rgba(20,20,22,0.6)"; bg.fillRect(0, 0, BW, BW); bg.globalCompositeOperation = "source-over"; txDrawCoin(bg, BW, 56, o.T, ay, ax);
+      if (pulse) stkPulse(bg, BW, 56, pulse[0], pulse[1], pulse[2]); return o.big; }
+    function stkPiece(g, ch, x, y, sc, rot, al) { var z = ch.w * sc; g.save(); g.globalAlpha = al == null ? 1 : al; g.translate(x, y); g.rotate(rot); g.drawImage(ch.cv, -z / 2, -z / 2, z, z); g.restore(); }
     function stkAnim(now, el) { var o = stkScene(el); if (!o) return; var r0 = el.getBoundingClientRect(), vis = el._cap || (Math.abs(r0.left) < 3 && !(hs && hs.lock === "x"));
+      if (o.gim) { if (vis) { stkGim(o, now); return; } stkGimEnd(o); }
       if (!vis) o.t0 = 0; else if (!o.t0) stkStart(o, now); /* away from the card: at rest; once you are there it starts fresh */
       var el0 = o.t0 ? now - o.t0 : 0, cyc = Math.floor(el0 / STK.CYC), u = el0 - cyc * STK.CYC, g = o.cv.getContext("2d"), D = o.D, s = u / 1000;
-      if (o.t0 && cyc !== o.n) { o.n = cyc; stkRoll(o); } /* a new round: other spots, another order */
+      if (o.t0 && cyc !== o.n) { o.n = cyc; stkRoll(o); } /* a new round: other chunks, other spots */
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, STK.W, STK.H); g.translate(STK.OX, STK.OY);
-      var lift = Math.sin(s * Math.PI / 3.5) * 5, pa = (u - STK.SW + STK.CYC) % STK.CYC, pulse = 0, pop = 0; if (o.t0 && (u >= STK.SW || cyc > 0) && pa < STK.PU) { pulse = pa; pop = 0.07 * Math.sin(Math.min(1, pa / 460) * Math.PI) * Math.pow(Math.max(0, 1 - pa / 460), 0.4); } /* swallowed: a small pop */
-      for (var k = 0; k < STK.N && o.t0; k++) { var ea = u - (STK.E0 + k * STK.EV); if (ea >= 0 && ea < 320) pop -= 0.018 * Math.sin(ea / 320 * Math.PI); } /* a piece breaks off: it gives a little */
+      var lift = Math.sin(s * Math.PI / 3.5) * 5, pa = (u - STK.SW + STK.CYC) % STK.CYC, pulse = null, pop = 0; if (o.t0 && (u >= STK.SW || cyc > 0) && pa < STK.PU) { pulse = [pa]; pop = 0.07 * Math.sin(Math.min(1, pa / 460) * Math.PI) * Math.pow(Math.max(0, 1 - pa / 460), 0.4); } /* swallowed: a small pop */
+      for (var k = 0; k < STK.N && o.t0; k++) { var ea = u - (STK.E0 + k * STK.EV); if (ea >= 0 && ea < STK.PK) { pulse = [ea, STK.PK, 0.3]; pop += 0.03 * Math.sin(ea / STK.PK * Math.PI); } } /* it pulses once, then a chunk breaks off */
       var size = STK.MS * (1 + pop), cx = STK.MX + tilt.y * 6, cy = STK.MY - lift + tilt.x * 5, MZ = STK.MZ, MW = o.mini.width;
-      var wedge = function (k, x, y, sc, rot, al) { var a0 = -Math.PI / 2 + k * 2 * Math.PI / STK.N, a1 = a0 + 2 * Math.PI / STK.N + 0.02, z = MZ * 1.25 * sc; g.save(); g.globalAlpha = al == null ? 1 : al; g.translate(x, y); g.rotate(rot); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, z, a0, a1); g.closePath(); g.clip(); g.drawImage(o.mini, -z / 2, -z / 2, z, z); g.restore(); }; /* one slice of the new token */
       var bob = Math.sin(s * Math.PI * 2 / 3.5) * 3, SX = STK.SX + tilt.y * 9, SY = STK.SY + bob + tilt.x * 7, fly = null, front = [], whole = 0;
-      if (o.t0) { for (k = 0; k < STK.N; k++) { var t = u - (STK.E0 + k * STK.EV); if (t < 0 || u >= STK.FU) continue; var P = o.pc[k], w = o.ord[k];
-          var bx = cx + Math.cos(P.th) * size * 0.35, by = cy + Math.sin(P.th) * size * 0.27, hx = cx + Math.cos(P.th) * (size * 0.39 + P.d), hy = cy + Math.sin(P.th) * (size * 0.31 + P.d); /* from its spot on the token, a little way out */
-          var tt = t / 1000, hz = Math.min(1, t / 900), x = hx + Math.sin(tt * P.fx * 2 + P.px) * P.ax * hz, y = hy + Math.cos(tt * P.fy * 2 + P.py) * P.ay * hz, sc = 0.62, rot = P.r0 + Math.sin(tt * 1.3 + P.px) * P.rw * hz; /* hovering there, each its own way */
-          if (t < STK.BR) { var b = stkIO(t / STK.BR), ov = 1 + 0.25 * Math.sin(b * Math.PI); x = bx + (x - bx) * b * ov; y = by + (y - by) * b * ov; sc = 0.3 + 0.32 * b; rot = P.r0 * b; } /* it breaks off: out it pops */
-          var gt = u - (STK.GA + k * STK.GS); if (gt > 0) { var ge = stkIO(Math.min(1, gt / STK.GF)), q = 1 - ge, kx = (x + SX) / 2 + (k % 2 ? 26 : -18), ky = Math.min(y, SY) - 40 - (k % 3) * 12; x = q * q * x + 2 * q * ge * kx + ge * ge * SX; y = q * q * y + 2 * q * ge * ky + ge * ge * SY; sc = sc + (1 - sc) * ge; rot = rot * q; } /* ten: they all fly up to the right and meet */
-          front.push([w, x, y, sc, rot, Math.min(1, t / 120)]); }
+      if (o.t0) { for (k = 0; k < STK.N; k++) { var t = u - (STK.E0 + k * STK.EV + STK.PB); if (t < 0 || u >= STK.FU) continue; var P = o.pc[k];
+          var bx = cx + Math.cos(P.th) * size * 0.3, by = cy + Math.sin(P.th) * size * 0.24, hx = cx + Math.cos(P.th) * (size * 0.39 + P.d), hy = cy + Math.sin(P.th) * (size * 0.31 + P.d * 0.8); /* from the token's edge, a good way out */
+          var tt = t / 1000, hz = Math.min(1, t / 900), x = hx + Math.sin(tt * P.fx * 2 + P.px) * P.ax * hz, y = hy + Math.cos(tt * P.fy * 2 + P.py) * P.ay * hz, sc = 1, rot = P.r0 + Math.sin(tt * 1.3 + P.px) * P.rw * hz; /* hovering there, each its own way */
+          if (t < STK.BR) { var b = 1 - Math.pow(1 - t / STK.BR, 3), ov = 1 + 0.18 * Math.sin(b * Math.PI); x = bx + (x - bx) * b * ov; y = by + (y - by) * b * ov; sc = 0.5 + 0.5 * b; rot = P.r0 * b * 3; } /* it breaks off: out it shoots */
+          var gt = u - (STK.GA + k * STK.GS); if (gt > 0) { var ge = stkIO(Math.min(1, gt / STK.GF)), q = 1 - ge, kx = (x + SX) / 2 + (k % 2 ? 26 : -18), ky = Math.min(y, SY) - 30 - (k % 3) * 12; x = q * q * x + 2 * q * ge * kx + ge * ge * SX + Math.cos(P.th) * 8 * ge; y = q * q * y + 2 * q * ge * ky + ge * ge * SY + Math.sin(P.th) * 6 * ge; sc = 1 - 0.3 * ge; rot = rot * q; } /* ten: they all fly up to the right and meet */
+          front.push([P.ch, x, y, sc, rot, Math.min(1, t / 80)]); }
         if (u >= STK.FU && u < STK.HOLD) whole = 1;
         if (u >= STK.HOLD && u < STK.SW) { var fp = Math.min(1, (u - STK.HOLD) / STK.IN), fe = stkIO(fp), q2 = 1 - fe, kx2 = SX + 40, ky2 = cy - 150; fly = [q2 * q2 * SX + 2 * q2 * fe * kx2 + fe * fe * cx, q2 * q2 * SY + 2 * q2 * fe * ky2 + fe * fe * cy, 1 - 0.5 * fe]; } } /* whole: it flies into the big token, behind its face */
-      if (whole) { var dk = u - STK.FU, sp = 1 + 0.1 * Math.sin(Math.min(1, dk / 300) * Math.PI), zz = MZ * 1.25 * sp, im = o.mini; if (dk < STK.PU) { var pg = o.mp.getContext("2d"); pg.clearRect(0, 0, MW, MW); pg.drawImage(o.mini, 0, 0); stkPulse(pg, MW, 40, dk); im = o.mp; } g.drawImage(im, SX - zz / 2, SY - zz / 2, zz, zz); } /* fused: one token, with the soft pulse */
-      if (fly) { var fz = MZ * 1.25 * fly[2]; g.drawImage(o.mini, fly[0] - fz / 2, fly[1] - fz / 2, fz, fz); }
-      var behind = front.filter(function (f) { return f[2] > cy + 6; }), over = front.filter(function (f) { return f[2] <= cy + 6; }); behind.forEach(function (f) { wedge(f[0], f[1], f[2], f[3], f[4], f[5]); });
-      var BW = 56 * Math.max(2, Math.round(size * D / 56)); if (o.big.width !== BW) o.big.width = o.big.height = BW; var bg = o.big.getContext("2d"); bg.clearRect(0, 0, BW, BW);
+      if (whole) { var dk = u - STK.FU, sp = 1 + 0.1 * Math.sin(Math.min(1, dk / 300) * Math.PI), zz = MZ * sp, im = o.mini; if (dk < STK.PU) { var pg = o.mp.getContext("2d"); pg.clearRect(0, 0, MW, MW); pg.drawImage(o.mini, 0, 0); stkPulse(pg, MW, 40, dk); im = o.mp; } g.drawImage(im, SX - zz / 2, SY - zz / 2, zz, zz); } /* fused: one token, with the soft pulse */
+      if (fly) { var fz = MZ * fly[2]; g.drawImage(o.mini, fly[0] - fz / 2, fly[1] - fz / 2, fz, fz); }
+      front.filter(function (f) { return f[2] > cy + 8; }).forEach(function (f) { stkPiece(g, f[0], f[1], f[2], f[3], f[4], f[5]); });
       var ay = TX_POSE[0] + Math.sin(s * Math.PI / 3.5) * 0.12 + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * Math.PI * 2 / 7) * 0.06 - tilt.x * 0.4;
-      txDrawCoin(bg, BW, 56, o.T, ay, ax, false, true); bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "rgba(20,20,22,0.6)"; bg.fillRect(0, 0, BW, BW); bg.globalCompositeOperation = "source-over"; txDrawCoin(bg, BW, 56, o.T, ay, ax);
-      if (pulse) stkPulse(bg, BW, 56, pulse);
-      g.drawImage(o.big, cx - size / 2, cy - size / 2, size, size);
-      over.forEach(function (f) { wedge(f[0], f[1], f[2], f[3], f[4], f[5]); }); /* the pieces at the sides and on top, in front */
-      var sw = size * (0.74 - lift * 0.01); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + tilt.y * 3).toFixed(1) + "px," + (STK.MY + STK.MS * 0.42 + 12).toFixed(1) + "px)"; }
+      g.drawImage(stkBig(o, size, ay, ax, pulse), cx - size / 2, cy - size / 2, size, size);
+      front.filter(function (f) { return f[2] <= cy + 8; }).forEach(function (f) { stkPiece(g, f[0], f[1], f[2], f[3], f[4], f[5]); }); /* the chunks at the sides and on top, in front */
+      stkShadow(o, size, lift); }
+    function stkShadow(o, size, lift) { var sw = Math.min(260, size * (0.74 - lift * 0.01)); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.55 - lift * 0.02).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + tilt.y * 3).toFixed(1) + "px," + (STK.MY + STK.MS * 0.42 + 12).toFixed(1) + "px)"; }
+    /* ---- the hold gimmick ---- */
+    function stkHold() { var o = stkS; if (!o || o.gim || !o.t0) return; var now = performance.now(), er = o.el.getBoundingClientRect(), VW = er.width, VH = er.height, D = o.D;
+      o.ov.width = Math.round(VW * D); o.ov.height = Math.round(VH * D); o.ov.style.display = "block";
+      if (!o.pool.length) for (var i = 0; i < 18; i++) o.pool.push(stkChunk(o, 14 + Math.random() * 26));
+      if (!o.lay) { o.lay = [44, 58, 74, 92].map(function (z, k) { var c = document.createElement("canvas"), W = Math.round(z * D); c.width = c.height = W; var g = c.getContext("2d"); g.drawImage(o.mini, 0, 0, W, W); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(14,14,16," + [0.5, 0.34, 0.18, 0][k] + ")"; g.fillRect(0, 0, W, W); return { cv: c, z: z }; }); } /* the tokens at four depths: further back, smaller and darker */
+      var spots = [], cols = 6, rows = Math.ceil(VH / (VW / cols)), cw = VW / cols, rh = VH / rows; for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) for (var l = 0; l < 2; l++) spots.push({ x: (x + 0.1 + Math.random() * 0.8) * cw, y: (y + 0.1 + Math.random() * 0.8) * rh, k: Math.floor(Math.random() * 4), ph: Math.random() * 6.3 }); /* the whole screen, to the very bottom: two tokens per cell */
+      spots.sort(function (a, b) { var sr = o.st.getBoundingClientRect(), mx = sr.left - er.left + STK.MX, my = sr.top - er.top + STK.MY; return Math.hypot(a.x - mx, a.y - my) * (0.6 + Math.random() * 0.8) - Math.hypot(b.x - mx, b.y - my) * (0.6 + Math.random() * 0.8); }); /* nearest first, roughly */
+      o.gim = { t0: now, last: now, acc: 0, spots: spots, next: 0, grp: null, pieces: [], toks: [], ph: "rain", pz: null, big: 1, shards: null }; if (navigator.vibrate) navigator.vibrate(20); }
+    function stkGimEnd(o) { o.gim = null; o.ov.style.display = "none"; o.t0 = 0; }
+    function stkGim(o, now) { var G = o.gim, D = o.D, t = now - G.t0, dt = Math.min(0.05, (now - G.last) / 1000); G.last = now; o.cv.getContext("2d").clearRect(0, 0, o.cv.width, o.cv.height);
+      var er = o.el.getBoundingClientRect(), sr = o.st.getBoundingClientRect(), VW = er.width, VH = er.height, s = now / 1000, lift = Math.sin(s * 1.1) * 4, mx = sr.left - er.left + STK.MX + tilt.y * 6, my = sr.top - er.top + STK.MY - lift + tilt.x * 5;
+      var g = o.ov.getContext("2d"); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, VW, VH); var pulse = G.pz && now - G.pz[0] < G.pz[1] ? [now - G.pz[0], G.pz[1], G.pz[2]] : null, size = STK.MS * G.big, draw = true, back = [], fore = [];
+      if (G.ph === "rain") { var rate = Math.min(320, Math.pow(1.95, t / 1000)); G.acc += rate * dt; /* faster and faster: 1, 2, 3, 5, 8 ... chunks a second */
+        while (G.acc >= 1 && (G.next < G.spots.length || (G.grp && G.grp.n < 10))) { G.acc--; if (!G.grp || G.grp.n >= 10) { G.grp = { sp: G.spots[G.next++], n: 0, got: 0 }; } G.grp.n++; var a = Math.random() * Math.PI * 2, sp = G.grp.sp;
+          G.pieces.push({ ch: o.pool[Math.floor(Math.random() * o.pool.length)], a: a, t0: now, dur: 650 + Math.random() * 350, grp: G.grp, kx: (mx + sp.x) / 2 + (Math.random() - 0.5) * 220, ky: Math.min(my, sp.y) - 60 - Math.random() * 120, r: (Math.random() - 0.5) * 6 });
+          if (rate < 4) G.pz = [now, STK.PK, 0.3]; }
+        if (G.next >= G.spots.length && (!G.grp || G.grp.n >= 10) && !G.pieces.length) { G.ph = "full"; G.tf = now; } }
+      G.pieces = G.pieces.filter(function (p) { var q = Math.min(1, (now - p.t0) / p.dur), e = stkIO(q), m = 1 - e, sx = mx + Math.cos(p.a) * size * 0.3, sy = my + Math.sin(p.a) * size * 0.24, x = m * m * sx + 2 * m * e * p.kx + e * e * p.grp.sp.x, y = m * m * sy + 2 * m * e * p.ky + e * e * p.grp.sp.y;
+        if (q >= 1) { if (++p.grp.got >= 10) G.toks.push({ sp: p.grp.sp, t0: now }); return false; } fore.push(function () { stkPiece(g, p.ch, x, y, 0.6 + 0.4 * Math.sin(q * Math.PI * 0.5), p.r * e); }); return true; }); /* each chunk flies to where its group meets; the tenth makes a token */
+      if (G.ph === "full" && now - G.tf > 700) { G.ph = "suck"; G.ts = now; G.toks.forEach(function (k) { k.d0 = now + Math.random() * 350; k.in = 0; }); G.n0 = G.toks.length; G.got = 0; }
+      G.toks.forEach(function (k) { var L = o.lay[k.sp.k], a0 = Math.min(1, (now - k.t0) / STK.PU), z = L.z * (1 + 0.12 * Math.sin(Math.min(1, (now - k.t0) / 300) * Math.PI)), x = k.sp.x + Math.sin(s * 0.7 + k.sp.ph) * 3 * (k.sp.k + 1) / 2, y = k.sp.y + Math.cos(s * 0.6 + k.sp.ph) * 3 * (k.sp.k + 1) / 2;
+        if (G.ph === "suck") { var q = Math.max(0, Math.min(1, (now - k.d0) / 900)), e = q * q * q; x += (mx - x) * e; y += (my - y) * e; z *= 1 - 0.6 * e; if (q >= 1) { if (!k.in) { k.in = 1; G.got++; G.big = 1 + 1.5 * G.got / G.n0; G.pz = [now, 300, 0.25]; } return; } back.push(function () { g.drawImage(L.cv, x - z / 2, y - z / 2, z, z); }); return; }
+        var f = function () { if (a0 < 1) { var pc = o.mp, pg = pc.getContext("2d"); pg.clearRect(0, 0, pc.width, pc.height); pg.drawImage(L.cv, 0, 0, pc.width, pc.height); stkPulse(pg, pc.width, 40, now - k.t0); g.drawImage(pc, x - z / 2, y - z / 2, z, z); } else g.drawImage(L.cv, x - z / 2, y - z / 2, z, z); }; /* each new one fuses with the soft pulse */
+        (k.sp.k < 2 ? back : fore).unshift(f); }); /* the far ones behind the big token, the near ones in front */
+      if (G.ph === "suck" && G.got >= G.n0) { G.ph = "huge"; G.th = now; G.toks = []; } /* all inside */
+      if (G.ph === "huge") { var hq = (now - G.th) / 500; size *= 1 + Math.sin(Math.min(1, hq) * Math.PI * 3) * 0.03; if (hq >= 1) { G.ph = "burst"; G.tb = now; G.shards = []; var Rb = STK.MS * G.big * 0.36; for (var i = 0; i < 46; i++) { var a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * Rb, far = Math.min(VW, VH) * (0.38 + Math.random() * 0.5);
+            G.shards.push({ ch: i < 18 ? o.pool[i] : stkChunk(o, 26 + Math.random() * 30), x0: mx + Math.cos(a) * rr, y0: my + Math.sin(a) * rr * 0.85, x1: mx + Math.cos(a) * far, y1: my + Math.sin(a) * far, r: (Math.random() - 0.5) * 8 }); } if (navigator.vibrate) navigator.vibrate([20, 30, 20]); } } /* swollen: it shakes, then breaks apart */
+      if (G.ph === "burst") { draw = false; var bt = now - G.tb, out = 750, hang = 250, home = 850;
+        G.shards.forEach(function (h) { var x, y, sc = 1, ro; if (bt < out) { var e = 1 - Math.pow(1 - bt / out, 3); x = h.x0 + (h.x1 - h.x0) * e; y = h.y0 + (h.y1 - h.y0) * e; ro = h.r * e; } else if (bt < out + hang) { x = h.x1; y = h.y1; ro = h.r; } else { var q = Math.min(1, (bt - out - hang) / home), e2 = q * q * q; x = h.x1 + (mx - h.x1) * e2; y = h.y1 + (my - h.y1) * e2; ro = h.r * (1 - e2); sc = 1 - 0.5 * e2; }
+          fore.push(function () { stkPiece(g, h.ch, x, y, sc, ro); }); }); /* the pieces shoot away, hang there a moment, then come back to the middle */
+        if (bt >= out + hang + home) { G.ph = "boom"; G.tm = now; G.big = 1; G.pz = [now, 900, 0.95]; if (navigator.vibrate) navigator.vibrate(40); } } /* together again: a white boom */
+      if (G.ph === "boom") { var bq = (now - G.tm) / 900; size = STK.MS * Math.max(1 / 150, bq < 0.25 ? 0.6 + 0.5 * Math.sin(bq / 0.25 * Math.PI / 2) : 1 + 0.1 * Math.cos((bq - 0.25) / 0.75 * Math.PI / 2)); if (bq >= 1.1) { stkGimEnd(o); o.t0 = now; o.n = 0; stkRoll(o); return; } }
+      back.forEach(function (f) { f(); });
+      if (draw) { var ay = TX_POSE[0] + Math.sin(s * 0.9) * 0.12 + tilt.y * 0.5, ax = TX_POSE[1] + Math.sin(s * 1.1) * 0.06 - tilt.x * 0.4; g.drawImage(stkBig(o, size, ay, ax, pulse), mx - size / 2, my - size / 2, size, size); }
+      fore.forEach(function (f) { f(); }); stkShadow(o, draw ? size : 10, lift); }
 
     /* ---- Dami 12-10: Transactions keeps ONE wallet in the Portfolio Manager. The saved wallets lose the fromTx mark, so it is also found by its name; extra copies (each counted the coins again) are removed ---- */
     function txIsW(x) { return x && x.manual && (x.fromTx || x.name === "From Transactions" || x.name === "Transactions"); }
@@ -2109,8 +2162,8 @@
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
       setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
@@ -2220,7 +2273,7 @@
         else if (kind === "fg" && (o = fgS)) { o.hold = null; o.tint = null; o.unt = 0; o.sp = []; }
         else if (kind === "dx" && (o = dxS)) { o.gim = 0; o.up = 0; o.out = []; o.drift = null; dxStart(V0); o.minis = []; o.seen = V0; }
         else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
-        else if (kind === "stk" && (o = stkS)) stkStart(o, V0);
+        else if (kind === "stk" && (o = stkS)) { if (o.gim) stkGimEnd(o); stkStart(o, V0); }
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
