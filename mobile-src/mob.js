@@ -1065,7 +1065,7 @@
         pick.addEventListener("click", function (e) { if (!e.target.closest("[data-fbtn]")) return; e.stopImmediatePropagation(); e.preventDefault(); var pp = $(".csn-fpop", pick); if (pp) pp.hidden = true;
           if (BS.is(fs)) { BS.close(); return; } paint(); BS.open(fs, { home: park, bg: csBg(), cls: "mb-bs-cs mb-bs-flt", btn: e.target.closest("[data-fbtn]") }); }, true);
         fs.addEventListener("click", function (e) { var f = e.target.closest("[data-flt]"); if (f) { chnF[f.dataset.flt] = !chnF[f.dataset.flt]; chnFSave(); chnRender(); paint(); pick.scrollTop = 0; return; }
-          if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); chnRender(); paint(); } }); })();
+          if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); chnRender(); pick.scrollTop = 0; BS.close(); /* Dami 12-16: Clear Filters closes the sheet */ } }); })();
 
       /* the list keeps its place (Dami 12-13): back from a chart, the list is exactly where it was left; it never scrolls while it is not shown */
       (function () { var keep = 0, until = 0;
