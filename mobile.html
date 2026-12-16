@@ -12879,7 +12879,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "16 Dec 2026 19:07 UTC \u00b7 217a95e"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "16 Dec 2026 19:26 UTC \u00b7 c55f32c"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13709,7 +13709,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
         (function () { var seen = {}, ch = false; chnGroups.forEach(function (g) { g.ids = g.ids.filter(function (id) { if (seen[id]) { ch = true; return false; } return (seen[id] = 1); }); }); if (ch) { try { chnGSave(); } catch (er) {} } })(); /* an asset that was in several watchlists stays only in the first */
       })();
       /* chart or picker: the bar shows what fits */
-      function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
+      function mode() { var on = !cs.hidden && (pick.hidden || getComputedStyle(pick).display === "none"); if (!on && tp) tpOff(); /* the chart closed or the list opened: the crosshair is put away */ H.classList.toggle("mb-csc", on); if (!on && BS.is(dt)) BS.close(true); if (cs.hidden && BS.cls("mb-bs-cs")) BS.close(true);
         var sb = $(".csn-bar", pick); if (sb && !sb._mb) { sb._mb = 1; sb.style.background = csBg(); } }
       new MutationObserver(mode).observe(cs, { attributes: true, attributeFilter: ["hidden", "class"] }); new MutationObserver(mode).observe(pick, { attributes: true, attributeFilter: ["hidden", "style", "class"], childList: true }); mode();
       /* the legend at the top left: Open, High, Low, Close; the time stands in the crosshair already */
@@ -13731,34 +13731,55 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
       /* a press on the price scale, the date row, or with a drawing tool: handled here from start to end, so the chart's own handling (which stops at the scale's edge) stays out */
       var pg = null, yTap = 0;
       area.addEventListener("pointerdown", function (e) { if (pg || (e.pointerType === "mouse" && e.button !== 0)) return; var z = zone(e.clientX, e.clientY); if (!z) return;
-        var drw = z.z === "m" && drawing(); if (z.z === "m" && !drw) return;
+        var drw = z.z === "m" && drawing(); if (z.z === "m" && !drw && !tp) return;
+        if (z.z === "m" && !drw) { tpStart(e, z, false); return; } /* the crosshair is out: the chart is a trackpad (Dami 12-16) */
+        if (drw && tp) tpOff();
         pg = { z: z, kind: drw ? "d" : z.z, id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, moved: false }; try { area.setPointerCapture(e.pointerId); } catch (er) {}
         if (pg.kind === "y") { try { var ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), r0 = ax.getRange(); pg.ax = ax; pg.r0 = r0 ? Object.assign({}, r0) : null; } catch (er) { pg.r0 = null; } }
         if (pg.kind === "x") { try { var dl = chChart.getDataList(), lx = chChart.convertToPixel({ dataIndex: dl.length - 1 }, { paneId: "candle_pane" }).x; pg.ax0 = Math.max(1, Math.min(z.m.width - 1, lx)); } catch (er) { pg.ax0 = z.m.width - 1; } } /* the newest bar (or the edge, when it is off screen) stays where it is */
         if (pg.kind === "d") { fire("mousemove", e.clientX, e.clientY, z); fire("mousedown", e.clientX, e.clientY, z, 1); fire("mouseup", e.clientX, e.clientY, z); } /* the first point where the finger lands */
       }, true);
       area.addEventListener("pointermove", function (e) { if (!pg || e.pointerId !== pg.id) return; e.preventDefault(); if (Math.hypot(e.clientX - pg.x0, e.clientY - pg.y0) > 6) pg.moved = true;
+        if (pg.kind === "t") { tpMove(e); return; }
         if (pg.kind === "d") { fire("mousemove", e.clientX, e.clientY, pg.z); return; } /* the drawing follows the finger: the box or line is seen while it is sized */
         if (pg.kind === "x") { var d = e.clientX - pg.lx; pg.lx = e.clientX; if (d) try { chChart.getChartStore().getTimeScaleStore().zoom(-d * 0.037, { x: pg.ax0, y: 0 }); } catch (er) {} return; } /* the bars only get wider or narrower, at the same speed wherever the finger started; the newest bar stays where it is */
         if (pg.kind === "y" && pg.r0 && pg.ax) { var r0 = pg.r0, S = Math.exp((e.clientY - pg.y0) * 0.0045), I = r0.range * S, w = (I - r0.range) / 2, f = r0.from - w, t = r0.to + w, a = pg.ax;
           try { a.setRange({ from: f, to: t, range: I, realFrom: a.convertToRealValue(f), realTo: a.convertToRealValue(t), realRange: a.convertToRealValue(t) - a.convertToRealValue(f) }); chChart.adjustPaneViewport(false, true, true, true); } catch (er) {} } }, true); /* the scale keeps following when the thumb leaves it */
       function pgEnd(e) { if (!pg || (e.pointerId != null && e.pointerId !== pg.id)) return; var s = pg; pg = null; pgUntil = e.pointerType === "mouse" ? 0 : Date.now() + 350; /* after a finger: the mouse events the phone sends after it are held back; a mouse sends none */
+        if (s.kind === "t") { clearTimeout(s.tm); if (e.type === "pointerup" && !s.moved && !s.held && Date.now() - s.t0 < 420) tpOff(); return; } /* one tap: the crosshair goes away */
         if (s.kind === "d" && s.moved && e.type === "pointerup" && drawing()) { fire("mousemove", e.clientX, e.clientY, s.z); fire("mousedown", e.clientX, e.clientY, s.z, 1); fire("mouseup", e.clientX, e.clientY, s.z); } /* let go: the second point */
         if (s.kind === "d" && !drawing()) setTimeout(function () { cross(null); }, 30); /* drawn: no crosshair left on the chart */
         if (s.kind === "y" && !s.moved && e.type === "pointerup") { if (Date.now() - yTap < 350 && s.ax) { try { s.ax.setAutoCalcTickFlag(true); chChart.adjustPaneViewport(false, true, true, true); } catch (er) {} yTap = 0; } else yTap = Date.now(); } } /* two taps on the price scale: it fits the candles again */
       area.addEventListener("pointerup", pgEnd, true); area.addEventListener("pointercancel", pgEnd, true);
       var pgUntil = 0; /* meanwhile the chart's own touch and mouse handling gets nothing; synthetic events pass */
-      ["touchstart", "touchmove", "touchend", "mousedown", "mousemove", "mouseup", "click", "dblclick", "mouseover", "mouseout", "mouseenter", "mouseleave"].forEach(function (t) { window.addEventListener(t, function (e) { if (!e.isTrusted || (!pg && (Date.now() > pgUntil || t.indexOf("touch") === 0))) return; /* a new touch goes through at once: only the mouse events a phone sends after a touch are held back */ if (e.target.closest && !e.target.closest("#cs-chart")) return;
+      ["touchstart", "touchmove", "touchend", "mousedown", "mousemove", "mouseup", "click", "dblclick", "mouseover", "mouseout", "mouseenter", "mouseleave"].forEach(function (t) { window.addEventListener(t, function (e) { if (!e.isTrusted) return;
+        if (!pg && tp && /^mouse(move|over|out|enter|leave)$/.test(t) && e.target.closest && e.target.closest("#cs-chart")) { e.stopImmediatePropagation(); return; } /* the crosshair stays where it was left: a mouse passing over the chart does not move it */
+        if (pg && pg.nat && (t === "touchend" || t === "mouseup")) return; /* held on the chart: the chart saw the press, so it sees the release too (or it waits for that finger forever) */
+        if (!pg && (Date.now() > pgUntil || t.indexOf("touch") === 0)) return; /* a new touch goes through at once: only the mouse events a phone sends after a touch are held back */ if (e.target.closest && !e.target.closest("#cs-chart")) return;
         e.stopImmediatePropagation(); if (e.cancelable && t !== "mousemove") e.preventDefault(); }, { capture: true, passive: false }); });
 
       /* the finger (or a mouse in the phone): moved at once = the chart moves; held still = the crosshair, with the time below and the price on the right, until you let go */
       var hold = null, crossOn = false;
       function cross(x, y) { var on = x != null; if (on !== crossOn) { crossOn = on; if (typeof legendTop === "function") legendTop(); } try { var r = area.getBoundingClientRect(); chChart.executeAction("onCrosshairChange", !on ? { x: -1e5, y: -1e5 } : { x: x - r.left, y: y - r.top }); } catch (er) {} }
-      area.addEventListener("pointerdown", function (e) { if (pg || e.pointerType !== "mouse" || e.button !== 0 || !e.isTrusted || drawing()) return; /* drawing: the press belongs to the drawing */
-        var h = hold = { x: e.clientX, y: e.clientY, on: false }; h.tm = setTimeout(function () { if (hold !== h || h.moved || drag) return; /* held on a drawing: it is about to be moved, no crosshair (it swallowed the moves and the line stood still, Dami 12-16) */ h.on = true; cross(h.x, h.y); if (navigator.vibrate) navigator.vibrate(10); }, 420); }, true);
-      window.addEventListener("mousemove", function (e) { var h = hold; if (!h || !e.isTrusted) return; if (!h.on) { if (Math.hypot(e.clientX - h.x, e.clientY - h.y) > 5) { clearTimeout(h.tm); h.moved = 1; } return; }
-        e.stopImmediatePropagation(); e.preventDefault(); cross(e.clientX, e.clientY); }, true); /* held: the crosshair follows, the chart stays */
-      window.addEventListener("mouseup", function (e) { var h = hold; if (!h || !e.isTrusted) return; hold = null; clearTimeout(h.tm); setTimeout(function () { cross(null); }, 0); }, true); /* let go: no crosshair left behind */
+      /* Dami 12-16: the crosshair as on a laptop's trackpad. Held still: it comes out under the finger. Let go: it stays, with Open, High, Low, Close at the top left.
+         Any finger on the chart then moves it by as much as the finger moves (it never jumps to the finger), the chart stands still. One tap: it goes away. Held still again: it comes back under the finger */
+      var tp = null; /* where the crosshair stands (page pixels), while it is out */
+      function tpBox() { try { var r = area.getBoundingClientRect(), m = chChart.getSize("candle_pane", "main"); return { l: r.left + m.left + 1, r: r.left + m.left + m.width - 1, t: r.top + m.top + 1, b: r.top + m.top + m.height - 1 }; } catch (er) { return null; } }
+      function tpSet(x, y) { var b = tpBox(); if (b) { x = Math.max(b.l, Math.min(b.r, x)); y = Math.max(b.t, Math.min(b.b, y)); } tp = { x: x, y: y }; cross(x, y); }
+      function tpOff() { tp = null; cross(null); }
+      function tpStart(e, z, nat) { var p = pg = { z: z, kind: "t", id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: Date.now(), moved: false, held: nat, nat: nat }; try { area.setPointerCapture(e.pointerId); } catch (er) {}
+        if (!nat) p.tm = setTimeout(function () { if (pg !== p || p.moved) return; p.held = true; tpSet(p.lx, p.ly); if (navigator.vibrate) navigator.vibrate(10); }, 420); } /* held still with the crosshair out: it comes to the finger */
+      function tpMove(e) { var p = pg; if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 5) { p.moved = true; clearTimeout(p.tm); } if (!p.moved && !p.held) return; /* a tap may wobble a little */ var dx = e.clientX - p.lx, dy = e.clientY - p.ly; p.lx = e.clientX; p.ly = e.clientY;
+        if (tp && (dx || dy)) tpSet(tp.x + dx, tp.y + dy); }
+      /* the chart's own crosshair for a finger stays out of it: no crosshair on a long press or a tap of its own (here, a held finger is the crosshair, a tap takes it away) */
+      function tchPatch() { var ce = chChart && chChart._chartEvent; if (!ce || ce._mbTp) return; ce._mbTp = 1;
+        ce.longTapEvent = function () { return false; }; var tap0 = ce.tapEvent; if (tap0) ce.tapEvent = function () { this._touchCancelCrosshair = true; this._touchCoordinate = null; return tap0.apply(this, arguments); }; }
+      tchPatch();
+      area.addEventListener("pointerdown", function (e) { if (pg || tp || (e.pointerType === "mouse" && e.button !== 0) || !e.isTrusted || drawing()) return; /* drawing: the press belongs to the drawing */ tchPatch(); var z = zone(e.clientX, e.clientY); if (!z || z.z !== "m") return;
+        var h = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }, mv = function (ev) { if (ev.pointerId === h.id && Math.hypot(ev.clientX - h.x, ev.clientY - h.y) > 5) { h.moved = true; done(); } }, done = function () { clearTimeout(h.tm); area.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true); }, up = function (ev) { if (ev.pointerId === h.id) done(); };
+        area.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
+        h.tm = setTimeout(function () { done(); if (h.moved || drag || pg || drawing()) return; /* held on a drawing: it is about to be moved, no crosshair (it swallowed the moves and the line stood still, Dami 12-16) */
+          tpStart({ pointerId: h.id, clientX: h.x, clientY: h.y }, z, true); tpSet(h.x, h.y); if (navigator.vibrate) navigator.vibrate(10); }, 420); }, true);
 
       /* ==== Dami 12-12: the Chart Viewer reworked ==== */
       var SAT = (function () { var d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;height:var(--sat)"; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; })();
@@ -13778,7 +13799,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
           v.drawImp = function (ctx) { this._mbC = 0; var r = di.apply(this, arguments); if (this._mbC) { this._mbC = 0; cand(ctx); } return r; }; } catch (er) {} }
       function isBg(o) { var r = o && chDrawRec[o.id]; return !!(r && r.bg); } /* a drawing sent to the background: drawn first, then the candles over it, then the other drawings */
       var shw0 = chShow; chShow = function () { var keep = null; try { if (chChart && chShown) keep = Object.assign({}, chChart.getDrawPaneById("candle_pane").getAxisComponent().getRange()); } catch (er) {}
-        var r = shw0.apply(this, arguments); bgPatch(); hitPatch(); legendTop();
+        var r = shw0.apply(this, arguments); bgPatch(); hitPatch(); tchPatch(); legendTop(); if (tp) setTimeout(function () { if (tp) cross(tp.x, tp.y); }, 0); /* new candles: the crosshair stays where it was left */
         if (keep && keep.range) try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setRange(keep); chChart.adjustPaneViewport(false, true, true, false); } catch (er) {}
         if (typeof undoUi === "function") undoUi(); return r; };
 
