@@ -12816,7 +12816,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "13 Dec 2026 17:50 UTC \u00b7 e2dfc55"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "16 Dec 2026 18:40 UTC \u00b7 a29e6d3"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -14447,8 +14447,17 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* one finger on the coin screen: moved at once = swipe to the next coin; held still for a second on the chart = the line and the price, as the mouse on the desktop */
     var g = null, HOLD = 750, STILL = 12; /* held 0.75 s without moving more than a little: the line and the price; moved further before that: a swipe */
     function hitAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.closest && el.closest("#pinned-container .chart-hit-area"); }
-    function scrub(x, y) { var h = $("#pinned-container .chart-hit-area"); if (!h) return; var r = h.getBoundingClientRect(), cx = Math.max(r.left + 1, Math.min(r.right - 1, x)), cy = Math.max(r.top + 1, Math.min(r.bottom - 1, y)), t = document.elementFromPoint(cx, cy) || h;
-      t.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: cx, clientY: cy })); }
+    function scrub(x, y) { var h = $("#pinned-container .chart-hit-area"); if (!h) return; var r = h.getBoundingClientRect(), cx = Math.max(r.left + 1, Math.min(r.right - 1, x)), cy = Math.max(r.top + 1, Math.min(r.bottom - 1, y));
+      cx = snapX(h, r, cx, cy); var t = document.elementFromPoint(cx, cy) || h;
+      var ev = new MouseEvent("mousemove", { bubbles: true, clientX: cx, clientY: cy }); Object.defineProperty(ev, "clientX", { value: cx }); t.dispatchEvent(ev); } /* a made-up mouse event keeps only whole pixels: the exact x, or every second point of a month could never be reached */
+    /* Dami 12-16: a month holds ~3 points per screen pixel, so a finger could never land on the one point that is a swing high or low: the dot stopped short of the peak. Within 2.5 px of the finger, a point that is the highest (or lowest) of its ±10 px neighbourhood pulls the dot onto it (both there: the one nearer the finger's height); anywhere else the nearest point, as before */
+    function snapX(h, r, cx, cy) { var pl = h.querySelector("polyline"), P = pl && pl.points, n = P ? P.length : 0, W = 528, w = parseFloat(h.dataset.w) || W; if (n < 3 || !r.width) return cx;
+      var pxW = w / W * r.width, ppx = (n - 1) / pxW, rel = (cx - r.left) / pxW; if (rel > 1.02) return cx; /* right of a live day's line: as before */
+      var i0 = Math.max(0, Math.min(n - 1, Math.round(rel * (n - 1)))), near = Math.max(1, Math.round(2.5 * ppx)), wide = Math.max(near + 1, Math.round(10 * ppx));
+      var ext = function (dir) { var b = -1; for (var i = Math.max(0, i0 - near); i <= Math.min(n - 1, i0 + near); i++) if (b < 0 || dir * (P[b].y - P[i].y) > 0) b = i; /* SVG y grows downwards: dir 1 = highest price */
+        for (var j = Math.max(0, b - wide); j <= Math.min(n - 1, b + wide); j++) if (dir * (P[b].y - P[j].y) > 0) return -1; return b; };
+      var hi = ext(1), lo = ext(-1), sv = pl.ownerSVGElement.getBoundingClientRect(), sy = function (i) { return sv.top + P[i].y / 202 * sv.height; }, k = hi < 0 ? lo : lo < 0 ? hi : (Math.abs(sy(hi) - cy) <= Math.abs(sy(lo) - cy) ? hi : lo); /* a high and a low side by side (a sharp drop): the one nearer the finger */
+      if (k < 0) return cx; return r.left + k / (n - 1) * pxW; }
     function unscrub() { document.body.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 1, clientY: 1 })); }
     col.addEventListener("pointerdown", function (e) { if (!H.classList.contains("mb-coin") || e.target.closest("button, a, .fg-tf-menu")) return;
       var onChart = !!hitAt(e.clientX, e.clientY), onCoin = !!e.target.closest("#mb-stage");
