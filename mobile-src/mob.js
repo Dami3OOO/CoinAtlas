@@ -933,7 +933,7 @@
           v.drawImp = function (ctx) { this._mbC = 0; var r = di.apply(this, arguments); if (this._mbC) { this._mbC = 0; cand(ctx); } return r; }; } catch (er) {} }
       function isBg(o) { var r = o && chDrawRec[o.id]; return !!(r && r.bg); } /* a drawing sent to the background: drawn first, then the candles over it, then the other drawings */
       var shw0 = chShow; chShow = function () { var keep = null; try { if (chChart && chShown) keep = Object.assign({}, chChart.getDrawPaneById("candle_pane").getAxisComponent().getRange()); } catch (er) {}
-        var r = shw0.apply(this, arguments); bgPatch(); legendTop();
+        var r = shw0.apply(this, arguments); bgPatch(); hitPatch(); legendTop();
         if (keep && keep.range) try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setRange(keep); chChart.adjustPaneViewport(false, true, true, false); } catch (er) {}
         if (typeof undoUi === "function") undoUi(); return r; };
 
@@ -956,12 +956,15 @@
         try { var S = chChart.getStyles(); drag.cross = S.crosshair.show; S.crosshair.show = false; } catch (er) {} legendTop(); }
       function dragOff() { if (!drag) return; var d = drag; drag = null; arr.hidden = true; area.classList.remove("mb-drg", "mb-drg-v", "mb-drg-h", "mb-drg-a"); try { chChart.getStyles().crosshair.show = d.cross !== false; } catch (er) {} legendTop(); }
       window.addEventListener("pointerup", function () { if (drag) setTimeout(dragOff, 0); }, true); window.addEventListener("pointercancel", function () { if (drag) dragOff(); }, true);
-      function hook(id) { var ov = id && chChart && chChart.getOverlayById(id); if (!ov || ov._mbh) return; ov._mbh = 1; var s0 = ov.onPressedMoveStart, m0 = ov.onPressedMoving, e0 = ov.onPressedMoveEnd;
+      function hook(id) { hitPatch(); var ov = id && chChart && chChart.getOverlayById(id); if (!ov || ov._mbh) return; ov._mbh = 1; var s0 = ov.onPressedMoveStart, m0 = ov.onPressedMoving, e0 = ov.onPressedMoveEnd;
         ov.onPressedMoveStart = function (e) { if (!this.lock) dragOn(this); return s0 ? s0.call(this, e) : false; };
         ov.onPressedMoving = function (e) { if (!this.lock) { if (!drag) dragOn(this); dragDir(this); place(); } return m0 ? m0.call(this, e) : false; };
         ov.onPressedMoveEnd = function (e) { dragOff(); return e0 ? e0.call(this, e) : false; }; }
       /* Dami 12-16: a line is only 2 px wide for the library; a finger or a mouse in the phone missed it by a hair and the chart slid sideways instead. Lines and handles now catch a press a few pixels around them */
-      (function () { function tol() { return lastP.t === "mouse" ? 6 : 11; }
+      var hitMax = Infinity; /* the overlay view asks the figures first at 0 px, then at 3 px, then at the full reach: with drawings near each other the nearest one wins (Dami 12-16) */
+      function hitPatch() { if (!chChart || chChart._mbHit) return; try { var v = chChart.getDrawPaneById("candle_pane").getMainWidget()._overlayView; if (!v || !v.dispatchEvent) return; chChart._mbHit = 1; var d0 = v.dispatchEvent;
+          v.dispatchEvent = function (n, e, o) { var ch = this._children || []; try { for (var k = 0; k < 2; k++) { hitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (ch[i].dispatchEvent(n, e, o)) return true; } } finally { hitMax = Infinity; } return d0.apply(this, arguments); }; } catch (er) {} }
+      (function () { function tol() { return Math.min(hitMax, lastP.t === "mouse" ? 6 : 11); }
         function seg(p, a, b) { var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0, x = a.x + k * dx - p.x, y = a.y + k * dy - p.y; return Math.sqrt(x * x + y * y); }
         function wrap(name, near) { var C = window.klinecharts && klinecharts.getFigureClass(name), P = C && C.prototype; if (!P || !P.checkEventOnImp || P._mbTol) return; P._mbTol = 1; var f0 = P.checkEventOnImp;
           P.checkEventOnImp = function (p, a, st) { if (f0.apply(this, arguments)) return true; try { return [].concat(a).some(function (x) { return x && near(p, x, tol()); }); } catch (er) { return false; } }; }
