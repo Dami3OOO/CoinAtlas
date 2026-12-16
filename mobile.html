@@ -12879,7 +12879,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "16 Dec 2026 18:48 UTC \u00b7 03fe4ff"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "16 Dec 2026 18:52 UTC \u00b7 5ab984b"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13755,7 +13755,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
       var hold = null, crossOn = false;
       function cross(x, y) { var on = x != null; if (on !== crossOn) { crossOn = on; if (typeof legendTop === "function") legendTop(); } try { var r = area.getBoundingClientRect(); chChart.executeAction("onCrosshairChange", !on ? { x: -1e5, y: -1e5 } : { x: x - r.left, y: y - r.top }); } catch (er) {} }
       area.addEventListener("pointerdown", function (e) { if (pg || e.pointerType !== "mouse" || e.button !== 0 || !e.isTrusted || drawing()) return; /* drawing: the press belongs to the drawing */
-        var h = hold = { x: e.clientX, y: e.clientY, on: false }; h.tm = setTimeout(function () { if (hold !== h || h.moved) return; h.on = true; cross(h.x, h.y); if (navigator.vibrate) navigator.vibrate(10); }, 420); }, true);
+        var h = hold = { x: e.clientX, y: e.clientY, on: false }; h.tm = setTimeout(function () { if (hold !== h || h.moved || drag) return; /* held on a drawing: it is about to be moved, no crosshair (it swallowed the moves and the line stood still, Dami 12-16) */ h.on = true; cross(h.x, h.y); if (navigator.vibrate) navigator.vibrate(10); }, 420); }, true);
       window.addEventListener("mousemove", function (e) { var h = hold; if (!h || !e.isTrusted) return; if (!h.on) { if (Math.hypot(e.clientX - h.x, e.clientY - h.y) > 5) { clearTimeout(h.tm); h.moved = 1; } return; }
         e.stopImmediatePropagation(); e.preventDefault(); cross(e.clientX, e.clientY); }, true); /* held: the crosshair follows, the chart stays */
       window.addEventListener("mouseup", function (e) { var h = hold; if (!h || !e.isTrusted) return; hold = null; clearTimeout(h.tm); setTimeout(function () { cross(null); }, 0); }, true); /* let go: no crosshair left behind */
@@ -13805,6 +13805,13 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
         ov.onPressedMoveStart = function (e) { if (!this.lock) dragOn(this); return s0 ? s0.call(this, e) : false; };
         ov.onPressedMoving = function (e) { if (!this.lock) { if (!drag) dragOn(this); dragDir(this); place(); } return m0 ? m0.call(this, e) : false; };
         ov.onPressedMoveEnd = function (e) { dragOff(); return e0 ? e0.call(this, e) : false; }; }
+      /* Dami 12-16: a line is only 2 px wide for the library; a finger or a mouse in the phone missed it by a hair and the chart slid sideways instead. Lines and handles now catch a press a few pixels around them */
+      (function () { function tol() { return lastP.t === "mouse" ? 6 : 11; }
+        function seg(p, a, b) { var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0, x = a.x + k * dx - p.x, y = a.y + k * dy - p.y; return Math.sqrt(x * x + y * y); }
+        function wrap(name, near) { var C = window.klinecharts && klinecharts.getFigureClass(name), P = C && C.prototype; if (!P || !P.checkEventOnImp || P._mbTol) return; P._mbTol = 1; var f0 = P.checkEventOnImp;
+          P.checkEventOnImp = function (p, a, st) { if (f0.apply(this, arguments)) return true; try { return [].concat(a).some(function (x) { return x && near(p, x, tol()); }); } catch (er) { return false; } }; }
+        wrap("line", function (p, x, t) { var c = x.coordinates || []; for (var i = 1; i < c.length; i++) if (seg(p, c[i - 1], c[i]) <= t) return true; return false; });
+        wrap("circle", function (p, x, t) { return x.r != null && Math.hypot(p.x - x.x, p.y - x.y) <= x.r + t; }); })();
       var ov1 = chOv; chOv = function (r) { var id = ov1(r); hook(id); if (r && id && r.zl != null) try { chChart.overrideOverlay({ id: id, zLevel: r.zl }); } catch (er) {} return id; };
 
       /* the ⋯ at the right of a drawing's bar: Send to Foreground (in front of the candles) or Send to Background (behind the candles) */
