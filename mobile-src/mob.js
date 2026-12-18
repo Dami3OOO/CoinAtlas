@@ -84,8 +84,47 @@
       return h.replace('<span style="left:0;">00:00</span>', '<span style="left:0;">' + fmtHM(day.start) + '</span>').replace('<span style="left:50%;">12:00</span>', '<span style="left:50%;">' + fmtHM(day.start + day.ms / 2) + '</span>').replace('<span style="left:100%;">00:00</span>', '<span style="left:100%;">' + fmtHM(day.end) + '</span>'); };
     /* Charts: every KLineChart gets the timezone, and its dates are written in that clock */
     var chDate0 = chDate; chDate = function (dtf, ts, format, type) { return chDate0(dtf, tzWall(ts), format, type); };
-    var KC = []; if (window.klinecharts) { var kInit = klinecharts.init; klinecharts.init = function (el, o) { o = Object.assign({}, o || {}); o.timezone = TZ(); if (o.customApi && o.customApi.formatDate === chDate0) o.customApi = Object.assign({}, o.customApi, { formatDate: chDate }); var c = kInit.call(this, el, o); if (c) KC.push(c); return c; }; }
-    function tzOld(c) { try { if (c && KC.indexOf(c) < 0) { c.setCustomApi({ formatDate: chDate }); c.setTimezone(TZ()); KC.push(c); } } catch (e) {} } /* charts made before this layer ran */
+    var KC = []; if (window.klinecharts) { var kInit = klinecharts.init; klinecharts.init = function (el, o) { o = Object.assign({}, o || {}); o.timezone = TZ(); if (o.customApi && o.customApi.formatDate === chDate0) o.customApi = Object.assign({}, o.customApi, { formatDate: chDate }); var c = kInit.call(this, el, o); if (c) { KC.push(c); axSmart(c); } return c; }; }
+    function tzOld(c) { try { if (c && KC.indexOf(c) < 0) { c.setCustomApi({ formatDate: chDate }); c.setTimezone(TZ()); KC.push(c); axSmart(c); } } catch (e) {} } /* charts made before this layer ran */
+    /* Dami 12-18: a smart time axis, one kind of label at a time for what is in view (like TradingView, but never mixed):
+       up to a day in view = clock times, up to a month = weekday and day ("Mon 15"), up to four months = month and day ("Nov 24"), up to a year = months ("Nov"),
+       up to three years = month and year ("Nov 26"), beyond = years. Clock and days in the chosen timezone; daily and longer candles by their UTC day */
+    function axSmart(c) {
+      var pane, ax; try { pane = c.getDrawPaneById("x_axis_pane"); ax = pane && pane.getAxisComponent(); } catch (e) {} if (!ax || ax._mbSmart) return; ax._mbSmart = 1;
+      var MW = { m: 0, f: "" }, WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+      var D = 864e5, TIERS = [ /* [largest span in view, unit, steps, sample label] */
+        [1.1 * D, "n", [1, 2, 5, 10, 15, 30, 60, 120, 180, 240, 360, 720], "00:00"],
+        [35 * D, "d", [1, 2, 3], "Wed 28"],
+        [130 * D, "w", [7, 14], "Sep 28"],
+        [370 * D, "M", [1, 2, 3, 6], "Sep"],
+        [3.1 * 365 * D, "Y", [3, 6, 12], "Sep 26"],
+        [Infinity, "y", [1, 2, 5, 10, 20, 50], "2026"]];
+      var MS = { n: 6e4, d: D, w: D, M: 30.44 * D, Y: 30.44 * D, y: 365.25 * D };
+      ax.optimalTicks = function () {
+        var ch = this.getParent().getChart(), st = ch.getChartStore(), tsS = st.getTimeScaleStore(), dl = st.getDataList(), r = this._range, a = Math.max(0, Math.floor(r.from)), b = Math.min(dl.length - 1, Math.floor(r.to));
+        if (b - a < 1) return [];
+        var W = this.getSelfBounding().width, bar = tsS.getBarSpace().bar, iv = (dl[b].timestamp - dl[a].timestamp) / (b - a), span = iv * W / bar, utc = iv >= 20 * 36e5;
+        var tt = ch.getStyles().xAxis.tickText, font = (tt.weight || "normal") + " " + tt.size + "px " + tt.family; if (MW.f !== font) { MW = { f: font, w: {} }; }
+        var meas = function (t) { if (MW.w[t] == null) { var cx = (axSmart.cv = axSmart.cv || document.createElement("canvas")).getContext("2d"); cx.font = font; MW.w[t] = Math.ceil(cx.measureText(t).width); } return MW.w[t]; };
+        var unit = null, k = 0, gap = 0, sp = span;
+        for (var ti = 0; ti < TIERS.length && !unit; ti++) { var T = TIERS[ti]; if (sp > T[0] && ti < TIERS.length - 1) continue; gap = meas(T[3]) + 16;
+          for (var si = 0; si < T[2].length; si++) { var ms = T[2][si] * MS[T[1]]; if (ms < iv * 0.99) continue; if (W * ms / span >= gap) { unit = T[1]; k = T[2][si]; break; } }
+          if (!unit) sp = T[0] + 1; } /* nothing fits in this tier: the next, coarser one */
+        if (!unit) return [];
+        var off0 = utc ? 0 : tzWall(dl[a].timestamp) - dl[a].timestamp, off1 = utc ? 0 : tzWall(dl[b].timestamp) - dl[b].timestamp;
+        var wall = function (t) { if (utc) { var u = new Date(t); return [u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes(), u.getUTCDay()]; }
+          var d = new Date(off0 === off1 ? t + off0 : tzWall(t)); return [d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getDay()]; };
+        var key = function (w) { var dn = Date.UTC(w[0], w[1], w[2]) / D;
+          return unit === "n" ? Math.floor((dn * 1440 + w[3] * 60 + w[4]) / k) : unit === "d" || unit === "w" ? (k >= 7 ? Math.floor((dn + 3) / k) : Math.floor(dn / k)) : unit === "y" ? Math.floor(w[0] / k) : Math.floor((w[0] * 12 + w[1]) / k); };
+        var text = function (w) { return unit === "n" ? p2(w[3]) + ":" + p2(w[4]) : unit === "d" ? WD[w[5]] + " " + w[2] : unit === "w" ? MO[w[1]] + " " + w[2] : unit === "M" ? MO[w[1]] : unit === "Y" ? MO[w[1]] + " " + p2(w[0] % 100) : String(w[0]); };
+        var out = [], last = -1e9, prev = a > 0 ? key(wall(dl[a - 1].timestamp)) : null;
+        for (var i = a; i <= b; i++) { var w = wall(dl[i].timestamp), kk = key(w);
+          if (prev !== null && kk !== prev) { var x = this.convertToPixel(i), tx = text(w); var hw = meas(tx) / 2 + 2; if (x - last >= gap && x - hw >= 0 && x + hw <= W) { /* never a label cut off at the edge */ out.push({ text: tx, coord: x, value: dl[i].timestamp }); last = x; } }
+          prev = kk; }
+        return out;
+      };
+      try { ax.buildTicks(true); c.resize(); } catch (e) {}
+    }
     tzOld(chChart); try { chMiniLive.forEach(function (l) { tzOld(l.c); }); } catch (e) {}
     function tzApply() { tzOld(chChart); try { chMiniLive.forEach(function (l) { tzOld(l.c); }); } catch (e) {}  KC = KC.filter(function (c) { try { c.setTimezone(TZ()); return true; } catch (e) { return false; } }); setApply(); try { if (current > -1) showPop(current); } catch (e) {} }
     /* Dami 12-13 (2): in the settings only the row "Timezone" with a button showing the chosen one; the button opens all timezones in their own Bottom Popup Window,
