@@ -939,12 +939,12 @@
 
       /* ==== Dami 12-12: the Chart Viewer reworked ==== */
       var SAT = (function () { var d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;height:var(--sat)"; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; })();
-      /* the X floats over the chart in glass, top right; on a chart it opens the list of charts, in the list it closes the charts (back to the tab). The list keeps its settings in a second glass button */
+      /* the X floats over the chart in glass, top left; it closes the charts (back to the tab). The list keeps its settings in a second glass button */
       cs.insertAdjacentHTML("beforeend", '<button type="button" id="mb-csx" class="mb-glb" aria-label="Close">' + SV('<path d="M17.5 6.5l-11 11M6.5 6.5l11 11"/>', 2.1) + '</button>' +
         '<button type="button" id="mb-csg2" class="mb-glb" aria-label="Settings of the list">' + $("#mb-cs-gear").innerHTML + '</button>');
       function wig(b) { b.classList.remove("mb-wig"); void b.offsetWidth; b.classList.add("mb-wig"); clearTimeout(b._wt); b._wt = setTimeout(function () { b.classList.remove("mb-wig"); }, 700); }
       $$(".mb-glb", cs).forEach(function (b) { b.addEventListener("pointerdown", function () { wig(b); }); });
-      $("#mb-csx").onclick = function () { wig(this); if (H.classList.contains("mb-csc")) { if (BS.on()) BS.close(true); try { chnRender(); } catch (er) {} chPick(true); } else { var x = document.getElementById("cs-close"); if (x) x.click(); } };
+      $("#mb-csx").onclick = function () { wig(this); if (BS.on()) BS.close(true); var x = document.getElementById("cs-close"); if (x) x.click(); }; /* Dami 12-18: the X always leaves the charts at once, also from a chart (the list is one tap away via the search bar bottom left) */
       $("#mb-csg2").onclick = function () { var g = document.getElementById("cs-gear"); if (g) g.click(); };
 
       /* the timeframe on a timeframe change: the old candles keep their zoom until the new timeframe is there, then the new one comes in fitted (before, the old candles were refitted first) */

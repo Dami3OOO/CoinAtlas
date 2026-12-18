@@ -12866,7 +12866,7 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "18 Dec 2026 15:10 UTC \u00b7 5180683"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "18 Dec 2026 15:14 UTC \u00b7 2f52186"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13771,12 +13771,12 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
 
       /* ==== Dami 12-12: the Chart Viewer reworked ==== */
       var SAT = (function () { var d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;height:var(--sat)"; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; })();
-      /* the X floats over the chart in glass, top right; on a chart it opens the list of charts, in the list it closes the charts (back to the tab). The list keeps its settings in a second glass button */
+      /* the X floats over the chart in glass, top left; it closes the charts (back to the tab). The list keeps its settings in a second glass button */
       cs.insertAdjacentHTML("beforeend", '<button type="button" id="mb-csx" class="mb-glb" aria-label="Close">' + SV('<path d="M17.5 6.5l-11 11M6.5 6.5l11 11"/>', 2.1) + '</button>' +
         '<button type="button" id="mb-csg2" class="mb-glb" aria-label="Settings of the list">' + $("#mb-cs-gear").innerHTML + '</button>');
       function wig(b) { b.classList.remove("mb-wig"); void b.offsetWidth; b.classList.add("mb-wig"); clearTimeout(b._wt); b._wt = setTimeout(function () { b.classList.remove("mb-wig"); }, 700); }
       $$(".mb-glb", cs).forEach(function (b) { b.addEventListener("pointerdown", function () { wig(b); }); });
-      $("#mb-csx").onclick = function () { wig(this); if (H.classList.contains("mb-csc")) { if (BS.on()) BS.close(true); try { chnRender(); } catch (er) {} chPick(true); } else { var x = document.getElementById("cs-close"); if (x) x.click(); } };
+      $("#mb-csx").onclick = function () { wig(this); if (BS.on()) BS.close(true); var x = document.getElementById("cs-close"); if (x) x.click(); }; /* Dami 12-18: the X always leaves the charts at once, also from a chart (the list is one tap away via the search bar bottom left) */
       $("#mb-csg2").onclick = function () { var g = document.getElementById("cs-gear"); if (g) g.click(); };
 
       /* the timeframe on a timeframe change: the old candles keep their zoom until the new timeframe is there, then the new one comes in fitted (before, the old candles were refitted first) */
