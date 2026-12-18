@@ -1828,6 +1828,7 @@
       return '<div class="pinned-card chart-container mb-ph mb-pv">' + hd + body + '</div>'; }
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
+      if (id === "btc-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-bn"><canvas class="mb-bncv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Bitcoin Network: a press that makes blocks */
       if (id === "stake-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-stk"><i class="mb-dsh"></i><canvas class="mb-stkcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Staking: a Polygon token that makes new tokens */
       if (id === "dx-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dxs"><i class="mb-dsh"></i><canvas class="mb-dxcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Data Export: the download coin that swallows the Top 200 */
       if (id === "fomc-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-cal"><i class="mb-dsh"></i><canvas class="mb-calcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Calendar: a big tear-off calendar */
@@ -2470,9 +2471,147 @@
       var z = o.S0 * o.sc, y = 175 + z * 0.42 + 14; o.dust.innerHTML = ""; for (var k = 0; k < 18; k++) { var d = document.createElement("i"), side = k % 2 ? 1 : -1, dx = side * (z * 0.25 + Math.random() * z * 0.45), dy = -(8 + Math.random() * 34), r = 3 + Math.random() * 6;
         d.style.cssText = "left:" + (170 + side * z * 0.18 + (Math.random() - 0.5) * 20).toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;--dx:" + dx.toFixed(1) + "px;--dy:" + dy.toFixed(1) + "px;animation-delay:" + (Math.random() * 60).toFixed(0) + "ms"; o.dust.appendChild(d); }
       setTimeout(function () { o.dust.innerHTML = ""; }, 1300); }
+    /* Bitcoin Network (Dami 12-18): a press at the top in the middle, a conveyor belt across the middle of the screen, a little downhill from left to right.
+       The belt brings grey cubes; under the press it stops, the press slams down and the cube turns into a Bitcoin block (a random one of all blocks mined so far), then the belt carries it off.
+       Held: the machine runs faster and faster, then one glowing orange cube comes. The press hits it hard and out comes a block from Bitcoin's history with the message it carries,
+       as the Calendar's days in history do. Every message below was read from the block itself (coinbase or OP_RETURN, via mempool.space) */
+    var BNEV = [[0, "2009-01-03", "The Genesis Block", "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks", "Satoshi Nakamoto mines the first block and leaves a newspaper headline in it: proof of the date, and a hint at why Bitcoin was made."],
+      [1, "2009-01-09", "Block 1", "", "Six days after the Genesis Block the chain moves on. Its 50 BTC are the first coins that can ever be spent: the Genesis reward never could."],
+      [170, "2009-01-12", "The first transaction", "", "Satoshi sends 10 BTC to Hal Finney, the first payment from one person to another."],
+      [32256, "2009-12-30", "Harder for the first time", "", "The difficulty rises for the first time. More people are mining now."],
+      [57043, "2010-05-22", "Bitcoin Pizza Day", "", "Laszlo Hanyecz pays 10,000 BTC for two pizzas, the first time bitcoin buys something real."],
+      [74638, "2010-08-15", "184 billion BTC", "", "A bug lets one transaction create 184 billion bitcoin. Within hours a fix and a new chain undo it."],
+      [91842, "2010-11-14", "The same coinbase twice", "", "This block's reward is an exact copy of block 91,812's. Only one of the two can ever be spent, and Bitcoin later added a rule (BIP 30) so it cannot happen again."],
+      [100000, "2010-12-29", "Block 100,000", "", "The chain reaches six figures, not two years after the Genesis Block."],
+      [140676, "2011-08-12", "Forgiveness", "I forgive all who have injured me, and ask pardon of all whom I have injured.", "The Eligius pool writes prayers into its blocks that summer, a line at a time."],
+      [141055, "2011-08-15", "A prayer in the blocks", "... we humbly pray, and do Thou, O Prince of the Heavenly Host, ...", "Eligius again, a few hundred blocks later: a prayer to the archangel Michael."],
+      [141640, "2011-08-19", "The Lord's Prayer in Latin", "... debitoribus nostris. Et ne nos inducas in tentationem, sed libera nos a malo.", "Eligius again: \"and lead us not into temptation, but deliver us from evil\", in Latin."],
+      [197971, "2012-09-09", "The game master", "EclipseMC: Roll 1D2 For Save", "The EclipseMC pool signs its blocks like a tabletop game master."],
+      [199603, "2012-09-20", "Hi!", "kobaja says hi xD", "A miner just says hi. Forever."],
+      [206957, "2012-11-08", "A Ponzi called out", "eco@PIRATE SUCKS", "A miner's verdict on \"Pirate\", the man behind Bitcoin Savings & Trust, a Ponzi scheme that collapsed that summer."],
+      [210000, "2012-11-28", "The first Halving", "/P2SH/ /slush/", "Mined by Slush Pool: the reward drops from 50 to 25 BTC."],
+      [225430, "2013-03-11", "The accidental fork", "/P2SH/ /stratumPool/", "This large block was valid for new nodes and invalid for older ones, so the chain split. Miners went back to the old chain within hours."],
+      [227931, "2013-03-25", "Blocks learn their height", "CoinLab /P2SH/", "From here on every block must write its own height into its coinbase (BIP 34)."],
+      [250000, "2013-08-03", "Block 250,000", "", "A quarter of a million blocks."],
+      [267132, "2013-10-31", "A dedication", "For Pierce and Paul", "A dedication a miner wrote into block after block that autumn."],
+      [282851, "2014-01-28", "Another dedication", "For Aime, Izzy & Jack", "Another miner's dedication, kept on the chain for good."],
+      [323083, "2014-09-29", "A miner's motto", "NOTHING BIG CAME OUT OF SOMETHING SMALL", "One of the mottos a miner put into its blocks in 2014 and 2015."],
+      [336106, "2014-12-27", "Morpheus says hello", "Welcome to the real world.", "Morpheus, The Matrix. Miners of the time loved the film."],
+      [336119, "2014-12-27", "Sweat memories", "...BUT SWEAT MEMORIES REMAIN", "A BitFury block, thirteen blocks after the one above."],
+      [336472, "2014-12-29", "Good advice", "SMILE TO LIFE AND LIFE WILL SMILE BACK AT YOU", "BitFury's good advice, two days before New Year."],
+      [338428, "2015-01-11", "No spoon", "The truth is that there is no spoon", "The Matrix again, word for word."],
+      [339029, "2015-01-15", "Morpheus again", "Time is always against us.", "Morpheus once more, from The Matrix Reloaded."],
+      [339485, "2015-01-18", "What is the Banking?", "What is the Banking? Control.", "BitFury rewrites a line of The Matrix: \"What is the Matrix? Control.\""],
+      [339932, "2015-01-21", "Wake up, Neo", "Follow the white rabbit.", "A BitFury block, and the first message Neo gets in The Matrix."],
+      [350849, "2015-04-05", "Another motto", "HE WHO IS GIVEN EVERYTHING HAS NOTHING", "One more of the mottos of 2015."],
+      [363725, "2015-07-04", "BIP 66 and a fork", "Mined by AntPool bj5", "Stricter signatures become the rule. Hours later some miners build on an invalid block without checking it, and the chain forks for a while."],
+      [364901, "2015-07-11", "Off to Pluto", "New Horizons is 3121482 km to Pluto.", "F2Pool counts down the kilometres as NASA's probe nears Pluto."],
+      [388381, "2015-12-14", "CHECKLOCKTIMEVERIFY", "/BIP100/ /BTCC/", "Coins can now be locked until a set time (BIP 65). In the coinbase: a vote in the block size debate."],
+      [396062, "2016-02-01", "Amelie was born", "Amelie was born, love Uliasha", "A birth announcement, kept on the chain for good."],
+      [408218, "2016-04-20", "The block size war", "BW Support 8M", "The block size war: pools write their side into every block. BW Pool wants 8 MB."],
+      [419328, "2016-07-04", "Relative timelocks", "/Kano /BEBOP/", "CSV activates (BIP 68, 112, 113), one of the bricks of the Lightning Network."],
+      [420000, "2016-07-09", "The second Halving", "Chandler Guo loves YangYang Jin.", "The reward drops from 25 to 12.5 BTC, and the miner leaves a love note in the block."],
+      [457336, "2017-03-15", "Pi Day", "3.1415926535898...", "The 1Hash pool writes Pi into a block, a day after Pi Day."],
+      [478558, "2017-08-01", "The last block together", "/BTC.COM/NYA/", "The last block Bitcoin and Bitcoin Cash share. The next one splits them. NYA: the New York Agreement."],
+      [481824, "2017-08-24", "SegWit activates", "/BTCC/ Support /NYA/", "Segregated Witness is live, after two years of the block size war."],
+      [500000, "2017-12-18", "Block 500,000", "/BTC.COM/", "Half a million blocks, one day after the 2017 top near $20,000."],
+      [501726, "2017-12-30", "The block that paid nothing", "", "Its miner claimed no reward at all: 12.5 BTC that will never exist."],
+      [629999, "2020-05-11", "The Fed in the blockchain", "NYTimes 09/Apr/2020 With $2.3T Injection, Fed's Plan Far Exceeds 2008 Rescue", "F2Pool answers the Genesis Block, eleven years later, in the last block before the third Halving."],
+      [630000, "2020-05-11", "The third Halving", "Mined by AntPool119", "The reward drops from 12.5 to 6.25 BTC."],
+      [666666, "2021-01-18", "Block 666,666", "Do not be overcome by evil, but overcome evil with good - Romans 12:21", "Someone made sure the devil's number carries a verse from the Bible."],
+      [709632, "2021-11-14", "Taproot", "/F2Pool/", "Taproot activates, the biggest upgrade since SegWit."],
+      [767430, "2022-12-14", "The first Inscription", "Foundry USA Pool #dropgold", "Inscription 0 of the Ordinals is written into this block: pictures on Bitcoin begin."],
+      [774628, "2023-02-01", "The 4 MB block", "Powered by Luxor Tech", "Taproot Wizards fill almost a whole block, 3.96 MB, with a single picture."],
+      [818087, "2023-11-23", "The expensive mistake", "Mined by AntPool959", "Paxos pays a fee of nearly 20 BTC by mistake; this block's fees come to 85 BTC."],
+      [840000, "2024-04-20", "The fourth Halving", "/ViaBTC/Mined by buzz120/", "Runes launch with the Halving: 37.6 BTC in fees, more than the 3.125 BTC reward twelve times over."],
+      [900000, "2025-06-06", "Block 900,000", "/ViaBTC/Mined by ndv1/", "Nine hundred thousand blocks."]];
+    var bnS = null, BN = { W: 420, H: 700, OX: 40, OY: 380, PX: 170, BY: 64, SL: 0.085, SP: 205, CZ: 40, BZ: 58, BD: 10, P: 4200, MV: 1500, DN: 1640, HIT: 1840, HOLD: 130, UP: 2600, RH: 118, DY: 90 }; /* RH: how high the press head rests over the belt */
+    function bnCu() { return document.documentElement.style.getPropertyValue("--mbcu").trim() || "#c9a45c"; } /* the UI colour: copper, silver or quartz */
+    function bnY(x) { return BN.BY + (x - BN.PX) * BN.SL; } /* the belt, downhill to the right */
+    function bnTip() { return 925000 + Math.max(0, Math.floor((Date.now() - Date.UTC(2025, 10, 24, 13, 48)) / 600000)); } /* about how many blocks there are now, without asking the network: one every ten minutes since block 925,000 */
+    function bnScene(el) { if (bnS) return bnS; var st = $(".mb-bn", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(BN.W * D); cv.height = Math.round(BN.H * D);
+      var dt = document.createElement("canvas"); dt.width = dt.height = 4; var dg = dt.getContext("2d"); dg.fillStyle = "rgba(255,255,255,.13)"; dg.beginPath(); dg.arc(2, 2, 0.9, 0, 7); dg.fill(); /* the dots on the blocks of the tab */
+      bnS = { el: el, st: st, cv: cv, D: D, dot: cv.getContext("2d").createPattern(dt, "repeat"), m: 0, last: 0, seen: 0, L: 1e9, seed: Math.random() * 1000, parts: [], hit: -1, shk: null, gim: null, spec: null }; return bnS; }
+    function bnRnd(o, j) { var x = Math.sin(((((j % o.L) + o.L) % o.L) + o.seed) * 12.9898) * 43758.5453; return x - Math.floor(x); }
+    function bnIO(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+    function bnBox(g, o, w, h, d, c, txt, tc, glow) { /* a block as in the tab: the face, its top and its right side with the dots, drawn from its foot (0,0) */
+      if (glow) { g.save(); g.shadowColor = glow; g.shadowBlur = 26; g.fillStyle = c[0]; g.fillRect(-w / 2, -h, w, h); g.restore(); }
+      [[c[1], [[-w / 2, -h], [-w / 2 + d, -h - d], [w / 2 + d, -h - d], [w / 2, -h]]], [c[2], [[w / 2, -h], [w / 2 + d, -h - d], [w / 2 + d, -d], [w / 2, 0]]], [c[0], [[-w / 2, -h], [w / 2, -h], [w / 2, 0], [-w / 2, 0]]]].forEach(function (f) {
+        g.beginPath(); f[1].forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.fillStyle = f[0]; g.fill(); g.fillStyle = o.dot; g.fill(); });
+      if (txt && h > 20) { g.fillStyle = tc || "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; var fs = Math.min(12, w / (txt.length * 0.62)); g.font = "700 " + fs.toFixed(1) + "px Inter, Arial, sans-serif"; g.fillText(txt, 0, -h / 2 + 1); } }
+    var BNC = { cube: ["#55524d", "#7a766f", "#393733"], blk: ["#2f6fb3", "#3d90e9", "#204b7a"], gold: ["#c9971c", "#f2c94c", "#8a6410"], hot: ["#e8851a", "#ffb04d", "#a35a0c"] };
+    function bnItem(g, o, x, it, now) { var y = bnY(x), a = Math.atan(BN.SL); g.save(); g.translate(x, y); g.rotate(a);
+      if (it.k === "cube") bnBox(g, o, BN.CZ * it.sx, BN.CZ * it.sy, BN.BD * 0.8, it.hot ? BNC.hot : BNC.cube, "", "", it.hot ? "rgba(247,147,26," + (0.55 + 0.35 * Math.sin(now / 160)).toFixed(2) + ")" : null);
+      else { var gd = it.gold, w = BN.BZ * it.s, h = BN.BZ * it.s * it.sy; bnBox(g, o, w, h, BN.BD * it.s, gd ? BNC.gold : BNC.blk, it.h.toLocaleString("en-US"), gd ? "#fff8e1" : "#fff", gd ? "rgba(245,200,66,.5)" : null);
+        if (it.fl > 0) { g.globalCompositeOperation = "lighter"; g.fillStyle = "rgba(255,255,255," + (it.fl * 0.8).toFixed(3) + ")"; g.fillRect(-w / 2, -h, w, h); g.globalCompositeOperation = "source-over"; } } /* just pressed: it glows white and fades to blue */
+      g.restore(); }
+    function bnPress(g, yH, k) { var X = BN.PX, a = Math.atan(BN.SL); /* the frame, its cylinder, the rod and the head; yH = the bottom of the head */
+      var st = function (x0, x1, c0, c1, c2) { var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, c0); gr.addColorStop(0.45, c1); gr.addColorStop(1, c2); return gr; };
+      g.fillStyle = st(X - 34, X + 34, "#2c2c2e", "#4b4b4f", "#242426"); g.fillRect(X - 30, -156, 60, 46); /* the cylinder */
+      g.fillStyle = "#1c1c1e"; g.fillRect(X - 34, -112, 68, 7);
+      g.fillStyle = st(X - 11, X + 11, "#77797e", "#e6e8ec", "#5d5f63"); g.fillRect(X - 10, -105, 20, Math.max(0, yH - 30 + 105)); /* the chrome rod */
+      g.save(); g.translate(X, yH); g.rotate(a); g.fillStyle = st(-48, 48, "#3a3a3d", "#5e5e63", "#2c2c2f"); g.beginPath(); g.roundRect ? g.roundRect(-48, -32, 96, 26, 4) : g.rect(-48, -32, 96, 26); g.fill();
+      g.fillStyle = bnCu(); g.fillRect(-48, -20, 96, 2.5); /* the copper line of CoinAtlas */ g.fillStyle = "#1d1d1f"; g.fillRect(-44, -6, 88, 6); /* the hard face that hits */
+      if (k > 0) { g.fillStyle = "rgba(255,190,110," + (k * 0.55).toFixed(3) + ")"; g.fillRect(-44, -6, 88, 6); } g.restore(); }
+    function bnFrame(g) { var X = BN.PX; /* the steel frame behind everything */
+      var gr = function (x0) { var q = g.createLinearGradient(x0, 0, x0 + 18, 0); q.addColorStop(0, "#2a2a2c"); q.addColorStop(0.4, "#46464a"); q.addColorStop(1, "#202022"); return q; };
+      [X - 112, X + 94].forEach(function (x0) { g.fillStyle = gr(x0); g.fillRect(x0, -190, 18, 400); });
+      var cg = g.createLinearGradient(0, -210, 0, -154); cg.addColorStop(0, "#56565b"); cg.addColorStop(1, "#2b2b2e"); g.fillStyle = cg; g.beginPath(); g.roundRect ? g.roundRect(X - 128, -210, 256, 56, 7) : g.rect(X - 128, -210, 256, 56); g.fill();
+      g.fillStyle = bnCu(); g.fillRect(X - 128, -174, 256, 2.5); [-110, 110].forEach(function (dx) { g.fillStyle = "#1a1a1c"; g.beginPath(); g.arc(X + dx, -192, 4.5, 0, 7); g.fill(); });
+      var bg = g.createLinearGradient(0, 204, 0, 222); bg.addColorStop(0, "#47474b"); bg.addColorStop(1, "#232325"); g.fillStyle = bg; g.fillRect(X - 136, 204, 272, 16); } /* its foot */
+    function bnBelt(g, off) { var x0 = -80, x1 = 420, a = Math.atan(BN.SL); /* the belt: rubber, its top edge lit, cleats moving with it, a steel rail under it and two legs */
+      [40, 300].forEach(function (lx) { var ly = bnY(lx) + 24; g.fillStyle = "#29292b"; g.fillRect(lx - 6, ly, 12, 212 - ly); g.fillStyle = "#3b3b3e"; g.fillRect(lx - 6, ly, 3, 212 - ly); });
+      g.beginPath(); g.moveTo(x0, bnY(x0) - 5); g.lineTo(x1, bnY(x1) - 5); g.lineTo(x1, bnY(x1) + 16); g.lineTo(x0, bnY(x0) + 16); g.closePath(); g.fillStyle = "#1e1e20"; g.fill();
+      g.save(); g.clip(); g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 2; var s0 = ((off % 26) + 26) % 26; for (var x = x0 - 26 + s0; x < x1 + 26; x += 26) { g.beginPath(); g.moveTo(x, bnY(x) - 5); g.lineTo(x - 4, bnY(x) + 16); g.stroke(); } g.restore();
+      g.beginPath(); g.moveTo(x0, bnY(x0) - 5); g.lineTo(x1, bnY(x1) - 5); g.lineTo(x1, bnY(x1)); g.lineTo(x0, bnY(x0)); g.closePath(); g.fillStyle = "#3a3a3d"; g.fill(); /* the top of the belt, where the cubes ride */
+      g.beginPath(); g.moveTo(x0, bnY(x0) + 16); g.lineTo(x1, bnY(x1) + 16); g.lineTo(x1, bnY(x1) + 24); g.lineTo(x0, bnY(x0) + 24); g.closePath(); g.fillStyle = "#4a4a4e"; g.fill();
+      g.fillStyle = "#2a2a2d"; for (var r = -60; r < 420; r += 58) { g.beginPath(); g.arc(r, bnY(r) + 20, 2, 0, 7); g.fill(); } } /* the rail's bolts */
+    function bnBurst(o, now, big) { var X = BN.PX, y = bnY(X); for (var k = 0; k < (big ? 46 : 16); k++) { var sp = k % 3 === 0, s = (Math.random() < 0.5 ? -1 : 1);
+        o.parts.push({ t0: now, dur: sp ? 420 + Math.random() * 300 : 650 + Math.random() * 400, x: X + s * (14 + Math.random() * 16), y: y - 4 - Math.random() * 10, vx: s * (sp ? 160 + Math.random() * 260 : 40 + Math.random() * 90) * (big ? 1.6 : 1), vy: -(sp ? 120 + Math.random() * 220 : 20 + Math.random() * 50) * (big ? 1.5 : 1), r: sp ? 1.6 + Math.random() * 1.4 : 4 + Math.random() * 7, sp: sp || (big && Math.random() < 0.5) }); } }
+    function bnCyc(o, now) { /* where the machine is: the cycle, the time in it, the belt and the press */
+      var P = BN.P, n = Math.floor(o.m / P), u = o.m - n * P, mv = u < BN.MV ? bnIO(u / BN.MV) : 1, yC = bnY(BN.PX), rest = yC - BN.RH, sq = 0.6, yH = rest;
+      if (u >= BN.MV && u < BN.DN) yH = rest - 10 * Math.sin((u - BN.MV) / (BN.DN - BN.MV) * Math.PI / 2); /* it draws back a little */
+      else if (u >= BN.DN && u < BN.HIT) { var p = (u - BN.DN) / (BN.HIT - BN.DN); yH = rest - 10 + (yC - BN.CZ * sq - rest + 10) * p * p * p; } /* and slams down */
+      else if (u >= BN.HIT && u < BN.HIT + BN.HOLD) yH = yC - BN.CZ * sq;
+      else if (u >= BN.HIT + BN.HOLD && u < BN.UP) { var p2 = (u - BN.HIT - BN.HOLD) / (BN.UP - BN.HIT - BN.HOLD); yH = yC - BN.CZ * sq + (rest - yC + BN.CZ * sq) * (1 - Math.pow(1 - p2, 3)); } /* back up, slowing down */
+      return { n: n, u: u, mv: mv, yH: yH }; }
+    function bnAnim(now, el) { var o = bnScene(el); if (!o) return; var v = o.gim ? 2 : tpVis(o, el, now), dt = o.last ? Math.min(60, Math.max(0, now - o.last)) : 0; o.last = now;
+      if (o.gim && !el._cap) { var r0 = el.getBoundingClientRect(); if (Math.abs(r0.left) > 3 || (hs && hs.lock === "x")) bnGimEnd(o); else o.seen = now; }
+      if (!v) { o.m = 0; o.parts = []; o.shk = null; o.spec = null; } else if (v === 3) { o.m = 0; o.parts = []; } /* away: at rest; arriving: it starts fresh */
+      var gm = o.gim, rate = 1; if (gm) { var tau = now - gm.t0; if (!gm.sn && tau >= 3000) { gm.sn = Math.floor(o.m / BN.P) + 1; o.spec = { j: gm.sn, ev: gm.ev }; } /* after the rush: the next cube is the orange one */
+        if (!gm.sn || o.m < gm.sn * BN.P) rate = 1 + 9 * Math.pow(Math.min(1, tau / 3000), 2); else if (gm.show) rate = 0; else rate = 0.9; }
+      if (v) o.m += dt * rate; var c = bnCyc(o, now), P = BN.P;
+      if (gm && gm.sn && c.n === gm.sn && c.u >= BN.UP + 150 && !gm.show) { gm.show = now; o.m = gm.sn * P + BN.UP + 150; c = bnCyc(o, now); bnLore(o, gm); } /* the history block is out: it comes forward */
+      if (v && o.hit !== c.n && c.u >= BN.HIT) { o.hit = c.n; var big = o.spec && o.spec.j === c.n; bnBurst(o, now, big); o.shk = { t0: now, a: big ? 7 : 2.4, d: big ? 420 : 170 }; if (big) { o.flash = now; if (!gm || !gm.quiet) { if (navigator.vibrate) navigator.vibrate([25, 40, 60]); } } } /* the hit: dust, sparks, the card shakes a little */
+      var g = o.cv.getContext("2d"), D = o.D, sx = 0, sy = 0; if (o.shk) { var q = (now - o.shk.t0) / o.shk.d; if (q >= 1) o.shk = null; else { sy = Math.sin(q * 40) * o.shk.a * (1 - q); sx = Math.cos(q * 31) * o.shk.a * 0.4 * (1 - q); } }
+      g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, BN.W, BN.H); g.translate(BN.OX + sx + tilt.y * 4, BN.OY + BN.DY + sy + tilt.x * 3); /* DY: the machine a little lower, the belt in the middle of the screen */
+      tpEll(g, BN.PX, 222, 160, 9, [[0, "rgba(0,0,0,.6)"], [.55, "rgba(0,0,0,.3)"], [1, "rgba(0,0,0,0)"]]); /* its shadow on the floor */
+      bnFrame(g); bnBelt(g, (c.n + c.mv) * BN.SP);
+      var hold = BN.HIT + BN.HOLD, lift = null;
+      for (var j = c.n - 2; j <= c.n + 1; j++) { var x = BN.PX + (c.n - j) * BN.SP + (c.mv - 1) * BN.SP; if (x < -90 || x > 440) continue; /* the cube of this round arrives under the press as the belt stops */
+        var sp = o.spec && o.spec.j === j, it = { h: sp ? o.spec.ev[0] : Math.floor(bnRnd(o, j) * bnTip()), gold: sp, s: 1, sy: 1, fl: 0 };
+        if (j > c.n || (j === c.n && c.u < BN.HIT)) { it.k = "cube"; it.sx = 1; it.sy = 1; it.hot = sp; } /* not pressed yet */
+        else if (j === c.n && c.u < hold) { it.k = "cube"; var e = (c.u - BN.HIT) / BN.HOLD; it.sy = 0.6; it.sx = 1.25; it.hot = sp; } /* squashed under the press */
+        else { it.k = "blk"; if (j === c.n) { var t = c.u - hold, gr = Math.min(1, t / 420), gap = (bnY(BN.PX) - c.yH) / BN.BZ; it.sy = Math.min(1 + 0.12 * Math.sin(gr * Math.PI) * (1 - gr), Math.max(0.42, 0.42 + 0.58 * (1 - Math.pow(1 - gr, 3))), gap); it.fl = Math.max(0, 1 - t / 650); } /* out it comes, white, and grows up under the rising press */
+          if (sp && gm && gm.show && j === c.n) { lift = it; continue; } }
+        bnItem(g, o, x, it, now); }
+      if (gm && gm.show) { var lt0 = now - gm.show, u0 = bnIO(Math.min(1, lt0 / 700)) * (1 - bnIO(gm.back ? Math.min(1, (now - gm.back) / 650) : 0)); c.yH -= 36 * u0; } /* the press pulls back to make room */
+      bnPress(g, c.yH, c.u >= BN.HIT && c.u < hold + 120 ? 1 - Math.max(0, c.u - hold) / 120 : 0);
+      o.parts = o.parts.filter(function (p) { var q = (now - p.t0) / p.dur; if (q >= 1 || q < 0) return q < 0; var t = (now - p.t0) / 1000, x = p.x + p.vx * t, y = p.y + p.vy * t + (p.sp ? 520 : 60) * t * t;
+        if (p.sp) { g.fillStyle = "rgba(255," + (180 + 60 * (1 - q) | 0) + ",90," + (1 - q).toFixed(3) + ")"; g.fillRect(x - p.r / 2, y - p.r / 2, p.r, p.r); } else { g.fillStyle = "rgba(150,146,140," + (0.35 * (1 - q)).toFixed(3) + ")"; g.beginPath(); g.arc(x, y, p.r * (1 + q * 1.6), 0, 7); g.fill(); } return true; }); /* sparks and dust */
+      if (o.flash) { var fq = (now - o.flash) / 700; if (fq >= 1) o.flash = 0; else { var fg = g.createRadialGradient(BN.PX, bnY(BN.PX) - 20, 0, BN.PX, bnY(BN.PX) - 20, 260); fg.addColorStop(0, "rgba(255,236,200," + (0.85 * (1 - fq)).toFixed(3) + ")"); fg.addColorStop(1, "rgba(255,200,120,0)"); g.fillStyle = fg; g.fillRect(-60, -300, 460, 560); } } /* the big hit: a flash of light */
+      if (lift) { var lt = now - gm.show, out = gm.back ? Math.min(1, (now - gm.back) / 650) : 0, up = bnIO(Math.min(1, lt / 700)) * (1 - bnIO(out)), bob = Math.sin(lt / 520) * 3 * up; /* it lifts off the belt and comes forward, big; then back onto the belt */
+        if (gm.back && out >= 1) { bnGimEnd(o); } var x2 = BN.PX, sc = 1 + 0.75 * up; g.save(); g.translate(x2, bnY(x2) - 26 * up + bob); g.rotate(Math.atan(BN.SL) * (1 - up) + Math.sin(lt / 900) * 0.04 * up); g.scale(sc, sc); g.translate(-x2, -bnY(x2)); lift.s = 1; lift.fl = Math.max(0, 1 - lt / 650); bnItem(g, o, x2, lift, now); g.restore(); if (!gm.back && lt > gm.hold) gm.back = now; } }
+    function bnLore(o, gm) { var ev = gm.ev; if (gm.quiet) return; var t = $("#mb-toast"), r = o.st.getBoundingClientRect(); if (!H.classList.contains("mb-onpage") || H.classList.contains("mb-land")) return; /* the message, under the machine, as the Calendar's history */
+      var dp = ev[1].split("-").map(Number), ds = new Date(dp[0], dp[1] - 1, dp[2]).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      t.style.top = Math.round(r.bottom + 18) + "px"; t.classList.add("mb-lore"); t.innerHTML = '<div class="mb-bnh">Block ' + ev[0].toLocaleString("en-US") + ' · ' + ds + '</div><div class="pf-title" style="margin:0">' + esc(ev[2]) + '</div>' + (ev[3] ? '<q class="mb-bnq">' + esc(ev[3]) + '</q>' : '') + '<div class="mb-lore-t">' + esc(ev[4]) + '</div>';
+      t.classList.add("on"); clearTimeout(o.ltm); o.ltm = setTimeout(function () { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); }, gm.hold - 300); }
+    function bnHold(q) { var o = bnS; if (!o || o.gim) return; var ev, k = 0; do { ev = BNEV[Math.floor(Math.random() * BNEV.length)]; } while (o.lastEv === ev && ++k < 5); o.lastEv = ev; /* never the same one twice in a row */
+      o.gim = { t0: performance.now(), ev: ev, quiet: q && q.quiet, hold: (q && q.hold) || 7000 }; if (!o.gim.quiet && navigator.vibrate) navigator.vibrate([8, 30, 8]); }
+    function bnGimEnd(o) { var gm = o.gim; if (!gm) return; o.gim = null; if (gm.show) o.m = Math.max(o.m, gm.sn * BN.P + BN.UP + 150); if (!gm.quiet) { clearTimeout(o.ltm); var t = $("#mb-toast"); if (t.classList.contains("mb-lore")) { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); } } } /* the orange block stays gold on the belt and rides off */
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp), bn = tp && $(".mb-bn", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk && !bn) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else if (bn) bnHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
@@ -2504,7 +2643,7 @@
       svg.innerHTML = g + chC.L.map(function (k, i) { var x = XA(i); if (x < -12) return ""; var up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
         return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - cw / 2).toFixed(1) + '" y="' + t.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join(""); }
     function sway(now) { $$(".mb-tp").forEach(function (el, i) { if (Math.abs(posOf(i) - page) > 1 || el._cap) return; tpDraw(el, i, now); }); }
-    function tpDraw(el, i, now) { var s = now / 1000; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else if ($(".mb-cal", el)) calAnim(now, el); else if ($(".mb-dxs", el)) dxAnim(now, el); else if ($(".mb-stk", el)) stkAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
+    function tpDraw(el, i, now) { var s = now / 1000; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else if ($(".mb-cal", el)) calAnim(now, el); else if ($(".mb-dxs", el)) dxAnim(now, el); else if ($(".mb-stk", el)) stkAnim(now, el); else if ($(".mb-bn", el)) bnAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
@@ -2558,13 +2697,13 @@
        so the small preview on X shows them too. Calendar: the first frame is today's sheet, drawn when you export (always the right day), then it goes back to a random day in
        history and today drops back onto the pad: the GIF loops without a cut ---- */
     var TP_FPS = 12.5, TPW = 360, TPH = 640, gifE0 = txGifEncode; txGifEncode = function (f, w, h, d, secs) { return gifE0(f, w, h, d, tkC && tkC.tpOnce ? 0.01 : secs); }; /* a card GIF is one run of its gimmick, no repeats inside the file */
-    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-stk", el) ? "stk" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
+    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-stk", el) ? "stk" : $(".mb-bn", el) ? "bn" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
     function vAt(v, fn) { var P = window.performance, own = Object.prototype.hasOwnProperty.call(P, "now"), old = P.now, tx = tilt.x, ty = tilt.y; /* the card's code runs on the export's clock, the phone held still */
       try { Object.defineProperty(P, "now", { value: function () { return v; }, configurable: true, writable: true }); } catch (e) {}
       tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
     function tpEll(g, x, y, rx, ry, stops) { g.save(); g.translate(x, y); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
     function tpComp(st, kind, S) { /* the stage drawn by hand: its canvases, their shadows and the lit floor; nothing of the page around it */
-      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : kind === "stk" ? 400 : 110, b: 60 };
+      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : kind === "stk" || kind === "bn" ? 400 : 110, b: 60 };
       var c = document.createElement("canvas"); c.width = Math.round((sr.width + M.l + M.r) * S); c.height = Math.round((sr.height + M.t + M.b) * S); var g = c.getContext("2d"); g.scale(S, S); g.translate(M.l, M.t);
       [].forEach.call(st.children, function (n) { var r = n.getBoundingClientRect(); if (!r.width || !r.height) return; var x = r.left - sr.left, y = r.top - sr.top;
         if (n.classList.contains("mb-dsh")) { var op = +(n.style.opacity || getComputedStyle(n).opacity); if (op > 0) { g.save(); g.globalAlpha = Math.min(1, op); tpEll(g, x + r.width / 2, y + r.height / 2, r.width / 2, r.height / 2, [[0, "rgba(0,0,0,.95)"], [.55, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); g.restore(); } }
@@ -2587,6 +2726,7 @@
         else if (kind === "dx" && (o = dxS)) { o.gim = 0; o.up = 0; o.out = []; o.drift = null; dxStart(V0); o.minis = []; o.seen = V0; }
         else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
         else if (kind === "stk" && (o = stkS)) { if (o.gim) stkGimEnd(o); stkStart(o, V0); }
+        else if (kind === "bn" && (o = bnS)) { if (o.gim) bnGimEnd(o); o.m = 0; o.last = V0; o.L = 2; o.parts = []; o.shk = null; o.flash = 0; o.spec = null; o.hit = -1; o.seen = V0; } /* two rounds, two blocks that repeat: the GIF loops */
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
@@ -2594,7 +2734,8 @@
             else if (kind === "t2") { t2Flip({ quiet: 1 }); end = v + (o && o.flip ? o.flip.dur : 2000) + 900; }
             else if (kind === "fg") { fgFlip(); end = v + 3400 + 1900; }
             else if (kind === "dx") { dxHold({ quiet: 1 }); end = v + 16000; }
-            else if (kind === "stk") { end = V0 + STK.CYC - DT * 0.5; } /* one whole round: the last frame leads into the first */
+            else if (kind === "stk") { end = V0 + STK.CYC - DT * 0.5; }
+            else if (kind === "bn") { end = V0 + 2 * BN.P - DT * 0.5; } /* one whole round: the last frame leads into the first */
             else if (kind === "dom") { var NF = Math.ceil((v - V0 + DOMT.end + 450) / DT); end = V0 + (NF - 0.5) * DT; domGo(v, null, NF * DT / 1000); } /* a random coin blows up; the frames are a whole loop: the last leads into the first */
             else if (kind === "ch") { chSweep(); var L = chC && chC.L, c = L && L[L.length - 1]; sw = c && c.sw ? c.sw : null; end = v + (sw ? 9000 : 3000); } }
           if (kind === "t2" && o && !o.flip) o.ts = o.ts0; /* it keeps its size */
@@ -2638,6 +2779,7 @@
       else if (kind === "dx" && dxS) { dxS.gim = 0; dxS.up = 0; dxS.out = []; dxS.drift = null; dxStart(n); dxS.seen = n; }
       else if (kind === "dom" && domS) { domReset(n); domS.last = n; }
       else if (kind === "stk" && stkS) stkStart(stkS, n);
+      else if (kind === "bn" && bnS) { bnS.L = 1e9; bnS.m = 0; bnS.last = n; bnS.parts = []; bnS.spec = null; bnS.hit = -1; }
       else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;

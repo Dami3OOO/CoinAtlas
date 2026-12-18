@@ -291,6 +291,11 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   .mb-stage.mb-stk { display: block; width: 340px; height: 330px; perspective: none; }
   .mb-stkov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; display: none; z-index: 1; }
   .mb-tp > .mb-stage.mb-stk ~ .mb-tn { position: relative; z-index: 2; } /* Staking's tokens fill the screen, the title stays on top */
+  .mb-stage.mb-bn { display: block; width: 340px; height: 330px; perspective: none; } /* Bitcoin Network: the block press */
+  .mb-bncv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
+  .mb-stage.mb-bn::before { content: ""; position: absolute; left: -40px; right: -40px; height: 240px; top: 100px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(140,180,255,.07), rgba(140,180,255,.022) 55%, transparent 100%); }
+  .mb-bnh { font-size: 11.5px; font-weight: 700; letter-spacing: .3px; color: var(--mbcu, #c9a45c); margin-bottom: 3px; }
+  .mb-bnq { display: block; margin: 8px 0 2px; padding: 8px 10px; border-left: 3px solid #f7931a; background: rgba(0,0,0,.28); border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.4; text-align: left; quotes: none; word-break: break-word; color: var(--fg); }
   .mb-stkcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
   .mb-stage.mb-stk::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 168px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(214,200,255,.085), rgba(214,200,255,.028) 55%, transparent 100%); }
   .mb-dxcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
