@@ -1418,7 +1418,7 @@
   /* Time Travel: the tone of the past day on the coin view and in every tab too, and on the boards */
   body.tt-sepia #pinned-col > :not(#mb-top), body.tt-sepia .mb-face { filter: sepia(.55) saturate(.85) contrast(.98); }
   body.tt-gold #pinned-col > :not(#mb-top), body.tt-gold .mb-face { filter: sepia(.35) saturate(1.7) hue-rotate(-6deg) brightness(1.04); }
-  #mb-ttb.on { color: #facc15; } body.tt-on #mb-ttb { color: #facc15; }
+  #mb-ttb.on { color: #e3c486; } body.tt-on #mb-ttb { color: #e3c486; }
   /* Data Export on the phone: no format choice (the Mobile Format is set), the coin export with two pickers instead of the row of ranges */
   html.mob [data-fmt] { display: none !important; }
   html.mob #as-sh .as-seg { display: none !important; } html.mob #as-sh .as-foot { display: block; }
@@ -1469,7 +1469,7 @@
     transform: translateY(105%); transition: transform .42s cubic-bezier(.22,1,.36,1), height .32s cubic-bezier(.22,1,.36,1); } #mb-bs.on { transform: none; }
   .mb-bs-top { flex: none; height: 26px; display: grid; place-items: center; touch-action: none; cursor: grab; } .mb-bs-pill { display: block; width: 46px; height: 5px; border-radius: 3px; background: #dcbc82; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
   .mb-bs-in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 12px calc(var(--sab) + 14px); }
-  #mb-ttb.on { color: #facc15; }
+  #mb-ttb.on { color: #e3c486; }
   #mb-bs #tt-container { margin: 0 !important; display: block !important; } #mb-bs .tt-card { padding: 4px 2px; margin: 0; border: 0; background: transparent; } #mb-bs .tt-card > .pf-title { font-size: 14px; margin-bottom: 6px; }
   #mb-bs .tt-note { display: none; } #mb-bs .tt-quick { gap: 4px; margin-bottom: 8px; } #mb-bs .tt-quick .gear { font-size: 10.5px; padding: 0 2px; } #mb-bs .tt-cal-g span, #mb-bs .tt-cal-g button { height: 28px; }
   /* the drawing tools: Favorites, Drawing Tools, Drawing Controls, as tiles */
@@ -1690,7 +1690,9 @@ html.mob.mb-nohold #mb-hold { display: none !important; }
 .mb-txbar .gear:focus, .mb-txbar .gear:focus-visible, .mb-txbar .gear:active { outline: none; border-color: var(--line) !important; }
 html.mob #snap-container .snap-dlw-hov { display: none !important; }
 html.mob #snap-container .snap-dlw.mb-snapallw { position: static; margin-top: 14px; } html.mob .mb-snapall { width: 100%; height: 46px; font-size: 14px; color: var(--fg) !important; }
-html.mob body.tt-on header { background: transparent !important; }
+/* Dami 12-18: in Time Travel the sticky header keeps its solid background (the list never shows through it); only what is in it takes the tone, so its background stays the page colour */
+html.mob body.tt-sepia header, html.mob body.tt-gold header { filter: none !important; }
+html.mob body.tt-sepia header > * { filter: sepia(.55) saturate(.85) contrast(.98); } html.mob body.tt-gold header > * { filter: sepia(.35) saturate(1.7) hue-rotate(-6deg) brightness(1.04); }
 
 /* Dami 12-10: the tab names instead of the dots */
 html.mob #mb-dots.mb-names { display: block; position: absolute; top: 50%; transform: translateY(-50%); margin-top: calc(var(--sab) / -2); height: 34px; overflow: hidden; gap: 0;
@@ -1729,6 +1731,12 @@ html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob
 #mb-bs .tt-now { padding: 6px 10px; margin-bottom: 8px; border-radius: 10px; gap: 6px; } #mb-bs .tt-now span { font-size: 11px; } #mb-bs .tt-now b { font-size: 13px; }
 #mb-bs .tt-now:not(.past) { justify-content: center; padding: 0; margin: -2px 0 8px; background: transparent; border: 0; }
 #mb-bs .tt-now:not(.past) b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 6px rgba(76,194,122,.7); margin: 0 6px 1px 0; vertical-align: middle; }
+/* Dami 12-18: Time Travel in the page's rose gold instead of yellow; a past day reads like "You are Live": centred, no box, and Back to Live as a full-width button under it */
+#mb-bs .tt-now.past { flex-wrap: wrap; justify-content: center; column-gap: 6px; row-gap: 0; padding: 0; margin: -2px 0 10px; background: transparent; border: 0; }
+#mb-bs .tt-now.past b { color: #e3c486; }
+#mb-bs .tt-now.past .tt-live { flex: 0 0 100%; margin: 10px 0 0; height: 40px; font-size: 13.5px; color: #e3c486; background: rgba(201,164,92,.1); border: 1px solid rgba(201,164,92,.45); border-radius: 10px; }
+#mb-bs .tt-now.past .tt-live:active { background: rgba(201,164,92,.2); }
+#mb-bs .tt-cal-g button.on { color: #1b1813; background: #e3c486; border-color: #e3c486; } #mb-bs .tt-cal-g button:hover:not(.on) { border-color: #3a3a36; }
   /* back to live (Dami 12-11): the tone fades out as slowly as the clear blob grows, no hard cut to the cold grey */
   body.mb-tt-leave #pinned-col > :not(#mb-top), body.mb-tt-leave .mb-face { transition: filter 2.8s cubic-bezier(.37,0,.63,1); }
 /* Calendar: "Look for Individual Events" joined to the bottom of the calendar card (as Details in the coin view); the list opens below it, inside the card (Dami 12-11) */
@@ -12878,7 +12886,7 @@ html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digi
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "18 Dec 2026 16:04 UTC \u00b7 02b29e0"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "18 Dec 2026 16:09 UTC \u00b7 f31027b"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
