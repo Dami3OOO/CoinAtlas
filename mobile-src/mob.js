@@ -742,6 +742,7 @@
           klinecharts.registerOverlay({ name: n, totalStep: 2, needDefaultPointFigure: true, needDefaultXAxisFigure: true, needDefaultYAxisFigure: true,
             createPointFigures: function (e) {
               var c = e.coordinates, P = e.overlay.points, o = e.overlay.extendData || CH_TDEF[n]; if (c.length < 4) return [];
+              chSquares[e.overlay.id] = [c[0]]; /* Dami 12-18: the left entry point is a square (it only makes the box wider or narrower) */
               var x0 = Math.min(c[0].x, c[3].x), x1 = Math.max(c[0].x, c[3].x), mx = (x0 + x1) / 2, yE = c[0].y, yT = c[1].y, yS = c[2].y, op = o.fillOn ? o.fillOp / 100 : 0;
               var box = function (y, col) { return { type: "polygon", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }, { x: x1, y: y }, { x: x0, y: y }] }, styles: { style: "fill", color: chRgba(col, op) } }; };
               var f = [box(yT, o.color), box(yS, o.down), { type: "line", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }] }, styles: chLn(GREY, 1, "solid") }];
@@ -750,8 +751,9 @@
                   tag(mx, yS + (up(yS) ? -4 : 4), "Stop Loss " + chFmtP(P[2].value) + " (" + pct(P[2].value, P[0].value) + ")", o.down, up(yS) ? "bottom" : "top", sz, W),
                   tag(mx, yE, "Entry " + chFmtP(P[0].value) + "  ·  RR " + rr(P).toFixed(2), GREY, "middle", sz, W)); }
               return f; },
-            performEventPressedMove: function (e) { var P = e.points, i = e.performPointIndex; if (P.length < 4) return; if (i < 3) chSnapPt(e.performPoint);
-              if (i === 0 || i === 3) P[3].value = P[0].value; /* the right edge stays on the entry line */
+            performEventPressedMove: function (e) { var P = e.points, i = e.performPointIndex; if (P.length < 4) return; if (i > 0) chSnapPt(e.performPoint);
+              /* Dami 12-18: the square on the left of the entry line only makes the box wider or narrower (left, right); the dot on the right moves the entry (up, down) and the right edge (left, right) */
+              if (i === 0) P[0].value = P[3].value; else if (i === 3) P[0].value = P[3].value;
               [1, 2].forEach(function (k) { P[k].timestamp = P[0].timestamp; P[k].dataIndex = P[0].dataIndex; }); }, /* take profit and stop loss move only up and down */
             performEventMoveForDrawing: function (e) { chSnapPt(e.performPoint); },
             createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; var o = e.overlay.extendData || {};
@@ -1052,7 +1054,7 @@
       area.addEventListener("pointerdown", function (e) { lastP = { x: e.clientX, y: e.clientY, t: e.pointerType }; }, true);
       function place() { var r = area.parentNode.getBoundingClientRect(); arr.style.transform = "translate(" + (lastP.x - r.left - 11).toFixed(1) + "px," + (lastP.y - r.top - 11 - (lastP.t === "mouse" ? 0 : 40)).toFixed(1) + "px)"; }
       function dirOf(ov) { var info = {}; try { info = chChart.getChartStore().getOverlayStore().getPressedInstanceInfo() || {}; } catch (er) {} var pm = /point_(\d+)$/.exec(info.figureKey || ""), pt = pm ? +pm[1] : -1, n = ov.name;
-        if (/^ca(Long|Short)$/.test(n)) return pt === 1 || pt === 2 ? "v" : pt === 3 ? "h" : "a"; if (n === "caHLine") return "v"; if (n === "caVLine") return "h";
+        if (/^ca(Long|Short)$/.test(n)) return pt === 1 || pt === 2 ? "v" : pt === 0 ? "h" : "a"; if (n === "caHLine") return "v"; if (n === "caVLine") return "h";
         if (n === "caRect" && pt > -1) { var hz = CH_RL.indexOf(pt) > -1 || CH_RR.indexOf(pt) > -1, vt = CH_RT.indexOf(pt) > -1 || CH_RB.indexOf(pt) > -1; return hz && vt ? "a" : hz ? "h" : "v"; } return "a"; } /* the rectangle: its corners every way, the middle of a side only across it */
       function dragDir(ov) { if (!drag || drag.dir) return; drag.dir = dirOf(ov); area.classList.add("mb-drg", "mb-drg-" + drag.dir); if (lastP.t === "mouse") return; /* a mouse: the computer's own cursor shows the way (no crosshair cursor next to it) */ arr.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + AR[drag.dir].split('"')[1] + '" fill="#000" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>'; arr.className = "mb-csar-" + drag.dir; place(); arr.hidden = false; } /* the library tells which part is held only after the start */
       function dragOn(ov) { if (drag) return; drag = { dir: null };
