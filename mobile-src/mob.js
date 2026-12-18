@@ -1643,6 +1643,9 @@
       .observe(cont, { subtree: true, childList: true, characterData: true });
     /* ---- coin view chart (Dami 12-10): no tooltip under the thumb; while scrubbing, the big value shows the point's value and the line below its time; the dot on the line looks like the end dot ---- */
     var scr = null; (function scrub() { requestAnimationFrame(scrub); var tp = null; $$("#pinned-container .price-tooltip").forEach(function (t) { if (!t.hidden) tp = t; }); var pe = document.getElementById("mb-price"), se = document.getElementById("mb-sub");
+      if (tp && H.classList.contains("mb-coin") && !(g && g.mode === "scrub")) { /* Dami 12-18: the line only while a finger holds the chart; a redraw (new coin, new timeframe) brought it back at the last tapped spot and it stayed */
+        if (typeof mousePos !== "undefined") { mousePos.x = -1; mousePos.y = -1; } if (typeof activeChartHit !== "undefined") activeChartHit = null;
+        $$("#pinned-container .chart-hit-area").forEach(function (h) { hideChartHover(h); }); tp = null; }
       if (tp && pe && H.classList.contains("mb-coin")) { var v = ($(".tt-price", tp) || {}).textContent || "", tm = ($(".tt-time", tp) || {}).textContent || "";
         if (!scr) scr = { p: pe.textContent, s: se ? se.innerHTML : "", v: null, tm: null }; else if (pe.textContent !== scr.v) scr.p = pe.textContent; /* a live tick while scrubbing: the value to go back to */
         if (pe.textContent !== v) pe.textContent = v; scr.v = v; if (se && scr.tm !== tm) { se.textContent = tm.replace(/^\[([^\]]*)\]\s*/, "Today · $1 "); scr.tm = tm; } pe.classList.add("mb-scrub");
