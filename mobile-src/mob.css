@@ -946,3 +946,5 @@ html.mob .rt-head > .rt-right { margin-left: auto; }
 #mb-tbx button svg { width: 22px; height: 22px; flex: none; color: var(--brass, #c9a45c); } #mb-tbx button b { font-size: 15px; }
 #mb-tbx button.on svg { color: #e3c486; filter: drop-shadow(0 0 4px rgba(201,164,92,.5)); }
 #cs-dbar [data-mbtbx].on { color: #e3c486; background: rgba(201,164,92,.2); box-shadow: inset 0 0 0 1px rgba(201,164,92,.7), 0 0 10px rgba(201,164,92,.25); }
+html.mob #sq-container .sqm-gl, html.mob #sq-container .sqm-rl, html.mob #sq-container .sqm-in { transition: none !important; } /* the windows move with the front in mob.js (their own CSS glide lagged behind the line after a double tap) */
+html.mob #sq-container .sqm-foot { display: none !important; } /* no Loading / stablecoins line (Dami 12-18): the squares stop moving when they are done */
