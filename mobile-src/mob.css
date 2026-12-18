@@ -940,3 +940,8 @@ html.mob #sq-container .sqm-sq { transition: background-color 1.4s ease !importa
 html.mob #sq-container .sqm-l { transform-origin: 50% 50%; }
 html.mob #sq-container .sqm-sq.mb-sqa { will-change: transform, opacity; } html.mob #sq-container .sqm-front, html.mob #sq-container .sqm-flyl { transition: none !important; }
 html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digit counts pushed the timeframe picker onto a second line and the whole card jumped */
+
+/* Dami 12-18: tap a wheel = its options as tiles from below (pages, Charts timeframes) */
+.mb-wtl .mb-lgo.mb-lgch { min-height: 46px; } .mb-wtl .mb-lgo.mb-lgch > span { white-space: normal; line-height: 1.15; padding: 0 8px; }
+.mb-wtl .mb-lgo.mb-wtl-l { position: relative; } .mb-wtl .mb-lgo.mb-wtl-l::before, .mb-wtl .mb-lgo.mb-wtl-l::after { content: ""; position: absolute; top: 12px; bottom: 12px; width: 3px; border-left: 1.5px solid #c9a45c; border-right: 1.5px solid #c9a45c; opacity: .9; }
+.mb-wtl .mb-lgo.mb-wtl-l::before { left: 8px; } .mb-wtl .mb-lgo.mb-wtl-l::after { right: 8px; }
