@@ -497,7 +497,8 @@ html.mob .pf-sh-img.mb-wait { position: relative; min-height: 260px; } html.mob 
 html.mob .pf-sh-img .mb-wov { position: absolute; inset: 0; padding: 0; background: inherit; z-index: 3; }
 html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; opacity: .35; }
 
-html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); } html.mob .mb-bipd .mb-bips { color: #f5c451; font-weight: 600; }
+html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); }
+html.mob .mb-bft { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; } html.mob .mb-bft .mb-bdt { white-space: nowrap; color: var(--muted); } html.mob .mb-bft .btc-more { margin-left: auto; padding: 0; } html.mob .mb-bipd .mb-bips { color: #f5c451; font-weight: 600; }
 
 /* Dami 12-12: Add Transaction lives only in the Transactions tab, never in the Portfolio Manager (the hidden button still serves the tab's own + Add Transaction) */
 html.mob #pf-tx-open { display: none !important; }
@@ -926,3 +927,8 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
 #mb-bs .mb-bs-in input[type="checkbox"]:checked { background: rgba(201,164,92,.12) !important; border-color: #c9a45c; box-shadow: 0 0 12px rgba(201,164,92,.45) !important; }
 #mb-bs .mb-bs-in input[type="checkbox"]:checked::after { transform: scale(1) !important; opacity: 1; }
 #mb-bs .mb-bs-in input[type="checkbox"]:active { transform: scale(.86); }
+/* Sentiment Squares (Dami 12-18): mob.js moves the squares and the front with springs on transform; the old CSS glides on left/top/width/height are off */
+html.mob #sq-container .sqm-sq { transition: background-color 1.4s ease !important; transform-origin: 0 0; } html.mob #sq-container .sqm-sq.grow { animation: none !important; }
+html.mob #sq-container .sqm-l { transform-origin: 50% 50%; }
+html.mob #sq-container .sqm-sq.mb-sqa { will-change: transform, opacity; } html.mob #sq-container .sqm-front, html.mob #sq-container .sqm-flyl { transition: none !important; }
+html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digit counts pushed the timeframe picker onto a second line and the whole card jumped */
