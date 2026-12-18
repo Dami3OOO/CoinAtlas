@@ -1532,11 +1532,9 @@
   html.mob .t2-src { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.5; }
   .mb-chcard { position: relative; } .mb-liq { position: absolute; left: 7%; right: 7%; top: 50%; transform: translateY(-50%) scale(.9); opacity: 0; transition: opacity .3s, transform .35s cubic-bezier(.22,1,.36,1); background: rgba(20,18,14,.92); border: 1px solid #3b3326; border-radius: 10px; padding: 9px 10px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.4; color: #eadfc8; pointer-events: none; z-index: 2; } .mb-liq.on { opacity: 1; transform: translateY(-50%) scale(1); } .mb-liq b { font-size: 15px; }
   html.mob .snap-ym.mb-ypd, html.mob .stk-yrs.mb-ypd { display: none !important; }
-  html.mob .mb-yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } html.mob .mb-yp .fg-yr-pick { position: relative; } html.mob .mb-yp .fg-yr-btn { font-size: 13px; padding: 8px 16px; min-width: 190px; border-radius: 8px; }
-  html.mob .mb-yp .fg-yr-menu { left: 0; right: 0; margin: 0 auto; width: max-content; min-width: 190px; max-height: 300px; } html.mob .mb-yp .fg-yr-menu button { font-size: 13px; padding: 9px 14px; text-align: center; }
-  html.mob .mb-yp .fg-yr-btn, html.mob .mb-yp .fg-yr-menu button { display: grid !important; grid-template-columns: 44px 96px 12px; column-gap: 8px; align-items: center; justify-content: center; text-align: left !important; font-size: 13px !important; font-weight: 600 !important; }
-  html.mob .mb-yp .fg-yr-menu button { grid-template-columns: 44px 96px 12px; color: var(--fg) !important; } html.mob .mb-yp .fg-yr-menu button.active { background: var(--hover); }
-  html.mob .mb-yp b { font-weight: 600; color: inherit; } html.mob .mb-yp .st { opacity: 1; font-weight: 600; } html.mob .mb-yp .fg-yr-btn i { font-style: normal; font-size: 11px; text-align: right; }
+  html.mob .mb-yp { display: flex !important; justify-content: center; width: 100%; margin: 6px 0 12px; } html.mob .mb-yp .fg-yr-pick { position: relative; width: auto !important; }
+  html.mob .mb-yp .fg-yr-btn { width: auto !important; min-width: 0; padding: 6px 14px; font-size: 12px; background: var(--fg); color: var(--bg); border-color: var(--fg); } /* Dami 12-18: the same button as the Assets Viewer picker ("2026 · Bear Year ▾") */
+  html.mob .mb-yp .fg-yr-menu { left: 0; right: 0; margin: 0 auto; width: max-content; max-height: 300px; }
   html.mob #dom-container .dom-coins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } html.mob #dom-container .dom-c { min-width: 0; overflow: hidden; } html.mob #dom-container .dom-cv { max-width: 100%; height: auto !important; aspect-ratio: 1; }
   html.mob .mb-mcsrc { text-align: center; font-size: 11px; margin: 6px 0 0; color: var(--muted); }
 
@@ -12891,7 +12889,7 @@ html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digi
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "18 Dec 2026 16:17 UTC \u00b7 e8d90ae"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "18 Dec 2026 16:22 UTC \u00b7 c0d0324"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -13136,7 +13134,7 @@ html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digi
         var w = document.createElement("div"); w.className = "mb-lgp"; var opts = [], secs = 0;
         function mk(x, cls, html) { var b = document.createElement("button"); b.type = "button"; b.className = "mb-lgo " + cls + (x.classList.contains("active") || x.classList.contains("on") ? " active" : ""); b.innerHTML = html; b.disabled = x.disabled; b._src = x; b._html = x.outerHTML; opts.push(b); return b; }
         cols.forEach(function (col) { var bs = [].filter.call(col.children, function (x) { return x.tagName === "BUTTON"; }); if (!bs.length) return;
-          var yr = function (x) { return /^\s*\d{4}\b/.test(x.textContent); }, ys = bs.filter(yr), rs = bs.filter(function (x) { return !yr(x); });
+          var yr = function (x) { return /^\s*\d{4}(?!\d)/.test(x.textContent); }, ys = bs.filter(yr), rs = bs.filter(function (x) { return !yr(x); });
           if (rs.length) { var ch = document.createElement("div"); ch.className = "mb-lgk"; rs.forEach(function (x) { ch.appendChild(mk(x, "mb-lgch", '<span>' + esc(x.textContent.replace(/\s*▾\s*$/, "").trim()) + '</span>')); }); if (secs++) ch.classList.add("mb-lgsep"); w.appendChild(ch); }
           if (ys.length) { var g = document.createElement("div"); g.className = "mb-lgy"; ys.forEach(function (x) { var y = x.textContent.match(/\d{4}/)[0], stn = x.querySelector(".st"), st = stn ? stn.textContent.trim() : (x.textContent.split("·")[1] || "").trim(), sc = /bull/i.test(st) ? "st-bull" : /bear/i.test(st) ? "st-bear" : /bridge/i.test(st) ? "st-bridge" : "";
               g.appendChild(mk(x, "mb-lgyr", '<b>' + y + '</b>' + (st ? '<small class="st ' + sc + '">' + esc(st) + '</small>' : ''))); }); if (secs++) g.classList.add("mb-lgsep"); w.appendChild(g); } });
@@ -13458,7 +13456,7 @@ html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digi
     function ypBuild() { $$(".snap-ym:not(.mb-ypd), .stk-yrs:not(.mb-ypd)").forEach(function (row) { var bs = $$("button", row), at = null;
       var ys = bs.map(function (b) { for (var k in b.dataset) if (/^\d{4}$/.test(b.dataset[k])) return [b, k, b.dataset[k]]; return null; }); if (!bs.length || ys.some(function (x) { return !x; })) return; /* only rows made of years (not Weeks / Days) */
       ys.sort(function (x, y) { return +y[2] - +x[2]; }); /* newest year on top, everywhere */ row.classList.add("mb-ypd"); var act = ys.filter(function (x) { return x[0].classList.contains("active"); })[0] || ys[0], attr = function (x) { return "data-" + x[1].replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }) + '="' + x[2] + '"'; };
-      var html = '<div class="fg-yr-wrap mb-yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn"><b>' + act[2] + '</b>' + stg(+act[2]) + '<i>▾</i></button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '><b>' + x[2] + '</b>' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>'; /* year and note in two fixed columns, one font */
+      var html = '<div class="fg-yr-wrap mb-yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + act[2] + ' · ' + cycleStage(+act[2]) + ' ▾</button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '>' + x[2] + ' · ' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>'; /* Dami 12-18: written and drawn like the Assets Viewer picker ("2026 · Bear Year"; in the window the year big, its Bull / Bear / Bridge under it) */
       var host = row.classList.contains("stk-yrs") ? row.closest(".stk-ch-h") || row : row; host.insertAdjacentHTML("afterend", html); }); }
     new MutationObserver(ypBuild).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mb-yp .fg-yr-btn"); if (b) b.focus(); else if (e.target.closest && e.target.closest(".mb-yp .fg-yr-menu button")) setTimeout(function () { var a = document.activeElement; if (a && a.blur) a.blur(); }, 0); }, true); /* a tap opens it, a pick closes it */
@@ -14258,7 +14256,7 @@ html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digi
       return r; };
     tokShot = function (o, w) { var r = tokShot0(o, w), key = o.shotKey + "|" + w, x = document.body.lastElementChild;
       if (!r && x && x.classList.contains("tok-shot") && /\bt2-card\b/.test(o.shotCls || "") && !x._t2) { x._t2 = 1; var y2 = String(o.shotKey || "").split("|")[1] || "", yb = document.querySelector('.fg-yr-menu [data-t2y="' + y2.slice(0, 4) + '"]'); /* TOTAL 200: the year picker as in the tab, the year being exported */
-        x.insertAdjacentHTML("afterbegin", '<div class="fg-yr-wrap mb-yp mb-t2yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (yb ? yb.innerHTML : "<b>" + esc(y2.slice(0, 4)) + "</b>") + '<i>▾</i></button></div></div>');
+        x.insertAdjacentHTML("afterbegin", '<div class="fg-yr-wrap mb-yp mb-t2yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (yb ? esc(yb.textContent.trim()) : esc(y2.slice(0, 4))) + ' ▾</button></div></div>');
         var xr1 = x.getBoundingClientRect(), q1 = x.querySelector(".mb-t2yp .fg-yr-btn").getBoundingClientRect(); shotPills[key] = [{ k: "y", l: (q1.left - xr1.left) / xr1.width, t: (q1.top - xr1.top) / xr1.height, w: q1.width / xr1.width, h: q1.height / xr1.height }]; }
       if (!r && x && x.classList.contains("tok-shot") && o.title === "CoinAtlas Assets" && !x._cv) { x._cv = 1; x.classList.add("mb-cv"); var pk = function (t, cls) { return '<div class="fg-yr-wrap tf-row' + (cls || "") + '"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + esc(t) + ' ▾</button></div></div>'; };
         var l1 = x.querySelector(".t > div:first-child"), a1 = x.querySelector(".chart-h-actions"), rn = (AS_R.filter(function (y) { return y[0] === asR; })[0] || [])[1] || "";
