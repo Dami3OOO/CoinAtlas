@@ -1547,7 +1547,19 @@
       function join() { [].forEach.call(box.querySelectorAll(".btc-t-next .btc-card > .btc-row"), function (r) { var st = r.querySelector(".st"), dt = r.lastElementChild;
         if (!st || !dt || dt.tagName !== "SPAN" || dt.classList.contains("mb-bipd") || dt.contains(st)) return;
         var d = dt.textContent; dt.classList.add("mb-bipd"); dt.textContent = ""; st.remove(); st.className = "mb-bips"; dt.appendChild(st); dt.appendChild(document.createTextNode(" of " + d)); }); }
-      new MutationObserver(join).observe(box, { childList: true, subtree: true }); join(); })();
+      /* the date of each of the three cards (Past, Present, Future) sits bottom left, next to More/Less, so it never breaks into two lines at the top right (Dami 12-18) */
+      function foot() { [].forEach.call(box.querySelectorAll(".btc-t-past .btc-card, .btc-t-now .btc-card, .btc-t-next .btc-card"), function (c) {
+        if (c.querySelector(":scope > .mb-bft")) return; var r = c.querySelector(":scope > .btc-row"), dt = r && r.lastElementChild;
+        if (!dt || dt.tagName !== "SPAN" || r.children.length < 2) return;
+        var f = document.createElement("div"), mo = c.querySelector(":scope > .btc-more"); f.className = "mb-bft"; dt.classList.add("mb-bdt"); f.appendChild(dt); if (mo) f.appendChild(mo); c.appendChild(f); }); }
+      function run() { join(); foot(); }
+      new MutationObserver(run).observe(box, { childList: true, subtree: true }); run(); })();
+    /* ---- Bitcoin Network, newsletter: Optech writes "{{page.excerpt}}" (a Jekyll tag) in the text; it becomes the excerpt from the post's head, other {{…}} tags go (Dami 12-18) ---- */
+    (function () { var liq = function (t) { var fm = (String(t).match(/^---([^]*?)---/) || [, ""])[1], ex = fm.match(/^excerpt:\s*>-?\s*\n((?:[ \t]+.*\n?)+)/m) || fm.match(/^excerpt:\s*['"]?(.+?)['"]?\s*$/m), e = ex ? ex[1].replace(/\s+/g, " ").trim() : "";
+        return String(t).replace(/\{\{\s*page\.excerpt\s*\}\}/g, e).replace(/\{\{[^}]*\}\}/g, ""); };
+      var raw0 = btcRaw; btcRaw = function (u) { var pr = raw0.apply(this, arguments); return /\/newsletters\//.test(u) ? pr.then(liq) : pr; };
+      var md0 = btcMd; btcMd = function (t) { return md0(String(t).replace(/\{\{[^}]*\}\}/g, "")); };
+      if (btcD.news && btcD.news.intro) { btcD.news.intro = btcD.news.intro.replace(/\{\{[^}]*\}\}/g, "").trim(); if (btcVisible) btcRender(); } })();
 
     /* ---- every export image: colours the image builder cannot read (color-mix, color(srgb …)) become plain rgba first; the Bitcoin Network image failed on them ---- */
     (function () { var RX = /color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([\d.]+%?))?\)/g, P = ["color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "outline-color", "text-decoration-color", "column-rule-color", "caret-color", "fill", "stroke", "background-image", "box-shadow", "text-shadow"];
