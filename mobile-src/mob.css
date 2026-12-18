@@ -944,3 +944,6 @@ html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digi
 .mb-wtl .mb-lgo.mb-lgch { min-height: 46px; } .mb-wtl .mb-lgo.mb-lgch > span { white-space: normal; line-height: 1.15; padding: 0 8px; }
 .mb-wtl .mb-lgo.mb-wtl-l { position: relative; } .mb-wtl .mb-lgo.mb-wtl-l::before, .mb-wtl .mb-lgo.mb-wtl-l::after { content: ""; position: absolute; top: 12px; bottom: 12px; width: 3px; border-left: 1.5px solid #c9a45c; border-right: 1.5px solid #c9a45c; opacity: .9; }
 .mb-wtl .mb-lgo.mb-wtl-l::before { left: 8px; } .mb-wtl .mb-lgo.mb-wtl-l::after { right: 8px; }
+/* Dami 12-18: BTC|ETH Ratio Graph picker sits far right like the other chart pickers; no Compare button on mobile */
+html.mob .rt-slots > .fg-yr-pick:has(> .fg-cmp-btn) { display: none !important; }
+html.mob .rt-head > .rt-right { margin-left: auto; }
