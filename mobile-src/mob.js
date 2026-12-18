@@ -1047,23 +1047,17 @@
       function lgTop() { try { var r = document.getElementById("mb-csx").getBoundingClientRect(), c = chEl.chart.getBoundingClientRect(); if (r.height) return Math.round(r.bottom - c.top + 8); } catch (er) {} return SAT + 56; }
       function legendTop() { try { var S = chChart && chChart.getStyles(), tp = S && S.candle && S.candle.tooltip; if (tp) { if (window.__mbLay) window.__mbLay(tp); tp.showRule = crossOn && !drag ? "follow_cross" : "none"; tp.offsetTop = lgTop(); tp.offsetLeft = 12; /* Dami 12-13: under the X */ } } catch (er) {} } /* set in place: setStyles would lay the whole chart out again, and a tap on a drawing made it twitch (Dami 12-12) */
 
-      /* moving a drawing: no crosshair, no lines through the chart; the finger shows an arrow for the ways it can go (Take Profit and Stop Loss: only up and down) */
-      var drag = null, lastP = { x: 0, y: 0, t: "touch" }, AR = { v: '<path d="M12 2l5 5.5h-3.2v9H17L12 22l-5-5.5h3.2v-9H7z"/>', h: '<path d="M2 12l5.5-5v3.2h9V7L22 12l-5.5 5v-3.2h-9V17z"/>', a: '<path d="M12 1.5l3.6 3.6h-2.4v5.7h5.7V8.4l3.6 3.6-3.6 3.6v-2.4h-5.7v5.7h2.4L12 22.5l-3.6-3.6h2.4v-5.7H5.1v2.4L1.5 12l3.6-3.6v2.4h5.7V5.1H8.4z"/>' }; /* the computer's own resize and move cursors */
-      var arr = document.createElement("div"); arr.id = "mb-csar"; arr.hidden = true; area.parentNode.appendChild(arr);
-      area.addEventListener("pointermove", function (e) { lastP = { x: e.clientX, y: e.clientY, t: e.pointerType }; if (drag) place(); }, true);
+      /* moving a drawing: no crosshair, no lines through the chart. No direction arrows or resize cursors (Dami 12-18: a phone has no mouse) */
+      var drag = null, lastP = { x: 0, y: 0, t: "touch" };
+      area.addEventListener("pointermove", function (e) { lastP = { x: e.clientX, y: e.clientY, t: e.pointerType }; }, true);
       area.addEventListener("pointerdown", function (e) { lastP = { x: e.clientX, y: e.clientY, t: e.pointerType }; }, true);
-      function place() { var r = area.parentNode.getBoundingClientRect(); arr.style.transform = "translate(" + (lastP.x - r.left - 11).toFixed(1) + "px," + (lastP.y - r.top - 11 - (lastP.t === "mouse" ? 0 : 40)).toFixed(1) + "px)"; }
-      function dirOf(ov) { var info = {}; try { info = chChart.getChartStore().getOverlayStore().getPressedInstanceInfo() || {}; } catch (er) {} var pm = /point_(\d+)$/.exec(info.figureKey || ""), pt = pm ? +pm[1] : -1, n = ov.name;
-        if (/^ca(Long|Short)$/.test(n)) return pt === 1 || pt === 2 ? "v" : pt === 0 ? "h" : "a"; if (n === "caHLine") return "v"; if (n === "caVLine") return "h";
-        if (n === "caRect" && pt > -1) { var hz = CH_RL.indexOf(pt) > -1 || CH_RR.indexOf(pt) > -1, vt = CH_RT.indexOf(pt) > -1 || CH_RB.indexOf(pt) > -1; return hz && vt ? "a" : hz ? "h" : "v"; } return "a"; } /* the rectangle: its corners every way, the middle of a side only across it */
-      function dragDir(ov) { if (!drag || drag.dir) return; drag.dir = dirOf(ov); area.classList.add("mb-drg", "mb-drg-" + drag.dir); if (lastP.t === "mouse") return; /* a mouse: the computer's own cursor shows the way (no crosshair cursor next to it) */ arr.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + AR[drag.dir].split('"')[1] + '" fill="#000" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>'; arr.className = "mb-csar-" + drag.dir; place(); arr.hidden = false; } /* the library tells which part is held only after the start */
       function dragOn(ov) { if (drag) return; drag = { dir: null };
         try { var S = chChart.getStyles(); drag.cross = S.crosshair.show; S.crosshair.show = false; } catch (er) {} legendTop(); }
-      function dragOff() { if (!drag) return; var d = drag; drag = null; arr.hidden = true; area.classList.remove("mb-drg", "mb-drg-v", "mb-drg-h", "mb-drg-a"); try { chChart.getStyles().crosshair.show = d.cross !== false; } catch (er) {} legendTop(); }
+      function dragOff() { if (!drag) return; var d = drag; drag = null; try { chChart.getStyles().crosshair.show = d.cross !== false; } catch (er) {} legendTop(); }
       window.addEventListener("pointerup", function () { if (drag) setTimeout(dragOff, 0); }, true); window.addEventListener("pointercancel", function () { if (drag) dragOff(); }, true);
       function hook(id) { hitPatch(); var ov = id && chChart && chChart.getOverlayById(id); if (!ov || ov._mbh) return; ov._mbh = 1; var s0 = ov.onPressedMoveStart, m0 = ov.onPressedMoving, e0 = ov.onPressedMoveEnd;
         ov.onPressedMoveStart = function (e) { if (!this.lock) dragOn(this); return s0 ? s0.call(this, e) : false; };
-        ov.onPressedMoving = function (e) { if (!this.lock) { if (!drag) dragOn(this); dragDir(this); place(); } return m0 ? m0.call(this, e) : false; };
+        ov.onPressedMoving = function (e) { if (!this.lock) { if (!drag) dragOn(this); } return m0 ? m0.call(this, e) : false; };
         ov.onPressedMoveEnd = function (e) { dragOff(); return e0 ? e0.call(this, e) : false; }; }
       /* Dami 12-16: a line is only 2 px wide for the library; a finger or a mouse in the phone missed it by a hair and the chart slid sideways instead. Lines and handles now catch a press a few pixels around them */
       var hitMax = Infinity; /* the overlay view asks the figures first at 0 px, then at 3 px, then at the full reach: with drawings near each other the nearest one wins (Dami 12-16) */
