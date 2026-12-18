@@ -786,8 +786,15 @@
       /* the watchlist has its own button (a bookmark): right of the filter in the picker, and the same icon at the top on a chart, never lit there; the filter keeps only the kinds of chart, and a pick there closes it */
       var WL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* a bookmark */
       var wlTop = document.getElementById("cs-wl"); if (wlTop) { wlTop.innerHTML = WL_ICON; wlTop.classList.add("mb-wli"); wlTop.setAttribute("aria-label", "Watchlist"); wlTop.title = "Watchlist"; }
+      var PH_TXT = "Search everything: a coin, a stock and Gold", phCtx = null;
+      function phFit(inp) { /* shrinks only the hint's letters until the whole sentence fits the field (13px at most, 9.5px at least) */
+        var cs = getComputedStyle(inp), w = inp.offsetWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - 2; if (!(w > 0)) return;
+        phCtx = phCtx || document.createElement("canvas").getContext("2d"); phCtx.font = cs.fontWeight + " 13px " + cs.fontFamily;
+        var t = phCtx.measureText(inp.placeholder).width, fs = Math.max(9.5, Math.min(13, Math.floor(13 * w / t * 4) / 4));
+        inp.style.setProperty("--mb-phfs", fs + "px"); }
       function wlBtn() { var fb = $(".csn-fbtn[data-fbtn]", pick); if (!fb) return; var b = $(".mb-wlb", pick);
         if (!b) { fb.insertAdjacentHTML("afterend", '<button type="button" class="csn-fbtn mb-wlb" aria-label="Watchlist" title="Watchlist">' + WL_ICON + '</button>'); b = $(".mb-wlb", pick); }
+        var sq = $(".csn-search", pick); if (sq) { if (sq.placeholder !== PH_TXT) sq.placeholder = PH_TXT; if (!sq._mbph) { sq._mbph = 1; if (window.ResizeObserver) new ResizeObserver(function () { phFit(sq); }).observe(sq); } phFit(sq); } /* Dami 12-18: the whole hint fits, no cut-off "Gol" */
         var sw = $(".csn-sw", pick); if (sw && b.parentNode !== sw) sw.appendChild(b); /* Dami 12-12: the watchlist inside the search field, the filter on its own at the far right */
         b.classList.toggle("on", !!chnF.watch); b.setAttribute("aria-pressed", chnF.watch ? "true" : "false");
         var n = chnFOn() - (chnF.watch ? 1 : 0), i = $(".csn-fbtn:not(.mb-wlb) i", pick); if (i) i.textContent = n ? n : ""; fb.classList.toggle("on", !!n); } /* the filter's count without the watchlist */
@@ -939,12 +946,12 @@
 
       /* ==== Dami 12-12: the Chart Viewer reworked ==== */
       var SAT = (function () { var d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;height:var(--sat)"; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; })();
-      /* the X floats over the chart in glass, top right; on a chart it opens the list of charts, in the list it closes the charts (back to the tab). The list keeps its settings in a second glass button */
+      /* the X floats over the chart in glass, top left; it closes the charts (back to the tab). The list keeps its settings in a second glass button */
       cs.insertAdjacentHTML("beforeend", '<button type="button" id="mb-csx" class="mb-glb" aria-label="Close">' + SV('<path d="M17.5 6.5l-11 11M6.5 6.5l11 11"/>', 2.1) + '</button>' +
         '<button type="button" id="mb-csg2" class="mb-glb" aria-label="Settings of the list">' + $("#mb-cs-gear").innerHTML + '</button>');
       function wig(b) { b.classList.remove("mb-wig"); void b.offsetWidth; b.classList.add("mb-wig"); clearTimeout(b._wt); b._wt = setTimeout(function () { b.classList.remove("mb-wig"); }, 700); }
       $$(".mb-glb", cs).forEach(function (b) { b.addEventListener("pointerdown", function () { wig(b); }); });
-      $("#mb-csx").onclick = function () { wig(this); if (H.classList.contains("mb-csc")) { if (BS.on()) BS.close(true); try { chnRender(); } catch (er) {} chPick(true); } else { var x = document.getElementById("cs-close"); if (x) x.click(); } };
+      $("#mb-csx").onclick = function () { wig(this); if (BS.on()) BS.close(true); var x = document.getElementById("cs-close"); if (x) x.click(); }; /* Dami 12-18: the X always leaves the charts at once, also from a chart (the list is one tap away via the search bar bottom left) */
       $("#mb-csg2").onclick = function () { var g = document.getElementById("cs-gear"); if (g) g.click(); };
 
       /* the timeframe on a timeframe change: the old candles keep their zoom until the new timeframe is there, then the new one comes in fitted (before, the old candles were refitted first) */

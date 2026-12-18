@@ -657,6 +657,7 @@ html.mob #cs-dbar [data-mbz] svg { width: 18px; height: 18px; }
 #mb-bs .pf-share-m#mb-zm button.on { border-color: var(--brass, #c9a45c); }
 /* the list: the watchlist inside the search field, the filter at the far right */
 html.mob #cs-pick .csn-sw { position: relative; } html.mob #cs-pick .csn-sw .csn-search { padding-right: 76px; }
+html.mob #cs-pick .csn-sw:not(.has-q) .csn-search { padding-right: 50px; } html.mob #cs-pick .csn-sw .csn-search::placeholder { font-size: var(--mb-phfs, 13px); } /* Dami 12-18: the whole hint "Search everything: a coin, a stock and Gold" shows; without a query there is no X, so the hint may run up to the bookmark */
 html.mob #cs-pick .csn-sw .mb-wlb { position: absolute; right: 0; top: 0; bottom: 0; height: auto; width: 42px; margin: 0; display: grid; place-items: center; border: 0; border-left: 1px solid var(--rule, var(--line)); border-radius: 0 10px 10px 0; background: transparent; }
 html.mob #cs-pick .csn-sw .q-clear { right: 46px !important; }
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { margin-left: auto; }
