@@ -1153,6 +1153,64 @@
       var box = document.getElementById("sq-container"); if (!box) return;
       new MutationObserver(function () { if (!last) return; Array.prototype.forEach.call(box.querySelectorAll(".sqm-cnt"), function (c) { if (!c.innerHTML) c.innerHTML = last; }); }).observe(box, { childList: true, subtree: true }); })();
 
+    /* ==== Sentiment Squares run clean (Dami 12-18): no CSS glide on left/top/width/height any more (that laid the whole map out again in every frame and started
+       over on every update, so squares jerked). Each square sits at its new place at once and a spring on transform carries it there from where it is seen:
+       a new update mid-flight bends the path instead of breaking it. New squares come in one after the other (biggest first), scaling up and fading in where
+       they belong; squares that leave fade out. While loading, coins wait until the data has settled and then come in together instead of in jumpy batches ==== */
+    (function () { if (typeof sqPaint !== "function" || typeof sqTick !== "function") return;
+      var A = new Map(), raf = 0, last = 0, W0 = 7, F = { v: null, x: 0, vx: 0, t: 0 };
+      var calm = function () { return (typeof dxSilent !== "undefined" && dxSilent) || !sqBox || sqBox.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
+      var ease = function (p) { return 1 - Math.pow(1 - p, 4); };
+      function tgt(el, v) { var off = el.parentNode === v.rin ? v.W - v.Rw : 0; /* every layer's own origin, put into the map's coordinates */
+        return [(parseFloat(el.style.left) || 0) + off, parseFloat(el.style.top) || 0, Math.max(0.5, parseFloat(el.style.width) || 0), Math.max(0.5, parseFloat(el.style.height) || 0)]; }
+      function show(el, s) { var e = s.ap < 1 ? 0.45 + 0.55 * ease(s.ap) : 1, sx = s.c[2] / s.t[2], sy = s.c[3] / s.t[3], dx = s.c[0] - s.t[0] + s.c[2] * (1 - e) / 2, dy = s.c[1] - s.t[1] + s.c[3] * (1 - e) / 2;
+        var still = Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05 && Math.abs(sx * e - 1) < 0.002 && Math.abs(sy * e - 1) < 0.002;
+        el.style.transform = still ? "" : "translate(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px) scale(" + (sx * e).toFixed(4) + "," + (sy * e).toFixed(4) + ")";
+        el.style.opacity = s.ap < 1 ? Math.min(1, s.ap * 1.8).toFixed(3) : s.gone ? Math.max(0, s.op).toFixed(3) : "";
+        var inn = el.firstElementChild, k = Math.min(sx, sy); if (inn) inn.style.transform = Math.abs(sx - sy) < 0.002 ? "" : "scale(" + (k / sx).toFixed(4) + "," + (k / sy).toFixed(4) + ")"; /* logo and % are never stretched */
+        el.classList.toggle("mb-sqa", !still || s.ap < 1 || !!s.gone); }
+      function step(s, dt) { for (var i = 0; i < 4; i++) { var a = W0 * W0 * (s.t[i] - s.c[i]) - 2 * W0 * s.v[i]; s.v[i] += a * dt; s.c[i] += s.v[i] * dt; } }
+      function rest(s) { for (var i = 0; i < 4; i++) if (Math.abs(s.t[i] - s.c[i]) > 0.15 || Math.abs(s.v[i]) > 0.6) return false; return true; }
+      function frame(now) { raf = 0; var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; var busy = false;
+        A.forEach(function (s, el) { if (!el.isConnected) { A.delete(el); return; }
+          if (now < s.at) { s.c = s.t.slice(); show(el, s); busy = true; return; } /* still waiting its turn: unseen at its place */
+          if (s.ap < 1) s.ap = Math.min(1, (now - s.at) / 520);
+          for (var t = dt; t > 1e-6; t -= 1 / 120) step(s, Math.min(t, 1 / 120));
+          if (s.gone) { s.op -= dt / 0.32; if (s.op <= 0) { el.remove(); A.delete(el); return; } }
+          if (s.ap >= 1 && !s.gone && rest(s)) { s.c = s.t.slice(); s.v = [0, 0, 0, 0]; show(el, s); A.delete(el); return; }
+          show(el, s); busy = true; });
+        if (F.v && F.v.map.isConnected && !sqDrag) { var a = W0 * W0 * (F.t - F.x) - 2 * W0 * F.vx; F.vx += a * dt; F.x += F.vx * dt;
+          if (Math.abs(F.t - F.x) < 0.2 && Math.abs(F.vx) < 0.5) { F.x = F.t; F.vx = 0; } else busy = true; place(F.v, F.x); }
+        if (busy) raf = requestAnimationFrame(frame); }
+      function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+      function place(v, x) { var W = v.W; v.gl.style.width = x + "px"; v.rl.style.left = x + "px"; v.rfly.style.left = (-x) + "px"; v.rin.style.left = (W - v.Rw - x) + "px"; v.front.style.left = x + "px"; }
+      sqPlaceFront = function (v) { var W = v.W, x = sqSplit != null ? Math.max(W - v.Rw, Math.min(v.Gw, sqSplit * W)) : v.auto;
+        var hid = F.hid; F.hid = v.front.hidden; /* the front appearing for the first time stands at its place at once */
+        if (F.v !== v || hid || v.front.hidden || sqDrag || calm()) { F.v = v; F.x = x; F.vx = 0; F.t = x; place(v, x); return; }
+        F.t = x; place(v, F.x); kick(); }; /* the front glides to the market's new split together with the squares */
+      var p0 = sqPaint; sqPaint = function (d) {
+        var v0 = sqView && sqBox.contains(sqView.map) ? sqView : null, was = {}; if (v0) Object.keys(v0.els).forEach(function (k) { var el = v0.els[k]; was[k] = { el: el, p: el.parentNode }; });
+        p0.apply(this, arguments);
+        var v = sqView; if (!v || !v.W) return; var off = calm(), now = performance.now(), fresh = [];
+        Object.keys(v.els).forEach(function (k) { var el = v.els[k], T = tgt(el, v), s = el._mbS; /* a square at rest keeps its state, so it glides from there to its next place */
+          if (off) { A.delete(el); el._mbS = { c: T.slice(), v: [0, 0, 0, 0], t: T, ap: 1, at: 0 }; el.style.transform = el.style.opacity = ""; if (el.firstElementChild) el.firstElementChild.style.transform = ""; el.classList.remove("mb-sqa"); return; }
+          if (s) { s.t = T; A.set(el, s); return; }
+          if (!was[k]) fresh.push([el, T]); else A.set(el, el._mbS = { c: T.slice(), v: [0, 0, 0, 0], t: T, ap: 1, at: 0 }); });
+        fresh.sort(function (a, b) { return b[1][2] * b[1][3] - a[1][2] * a[1][3]; }); /* the biggest movers first, then the rest one after the other */
+        var gap = Math.min(14, 700 / Math.max(1, fresh.length));
+        fresh.forEach(function (f, i) { var s = f[0]._mbS = { c: f[1].slice(), v: [0, 0, 0, 0], t: f[1], ap: 0, at: now + i * gap }; A.set(f[0], s); show(f[0], s); });
+        if (v0 === v && !off) Object.keys(was).forEach(function (k) { var w = was[k], el = w.el; if (v.els[k] === el || !w.p || !w.p.isConnected) return; /* a coin that left: fades where it was */
+          var s = el._mbS || { c: tgt(el, v), v: [0, 0, 0, 0], ap: 1, at: 0 }; s.t = s.t || s.c.slice(); s.gone = true; s.op = 1; el.style.pointerEvents = "none"; w.p.appendChild(el); A.set(el, s); });
+        A.forEach(function (s, el) { if (!el.isConnected) return; if (s.ap <= 0) s.c = s.t.slice(); show(el, s); }); /* this frame already shows every square where it was, no flash at its new place */
+        sqBox.style.transition = v0 === v && !off ? "margin-top .5s cubic-bezier(.22,1,.36,1)" : ""; /* the card, centred in the tab, glides when its height changes instead of jumping */
+        if (A.size) kick(); };
+      var t0 = 0, n0 = -1; /* while coins arrive, wait until the count settles (at most 1.6 s), then bring them all in one smooth step */
+      sqTick = function () { sqTickT = null; if (!sqVisible) return; var d = sqItems(); if (!d.pend.length) { n0 = -1; return; }
+        var now = Date.now(); if (n0 < 0) t0 = now;
+        if (!calm() && d.pend.length !== n0 && now - t0 < 1600) { n0 = d.pend.length; sqTickT = setTimeout(sqTick, 280); return; }
+        n0 = -1; d.pend.forEach(function (x) { sqVal[x.sym] = { pc: x.pc, tf: sqS.tf }; }); sqDraw(); };
+    })();
+
     /* ==== Colours in the Chart Viewer (Dami 12-13): a colour picker like TradingView's (preset squares, own colours behind +, opacity), text colour and a two-colour background gradient ==== */
     (function () { if (typeof chS === "undefined") return;
       /* the new chart settings: kept by the desktop's chS, but its loader only knows the keys of CH_DEF, so they are read back here */
