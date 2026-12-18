@@ -189,7 +189,7 @@
   .chart-container .t { position: relative; display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; margin-bottom: 6px; gap: 8px; }
   .chart-container .t b { font-weight: 600; }
   .chart-container .t .tier-tag { font-size: 13px; font-weight: 500; margin-left: 8px; }
-  .chart-container .t .chl { display: inline-flex; vertical-align: -3px; margin-right: 7px; } .chart-container .t .chl .logo { width: 17px; height: 17px; min-width: 0; margin: 0; font-size: 9px; } html.mob .chart-container .t .chl { display: none; } /* Dami 12-18: the coin's logo small at the top left of a Locked Hoverchart, as in the Chrome extension */
+  .chart-container .t .chl { display: inline-flex; vertical-align: -12px; margin: -8px 6px -8px -6px; } .chart-container .t .chl canvas { width: 36px; height: 36px; display: block; } .chart-container .t:has(.chl) .cat-tag { padding-left: 36px; } html.mob .chart-container .t .chl { display: none; } /* Dami 12-18: the coin as a small Dot Matrix coin at the top left of a Locked Hoverchart */
   .chart-container .t .m { color: var(--muted); }
   .chart-container .t .v { font-variant-numeric: tabular-nums; }
   .chart-container .empty { height: 202px; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
@@ -733,6 +733,41 @@
   .cs-set-n { margin-top: 10px; font-size: 11px; line-height: 1.5; color: #9b8f83; }
   .cs-badge { position: absolute; z-index: 2; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; padding: 2px 6px; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif; font-size: 12px; line-height: 1.3; pointer-events: none; box-sizing: border-box; } .cs-badge[hidden] { display: none; } .cs-badge b { font-weight: normal; }
   .cs-set-f { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; } .cs-set-f button { font: inherit; font-size: 12px; color: #e8e2da; background: transparent; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  /* Dami 12-18: the Chart Viewer's settings look as on the phone: gold serif titles, headings between fading double lines, copper boxes and buttons that light up */
+  html:not(.mob) #chart-screen .cs-set-h b { font: 600 19px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; color: #c9a45c; }
+  html:not(.mob) #chart-screen .cs-set-t, html:not(.mob) .csn-fpop .csn-ft { display: flex; align-items: center; gap: 12px; margin: 14px 0 8px; font: 600 14px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .07em; text-transform: none; color: #c9a45c; white-space: nowrap; }
+  html:not(.mob) #chart-screen .cs-set-t::before, html:not(.mob) #chart-screen .cs-set-t::after, html:not(.mob) .csn-fpop .csn-ft::before, html:not(.mob) .csn-fpop .csn-ft::after { content: ""; flex: 1; min-width: 16px; height: 11px; opacity: .8;
+    background: linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 3px / 100% 1px no-repeat, linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 7px / 100% 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 0 top 0 / 1px 11px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 4px top 2px / 1px 7px no-repeat;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
+  html:not(.mob) #chart-screen .cs-set-t::after, html:not(.mob) .csn-fpop .csn-ft::after { background: linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 3px / 100% 1px no-repeat, linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 7px / 100% 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 0 top 0 / 1px 11px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 4px top 2px / 1px 7px no-repeat;
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 38%); mask-image: linear-gradient(to left, transparent, #000 38%); }
+  html:not(.mob) #chart-screen .cs-scope { border-color: rgba(201,164,92,.35); background: rgba(201,164,92,.05); } html:not(.mob) #chart-screen .cs-scope button { transition: background-color .2s, color .2s, box-shadow .2s; }
+  html:not(.mob) #chart-screen .cs-scope button.on { background: rgba(201,164,92,.2); color: #e3c486; box-shadow: inset 0 0 0 1px rgba(201,164,92,.7), 0 0 10px rgba(201,164,92,.2); }
+  html:not(.mob) #chart-screen .cs-set-f button { border: 1px solid rgba(201,164,92,.55); background: rgba(201,164,92,.08); color: #e3c486; border-radius: 10px; min-height: 34px; padding: 0 14px; } html:not(.mob) #chart-screen .cs-set-f button:hover { background: rgba(201,164,92,.25); }
+  html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: 0 0 auto; width: 20px; height: 20px; margin: 0 8px 0 0; border-radius: 6px; border: 1px solid rgba(201,164,92,.55); background: rgba(201,164,92,.05); cursor: pointer; position: relative; transition: border-color .25s, box-shadow .3s; }
+  html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(180deg, #e3c486, #c9a45c); box-shadow: inset 0 1px 0 rgba(255,240,215,.5); transform: scale(0); opacity: 0; transition: transform .34s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
+  html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]:checked { background: rgba(201,164,92,.12); border-color: #c9a45c; box-shadow: 0 0 12px rgba(201,164,92,.45); } html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]:checked::after { transform: scale(1); opacity: 1; }
+  input.cs-sw { -webkit-appearance: none !important; appearance: none !important; width: 28px !important; height: 28px !important; min-width: 28px; padding: 0 !important; margin: 0 0 0 6px; border-radius: 8px !important; border: 1px solid rgba(255,255,255,.2) !important; color: transparent !important; caret-color: transparent; font-size: 0 !important; cursor: pointer; flex: 0 0 auto;
+    background: linear-gradient(var(--c), var(--c)), repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 0 0 / 8px 8px !important; box-shadow: none !important; outline: none !important; }
+  #cs-cp { position: fixed; inset: 0; z-index: 2147483000; } #cs-cp[hidden] { display: none; }
+  #cs-cp .mb-cpin { position: fixed; width: 300px; box-sizing: border-box; padding: 12px; background: #1d1b18; border: 1px solid rgba(201,164,92,.35); border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.5); opacity: 0; transform: scale(.97); transform-origin: left top; transition: opacity .18s, transform .22s cubic-bezier(.22,1,.36,1); }
+  #cs-cp.mb-cpon .mb-cpin { opacity: 1; transform: none; }
+  #cs-cp .mb-cpr { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 4px; } #cs-cp .mb-cpgap { margin-top: 10px; }
+  #cs-cp .mb-cpr button { aspect-ratio: 1; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; padding: 0; cursor: pointer; } #cs-cp .mb-cpr button:hover { transform: scale(1.12); }
+  #cs-cp .mb-cpr button.on { box-shadow: 0 0 0 2px #1d1b18, 0 0 0 4px #e9dfc8; }
+  #cs-cp .mb-cpm { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+  #cs-cp .mb-cpplus { background: transparent !important; border: 1px dashed rgba(255,255,255,.35) !important; color: #e9dfc8; font: 400 16px/1 var(--font); }
+  #cs-cp .mb-cpo { margin-top: 12px; color: #a8987a; font: 600 11px var(--font); } #cs-cp .mb-cpo > div { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  #cs-cp .mb-cpo input { flex: 1; -webkit-appearance: none; appearance: none; height: 12px; border-radius: 6px; background: linear-gradient(90deg, transparent, var(--c)), repeating-conic-gradient(#555 0 25%, #333 0 50%) 0 0 / 10px 10px; margin: 0; }
+  #cs-cp .mb-cpo input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #1d1b18; box-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: pointer; }
+  #cs-cp .mb-cpo b { min-width: 48px; text-align: center; padding: 4px 0; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; color: #e9dfc8; font-weight: 600; }
+  #cs-cp .mb-cph { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } #cs-cp .mb-cph i { width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); }
+  #cs-cp .mb-cphex { flex: 1; min-width: 0; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(201,164,92,.6); background: #12110f; color: #e9dfc8; font: 600 13px ui-monospace, monospace; }
+  #cs-cp [data-cpok] { height: 30px; padding: 0 14px; border-radius: 9px; border: 1px solid rgba(201,164,92,.72); background: rgba(201,164,92,.18); color: #e3c486; font: 600 13px var(--font); cursor: pointer; }
+  #cs-cp .mb-cpsv { position: relative; display: flex; gap: 10px; } #cs-cp .mb-cpsv canvas { flex: 1; min-width: 0; height: 150px; border-radius: 8px; cursor: crosshair; }
+  #cs-cp .mb-cpsv > b { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 2px rgba(0,0,0,.7); pointer-events: none; }
+  #cs-cp .mb-cphue { position: relative; width: 20px; height: 150px; border-radius: 6px; cursor: ns-resize; background: linear-gradient(#f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
+  #cs-cp .mb-cphue b { position: absolute; left: -3px; right: -3px; height: 8px; margin-top: -4px; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 0 2px rgba(0,0,0,.7); }
   .cs-close { font: inherit; font-size: 15px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; width: 32px; height: 30px; cursor: pointer; } .cs-close:hover { color: var(--fg); background: var(--hover); }
   .cs-land { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; height: 30px; padding: 0 10px; cursor: pointer; } .cs-land:hover { color: var(--fg); background: var(--hover); } #chart-screen.picking .cs-land { display: none; }
   .mini-card { padding: 10px 12px 12px; margin-bottom: 16px; } .mini-head { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; } .mini-head span { font-size: 12px; color: var(--muted); }
@@ -823,6 +858,7 @@
   .csn-fs { padding: 2px 0 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; } .csn-ft { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); padding: 4px 14px; }
   .csn-fpop button[data-flt] { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 0; padding: 6px 14px; cursor: pointer; text-align: left; } .csn-fpop button[data-flt]:hover { background: #2b261d; } .csn-fpop button[data-flt].on { color: var(--ink); } .csn-fpop button span { width: 14px; color: var(--brass); }
   .csn-ff { display: flex; justify-content: flex-end; padding: 6px 12px 2px; } .csn-fclear { font: inherit; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; } .csn-fclear:hover { color: var(--ink); border-color: var(--brass); } /* the Clear Filters button of the home screen */
+  html:not(.mob) .csn-fpop .csn-ff { justify-content: stretch; padding: 8px 12px 6px; } html:not(.mob) .csn-fpop .csn-fclear { width: 100%; min-height: 34px; border-radius: 10px; color: #e3c486; background: linear-gradient(180deg, rgba(201,164,92,.2), rgba(201,164,92,.09)); border: 1px solid rgba(201,164,92,.72); box-shadow: 0 0 10px rgba(201,164,92,.2), inset 0 1px 0 rgba(255,232,180,.12); font: 600 13px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; text-transform: none; } html:not(.mob) .csn-fpop .csn-fclear:hover { background: rgba(201,164,92,.3); } html:not(.mob) .csn-fpop .csn-ft { margin: 6px 12px 4px; font-size: 13px; } /* Dami 12-18: Clear Filters on top, in copper, as on the phone */
   .csn-cat { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 3px double var(--rule); } .csn-cat span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 19px; letter-spacing: .05em; color: var(--ink); } .csn-cat i { font-style: normal; font-size: 12px; color: var(--ink2); }
   .csn-res > .csn-cat:first-child { margin-top: 4px; } .csn-cat + .csn-grid { margin-top: 10px; }
   .cs-scope { display: flex; gap: 4px; padding: 3px; margin: 4px 0 6px; border: 1px solid #4a3d33; border-radius: 8px; } .cs-scope button { flex: 1; font: inherit; font-size: 12px; color: #b9aea2; background: transparent; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-scope button.on { color: #1f1915; background: #e8e2da; } .cs-scope button:disabled { opacity: .4; cursor: default; }
@@ -2207,7 +2243,7 @@
       else tierStr = '<span class="tier-tag" style="color: var(--' + colVar + '-tier-' + tier + ')">Tier ' + tier + (tier === 1 ? ' [<1%]' : ' [1% - 5%]') + '</span>';
     }
     var closeBtn = showClose ? ' <button class="chart-close-btn" data-sym="' + c.symbol + '" aria-label="Remove chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' : '';
-    return '<div class="t dev-target" data-dev-name="Chart Header" data-dev-color="#60a5fa"><div><div>' + (showClose && c.symbol ? '<span class="chl">' + logoHtml(c) + '</span>' : '') + '<b>' + esc(c.name) + '</b>' + tierStr + '</div>' + (catLabel(c) ? '<div class="cat-tag">' + catLabel(c) + '</div>' : '') + '</div><div class="chart-h-actions"><span class="' + (cls || "m") + ' v">' + right + '</span>' + closeBtn + '</div></div>' + (showClose ? tfRow(c) : '');
+    return '<div class="t dev-target" data-dev-name="Chart Header" data-dev-color="#60a5fa"><div><div>' + (showClose && c.symbol ? '<span class="chl"><canvas class="chl-dot" data-chl="' + esc(String(c.symbol).toUpperCase()) + '"></canvas></span>' : '') + '<b>' + esc(c.name) + '</b>' + tierStr + '</div>' + (catLabel(c) ? '<div class="cat-tag">' + catLabel(c) + '</div>' : '') + '</div><div class="chart-h-actions"><span class="' + (cls || "m") + ' v">' + right + '</span>' + closeBtn + '</div></div>' + (showClose ? tfRow(c) : '');
   }
   function stats(c, min, max) {
     return '<div class="chart-stats dev-target" data-dev-name="Chart Stats" data-dev-color="#f472b6"><div><span>Low</span>' + (min == null ? "–" : price(min)) + '</div><div class="mid"><span>' + (c.pfLbl || (ttDay ? 'Price at the Snapshot' : 'Current price')) + '</span>' + price(c.current_price) + '</div><div><span>High</span>' + (max == null ? "–" : price(max)) + "</div></div>";
@@ -5102,8 +5138,8 @@
   var CHN_WICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* the watchlist: a bookmark, as on Mobile */
   function chnFHtml() {
     var b = function (k, label) { return '<button type="button" data-flt="' + k + '"' + (chnF[k] ? ' class="on"' : '') + '><span>' + (chnF[k] ? "✓" : "") + '</span>' + label + '</button>'; };
-    return CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("") +
-      (chnFOn() - (chnF.watch ? 1 : 0) ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '');
+    return (chnFOn() - (chnF.watch ? 1 : 0) ? '<div class="csn-ff"><button type="button" class="csn-fclear" data-fall="1">Clear Filters</button></div>' : '') + /* Dami 12-18: Clear Filters on top, as on the phone */
+      CHN_CATS.map(function (C) { return '<div class="csn-fs"><div class="csn-ft">' + C[0] + '</div>' + C[1].map(function (k) { return b(k[0], k[1]); }).join("") + '</div>'; }).join("");
   }
   function chnHead() { /* built once, so the search field never moves or loses focus */
     chEl.pick.innerHTML = '<div class="csn-in"><div class="csn-h"><span class="csn-rule"></span><b>CoinAtlas Charts</b><span class="csn-rule"></span></div>' +
@@ -7801,7 +7837,7 @@
     var canCmp = selYear !== null && selYear !== cy;
     var yrOpts = ["all"]; for (var yy = cy; yy >= 2018; yy--) yrOpts.push(yy);
     var picker = '<div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + (selYear === null ? "All Years" : selYear + " · " + cycleStage(selYear)) + ' ▾</button><div class="fg-yr-menu">' + yrOpts.map(function (y) { return '<button type="button"' + (String(y) === annualRange ? ' class="active"' : '') + ' onclick="window.setAnnualRange(\'' + y + '\')">' + (y === "all" ? "All Years" : y + " · " + stg(y)) + '</button>'; }).join("") + '</div></div>';
-    var cmpBtn = '<button type="button" class="fg-cmp-btn' + (annualCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.annualCompare(true)" onmouseleave="window.annualCompare(false)" onclick="window.annualCmpToggle(this)">Compare</button>';
+    var cmpBtn = ''; /* Dami 12-18: no Compare button */ var cmpOld = '<button type="button" class="fg-cmp-btn' + (annualCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.annualCompare(true)" onmouseleave="window.annualCompare(false)" onclick="window.annualCmpToggle(this)">Compare</button>';
     container.innerHTML = '<div class="fg-annual-head"><div class="fg-annual-title">Average Monthly Index Value' + (selYear ? ' · ' + selYear + ' ' + stg(selYear) : '') + '</div><div class="fg-yr-wrap">' + picker + cmpBtn + '</div></div>' + grid(selYear) +
       (canCmp ? '<div class="fg-annual-cmp"><div class="fg-annual-title" style="margin:12px 0 8px">' + cy + ' ' + stg(cy) + '</div>' + grid(cy) + '</div>' : '');
     container.classList.toggle("fg-mcmp-on", !!(canCmp && annualCmpPinned));
@@ -9348,6 +9384,14 @@
   }
   window.CoinAtlasDots = { back: txCoinBack, tex: txCoinTex, draw: txDrawCoin, head: txDotHead, logo: txLogoImg }; /* for checking every coin at once */
   var TX_POSE = [0.55, 0.36]; /* the resting pose: turned right, tipped back */
+  /* the small Dot Matrix coins in the heads of the Locked Hovercharts: one loop for all, the coin's texture kept, so a card drawn again does not load it again */
+  var CHL = { tex: {}, run: 0 };
+  function chlFrame(now) { var cs = document.querySelectorAll("canvas.chl-dot"); if (!cs.length) { CHL.run = 0; return; }
+    Array.prototype.forEach.call(cs, function (cv) { var S = cv.dataset.chl, T = CHL.tex[S]; if (T === undefined) { CHL.tex[S] = null; var c = (coins || []).find(function (x) { return String(x.symbol).toUpperCase() === S; }) || { symbol: S }; txCoinLoad(c).then(function (t) { CHL.tex[S] = t || 0; }); return; } if (!T) return;
+      var D = Math.min(2, window.devicePixelRatio || 1), w = Math.round((cv.clientWidth || 36) * D); if (cv.width !== w) cv.width = cv.height = w; var g = cv.getContext("2d"), ph = now / 1000 * 2 * Math.PI / 4.5 + S.length;
+      g.clearRect(0, 0, w, w); txDrawCoin(g, w, 34, T, TX_POSE[0] + Math.sin(ph) * 0.12, TX_POSE[1] + Math.sin(ph + 1) * 0.06); });
+    requestAnimationFrame(chlFrame); }
+  if (!document.documentElement.classList.contains("mob") && window.MutationObserver) new MutationObserver(function () { if (!CHL.run && document.querySelector("canvas.chl-dot")) { CHL.run = 1; requestAnimationFrame(chlFrame); } }).observe(document.body, { childList: true, subtree: true });
   function txDotCoin(cv, c) {
     var g = cv.getContext("2d"), T0 = null, N = 56, spin = Math.random() * 6, last = performance.now(), alive = true;
     if (c.tex) T0 = c.tex(); else txCoinLoad(c).then(function (t) { T0 = t; });
@@ -11704,6 +11748,73 @@
     bar.addEventListener("contextmenu", function (e) { var b = e.target.closest("button[data-fdt]"); if (!b) return; e.preventDefault(); toggle(b.dataset.fdt); });
     bar.addEventListener("click", function (e) { var b = e.target.closest("button[data-fdt]"); if (!b) return; var t = chTools.querySelector('button[data-dt="' + b.dataset.fdt + '"]'); if (t) t.click(); });
     paint();
+  })();
+  /* ==== Colours in the Chart Viewer, from the phone (Dami 12-18: the same on both): a colour picker like TradingView's with opacity, text colour and a two-colour background gradient ==== */
+  (function () { if (typeof chS === "undefined" || document.documentElement.classList.contains("mob")) return;
+    /* the new chart settings: kept by the desktop's chS, but its loader only knows the keys of CH_DEF, so they are read back here */
+    CH_DEF.txt = null; CH_DEF.bgG = false; CH_DEF.bg2 = "#5a4318";
+    try { var x = JSON.parse(localStorage.getItem(CH_SKEY) || "{}") || {}; ["txt", "bgG", "bg2"].forEach(function (k) { chS[k] = k in x ? x[k] : CH_DEF[k]; }); } catch (er) {}
+    var rg0 = chRgba; chRgba = function (h, a) { h = String(h); if (/^#[0-9a-f]{8}$/i.test(h)) return rg0(h.slice(0, 7), +(a * parseInt(h.slice(7), 16) / 255).toFixed(3)); return rg0(h, a); };
+    var st0 = chStyles; chStyles = function (line, a) { var o = st0.apply(this, arguments), S = chEff(a); if (S.txt && o) { try { o.xAxis.tickText.color = S.txt; o.yAxis.tickText.color = S.txt; o.candle.tooltip.text.color = S.txt; } catch (er) {} } return o; };
+    /* the gradient: the desktop sets the plain background in several places; the picture on top follows */
+    var ce = chEl.chart; function grad() { var S = chAsset ? chEff(chAsset) : chS, g = S.bgG && S.bg2 ? "linear-gradient(180deg, " + S.bg + ", " + S.bg2 + ")" : "none"; if (ce.style.backgroundImage !== g && !(g === "none" && !ce.style.backgroundImage)) ce.style.backgroundImage = g; }
+    new MutationObserver(grad).observe(ce, { attributes: true, attributeFilter: ["style"] });
+    var ap0 = chApply; chApply = function () { ap0.apply(this, arguments); grad(); };
+    var se0 = chSettings; chSettings = function (show) { se0.apply(this, arguments); if (!show) return;
+      var one = chScope === "one" && chAsset, S = one ? chEff(chAsset) : chS, bg = chSet.querySelector('[data-cs="bg"]'), row = bg && bg.closest("label"); if (!row) return;
+      row.insertAdjacentHTML("afterend", '<label><input type="checkbox" data-cs="bgG"' + (S.bgG ? ' checked' : '') + '><span>Background gradient (bottom)</span><input type="color" data-cs="bg2" value="' + (S.bg2 || CH_DEF.bg2) + '"></label>' +
+        '<label><i></i><span>Text colour</span><input type="color" data-cs="txt" value="' + (S.txt || "#787B86") + '"></label>'); };
+
+    /* the swatches: every colour field of the Chart Viewer becomes a square that opens the picker (a native colour field knows no opacity) */
+    function sw(root) { Array.prototype.forEach.call((root || document).querySelectorAll('input[type="color"]'), function (i) { if (!i.closest("#chart-screen")) return;
+      var v = i.getAttribute("value") || i.value; i.type = "text"; i.value = v; i.readOnly = true; i.setAttribute("inputmode", "none"); i.classList.add("cs-sw"); i.style.setProperty("--c", v); }); }
+    new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) if (ms[k].addedNodes.length) { sw(); return; } }).observe(document.body, { childList: true, subtree: true }); sw();
+    document.addEventListener("pointerdown", function (e) { if (e.target.classList && e.target.classList.contains("cs-sw")) e.preventDefault(); }, true);
+    document.addEventListener("click", function (e) { var i = e.target.closest && e.target.closest("input.cs-sw"); if (!i) return; e.preventDefault(); e.stopPropagation(); cpOpen(i); }, true);
+
+    /* the picker: greys, ten colours, their light and dark steps, your own colours with a +, and the opacity */
+    var GR = ["#ffffff", "#d1d4dc", "#b2b5be", "#9598a1", "#787b86", "#5d606b", "#434651", "#2a2e39", "#131722", "#000000"],
+      BA = ["#f23645", "#ff9800", "#ffeb3b", "#4caf50", "#089981", "#00bcd4", "#2962ff", "#673ab7", "#9c27b0", "#e91e63"];
+    function rgb(h) { var n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    function hex(r, g, b) { return "#" + [r, g, b].map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+    function mix(h, t, f) { var a = rgb(h), b = rgb(t); return hex(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f); }
+    var ROWS = [GR, BA].concat([[.8, "#ffffff"], [.6, "#ffffff"], [.35, "#ffffff"], [.18, "#000000"], [.36, "#000000"], [.52, "#000000"]].map(function (m) { return BA.map(function (c) { return mix(c, m[1], m[0]); }); }));
+    var CK = "coinatlas-colors", mine = []; try { mine = JSON.parse(localStorage.getItem(CK)) || []; } catch (er) {}
+    function hsv2rgb(h, s, v) { var f = function (n) { var k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5) * 255, f(3) * 255, f(1) * 255]; }
+    function rgb2hsv(r, g, b) { r /= 255; g /= 255; b /= 255; var M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, h = 0; if (d) h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, M ? d / M : 0, M]; }
+    var cp = document.createElement("div"); cp.id = "cs-cp"; cp.hidden = true; document.body.appendChild(cp);
+    var inp = null, base = "#000000", al = 100, hsv = [0, 0, 0];
+    function out() { return al >= 100 ? base : base + (al < 7 ? "0" : "") + Math.round(al * 2.55).toString(16); }
+    function put() { if (!inp) return; var v = out(); inp.value = v; inp.setAttribute("value", v); inp.style.setProperty("--c", v); inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); }
+    function lit() { Array.prototype.forEach.call(cp.querySelectorAll("[data-cpc]"), function (b) { b.classList.toggle("on", b.dataset.cpc === base); });
+      var o = cp.querySelector(".mb-cpo"); if (o) { o.style.setProperty("--c", base); o.querySelector("input").value = al; o.querySelector("b").textContent = al + "%"; } }
+    function grid() { return ROWS.map(function (r, i) { return '<div class="mb-cpr' + (i === 2 ? ' mb-cpgap' : '') + '">' + r.map(function (c) { return '<button type="button" data-cpc="' + c + '" style="background:' + c + '"></button>'; }).join("") + '</div>'; }).join("") +
+      '<div class="mb-cpr mb-cpm">' + mine.map(function (c) { return '<button type="button" data-cpc="' + c + '" style="background:' + c + '"></button>'; }).join("") + '<button type="button" class="mb-cpplus" data-cpadd="1" aria-label="Add your own colour">+</button></div>' +
+      '<div class="mb-cpo"><span>Opacity</span><div><input type="range" min="0" max="100" step="1" value="' + al + '"><b>' + al + '%</b></div></div>'; }
+    function custom() { return '<div class="mb-cpc"><div class="mb-cph"><i style="background:' + base + '"></i><input type="text" class="mb-cphex" value="' + base + '" maxlength="7" spellcheck="false" autocomplete="off"><button type="button" data-cpok="1">Add</button></div>' +
+      '<div class="mb-cpsv"><canvas width="240" height="150"></canvas><b></b><div class="mb-cphue"><b></b></div></div></div>'; }
+    function render(mode) { var o = cp.querySelector(".mb-cpin"), L = o && o.style.left, T = o && o.style.top; cp.innerHTML = '<div class="mb-cpin"' + (L ? ' style="left:' + L + ';top:' + T + '"' : "") + '>' + (mode === "add" ? custom() : grid()) + '</div>'; cp.dataset.mode = mode || ""; if (mode === "add") svDraw(); lit(); }
+    function svDraw() { var c = cp.querySelector(".mb-cpsv canvas"); if (!c) return; var g = c.getContext("2d"), h = hsv2rgb(hsv[0], 1, 1);
+      g.fillStyle = hex(h[0], h[1], h[2]); g.fillRect(0, 0, 240, 150); var w = g.createLinearGradient(0, 0, 240, 0); w.addColorStop(0, "#fff"); w.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = w; g.fillRect(0, 0, 240, 150);
+      var k = g.createLinearGradient(0, 0, 0, 150); k.addColorStop(0, "rgba(0,0,0,0)"); k.addColorStop(1, "#000"); g.fillStyle = k; g.fillRect(0, 0, 240, 150);
+      var dot = cp.querySelector(".mb-cpsv > b"), hb = cp.querySelector(".mb-cphue b"); dot.style.left = hsv[1] * 100 + "%"; dot.style.top = (1 - hsv[2]) * 100 + "%"; hb.style.top = hsv[0] / 360 * 100 + "%";
+      var r = hsv2rgb(hsv[0], hsv[1], hsv[2]); base = hex(r[0], r[1], r[2]); cp.querySelector(".mb-cph i").style.background = base; var hx = cp.querySelector(".mb-cphex"); if (document.activeElement !== hx) hx.value = base; }
+    function cpOpen(i) { inp = i; var v = String(i.value || "#000000"); base = /^#[0-9a-f]{6}/i.test(v) ? v.slice(0, 7).toLowerCase() : "#000000"; al = /^#[0-9a-f]{8}$/i.test(v) ? Math.round(parseInt(v.slice(7), 16) / 2.55) : 100;
+      render(); cp.hidden = false; var R = i.getBoundingClientRect(), pin = cp.querySelector(".mb-cpin"), ph = pin.offsetHeight, pw = pin.offsetWidth, P = i.closest(".cs-set-in"), PR = P ? P.getBoundingClientRect() : R, lx = PR.right + 10 + pw < innerWidth ? PR.right + 10 : PR.left - pw - 10; /* beside the settings, never over them */ pin.style.left = Math.max(8, Math.min(innerWidth - pw - 8, lx)) + "px"; pin.style.top = Math.max(8, Math.min(innerHeight - ph - 8, R.top - 20)) + "px"; cp.classList.remove("mb-cpon"); void cp.offsetWidth; cp.classList.add("mb-cpon"); }
+    function cpClose() { if (cp.hidden) return; cp.classList.remove("mb-cpon"); setTimeout(function () { if (!cp.classList.contains("mb-cpon")) cp.hidden = true; }, 260); inp = null; }
+    cp.addEventListener("click", function (e) { if (e.target === cp) { if (cp.dataset.mode === "add") render(); else cpClose(); return; }
+      var b = e.target.closest("[data-cpc]"); if (b) { base = b.dataset.cpc; lit(); put(); return; }
+      if (e.target.closest("[data-cpadd]")) { var r = rgb(base); hsv = rgb2hsv(r[0], r[1], r[2]); render("add"); return; }
+      if (e.target.closest("[data-cpok]")) { mine = mine.filter(function (c) { return c !== base; }); mine.push(base); if (mine.length > 20) mine.shift(); try { localStorage.setItem(CK, JSON.stringify(mine)); } catch (er) {} render(); put(); } });
+    cp.addEventListener("input", function (e) { if (e.target.type === "range") { al = +e.target.value; lit(); put(); }
+      else if (e.target.classList.contains("mb-cphex") && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) { var v = e.target.value.trim().replace(/^#?/, "#").toLowerCase(), r = rgb(v); hsv = rgb2hsv(r[0], r[1], r[2]); svDraw(); put(); } });
+    cp.addEventListener("pointerdown", function (e) { var sv = e.target.closest(".mb-cpsv"); if (!sv) return; e.preventDefault(); var hue = e.target.closest(".mb-cphue"), el = hue || sv.querySelector("canvas");
+      function mv(ev) { var R = el.getBoundingClientRect(), fx = Math.max(0, Math.min(1, (ev.clientX - R.left) / R.width)), fy = Math.max(0, Math.min(1, (ev.clientY - R.top) / R.height));
+        if (hue) hsv[0] = fy * 359.9; else { hsv[1] = fx; hsv[2] = 1 - fy; } svDraw(); put(); }
+      mv(e); function up() { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); }
+      addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); });
+    /* the picker closes with the sheet it belongs to */
+    new MutationObserver(function () { if (inp && !inp.isConnected) cpClose(); }).observe(document.body, { childList: true, subtree: true });
   })();
 })();
 </script>
