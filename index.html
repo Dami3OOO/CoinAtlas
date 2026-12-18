@@ -4050,6 +4050,9 @@
       } });
   })();
   function chDur(ms) { var m = Math.round(Math.abs(ms) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? d + "d" + (h ? " " + h + "h" : "") : h ? h + "h" + (mi ? " " + mi + "m" : "") : mi + "m"; }
+  /* the light band on the price scale (and the date scale) between the two prices a drawing shows there, like TradingView (Dami 12-18) */
+  function chBandY(e, a, b, col) { return { type: "rect", ignoreEvent: true, attrs: { x: 0, y: Math.min(a, b), width: e.bounding.width, height: Math.abs(b - a) }, styles: { style: "fill", color: chRgba(col || "#2962FF", 0.25) } }; }
+  function chBandX(e, a, b, col) { return { type: "rect", ignoreEvent: true, attrs: { x: Math.min(a, b), y: 0, width: Math.abs(b - a), height: e.bounding.height }, styles: { style: "fill", color: chRgba(col || "#2962FF", 0.25) } }; }
   if (window.klinecharts) (function () {
     var reg = function (o) { o.needDefaultPointFigure = o.needDefaultPointFigure !== false; var pm = o.performEventPressedMove;
       var st = ["caTrend", "caFib", "caRange"].indexOf(o.name) >= 0; /* straight lines (chStraight) for the two-point tools */
@@ -4072,8 +4075,8 @@
         }
         return f;
       },
-      createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !chIsSel(e)) return []; var o = e.overlay.extendData || {}, col = P[1].value >= P[0].value ? o.color : o.down; return [chYTag(e, c[0].y, P[0].value, col), chYTag(e, c[1].y, P[1].value, col)]; },
-      createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !chIsSel(e)) return []; var o = e.overlay.extendData || {}, col = P[1].value >= P[0].value ? o.color : o.down; return [chXTag(e, c[0].x, P[0].timestamp, col), chXTag(e, c[1].x, P[1].timestamp, col)]; } });
+      createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !chIsSel(e)) return []; var o = e.overlay.extendData || {}, col = P[1].value >= P[0].value ? o.color : o.down; return [chBandY(e, c[0].y, c[1].y, col), chYTag(e, c[0].y, P[0].value, col), chYTag(e, c[1].y, P[1].value, col)]; },
+      createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !chIsSel(e)) return []; var o = e.overlay.extendData || {}, col = P[1].value >= P[0].value ? o.color : o.down; return [chBandX(e, c[0].x, c[1].x, col), chXTag(e, c[0].x, P[0].timestamp, col), chXTag(e, c[1].x, P[1].timestamp, col)]; } });
     reg({ name: "caTrend", totalStep: 3,
       createPointFigures: function (e) {
         var c = e.coordinates, o = e.overlay.extendData || CH_TDEF.caTrend; if (c.length < 2) return [];
@@ -4084,8 +4087,8 @@
           f.push({ type: "text", ignoreEvent: true, attrs: { x: c[1].x + (c[1].x >= c[0].x ? 10 : -10), y: c[1].y, text: txt, align: c[1].x >= c[0].x ? "left" : "right", baseline: "middle" }, styles: st }); }
         return f;
       },
-      createYAxisFigures: function (e) { var o = e.overlay.extendData || {}, c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !(o.labels || chIsSel(e))) return []; return [chYTag(e, c[0].y, P[0].value, o.color), chYTag(e, c[1].y, P[1].value, o.color)]; },
-      createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !chIsSel(e)) return []; var o = e.overlay.extendData || {}; return [chXTag(e, c[0].x, P[0].timestamp, o.color), chXTag(e, c[1].x, P[1].timestamp, o.color)]; } });
+      createYAxisFigures: function (e) { var o = e.overlay.extendData || {}, c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !(o.labels || chIsSel(e))) return []; return [chBandY(e, c[0].y, c[1].y, o.color), chYTag(e, c[0].y, P[0].value, o.color), chYTag(e, c[1].y, P[1].value, o.color)]; },
+      createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 2 || !chIsSel(e)) return []; var o = e.overlay.extendData || {}; return [chBandX(e, c[0].x, c[1].x, o.color), chXTag(e, c[0].x, P[0].timestamp, o.color), chXTag(e, c[1].x, P[1].timestamp, o.color)]; } });
     reg({ name: "caHLine", totalStep: 2,
       createPointFigures: function (e) { var c = e.coordinates[0], o = e.overlay.extendData || CH_TDEF.caHLine; if (!c) return []; var W = e.bounding.width;
         return [{ type: "line", attrs: { coordinates: [{ x: o.extend === "right" ? c.x : 0, y: c.y }, { x: o.extend === "left" ? c.x : W, y: c.y }] }, styles: chLn(o.color, o.width, o.style) }]; },
@@ -4111,9 +4114,9 @@
         chRectPts(L, R, T, B).forEach(function (q, k) { P[k].timestamp = q.timestamp; P[k].value = q.value; P[k].dataIndex = q.dataIndex; });
       },
       createYAxisFigures: function (e) { if (!chIsSel(e) || e.coordinates.length < 2) return []; var o = e.overlay.extendData || {}, b = chBounds(e.overlay.points), ys = e.coordinates.map(function (p) { return p.y; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-        return [{ type: "rect", ignoreEvent: true, attrs: { x: 0, y: y0, width: e.bounding.width, height: y1 - y0 }, styles: { style: "fill", color: chRgba(o.color, 0.15) } }, chYTag(e, y0, b.T, o.color), chYTag(e, y1, b.B, o.color)]; },
+        return [chBandY(e, y0, y1, o.color), chYTag(e, y0, b.T, o.color), chYTag(e, y1, b.B, o.color)]; },
       createXAxisFigures: function (e) { if (!chIsSel(e) || e.coordinates.length < 2) return []; var o = e.overlay.extendData || {}, b = chBounds(e.overlay.points), xs = e.coordinates.map(function (p) { return p.x; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
-        return [{ type: "rect", ignoreEvent: true, attrs: { x: x0, y: 0, width: x1 - x0, height: e.bounding.height }, styles: { style: "fill", color: chRgba(o.color, 0.15) } }, chXTag(e, x0, b.L, o.color), chXTag(e, x1, b.R, o.color)]; } });
+        return [chBandX(e, x0, x1, o.color), chXTag(e, x0, b.L, o.color), chXTag(e, x1, b.R, o.color)]; } });
     reg({ name: "caFib", totalStep: 3,
       createPointFigures: function (e) {
         var c = e.coordinates, P = e.overlay.points, o = e.overlay.extendData || CH_TDEF.caFib; if (c.length < 2 || !e.yAxis) return [];
@@ -4131,7 +4134,7 @@
         if (o.trendOn) f.push({ type: "line", ignoreEvent: true, attrs: { coordinates: [c[0], c[1]] }, styles: chLn(o.color, 1, o.trendStyle) });
         return f;
       },
-      createYAxisFigures: function (e) { if (!chIsSel(e) || e.coordinates.length < 2) return []; var P = e.overlay.points, o = e.overlay.extendData || {}; return [chYTag(e, e.coordinates[0].y, P[0].value, o.color), chYTag(e, e.coordinates[1].y, P[1].value, o.color)]; } });
+      createYAxisFigures: function (e) { if (!chIsSel(e) || e.coordinates.length < 2) return []; var P = e.overlay.points, o = e.overlay.extendData || {}; return [chBandY(e, e.coordinates[0].y, e.coordinates[1].y, o.color), chYTag(e, e.coordinates[0].y, P[0].value, o.color), chYTag(e, e.coordinates[1].y, P[1].value, o.color)]; } });
     reg({ name: "caPrice", totalStep: 2,
       createPointFigures: function (e) {
         var c = e.coordinates[0], o = e.overlay.extendData || CH_TDEF.caPrice; if (!c) return [];
@@ -4251,6 +4254,19 @@
   chBox.addEventListener("click", function (e) { var b = e.target.closest("[data-bx]"); if (!b) return;
     if (b.dataset.bx === "mag") chS.mag = !chS.mag; else chS.straight = !chS.straight; chSave(); chModeAll(); });
   document.addEventListener("pointerdown", function (e) { if (!chBox.hidden && !chBox.contains(e.target) && !e.target.closest('[data-dt="box"]')) chBoxOpen(false); }, true);
+  /* a bigger hitbox (like Mobile, Dami 12-18): lines and handles catch a click a few pixels around them; the chart first asks at 0 px, then 3 px, then the full reach, so with drawings close together the nearest one wins */
+  var chHitMax = Infinity;
+  function chPatchHit() {
+    if (document.documentElement.classList.contains("mob") || !chChart || chChart._caHit) return; /* mob.js does this on the phone */
+    try { var v = chChart.getDrawPaneById("candle_pane").getMainWidget()._overlayView; if (!v || !v.dispatchEvent) return; chChart._caHit = 1; var d0 = v.dispatchEvent;
+      v.dispatchEvent = function (n, e, o) { var ch = this._children || []; try { for (var k = 0; k < 2; k++) { chHitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (ch[i].dispatchEvent(n, e, o)) return true; } } finally { chHitMax = Infinity; } return d0.apply(this, arguments); }; } catch (er) {}
+    var tol = function () { return Math.min(chHitMax, 6); };
+    var seg = function (p, a, b) { var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0, x = a.x + k * dx - p.x, y = a.y + k * dy - p.y; return Math.sqrt(x * x + y * y); };
+    var wrap = function (name, near) { var C = window.klinecharts && klinecharts.getFigureClass(name), P = C && C.prototype; if (!P || !P.checkEventOnImp || P._mbTol) return; P._mbTol = 1; var f0 = P.checkEventOnImp;
+      P.checkEventOnImp = function (p, a, st) { if (f0.apply(this, arguments)) return true; try { return [].concat(a).some(function (x) { return x && near(p, x, tol()); }); } catch (er) { return false; } }; };
+    wrap("line", function (p, x, t) { var c = x.coordinates || []; for (var i = 1; i < c.length; i++) if (seg(p, c[i - 1], c[i]) <= t) return true; return false; });
+    wrap("circle", function (p, x, t) { return x.r != null && Math.hypot(p.x - x.x, p.y - x.y) <= x.r + t; });
+  }
   function chPatchSnap() {
     try { var tt = chChart.getChartStore().getTooltipStore(), og = tt.setCrosshair;
       tt.setCrosshair = function (t, o) {
@@ -4535,7 +4551,7 @@
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (chSoonShow(a)) return;
-    if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); }
+    if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); chPatchHit(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
     var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a)); chRatioSet(a);
     chChart.setLoadDataCallback(function (p) {
@@ -11672,8 +11688,8 @@
           [1, 2].forEach(function (k) { P[k].timestamp = P[0].timestamp; P[k].dataIndex = P[0].dataIndex; }); }, /* take profit and stop loss move only up and down */
         performEventMoveForDrawing: function (e) { chSnapPt(e.performPoint); },
         createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; var o = e.overlay.extendData || {};
-          return [chYTag(e, c[1].y, P[1].value, o.color), chYTag(e, c[0].y, P[0].value, GREY), chYTag(e, c[2].y, P[2].value, o.down)]; },
-        createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; return [chXTag(e, c[0].x, P[0].timestamp, GREY), chXTag(e, c[3].x, P[3].timestamp, GREY)]; } }); });
+          return [chBandY(e, c[0].y, c[1].y, o.color), chBandY(e, c[0].y, c[2].y, o.down), chYTag(e, c[1].y, P[1].value, o.color), chYTag(e, c[0].y, P[0].value, GREY), chYTag(e, c[2].y, P[2].value, o.down)]; },
+        createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; return [chBandX(e, c[0].x, c[3].x, GREY), chXTag(e, c[0].x, P[0].timestamp, GREY), chXTag(e, c[3].x, P[3].timestamp, GREY)]; } }); });
     /* one click places it: the entry where the pointer is, the stop a bit away, the target twice as far (RR 2), about half the chart wide */
     function expand(ov) { var P0 = ov.points[0]; if (!P0 || ov.points.length >= 4 || !chChart) return;
       try { var ts = chChart.getChartStore().getTimeScaleStore(), ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), m = chChart.getSize("candle_pane", "main"), E = P0.value;
