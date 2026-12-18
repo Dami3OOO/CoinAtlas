@@ -310,6 +310,33 @@
       el.style.boxSizing = "border-box"; el.style.overflow = "hidden"; el.style.transition = "none"; el.style.height = h0 + "px"; void el.offsetHeight;
       el.style.transition = "height .42s cubic-bezier(.45,0,.25,1)"; el.style.height = h1 + "px"; if (h1 > h0) el.classList.add("mb-grow-in");
       el._mbG = setTimeout(function () { el.style.transition = ""; el.style.height = ""; el.style.overflow = ov; el.style.boxSizing = bs; el.classList.remove("mb-grow-in"); if (el._mbGh) { el._mbGh.remove(); el._mbGh = null; } }, 450); }
+    /* ---- Dami 12-18: nothing pops in anymore. Every block, card, list row or window that newly appears (Show Block Data, Usage Tips, a day's events,
+       export windows, picker rows...) glides in: in the page it opens up from 0 height while fading in (what is below slides down), floating windows fade and rise.
+       Re-renders are not new: a node whose kind (tag + classes without state words) left within 0.8 s is the same thing drawn again; a node moved by the page is skipped.
+       If a block is drawn again while it is still opening, the new one carries on where the old one was, so data arriving never cuts the glide. ---- */
+    (function () { if (!window.MutationObserver || !Element.prototype.animate) return; var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; if (reduce) return;
+      var GONE = new WeakSet(), LEFT = {}, live = false, DUR = 420, EASE = "cubic-bezier(.22,1,.36,1)", T0 = performance.now();
+      var STATE = /^(on|off|sel|active|open|opened|dim|hit|past|today|current|expanded|collapsed|upcoming|fut|l\d|ed|show|shown|hide|cur|done|busy|load|loading|err|up|down|pos|neg|fl|flat|bull|bear|bridge|first|last|empty|full|ok|wait|new|man|disabled|picking|side|atlas)$|^(mb-|is-|ph-|has-)/;
+      var SKIP = "canvas, svg, iframe, video, script, style, link, br, option, #cs-chart, .mb-tp, #mb-park, .mb-ghost, .html2canvas-container, #mb-pgd, #mb-bar, #mb-dots, #gate, .mb-tpov, .mb-stkov, #mb-toast, #mb-xtoast, .mb-hdot, .tok-shot, .snx, .pf-sh-img *";
+      function sig(n) { var c = typeof n.className === "string" ? n.className.trim().split(/\s+/).filter(function (k) { return k && !STATE.test(k); }).sort().join(".") : ""; return n.tagName + (n.id ? "#" + n.id : "") + "." + c; }
+      function running(el) { for (var a = el; a && a !== document.body; a = a.parentElement) { var an = a.getAnimations ? a.getAnimations() : []; for (var i = 0; i < an.length; i++) if (an[i].playState === "running") return true; } return false; }
+      function pop(el, from) { var r = el.getBoundingClientRect(); if (r.width < 40 || r.height < 24 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return;
+        var cs = getComputedStyle(el); if (cs.visibility === "hidden" || /^(inline|contents|table-row|table-cell)$/.test(cs.display) || +cs.opacity === 0) return; if (!from && running(el)) return;
+        var fixed = /fixed|absolute|sticky/.test(cs.position), par = el.parentElement, pcs = par && getComputedStyle(par), row = pcs && ((/flex/.test(pcs.display) && !/column/.test(pcs.flexDirection)) || /grid/.test(pcs.display) && pcs.gridTemplateColumns.split(" ").length > 1);
+        var k0, k1; if (fixed || row || r.height > innerHeight * 2.5) { k0 = { opacity: 0, translate: fixed ? "0 14px" : "0 6px", scale: fixed ? ".97" : ".985" }; k1 = { opacity: 1, translate: "0 0", scale: "1" }; }
+        else { var P = ["height", "paddingTop", "paddingBottom", "marginTop", "marginBottom", "borderTopWidth", "borderBottomWidth"]; k0 = { opacity: 0, overflow: "hidden" }; k1 = { opacity: 1, overflow: "hidden" }; P.forEach(function (q) { k0[q] = "0px"; k1[q] = cs[q]; }); }
+        var dur = fixed ? 300 : DUR, a = el.animate([k0, k1], { duration: dur, easing: EASE }); if (from) try { a.currentTime = Math.min(dur - 1, from); } catch (e) {}
+        el._mbPopA = a; el._mbPopT = performance.now() - (from || 0); a.onfinish = a.oncancel = function () { if (el._mbPopA === a) el._mbPopA = null; }; }
+      function skip(n) { return n.nodeType !== 1 || (n.matches && n.matches(SKIP)) || (n.closest && n.closest(SKIP)); }
+      new MutationObserver(function (ms) { if (!live) return; var now = performance.now(), rem = {}, cand = [];
+        ms.forEach(function (m) { if (m.type === "childList") m.removedNodes.forEach(function (n) { if (n.nodeType !== 1) return; GONE.add(n); var mark = function (x) { var k = sig(x); LEFT[k] = now; if (x._mbPopA && x._mbPopA.playState === "running") rem[k] = now - x._mbPopT; };
+          mark(n); if (n.children.length < 400) [].forEach.call(n.querySelectorAll("*"), mark); }); });
+        ms.forEach(function (m) { if (m.type === "childList") m.addedNodes.forEach(function (n) { cand.push(n); }); else if (m.attributeName === "hidden" && !m.target.hidden && m.oldValue !== null) cand.push(m.target); });
+        var seen = new Set(); cand.forEach(function walk(n, top) { if (n.nodeType !== 1 || seen.has(n) || !n.isConnected || skip(n)) return; seen.add(n); if (GONE.has(n) && top !== false) return; /* moved, not new */
+          var k = sig(n); if (k in rem) { pop(n, rem[k]); return; } if (now - (LEFT[k] || -1e9) < 800) { if (n.children.length < 60) [].forEach.call(n.children, function (c) { walk(c, false); }); return; }
+          for (var a = n.parentElement; a; a = a.parentElement) if (seen.has(a) && a._mbPopA) return; pop(n); }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ["hidden"] });
+      setTimeout(function () { live = true; }, 1500); /* the first build of the page comes up as it is */
+      setInterval(function () { var t = performance.now(); for (var k in LEFT) if (t - LEFT[k] > 5000) delete LEFT[k]; }, 5000); })();
     (function () { var IT = [[".fg-py-head[data-fgy]", ".fg-py", "data-fgy", true], [".rt-pyc[data-rt-year]", ".rt-pyc", "data-rt-year", false], [".roadmap-fold[data-rm]", null, "data-rm", true]];
       document.addEventListener("click", function (e) { if (!e.target.closest) return; for (var k = 0; k < IT.length; k++) { var q = IT[k], hit = e.target.closest(q[0]); if (!hit) continue;
           var item = q[1] ? hit.closest(q[1]) : hit.parentNode; if (!item) return; var key = hit.getAttribute(q[2]), h0 = item.offsetHeight, old = item.cloneNode(true), kids = [].map.call(item.children, function (c) { return c.className; });
