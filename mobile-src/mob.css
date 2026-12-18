@@ -661,10 +661,6 @@ html.mob #chart-screen #cs-tfs { display: none !important; }
 #mb-tfd .mb-tfd-b { position: absolute; left: 6px; right: 6px; top: 120px; height: 40px; width: auto; z-index: 2; }
 #mb-tfd .mb-tfd-b .mb-lgi { border-radius: 13px; transition: transform .3s cubic-bezier(.3,1.6,.5,1); } #mb-tfd.press .mb-tfd-b .mb-lgi { transition: transform .08s; }
 #chart-screen.atlas #mb-tfd .mb-tfd-b > .mb-lgi { background: rgba(201,164,92,.16); }
-/* moving a drawing: the arrow for the ways it can go */
-#mb-csar { position: absolute; left: 0; top: 0; z-index: 6; width: 38px; height: 38px; display: grid; place-items: center; pointer-events: none; color: #fff; border-radius: 50%;
-  background: rgba(20,18,14,.55); box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 0 0 .5px rgba(255,255,255,.3), 0 4px 12px rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-#mb-csar[hidden] { display: none; } #mb-csar svg { width: 22px; height: 22px; }
 /* the ⋯ in a drawing's bar, and its choice */
 html.mob #cs-dbar [data-mbz] svg { width: 18px; height: 18px; }
 #mb-bs .pf-share-m#mb-zm button.on { border-color: var(--brass, #c9a45c); }
@@ -745,7 +741,6 @@ html.mob #cs-dbar[hidden] { display: flex !important; transform: translateX(calc
 html.mob #cs-dbar input[type=color] { width: 36px; height: 30px; align-self: center; } html.mob #cs-dbar select { width: 64px; padding: 4px 2px; font-size: 11px; } html.mob #cs-dbar button:has(svg) { width: 36px; height: 32px; align-self: center; }
 html.mob #cs-dbar .cs-dn { display: none; }
 /* moving a drawing: the computer's own small arrows */
-#mb-csar { width: 22px; height: 22px; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; } #mb-csar svg { width: 22px; height: 22px; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
 /* the timeframe wheel: no bubble, our own copper look */
 #mb-tfd { background: rgba(27,24,19,.96); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgba(201,164,92,.35), 0 14px 40px rgba(0,0,0,.55); }
 
@@ -773,7 +768,6 @@ html.mob #cs-pick .csn-res.mb-swap { animation: mbSwap .38s cubic-bezier(.22,1,.
 /* holding a tool: the copper border runs round the whole tile (the icon size rule made the ring small) */
 #mb-bs .mb-dtile > svg.mb-rim { left: -1px !important; top: -1px !important; width: calc(100% + 2px) !important; height: calc(100% + 2px) !important; margin: 0; z-index: 2; }
 /* moving a drawing with a mouse: the computer's own cursor */
-html.mob #cs-chart.mb-drg-v, html.mob #cs-chart.mb-drg-v * { cursor: ns-resize !important; } html.mob #cs-chart.mb-drg-h, html.mob #cs-chart.mb-drg-h * { cursor: ew-resize !important; } html.mob #cs-chart.mb-drg-a, html.mob #cs-chart.mb-drg-a * { cursor: move !important; }
 /* the drawing's bar: on the left, in the middle of the chart's height */
 html.mob #cs-dbar { top: 50% !important; max-height: calc(100% - 120px); transform: translateY(-50%) !important; }
 html.mob #cs-dbar[hidden] { transform: translate(calc(-100% - 20px), -50%) !important; }
