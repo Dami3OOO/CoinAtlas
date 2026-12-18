@@ -786,8 +786,15 @@
       /* the watchlist has its own button (a bookmark): right of the filter in the picker, and the same icon at the top on a chart, never lit there; the filter keeps only the kinds of chart, and a pick there closes it */
       var WL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>'; /* a bookmark */
       var wlTop = document.getElementById("cs-wl"); if (wlTop) { wlTop.innerHTML = WL_ICON; wlTop.classList.add("mb-wli"); wlTop.setAttribute("aria-label", "Watchlist"); wlTop.title = "Watchlist"; }
+      var PH_TXT = "Search everything: a coin, a stock and Gold", phCtx = null;
+      function phFit(inp) { /* shrinks only the hint's letters until the whole sentence fits the field (13px at most, 9.5px at least) */
+        var cs = getComputedStyle(inp), w = inp.offsetWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - 2; if (!(w > 0)) return;
+        phCtx = phCtx || document.createElement("canvas").getContext("2d"); phCtx.font = cs.fontWeight + " 13px " + cs.fontFamily;
+        var t = phCtx.measureText(inp.placeholder).width, fs = Math.max(9.5, Math.min(13, Math.floor(13 * w / t * 4) / 4));
+        inp.style.setProperty("--mb-phfs", fs + "px"); }
       function wlBtn() { var fb = $(".csn-fbtn[data-fbtn]", pick); if (!fb) return; var b = $(".mb-wlb", pick);
         if (!b) { fb.insertAdjacentHTML("afterend", '<button type="button" class="csn-fbtn mb-wlb" aria-label="Watchlist" title="Watchlist">' + WL_ICON + '</button>'); b = $(".mb-wlb", pick); }
+        var sq = $(".csn-search", pick); if (sq) { if (sq.placeholder !== PH_TXT) sq.placeholder = PH_TXT; if (!sq._mbph) { sq._mbph = 1; if (window.ResizeObserver) new ResizeObserver(function () { phFit(sq); }).observe(sq); } phFit(sq); } /* Dami 12-18: the whole hint fits, no cut-off "Gol" */
         var sw = $(".csn-sw", pick); if (sw && b.parentNode !== sw) sw.appendChild(b); /* Dami 12-12: the watchlist inside the search field, the filter on its own at the far right */
         b.classList.toggle("on", !!chnF.watch); b.setAttribute("aria-pressed", chnF.watch ? "true" : "false");
         var n = chnFOn() - (chnF.watch ? 1 : 0), i = $(".csn-fbtn:not(.mb-wlb) i", pick); if (i) i.textContent = n ? n : ""; fb.classList.toggle("on", !!n); } /* the filter's count without the watchlist */
