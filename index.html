@@ -189,6 +189,7 @@
   .chart-container .t { position: relative; display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; margin-bottom: 6px; gap: 8px; }
   .chart-container .t b { font-weight: 600; }
   .chart-container .t .tier-tag { font-size: 13px; font-weight: 500; margin-left: 8px; }
+  .chart-container .t .chl { display: inline-flex; vertical-align: -3px; margin-right: 7px; } .chart-container .t .chl .logo { width: 17px; height: 17px; min-width: 0; margin: 0; font-size: 9px; } html.mob .chart-container .t .chl { display: none; } /* Dami 12-18: the coin's logo small at the top left of a Locked Hoverchart, as in the Chrome extension */
   .chart-container .t .m { color: var(--muted); }
   .chart-container .t .v { font-variant-numeric: tabular-nums; }
   .chart-container .empty { height: 202px; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
@@ -849,6 +850,7 @@
   .rt-py-title { display: flex; align-items: center; gap: 8px; } .rt-help-btn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--muted); background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; padding: 0; } .rt-help-btn:hover, .rt-help-btn.active { color: #111; background: var(--fg); border-color: var(--fg); }
   .rt-help { margin: 4px 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pop); }
   .rt-gap { position: absolute; right: 16px; transform: translateY(-50%); font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid; border-radius: 10px; background: var(--card, #111); pointer-events: none; }
+  .rt-gap.rt-gapv { writing-mode: vertical-rl; transform: translate(50%, -50%) rotate(180deg); padding: 5px 0; width: 15px; line-height: 15px; text-align: center; font-size: 10px; border-radius: 8px; } /* Dami 12-18: the distance written along the arrow, bottom to top, so it covers no line of the chart */
   .rt-lbl { position: absolute; right: 4px; transform: translateY(-110%); font-size: 10px; color: var(--muted); pointer-events: none; }
   .rt-cross { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.6); opacity: 0; pointer-events: none; }
   .rt-empty { text-align: center; color: var(--muted); padding: 24px 0; font-size: 12px; }
@@ -1200,6 +1202,22 @@
   .fg-tf-col button { background: transparent; border: none; color: var(--muted); text-align: left; padding: 6px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; white-space: nowrap; }
   .fg-tf-col button:hover { background: var(--hover); color: var(--fg); } .fg-tf-col button.active { color: var(--fg); font-weight: 700; background: var(--hover); }
   .fg-cmp-btn.on { background: var(--fg); color: var(--bg); }
+  /* Dami 12-18: the pickers look like the phone's (tiles, the year big with its year type under it, a gold edge on the active one), kept as a menu at the button for the desktop. html.mob keeps its own sheet */
+  html:not(.mob) .fg-yr-btn { font-size: 11px; padding: 5px 12px; border-radius: 7px; }
+  html:not(.mob) .fg-header { padding-right: 0; flex-wrap: nowrap; } html:not(.mob) .fg-header .fg-hr { margin-left: auto; } html:not(.mob) .fg-header .fg-yr-btn { min-width: 0; } html:not(.mob) .fg-header h3, html:not(.mob) .fg-header .fg-current-val, html:not(.mob) #fg-timer { white-space: nowrap; } /* the timeframe always on the right, as in every other tab */
+  html:not(.mob) .fg-tf-menu, html:not(.mob) .fg-yr-menu { border-radius: 14px; padding: 8px; gap: 8px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+  html:not(.mob) .fg-yr-menu { gap: 4px; }
+  html:not(.mob) .fg-tf-menu .fg-tf-col, html:not(.mob) .fg-yr-menu { gap: 4px; }
+  html:not(.mob) .fg-tf-menu .fg-tf-col button, html:not(.mob) .fg-yr-menu button { background: rgba(255,255,255,.035); color: var(--fg); opacity: .82; text-align: center; padding: 8px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 600; transition: background-color .15s, box-shadow .15s, opacity .15s; }
+  html:not(.mob) .fg-tf-menu .fg-tf-col button:hover, html:not(.mob) .fg-yr-menu button:hover { background: rgba(255,255,255,.08); opacity: 1; }
+  html:not(.mob) .fg-tf-menu .fg-tf-col button.active, html:not(.mob) .fg-yr-menu button.active { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.5); opacity: 1; font-weight: 700; }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) { grid-template-columns: 330px; }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-height: none; overflow: visible; }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs) button { white-space: normal; line-height: 1.15; padding: 8px 4px; display: flex; align-items: center; justify-content: center; min-height: 40px; }
+  html:not(.mob) .fg-tf-col.yrs, html:not(.mob) .fg-yr-menu:has(b.yt) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 8px; max-height: 300px; align-content: start; }
+  html:not(.mob) .fg-yr-menu:has(b.yt) { border-top: 0; padding-top: 8px; min-width: 330px; }
+  html:not(.mob) .fg-tf-col.yrs button, html:not(.mob) .fg-yr-menu button:has(b.yt) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; padding: 4px; white-space: nowrap; }
+  html:not(.mob) button b.yt { font-size: 14.5px; font-weight: 700; color: var(--fg); } html:not(.mob) button:has(b.yt) .st { font-size: 10.5px; opacity: .95; }
 .fg-annual-cmp { display: none; } .fg-mcmp-on .fg-annual-cmp { display: block; }
   .fg-model-badge { text-align: center; font-size: 11px; color: var(--muted); margin: -6px 0 12px; }
   .fg-sub { font-size: 10px; color: var(--muted); font-weight: 500; }
@@ -2185,7 +2203,7 @@
       else tierStr = '<span class="tier-tag" style="color: var(--' + colVar + '-tier-' + tier + ')">Tier ' + tier + (tier === 1 ? ' [<1%]' : ' [1% - 5%]') + '</span>';
     }
     var closeBtn = showClose ? ' <button class="chart-close-btn" data-sym="' + c.symbol + '" aria-label="Remove chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' : '';
-    return '<div class="t dev-target" data-dev-name="Chart Header" data-dev-color="#60a5fa"><div><div><b>' + esc(c.name) + '</b>' + tierStr + '</div>' + (catLabel(c) ? '<div class="cat-tag">' + catLabel(c) + '</div>' : '') + '</div><div class="chart-h-actions"><span class="' + (cls || "m") + ' v">' + right + '</span>' + closeBtn + '</div></div>' + (showClose ? tfRow(c) : '');
+    return '<div class="t dev-target" data-dev-name="Chart Header" data-dev-color="#60a5fa"><div><div>' + (showClose && c.symbol ? '<span class="chl">' + logoHtml(c) + '</span>' : '') + '<b>' + esc(c.name) + '</b>' + tierStr + '</div>' + (catLabel(c) ? '<div class="cat-tag">' + catLabel(c) + '</div>' : '') + '</div><div class="chart-h-actions"><span class="' + (cls || "m") + ' v">' + right + '</span>' + closeBtn + '</div></div>' + (showClose ? tfRow(c) : '');
   }
   function stats(c, min, max) {
     return '<div class="chart-stats dev-target" data-dev-name="Chart Stats" data-dev-color="#f472b6"><div><span>Low</span>' + (min == null ? "–" : price(min)) + '</div><div class="mid"><span>' + (c.pfLbl || (ttDay ? 'Price at the Snapshot' : 'Current price')) + '</span>' + price(c.current_price) + '</div><div><span>High</span>' + (max == null ? "–" : price(max)) + "</div></div>";
@@ -6678,6 +6696,13 @@
       var html = '<div class="fg-yr-wrap yp"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + act[2] + ' · ' + cycleStage(+act[2]) + ' ▾</button><div class="fg-yr-menu">' + ys.map(function (x) { return '<button type="button" ' + attr(x) + (x === act ? ' class="active"' : '') + '>' + x[2] + ' · ' + stg(+x[2]) + '</button>'; }).join("") + '</div></div></div>';
       var host = row.classList.contains("stk-yrs") ? row.closest(".stk-ch-h") || row : row; host.insertAdjacentHTML("afterend", html); }); }
     new MutationObserver(build).observe(document.body, { childList: true, subtree: true }); build();
+    /* Dami 12-18: in a picker's menu the year stands big on its tile and its year type under it, as on the phone ("2026 · Bear Year" becomes 2026 / Bear Year) */
+    var ytTile = function (e) { var pk = e.target.closest && e.target.closest(".fg-yr-pick"); if (!pk || document.documentElement.classList.contains("mob")) return;
+      Array.prototype.forEach.call(pk.querySelectorAll(".fg-tf-col.yrs > button, .fg-yr-menu > button"), function (b) { if (b.querySelector("b.yt")) return; var t = b.firstChild; if (!t || t.nodeType !== 3) return; var m = /^\s*(\d{4})\s*·\s*(.*)$/.exec(t.nodeValue); if (!m) return;
+        var y = document.createElement("b"); y.className = "yt"; y.textContent = m[1]; b.insertBefore(y, t);
+        if (m[2]) { var st = document.createElement("span"); st.className = "st st-" + m[2].split(" ")[0].toLowerCase(); st.textContent = m[2]; b.insertBefore(st, t); }
+        b.removeChild(t); }); };
+    document.addEventListener("mouseover", ytTile, true); document.addEventListener("focusin", ytTile, true);
     document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".yp .fg-yr-menu button")) setTimeout(function () { var a = document.activeElement; if (a && a.blur) a.blur(); }, 0); }, true); /* a pick closes it */
   })();
   /* the order in the Landing Area follows the buttons: the further right a button sits, the higher up its window */
@@ -7554,7 +7579,7 @@
     var tfOpts = [["30D", "30D"], ["1Y", "Last 365 Days"], ["CY", "Current Year"], ["ALL", "All"]].map(function (t) { return '<button type="button"' + (!fgYear && fgTimeframe === t[0] ? ' class="active"' : '') + ' onclick="window.setFGTimeframe(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join("");
     var tfLabel = fgYear ? fgYear + ' · ' + cycleStage(+fgYear) : ({ "30D": "30D", "1Y": "Last 365 Days", "CY": "Current Year", "ALL": "All" })[fgTimeframe];
     var yearWrap = '<div class="fg-yr-wrap"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn">' + tfLabel + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfOpts + '</div><div class="fg-tf-col yrs">' + yrMenu + '</div></div></div>' +
-      '<button type="button" class="fg-cmp-btn' + (fgCmpPinned ? ' on' : '') + '" style="visibility:' + (canCmp ? 'visible' : 'hidden') + '" title="Hover to preview, click to keep on" onmouseenter="window.fgCompare(true)" onmouseleave="window.fgCompare(false)" onclick="window.fgCmpToggle(this)">Compare</button></div>';
+      '</div>'; /* Dami 12-18: no Compare button any more */
     var valClass = current.value_classification.toLowerCase().replace(" ", "-");
     var header = '<div class="fg-header dev-target" data-dev-name="Index Header" data-dev-color="#fbbf24">' +
       '<div class="fg-header-left"><h3>Fear & Greed Index</h3><span class="fg-current-val ' + valClass + '">' + current.value_classification + " (" + current.value + ")</span></div>" +
@@ -10717,15 +10742,14 @@
   function rtSelector(v) {
     var cy = new Date().getFullYear(), tfs = [["90D", "90D"], ["365D", "Last 365 Days"], ["1Y", "Current Year"], ["ALL", "All"]].map(function (t) { var on = t[0] === "1Y" ? (RT.view === "YEAR" && RT.year === cy) : RT.view === t[0]; return '<button type="button"' + (on ? ' class="active"' : '') + ' data-rt-view="' + t[0] + '">' + t[1] + '</button>'; }).join("");
     var canCmp = RT.view === "YEAR" && RT.year !== cy, on = canCmp && RT.cmp, cyr = canCmp ? rtCmpYear() : 0;
-    return '<div class="fg-yr-wrap rt-slots"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn" style="min-width:118px">' + v.label + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfs + '</div><div class="fg-tf-col yrs">' + rtYrMenu("data-rt-year", RT.view === "YEAR" ? RT.year : 0) + '</div></div></div>' +
-      '<div class="fg-yr-pick" style="visibility:' + (canCmp ? "visible" : "hidden") + '"><button type="button" class="fg-cmp-btn' + (on ? ' on' : '') + '" style="width:92px;' + (on ? 'background:' + CMP_C + ';border-color:' + CMP_C + ';color:#111' : '') + '" data-rt-cmp="1">' + (on ? 'vs ' + cyr : 'Compare') + ' ▾</button><div class="fg-tf-menu" style="grid-template-columns:210px"><div class="fg-tf-col"><button type="button" data-rt-cmp="0">Off</button>' + rtYrMenu("data-rt-cmpyear", on ? cyr : 0) + '</div></div></div></div>';
+    return '<div class="fg-yr-wrap rt-slots"><div class="fg-yr-pick"><button type="button" class="fg-yr-btn" style="min-width:118px">' + v.label + ' ▾</button><div class="fg-tf-menu"><div class="fg-tf-col">' + tfs + '</div><div class="fg-tf-col yrs">' + rtYrMenu("data-rt-year", RT.view === "YEAR" ? RT.year : 0) + '</div></div></div></div>'; /* Dami 12-18: no Compare button any more */
   }
   function rtCmpYear() {
     var y0 = new Date(RT.data.t[0]).getUTCFullYear(), cy = new Date().getFullYear(), c = RT.cmpYear;
     if (c == null || c === RT.year || c < y0 || c > cy) c = RT.year > y0 ? RT.year - 1 : RT.year + 1;
     return (RT.cmpYear = c);
   }
-  function rtCmpOn() { return RT.cmp && RT.view === "YEAR" && RT.year !== new Date().getFullYear(); }
+  function rtCmpOn() { return false && RT.cmp && RT.view === "YEAR" && RT.year !== new Date().getFullYear(); }
   function rtAxis(v) {
     var axis = "", sp = v.d1 - v.d0;
     function lab(x, t, c, tr) { return '<span style="left:' + x.toFixed(2) + '%;' + (c ? 'color:' + c + ';' : '') + (tr ? 'transform:' + tr : '') + '">' + t + '</span>'; }
@@ -10778,7 +10802,7 @@
       var z = rtZone(p[1], fv), col = rtRCol(z.dev), h = '<span class="date">' + rtDate(p[0]) + '</span><span class="val">' + p[1].toFixed(2) + ' ETH per BTC</span><span class="rt-zt" style="color:' + col + '">' + z.name + ' [' + Math.abs(z.dev * 100).toFixed(0) + '% ' + (z.dev >= 0 ? "Above" : "Below") + ' Fair Value]</span><span style="color:' + col + '">' + rtDesc(z) + '</span><span style="color:' + col + ';font-size:11px;opacity:.85">' + rtZoneRange(z) + '</span>';
       if (S2) { var q = rtNear(S2, p[0]); h += '<span style="color:' + CMP_C + '">' + RT.cmpYear + ': ' + q[1].toFixed(2) + '</span>'; }
       return h; } };
-    return rtWrap(v, "ratio", W, H, s, [X(lp[0]) / W * 100, Y(lp[1]) / H * 100, rtRCol(lp[1] / fv - 1)], '<div class="rt-lbl" style="top:' + (Y(fv) / H * 100).toFixed(2) + '%;color:' + fc + (yF > yA ? ';transform:translateY(10%)' : '') + '">Fair Value (' + FAIR_N[fk] + ') ' + fv.toFixed(1) + '</div><div class="rt-lbl" style="top:' + (yA / H * 100).toFixed(2) + '%;color:' + FAIR_C.all + (yA > yF ? ';transform:translateY(10%)' : '') + '">Fair Value (All Time) ' + fo.toFixed(1) + '</div><div class="rt-gap" title="Distance of the Year Line from the All Time Line. Above: BTC phase. Below: ETH phase. Within 10%: the Neutral zone of the lines" style="top:' + (((yA + yF) / 2) / H * 100).toFixed(2) + '%;color:' + ac + ';border-color:' + ac + '">' + (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(0) + '%</div><div class="rt-dot rt-hl" title="High of the range" style="left:' + (X(S[hiI][0]) / W * 100).toFixed(2) + '%;top:' + (Y(S[hiI][1]) / H * 100).toFixed(2) + '%;background:' + ETH_C + '"></div><div class="rt-dot rt-hl" title="Low of the range" style="left:' + (X(S[loI][0]) / W * 100).toFixed(2) + '%;top:' + (Y(S[loI][1]) / H * 100).toFixed(2) + '%;background:' + BTC_C + '"></div><div class="rt-ylbl" style="top:4px">' + mx.toFixed(1) + '</div><div class="rt-ylbl" style="bottom:4px">' + mn.toFixed(1) + '</div>') + rtAxis(v);
+    return rtWrap(v, "ratio", W, H, s, [X(lp[0]) / W * 100, Y(lp[1]) / H * 100, rtRCol(lp[1] / fv - 1)], '<div class="rt-lbl" style="top:' + (Y(fv) / H * 100).toFixed(2) + '%;color:' + fc + (yF > yA ? ';transform:translateY(10%)' : '') + '">Fair Value (' + FAIR_N[fk] + ') ' + fv.toFixed(1) + '</div><div class="rt-lbl" style="top:' + (yA / H * 100).toFixed(2) + '%;color:' + FAIR_C.all + (yA > yF ? ';transform:translateY(10%)' : '') + '">Fair Value (All Time) ' + fo.toFixed(1) + '</div><div class="rt-gap' + (Math.abs(yA - yF) > 44 ? ' rt-gapv" ' : '" ') + 'title="Distance of the Year Line from the All Time Line. Above: BTC phase. Below: ETH phase. Within 10%: the Neutral zone of the lines" style="top:' + (((yA + yF) / 2) / H * 100).toFixed(2) + '%;color:' + ac + ';border-color:' + ac + (Math.abs(yA - yF) > 44 ? ';right:' + (8 / W * 100).toFixed(3) + '%' : '') + '">' + (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(0) + '%</div><div class="rt-dot rt-hl" title="High of the range" style="left:' + (X(S[hiI][0]) / W * 100).toFixed(2) + '%;top:' + (Y(S[hiI][1]) / H * 100).toFixed(2) + '%;background:' + ETH_C + '"></div><div class="rt-dot rt-hl" title="Low of the range" style="left:' + (X(S[loI][0]) / W * 100).toFixed(2) + '%;top:' + (Y(S[loI][1]) / H * 100).toFixed(2) + '%;background:' + BTC_C + '"></div><div class="rt-ylbl" style="top:4px">' + mx.toFixed(1) + '</div><div class="rt-ylbl" style="bottom:4px">' + mn.toFixed(1) + '</div>') + rtAxis(v);
   }
   function rtSeasonChart(v) {
     var S = rtSeasonSeries(v), W = 528, H = v.mo ? 130 : 180, cmp = !v.mo && rtCmpOn(), S2 = null, th = RT_TH;
