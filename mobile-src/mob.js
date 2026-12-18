@@ -513,6 +513,11 @@
     $("#mb-ttb").onclick = function () { sheet(null); ttSheet(!BS.is(ttC)); };
     if (ttC) { park.appendChild(ttC); new MutationObserver(function () { if (BS.is(ttC)) { if (ttC.parentNode !== BS.slot) BS.slot.appendChild(ttC); } else if (ttC.parentNode !== park) park.appendChild(ttC); }).observe(col, { childList: true }); /* the desktop sorts its windows into the Landing Area: Time Travel stays in its sheet */
       ttC.addEventListener("click", function (e) { if (e.target.closest("[data-tt-go], [data-tt-live], .tt-cal-g button")) setTimeout(function () { ttSheet(false); }, 120); }); }
+    /* Dami 12-18: the quick picks are only "today, one year ago" and "today, four years ago" (same calendar day, 29 Feb -> 28 Feb); a day that was not recorded stays greyed out */
+    if (ttC) { var ttQ = function () { var q = ttC.querySelector(".tt-quick:not(.mb-ttq)"); if (!q) return; q.classList.add("mb-ttq");
+        var n = new Date(), back = function (y) { var Y = n.getFullYear() - y, M = n.getMonth(), D = Math.min(n.getDate(), new Date(Y, M + 1, 0).getDate()); return Y + "-" + ("0" + (M + 1)).slice(-2) + "-" + ("0" + D).slice(-2); };
+        q.innerHTML = [["1 Year Ago Today", back(1)], ["4 Years Ago Today", back(4)]].map(function (x) { var ok = snapDays && snapDays[x[1]]; return '<button type="button" class="gear" ' + (ok ? 'data-tt-go="' + x[1] + '"' : 'disabled title="Not recorded yet"') + '>' + x[0] + '</button>'; }).join(""); };
+      new MutationObserver(ttQ).observe(ttC, { childList: true, subtree: true }); ttQ(); }
 
     /* ---- Calendar: the halvings the desktop list does not have yet (Bitcoin SV, Horizen, Bittensor), shown when the coin is in the Top 200 ---- */
     if (typeof CAL_HALV !== "undefined") { [{ sym: "BSV", d: "2028-04-15", blk: 1050000, from: "3.125", to: "1.5625", url: "https://www.asicminervalue.com/halving" },
