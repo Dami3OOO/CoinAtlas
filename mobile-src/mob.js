@@ -2179,9 +2179,13 @@
       if (!o.up && o.win && now - o.win > 900) o.up = now;
       var sw = size * 0.78 * (1 + lay * 0.15); o.sh.style.width = sw.toFixed(1) + "px"; o.sh.style.opacity = (0.5 + lay * 0.2).toFixed(2); o.sh.style.transform = "translate(" + (170 - sw / 2 + (cx - DXX)).toFixed(1) + "px,300px)";
       if (o.up && now - o.up > 850) { o.gim = 0; o.up = 0; o.out = []; dxStart(now); } }
-    function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, r0 = el.getBoundingClientRect(), vis = Math.abs(r0.left) < 3 && !(hs && hs.lock === "x");
-      if (!vis && !o.gim) { o.minis = []; o.lock = 0; o.scL = 0; o.sc = o.tgt = DXB; o.v = 0; o.bump = 0; o.seen = 0; } /* Dami 12-12: away from its card or on the way to it, no coins fly: it starts fresh once you are there */
-      if (vis && !o.gim) { if (!o.seen || now - o.seen > 1500) dxStart(now); o.seen = now; } /* arriving here: the coins fall in again */
+    /* Dami 12-18: where a card stands. 3 = just arrived (start fresh), 2 = there, 1 = on its way out but still partly on the screen (keeps playing, nothing vanishes mid-swipe),
+       0 = gone from the screen or only on its way in (at rest). o.seen is the last moment it was there */
+    function tpVis(o, el, now) { var r = el.getBoundingClientRect(), at = el._cap || (Math.abs(r.left) < 3 && !(hs && hs.lock === "x")), gone = r.right <= 0 || r.left >= innerWidth, was = o.seen && now - o.seen < 1500;
+      var v = at ? (was ? 2 : 3) : (!gone && was ? 1 : 0); o.seen = v ? now : 0; return v; }
+    function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, v = o.gim ? 2 : tpVis(o, el, now);
+      if (!v) { o.minis = []; o.lock = 0; o.scL = 0; o.sc = o.tgt = DXB; o.v = 0; o.bump = 0; } /* Dami 12-12: on the way to its card, no coins fly; Dami 12-18: they only go once the card has left the screen, never mid-swipe */
+      if (v === 3) dxStart(now); /* arriving here: the coins fall in again */
       var g = o.cv.getContext("2d"), D = o.D; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, DXCW, DXCH); if (o.gim) { o.seen = now; dxGim(o, g, now, s); return; }
       var dy = 0, mul = 1; o.glow = 0; o.v += ((o.tgt - o.sc) * 60 - o.v * 11) / 60; o.sc += o.v / 60; o.bump *= 0.86; /* a small pop with every coin that falls in */
       if (o.lock) { var t = now - o.lock; if (t > 0) { if (!o.scL) o.scL = o.sc; o.glow = Math.min(1, t / 900);
@@ -2259,8 +2263,8 @@
     function stkPc(g, D, ch, x, y, sc, rot) { var z = ch.w * sc, c = Math.cos(rot) * D, n = Math.sin(rot) * D; g.setTransform(c, n, -n, c, x * D, y * D); g.drawImage(ch.cv, -z / 2, -z / 2, z, z); } /* no save/restore: hundreds a frame */
     function stkPiece(g, ch, x, y, sc, rot, al) { var z = ch.w * sc; g.save(); g.globalAlpha = al == null ? 1 : al; g.translate(x, y); g.rotate(rot); g.drawImage(ch.cv, -z / 2, -z / 2, z, z); g.restore(); }
     function stkAnim(now, el) { var o = stkScene(el); if (!o) return; var r0 = el.getBoundingClientRect(), vis = el._cap || (Math.abs(r0.left) < 3 && !(hs && hs.lock === "x"));
-      if (o.gim) { if (vis) { stkGim(o, now); return; } stkGimEnd(o); }
-      if (!vis) o.t0 = 0; else if (!o.t0) stkStart(o, now); /* away from the card: at rest; once you are there it starts fresh */
+      if (o.gim) { if (vis) { o.seen = now; stkGim(o, now); return; } stkGimEnd(o); }
+      var v = tpVis(o, el, now); if (!v) o.t0 = 0; else if (v === 3 || (v === 2 && !o.t0)) stkStart(o, now); /* away from the card: at rest; once you are there it starts fresh; Dami 12-18: mid-swipe the chunks stay until the card has left the screen */
       var el0 = o.t0 ? now - o.t0 : 0, cyc = Math.floor(el0 / STK.CYC), u = el0 - cyc * STK.CYC, g = o.cv.getContext("2d"), D = o.D, s = u / 1000;
       if (o.t0 && cyc !== o.n) { o.n = cyc; stkRoll(o); } /* a new round: other chunks, other spots */
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, STK.W, STK.H); g.translate(STK.OX, STK.OY);
