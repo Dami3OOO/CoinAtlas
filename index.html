@@ -4231,16 +4231,11 @@
     chSnapState = best ? { idx: idx, v: best.v } : null; return best;
   }
   function chSnapPt(p) { if (!chMagOn() || !chChart || p == null || p.dataIndex == null || p.value == null) return; var s = chSnap(p.dataIndex, chChart.convertToPixel({ value: p.value }, { paneId: "candle_pane" }).y); if (s) p.value = s.v; }
-  /* straight lines (Toolbox, or hold Shift): the moved point of a trend line, Fib or range sits level with the other point, straight above it or at 45 degrees, whichever is nearest */
+  /* straight lines (Toolbox, or hold Shift): the moved point of a trend line, Fib or range sits on the same price as the other point, so the line is level (Dami: only level; straight up is the vertical line tool) */
   function chStraightOn() { return !!(chS.straight || chShift); }
   function chStraight(e) {
-    if (!chStraightOn() || !chChart) return; var P = e.points, i = e.performPointIndex, p = e.performPoint; if (!P || P.length < 2 || i > 1 || !p || p.value == null) return;
-    var a = P[1 - i]; if (!a || a.value == null) return; var ts = chChart.getChartStore().getTimeScaleStore();
-    var ai = a.dataIndex != null ? a.dataIndex : a.timestamp != null ? ts.timestampToDataIndex(a.timestamp) : null, pi = p.dataIndex != null ? p.dataIndex : p.timestamp != null ? ts.timestampToDataIndex(p.timestamp) : null; if (ai == null || pi == null) return;
-    var px = function (q, v) { return chChart.convertToPixel({ dataIndex: q, value: v }, { paneId: "candle_pane" }); }, A = px(ai, a.value), B = px(pi, p.value), dx = B.x - A.x, dy = B.y - A.y, t = Math.tan(Math.PI / 8);
-    if (Math.abs(dy) <= Math.abs(dx) * t) p.value = a.value; /* level */
-    else if (Math.abs(dx) <= Math.abs(dy) * t) { p.dataIndex = ai; p.timestamp = a.timestamp != null ? a.timestamp : ts.dataIndexToTimestamp(ai); } /* straight up or down */
-    else { var v = chChart.convertFromPixel([{ y: A.y + (dy < 0 ? -1 : 1) * Math.abs(dx) }], { paneId: "candle_pane" }); v = Array.isArray(v) ? v[0] : v; if (v && v.value != null && isFinite(v.value)) p.value = v.value; } /* 45 degrees */
+    if (!chStraightOn()) return; var P = e.points, i = e.performPointIndex, p = e.performPoint; if (!P || P.length < 2 || i > 1 || !p || p.value == null) return;
+    var a = P[1 - i]; if (a && a.value != null) p.value = a.value;
   }
   /* the Toolbox in the left bar (desktop): a small window from below with Magnet and Straight lines, a mini icon and the name */
   var chBox = document.createElement("div"); chBox.className = "cs-box"; chBox.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chBox);
