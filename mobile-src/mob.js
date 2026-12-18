@@ -1856,6 +1856,7 @@
       S.st.appendChild(S[k].cv); } /* the balloon in front of the others */
     function domReset(now) { var S = domS; if (!S) return; S.g = null; S.forEach(function (o) { o.px = o.py = o.vx = o.vy = 0; o.hit = 0; o.out = 0; o.grow = 0; }); S.next = now + 2500; }
     function domAnim(now, el) { var S = domScene(el); if (!S) return; var dt = Math.min(0.05, Math.max(0, (now - (S.last || now)) / 1000)), G = S.g, D = S.D; S.last = now;
+      var v = tpVis(S, el, now); if (!v || v === 3) { domReset(now); G = null; } /* Dami 12-18: next door (e.g. while you flip TOTAL 200) it stays at rest; once you arrive it starts fresh, the first balloon 2.5 s later; mid-swipe away it keeps playing */
       if (!G && now > S.next) { domGo(now); G = S.g; }
       var big = null, BX = 0, BY = 0, BR = 0;
       if (G) { var t = now - G.t0, b = S[G.k], A = 1, z = b.s, cx = b.x, cy = b.y;
