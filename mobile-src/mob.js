@@ -186,7 +186,7 @@
     /* ---- the choosers (Dami 12-12): Uncensored / Light Censor / Full Censor / Share Individual Coins, Censored, Copy or Download, Desktop or Mobile Format...
        never a small window floating in the middle of the screen: the options come up from the bottom in the Bottom Popup Window ---- */
     (function () { function menu(m) { if (!m || !m.classList || !m.classList.contains("pf-share-m")) return;
-        if (!m.hidden && m.isConnected && !BS.is(m)) BS.open(m, { cls: "mb-bs-menu" + (/^mb-(zm|delq)$/.test(m.id) ? " mb-bs-chm" : ""), onClose: function () { if (m.hidden) return; m.hidden = true; if (m._btn) m._btn.classList.remove("active"); var sb = document.getElementById("pf-share"); if (m.id === "pf-share-m" && sb) sb.classList.remove("active"); } });
+        if (!m.hidden && m.isConnected && !BS.is(m)) BS.open(m, { cls: "mb-bs-menu" + (/^mb-(zm|delq|tbx)$/.test(m.id) ? " mb-bs-chm" : ""), onClose: function () { if (m.hidden) return; m.hidden = true; if (m._btn) m._btn.classList.remove("active"); var sb = document.getElementById("pf-share"); if (m.id === "pf-share-m" && sb) sb.classList.remove("active"); } });
         else if (m.hidden && BS.is(m)) BS.close(); }
       new MutationObserver(function (ms) { ms.forEach(function (r) { if (r.type === "attributes") menu(r.target); else [].forEach.call(r.addedNodes, function (x) { if (x.nodeType !== 1) return; menu(x); if (x.querySelectorAll) [].forEach.call(x.querySelectorAll(".pf-share-m"), menu); }); }); })
         .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); })();
@@ -768,8 +768,36 @@
         var ip0 = chInPts; chInPts = function (r, c) { var p = ip0(r, c); if (LS.test(r.n) && p.length >= 4) { p[1].timestamp = p[2].timestamp = p[0].timestamp; p[3].value = p[0].value; } return p; };
         try { chToolsHtml(); } catch (er) {}
       })();
-      var TL = { caLong: "Long Position", caShort: "Short Position", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", caPrice: "Price Label", caText: "Text", mag: "Magnet", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
-      var csBg = function () { return getComputedStyle(cs).backgroundColor; }, CTL = ["mag", "lock", "hide", "trash"];
+      var TL = { caLong: "Long Position", caShort: "Short Position", caTrend: "Trend Line", caHLine: "Horizontal Line", caVLine: "Vertical Line", caRect: "Rectangle", caFib: "Fib Retracement", caRange: "Date & Price Range", caPrice: "Price Label", caText: "Text", mag: "Magnet", tbx: "Toolbox", lock: "Lock All", hide: "Hide All", trash: "Remove All" };
+      var csBg = function () { return getComputedStyle(cs).backgroundColor; }, CTL = ["tbx", "lock", "hide", "trash"];
+      /* ---- the Toolbox (Dami 12-18): one button instead of the magnet, in the drawing's upright bar on the left and in the Drawing Controls of the pen sheet.
+         It opens a Bottom Popup with a small icon left and only the title right: Magnet, and Straight Lines (for the drawings that are a line between two points:
+         while one end is placed or dragged it snaps so the line is perfectly level, or perfectly upright when it is steeper than 45 degrees). Each row is a switch, lit while on. ---- */
+      var TBX = (function () { var KEY = "coinatlas-mobile-straight", str = false, cur = null; try { str = localStorage.getItem(KEY) === "1"; } catch (er) {}
+        var LINE = { caTrend: 1, caFib: 1 }, MAG = '<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>',
+          SQ = '<path d="M4 4v16h16z"/><path d="M8 11.5V16h4.5z"/><path d="M7 20v-2M10 20v-2.6M13 20v-2M16 20v-2.6"/>', /* a set square: the ruler you draw straight lines with */
+          ICO = '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M10 12v3h4v-3"/>';
+        var box = document.createElement("div"); box.className = "pf-share-m"; box.id = "mb-tbx"; box.hidden = true; park.appendChild(box);
+        function mag() { try { return !!chS.mag; } catch (er) { return false; } }
+        function any() { return mag() || str; }
+        function row(k, ico, t, on) { return '<button type="button" data-mbtb="' + k + '"' + (on ? ' class="on"' : '') + '>' + SV(ico, 1.7) + '<b>' + t + '</b></button>'; }
+        function render() { box.innerHTML = '<div class="mb-pt mb-pt-s">Toolbox</div>' + row("mag", MAG, "Magnet", mag()) + (!cur || LINE[cur] ? row("str", SQ, "Straight Lines", str) : ""); }
+        function sync() { Array.prototype.forEach.call(document.querySelectorAll("[data-mbtbx], .mb-dtile[data-mbdt=tbx]"), function (b) { b.classList.toggle("on", any()); }); if (!box.hidden) render(); }
+        function open(n) { cur = n || null; render(); box.hidden = false; }
+        box.addEventListener("click", function (e) { var b = e.target.closest("[data-mbtb]"); if (!b) return; e.stopPropagation();
+          if (b.dataset.mbtb === "mag") { var src = tools && $('button[data-dt="mag"]', tools); if (src) src.click(); }
+          else { str = !str; try { localStorage.setItem(KEY, str ? "1" : "0"); } catch (er) {} }
+          setTimeout(sync, 0); });
+        /* the snap: after the library has moved a point (and the magnet has put it on a candle), the end being moved takes the other end's price (level) or its candle (upright) */
+        function snap(ov, i) { if (!str || !ov || !LINE[ov.name] || !chChart) return; var P = ov.points, j = i === 0 ? 1 : 0, a = P && P[i], b = P && P[j];
+          if (!a || !b || a.value == null || b.value == null || P.length < 2) return;
+          try { var c = chChart.convertToPixel([a, b], { paneId: "candle_pane" }); if (!c || c.length < 2) return;
+            if (Math.abs(c[0].y - c[1].y) <= Math.abs(c[0].x - c[1].x)) a.value = b.value; else { a.timestamp = b.timestamp; a.dataIndex = b.dataIndex; } } catch (er) {} }
+        try { var OC = klinecharts.getOverlayClass("caTrend"), OP = OC && Object.getPrototypeOf(OC.prototype);
+          if (OP && OP.eventMoveForDrawing && !OP._mbStr) { OP._mbStr = 1; var md0 = OP.eventMoveForDrawing, pm0 = OP.eventPressedPointMove;
+            OP.eventMoveForDrawing = function () { var r = md0.apply(this, arguments); snap(this, this.currentStep - 1); return r; };
+            OP.eventPressedPointMove = function (t, i) { var r = pm0.apply(this, arguments); snap(this, i); return r; }; } } catch (er) {}
+        return { open: open, any: any, sync: sync, ICO: ICO }; })();
       /* the timeframes at the bottom with the pen; the pen opens the drawing tools in the sheet */
       /* Dami 12-12: the bar at the bottom of a chart: search and watchlist as one field, the timeframe wheel, undo (and redo), the pen, the settings */
       cs.insertAdjacentHTML("beforeend", '<div id="mb-csb"><div class="mb-csq"></div><div id="mb-tfw" role="button" aria-label="Timeframe"><div class="mb-tfw-in"></div></div>' +
@@ -790,9 +818,10 @@
       /* the sheet's content: Favorites, Drawing Tools, Drawing Controls; every tile presses the desktop's own button */
       var dt = document.createElement("div"); dt.id = "mb-dt"; park.appendChild(dt);
       function tile(b) { var k = b.dataset.dt, s = $("svg", b); return '<button type="button" class="mb-dtile' + (b.classList.contains("on") ? " on" : "") + (fav.indexOf(k) > -1 ? " fav" : "") + '" data-mbdt="' + esc(k) + '">' + (s ? s.outerHTML : "") + '<span>' + esc(TL[k] || b.getAttribute("aria-label") || k) + '</span></button>'; }
-      function dtRender() { if (!tools) return; var bs = $$("button[data-dt]", tools), by = {}; bs.forEach(function (b) { by[b.dataset.dt] = b; }); var fv = fav.filter(function (k) { return by[k]; });
+      function dtRender() { if (!tools) return; var bs = $$("button[data-dt]", tools), by = {}; bs.forEach(function (b) { by[b.dataset.dt] = b; });
+        var tb = document.createElement("button"); tb.dataset.dt = "tbx"; tb.innerHTML = SV(TBX.ICO, 1.7); if (TBX.any()) tb.className = "on"; by.tbx = tb; /* the Toolbox tile in place of the Magnet */ var fv = fav.filter(function (k) { return by[k]; });
         dt.innerHTML = '<div class="mb-pt">Drawings</div><div class="mb-dts">Favorites</div>' + (fv.length ? '<div class="mb-dtg">' + fv.map(function (k) { return tile(by[k]); }).join("") + '</div>' : '<div class="mb-dtn">Hold a tool to add it to your Favorites.</div>') +
-          '<div class="mb-dts">Drawing Tools</div><div class="mb-dtg">' + bs.filter(function (b) { return CTL.indexOf(b.dataset.dt) < 0; }).map(tile).join("") + '</div>' +
+          '<div class="mb-dts">Drawing Tools</div><div class="mb-dtg">' + bs.filter(function (b) { return CTL.indexOf(b.dataset.dt) < 0 && b.dataset.dt !== "mag"; }).map(tile).join("") + '</div>' +
           '<div class="mb-dts">Drawing Controls</div><div class="mb-dtg">' + CTL.filter(function (k) { return by[k]; }).map(function (k) { return tile(by[k]); }).join("") + '</div>';
         pen.classList.toggle("drawing", !!$("button.on[data-dt^='ca']", tools)); }
       if (tools) { dtRender(); new MutationObserver(dtRender).observe(tools, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); }
@@ -807,7 +836,7 @@
       dq.addEventListener("click", function (e) { var b = e.target.closest("[data-mbdel]"); if (!b || b.disabled) return; setTimeout(function () { dq.hidden = true; }, SHUT); if (!chChart) return;
         if (b.dataset.mbdel === "all") chDrawClear(); else { chDrawBusy = true; Object.keys(chDrawRec).forEach(function (id) { if (!chDrawRec[id].l) { try { chChart.removeOverlay({ id: id }); } catch (er) {} delete chDrawRec[id]; } }); chDrawBusy = false; }
         try { chSel = null; chDbar.hidden = true; } catch (er) {} chDrawSave(); });
-      dt.addEventListener("click", function (e) { var b = e.target.closest("[data-mbdt]"); if (!b) return; if (b._eat && Date.now() - b._eat < 600) return; var k = b.dataset.mbdt, src = tools && $('button[data-dt="' + k + '"]', tools); if (!src) return; if (k === "trash") { delAsk(); return; }
+      dt.addEventListener("click", function (e) { var b = e.target.closest("[data-mbdt]"); if (!b) return; if (b._eat && Date.now() - b._eat < 600) return; var k = b.dataset.mbdt; if (k === "tbx") { setTimeout(function () { penSheet(false); }, SHUT); setTimeout(function () { TBX.open(null); }, SHUT + 380); return; } var src = tools && $('button[data-dt="' + k + '"]', tools); if (!src) return; if (k === "trash") { delAsk(); return; }
         src.click(); if (CTL.indexOf(k) < 0 || k === "trash") setTimeout(function () { penSheet(false); }, SHUT); });
       /* the watchlist: its button opens it in the sheet as tiles; a pick or a tap on the chart closes it */
       var side = document.getElementById("cs-side");
@@ -1052,10 +1081,9 @@
         if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-mbz]", chDbar)) { chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-mbz="1" title="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>');
           /* Dami 12-13: colours, width and style live in the Settings; the bar is Settings, Lock, Trash, Magnet, Dots */
           Array.prototype.forEach.call(chDbar.querySelectorAll("input[data-o], select[data-o]"), function (x) { x.remove(); });
-          var mgs = tools && $('button[data-dt="mag"]', tools); $("[data-mbz]", chDbar).insertAdjacentHTML("beforebegin", '<button type="button" data-mbmag="1"' + (mgs && mgs.classList.contains("on") ? ' class="on"' : '') + ' title="Magnet" aria-label="Magnet">' + SV('<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>', 1.7) + '</button>'); }
+          $("[data-mbz]", chDbar).insertAdjacentHTML("beforebegin", '<button type="button" data-mbtbx="1"' + (TBX.any() ? ' class="on"' : '') + ' title="Toolbox" aria-label="Toolbox">' + SV(TBX.ICO, 1.7) + '</button>'); }
         return r; };
-      chDbar.addEventListener("click", function (e) { var m = e.target.closest("[data-mbmag]"); if (!m) return; e.stopPropagation(); var src = tools && $('button[data-dt="mag"]', tools); if (src) src.click();
-        setTimeout(function () { m.classList.toggle("on", !!(src && src.classList.contains("on"))); }, 0); if (navigator.vibrate) navigator.vibrate(8); }, true);
+      chDbar.addEventListener("click", function (e) { var m = e.target.closest("[data-mbtbx]"); if (!m) return; e.stopPropagation(); var r = chDrawRec[chSel]; TBX.open(r ? r.n : null); }, true);
       /* "No line" for boxes (Dami 12-13): an empty first choice of the line style; lines keep only their three styles */
       var ln0 = chLn; chLn = function (c, w, st) { var o = ln0.apply(this, arguments); if (st === "none") { o.color = "rgba(0,0,0,0)"; o.size = 0; } return o; };
       var ds0 = chDsetShow; chDsetShow = function () { var r0 = ds0.apply(this, arguments), rc = chDrawRec[chSel];
