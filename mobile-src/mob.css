@@ -921,3 +921,8 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
 #mb-bs .mb-bs-in input[type="checkbox"]:checked { background: rgba(201,164,92,.12) !important; border-color: #c9a45c; box-shadow: 0 0 12px rgba(201,164,92,.45) !important; }
 #mb-bs .mb-bs-in input[type="checkbox"]:checked::after { transform: scale(1) !important; opacity: 1; }
 #mb-bs .mb-bs-in input[type="checkbox"]:active { transform: scale(.86); }
+/* Sentiment Squares (Dami 12-18): mob.js moves the squares and the front with springs on transform; the old CSS glides on left/top/width/height are off */
+html.mob #sq-container .sqm-sq { transition: background-color 1.4s ease !important; transform-origin: 0 0; } html.mob #sq-container .sqm-sq.grow { animation: none !important; }
+html.mob #sq-container .sqm-l { transform-origin: 50% 50%; }
+html.mob #sq-container .sqm-sq.mb-sqa { will-change: transform, opacity; } html.mob #sq-container .sqm-front, html.mob #sq-container .sqm-flyl { transition: none !important; }
+html.mob #sq-container .sqm-ctrl { flex-wrap: nowrap !important; } /* three-digit counts pushed the timeframe picker onto a second line and the whole card jumped */
