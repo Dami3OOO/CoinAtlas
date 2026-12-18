@@ -11719,6 +11719,7 @@
       klinecharts.registerOverlay({ name: n, totalStep: 2, needDefaultPointFigure: true, needDefaultXAxisFigure: true, needDefaultYAxisFigure: true,
         createPointFigures: function (e) {
           var c = e.coordinates, P = e.overlay.points, o = e.overlay.extendData || CH_TDEF[n]; if (c.length < 4) return [];
+          chSquares[e.overlay.id] = [c[0]]; /* the left entry point is a square: it only makes the box wider or narrower */
           var x0 = Math.min(c[0].x, c[3].x), x1 = Math.max(c[0].x, c[3].x), mx = (x0 + x1) / 2, yE = c[0].y, yT = c[1].y, yS = c[2].y, op = o.fillOn ? o.fillOp / 100 : 0;
           var box = function (y, col) { return { type: "polygon", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }, { x: x1, y: y }, { x: x0, y: y }] }, styles: { style: "fill", color: chRgba(col, op) } }; };
           var f = [box(yT, o.color), box(yS, o.down), { type: "line", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }] }, styles: chLn(GREY, 1, "solid") }];
@@ -11727,8 +11728,9 @@
               tag(mx, yS + (up(yS) ? -4 : 4), "Stop Loss " + chFmtP(P[2].value) + " (" + pct(P[2].value, P[0].value) + ")", o.down, up(yS) ? "bottom" : "top", sz, W),
               tag(mx, yE, "Entry " + chFmtP(P[0].value) + "  ·  RR " + rr(P).toFixed(2), GREY, "middle", sz, W)); }
           return f; },
-        performEventPressedMove: function (e) { var P = e.points, i = e.performPointIndex; if (P.length < 4) return; if (i < 3) chSnapPt(e.performPoint);
-          if (i === 0 || i === 3) P[3].value = P[0].value; /* the right edge stays on the entry line */
+        performEventPressedMove: function (e) { var P = e.points, i = e.performPointIndex; if (P.length < 4) return; if (i > 0) chSnapPt(e.performPoint);
+          /* Dami 12-18: the left square on the entry line moves only left and right; the right point on the entry line moves the entry up and down and the right edge left and right; take profit and stop loss only up and down */
+          if (i === 0) P[0].value = P[3].value; else if (i === 3) P[0].value = P[3].value;
           [1, 2].forEach(function (k) { P[k].timestamp = P[0].timestamp; P[k].dataIndex = P[0].dataIndex; }); }, /* take profit and stop loss move only up and down */
         performEventMoveForDrawing: function (e) { chSnapPt(e.performPoint); },
         createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; var o = e.overlay.extendData || {};
