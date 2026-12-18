@@ -2508,10 +2508,14 @@
       if (!hs.lock && Math.hypot(dx, dy) > 8) { hs.lock = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y"; if (hs.lock === "x") try { document.documentElement.setPointerCapture(hs.id); } catch (er) {} }
       if (hs.lock !== "x") return; if ((page === 0 && dx > 0) || (page === TABS.length && dx < 0)) dx *= 0.3; hs.dx = dx; lay(dx); });
     function hEnd(e) { if (!hs) return; var s = hs; hs = null;
-      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; if (t.box) tabEnter(t); else t.btn.click(); } return; }
+      if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; tapEat(); if (t.box) tabEnter(t); else t.btn.click(); } return; }
       if (s.lock !== "x") return; hEnd.at = Date.now(); var W = innerWidth, v = s.dx / Math.max(1, performance.now() - s.t);
       if ((s.dx < -W * 0.25 || v < -0.5) && page < TABS.length) page++; else if ((s.dx > W * 0.25 || v > 0.5) && page > 0) page--; lay(0, true); if (navigator.vibrate) navigator.vibrate(8); }
     document.addEventListener("pointerup", hEnd); document.addEventListener("pointercancel", hEnd);
+    /* Dami 12-18: a finger tap on a tab card opens the tab on pointerup, but the phone sends its mouse events and the click only after that, to whatever now sits under the finger
+       (in Charts: the asset tile under the thumb, which opened ETHUSD or XLMUSD). Everything that belongs to that one tap is eaten, so the tab simply opens. */
+    function tapEat() { var t0 = Date.now(), ts = ["mousedown", "mouseup", "click", "dblclick", "touchend"], eat = function (ev) { if (Date.now() - t0 > 700) return off(); if (!ev.isTrusted) return; ev.stopPropagation(); ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault(); if (ev.type === "click") off(); },
+      off = function () { ts.forEach(function (x) { window.removeEventListener(x, eat, true); }); }; ts.forEach(function (x) { window.addEventListener(x, eat, true); }); setTimeout(off, 700); }
     function lost() { gEnd(); hEnd({ type: "lost" }); qnEnd(); } /* the mouse let go outside the phone, or the window lost focus: no press is left hanging */
     window.addEventListener("blur", lost); document.documentElement.addEventListener("mouseleave", lost); document.addEventListener("visibilitychange", function () { if (document.hidden) lost(); });
     document.addEventListener("click", function (e) { if (e.isTrusted && Date.now() - (hEnd.at || 0) < 50) e.stopPropagation(); }, true);
