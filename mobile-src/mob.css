@@ -890,19 +890,10 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
   background: linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 3px / 100% 1px no-repeat, linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 7px / 100% 1px no-repeat,
     linear-gradient(#c9a45c, #c9a45c) left 0 top 0 / 1px 11px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 4px top 2px / 1px 7px no-repeat;
   -webkit-mask-image: linear-gradient(to left, transparent, #000 38%); mask-image: linear-gradient(to left, transparent, #000 38%); }
-/* the columns on both sides of the window */
-#mb-bs.mb-bs-cs::after, .mb-wlm-in::after { content: ""; position: absolute; left: 3px; right: 3px; top: 26px; bottom: calc(var(--sab) + 10px); pointer-events: none; z-index: 3; opacity: .55;
-  background:
-    linear-gradient(#c9a45c, #c9a45c) left 3px top 4px / 1px calc(100% - 8px) no-repeat, linear-gradient(#c9a45c, #c9a45c) left 6px top 4px / 1px calc(100% - 8px) no-repeat,
-    linear-gradient(#c9a45c, #c9a45c) left 0 top 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 1px top 2px / 8px 1px no-repeat,
-    linear-gradient(#c9a45c, #c9a45c) left 0 bottom 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 1px bottom 2px / 8px 1px no-repeat,
-    linear-gradient(#c9a45c, #c9a45c) right 3px top 4px / 1px calc(100% - 8px) no-repeat, linear-gradient(#c9a45c, #c9a45c) right 6px top 4px / 1px calc(100% - 8px) no-repeat,
-    linear-gradient(#c9a45c, #c9a45c) right 0 top 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 1px top 2px / 8px 1px no-repeat,
-    linear-gradient(#c9a45c, #c9a45c) right 0 bottom 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 1px bottom 2px / 8px 1px no-repeat; }
-.mb-wlm-in { position: relative; } .mb-wlm-in::after { top: 26px; }
-#mb-bs.mb-bs-cs .mb-bs-in { padding-left: 19px; padding-right: 19px; } .mb-wlm-c { padding-left: 19px !important; padding-right: 19px !important; }
+/* Dami 12-18: no columns on the sides any more (too much); only the fading double lines of the headings stay */
+.mb-wlm-in { position: relative; }
 /* the title stays on its own ground: scrolled content never shows through it (Dami 12-16) */
-#mb-bs.mb-bs-cs .cs-set-h { position: sticky; top: 0; z-index: 2; justify-content: center; margin: 0 -19px 4px !important; padding: 0 19px 8px !important; background: var(--mbsbg, var(--bg)) !important; box-shadow: 0 8px 10px -4px var(--mbsbg, var(--bg)); }
+#mb-bs.mb-bs-cs .cs-set-h { position: sticky; top: 0; z-index: 2; justify-content: center; margin: 0 -12px 4px !important; padding: 0 12px 8px !important; background: var(--mbsbg, var(--bg)) !important; box-shadow: 0 8px 10px -4px var(--mbsbg, var(--bg)); }
 #mb-bs.mb-bs-cs .cs-set-h button { display: none !important; } /* closes with the pill or a tap outside, like the Watchlist */
 #mb-bs.mb-bs-cs .cs-set-in { background: transparent !important; } #mb-bs.mb-bs-cs .mb-bs-in > * { background-color: transparent; }
 /* favourite drawing tools: a small copper star at the top right */
@@ -921,10 +912,6 @@ input.mb-sw { -webkit-appearance: none !important; appearance: none !important; 
 /* the chooser windows of a drawing (⋯ and Delete) wear the same copper */
 #mb-bs.mb-bs-chm .pf-share-m button { border-color: rgba(201,164,92,.3); background: rgba(255,255,255,.03); align-items: center; text-align: center; }
 #mb-bs.mb-bs-chm .pf-share-m button.on { border-color: rgba(201,164,92,.75) !important; background: rgba(201,164,92,.16) !important; }
-#mb-bs.mb-bs-chm::after { content: ""; position: absolute; left: 3px; right: 3px; top: 26px; bottom: calc(var(--sab) + 10px); pointer-events: none; opacity: .55;
-  background: linear-gradient(#c9a45c, #c9a45c) left 3px top 4px / 1px calc(100% - 8px) no-repeat, linear-gradient(#c9a45c, #c9a45c) left 6px top 4px / 1px calc(100% - 8px) no-repeat, linear-gradient(#c9a45c, #c9a45c) left 0 top 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 1px top 2px / 8px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 0 bottom 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 1px bottom 2px / 8px 1px no-repeat,
-    linear-gradient(#c9a45c, #c9a45c) right 3px top 4px / 1px calc(100% - 8px) no-repeat, linear-gradient(#c9a45c, #c9a45c) right 6px top 4px / 1px calc(100% - 8px) no-repeat, linear-gradient(#c9a45c, #c9a45c) right 0 top 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 1px top 2px / 8px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 0 bottom 0 / 10px 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 1px bottom 2px / 8px 1px no-repeat; }
-#mb-bs.mb-bs-chm .mb-bs-in { padding-left: 19px; padding-right: 19px; }
 /* the scope switch (Only This Asset / All Assets): the copper mark glides to the new side instead of jumping */
 #mb-bs .cs-scope { position: relative; } #mb-bs .cs-scope button { position: relative; z-index: 1; } #mb-bs .cs-scope.mb-scg button.on { background: transparent !important; box-shadow: none !important; }
 #mb-bs .cs-scope .mb-scm { position: absolute; z-index: 0; border-radius: 8px; background: rgba(201,164,92,.2); box-shadow: inset 0 0 0 1px rgba(201,164,92,.7), 0 0 10px rgba(201,164,92,.2); pointer-events: none; transition: left .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1); }
