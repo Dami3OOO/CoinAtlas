@@ -451,6 +451,7 @@ html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob
 #mb-bs .tt-now.past { flex-wrap: wrap; justify-content: center; column-gap: 6px; row-gap: 0; padding: 0; margin: -2px 0 10px; background: transparent; border: 0; }
 #mb-bs .tt-now.past b { color: #e3c486; }
 #mb-bs .tt-now.past .tt-live { flex: 0 0 100%; margin: 10px 0 0; height: 40px; font-size: 13.5px; color: #e3c486; background: rgba(201,164,92,.1); border: 1px solid rgba(201,164,92,.45); border-radius: 10px; }
+#mb-bs .tt-quick.mb-ttq { grid-template-columns: 1fr 1fr; gap: 6px; } #mb-bs .tt-quick.mb-ttq .gear { height: 38px; font-size: 12.5px; }
 #mb-bs .tt-now.past .tt-live:active { background: rgba(201,164,92,.2); }
 #mb-bs .tt-cal-g button.on { color: #1b1813; background: #e3c486; border-color: #e3c486; } #mb-bs .tt-cal-g button:hover:not(.on) { border-color: #3a3a36; }
   /* back to live (Dami 12-11): the tone fades out as slowly as the clear blob grows, no hard cut to the cold grey */
