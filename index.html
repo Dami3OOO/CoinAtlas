@@ -1251,9 +1251,18 @@
   html:not(.mob) .fg-tf-menu .fg-tf-col button, html:not(.mob) .fg-yr-menu button { background: rgba(255,255,255,.035); color: var(--fg); opacity: .82; text-align: center; padding: 8px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 600; transition: background-color .15s, box-shadow .15s, opacity .15s; }
   html:not(.mob) .fg-tf-menu .fg-tf-col button:hover, html:not(.mob) .fg-yr-menu button:hover { background: rgba(255,255,255,.08); opacity: 1; }
   html:not(.mob) .fg-tf-menu .fg-tf-col button.active, html:not(.mob) .fg-yr-menu button.active { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(201,164,92,.5); opacity: 1; font-weight: 700; }
-  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) { grid-template-columns: 330px; }
-  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-height: none; overflow: visible; }
-  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs) button { white-space: normal; line-height: 1.15; padding: 8px 4px; display: flex; align-items: center; justify-content: center; min-height: 40px; }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) { grid-template-columns: 360px; }
+  /* Dami 12-18: the timeframes in two rows, so every word has room (one row squeezed "Last 365 Days" into three lines) */
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: none; overflow: visible; }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs):has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs):has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs):has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  html:not(.mob) .fg-tf-menu:has(.fg-tf-col.yrs) > .fg-tf-col:not(.yrs) button { white-space: nowrap; padding: 0 6px; display: flex; align-items: center; justify-content: center; min-height: 38px; }
+  /* menus without years: wide enough for their words, the tiles never wider than the menu */
+  html:not(.mob) .fg-tf-menu:not(:has(.fg-tf-col.yrs)) { grid-template-columns: minmax(140px, max-content) !important; width: max-content; } html:not(.mob) .fg-tf-menu:not(:has(.fg-tf-col.yrs)) button { white-space: nowrap; box-sizing: border-box; width: 100%; }
+  /* a picker in the middle of its card opens its menu centred under it, one on the left opens to the right; every menu fades in */
+  html:not(.mob) .yp .fg-yr-menu, html:not(.mob) .yp .fg-tf-menu { left: 50%; right: auto; translate: -50% 0; }
+  html:not(.mob) .fg-yr-pick:is(:hover, :focus-within) > :is(.fg-tf-menu, .fg-yr-menu) { animation: tfMenuIn .14s ease-out; } @keyframes tfMenuIn { from { opacity: 0; } to { opacity: 1; } }
   html:not(.mob) .fg-tf-col.yrs, html:not(.mob) .fg-yr-menu:has(b.yt) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 8px; max-height: 300px; align-content: start; }
   html:not(.mob) .fg-yr-menu:has(b.yt) { border-top: 0; padding-top: 8px; min-width: 330px; }
   html:not(.mob) .fg-tf-col.yrs button, html:not(.mob) .fg-yr-menu button:has(b.yt) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; padding: 4px; white-space: nowrap; }
@@ -2834,6 +2843,11 @@
         if (moreBtn) moreBtn.style.display = 'none';
       }
     });
+    /* Dami 12-18: the description's More only when there is more to read (it counted letters, so a short text that fits had a More that opened nothing) */
+    document.querySelectorAll('.chart-desc-section').forEach(function (section) {
+      var wrap = section.querySelector('.expandable-wrap'), inner = wrap && wrap.querySelector('.expandable-inner'), btn = section.querySelector('.chart-more-btn'); if (!inner || !btn) return;
+      var txt = inner.querySelector('.chart-desc-text'); if (!txt || !txt.offsetParent) return;
+      if (txt.scrollHeight <= 64) { btn.remove(); section.classList.add('nomore'); } });
   }
 
   function updatePinnedColVisibility() {
