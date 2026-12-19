@@ -4,8 +4,10 @@ import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/* FRED sometimes does not answer in time: try up to three times */
+const fetchFred = async (url, opt) => { for (let i = 0; ; i++) { try { return await fetch(url, { ...opt, signal: AbortSignal.timeout(30000) }); } catch (e) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 5000 * (i + 1))); } } };
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "fred-walcl.json");
-const res = await fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL", { headers: { "User-Agent": "CoinAtlas data job" } });
+const res = await fetchFred("https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL", { headers: { "User-Agent": "CoinAtlas data job" } });
 if (!res.ok) throw new Error("FRED answered " + res.status);
 const days = (await res.text()).trim().split(/\r?\n/).slice(1).map(l => l.split(",")).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && isFinite(+r[1]) && r[1] !== "").map(r => [r[0], +r[1]]);
 if (days.length < 500) throw new Error("too few rows: " + days.length);
@@ -26,7 +28,7 @@ const save = (name, list, what) => writeFileSync(join(DIR, name + ".json"), '{"u
 const yoy = rows => rows.slice(12).map((x, i) => [x[0], Math.round((x[1] / rows[i][1] - 1) * 10000) / 100]);
 for (const id of IDS) {
   try {
-    const r = await fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id, { headers: { "User-Agent": "CoinAtlas data job" } });
+    const r = await fetchFred("https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id, { headers: { "User-Agent": "CoinAtlas data job" } });
     if (!r.ok) throw new Error("FRED answered " + r.status);
     const rows = (await r.text()).trim().split(/\r?\n/).slice(1).map(l => l.split(",")).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] !== "" && x[1] !== "." && isFinite(+x[1])).map(x => [x[0], +x[1]]);
     if (rows.length < 50) throw new Error("too few rows: " + rows.length);
