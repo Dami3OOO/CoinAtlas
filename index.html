@@ -4786,9 +4786,6 @@
     { tab: "comm", sub: "Livestock", id: "LE1!", label: "LE1!", ic: "LE1", ex: "CME", name: "Live Cattle", d: "Live Cattle, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "LE1", tf: CH_DAY },
     { tab: "comm", sub: "Livestock", id: "GF1!", label: "GF1!", ic: "GF1", ex: "CME", name: "Feeder Cattle", d: "Feeder Cattle, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "GF1", tf: CH_DAY },
     { tab: "comm", sub: "Livestock", id: "HE1!", label: "HE1!", ic: "HE1", ex: "CME", name: "Lean Hogs", d: "Lean Hogs, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "HE1", tf: CH_DAY },
-    { tab: "comm", sub: "Livestock", id: "DC1!", label: "DC1!", ic: "DC", ex: "CME", name: "Class III Milk", d: "Class III Milk, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "DC1", tf: CH_DAY },
-    { tab: "comm", sub: "Metals", id: "ALI1!", label: "ALI1!", ic: "ALI", ex: "CME", name: "Aluminum", d: "Aluminum, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "ALI1", tf: CH_DAY },
-    { tab: "comm", sub: "Metals", id: "HRC1!", label: "HRC1!", ic: "HRC", ex: "CME", name: "Steel (HRC)", d: "US Midwest hot rolled coil steel, the front month futures contract, daily candles recorded once a day by CoinAtlas.", src: "mkt", file: "HRC1", tf: CH_DAY },
     { tab: "stocks", sub: "Technology", id: "STOCK:SPCX", label: "SPCX", ic: "SPCX", ex: "Yahoo Finance", name: "SpaceX", d: "SpaceX, daily candles recorded once a day by CoinAtlas (Yahoo Finance). Listed on the Nasdaq since 12 June 2026.", src: "mkt", file: "S_SPCX", tf: CH_DAY },
     { tab: "stocks", sub: "Technology", id: "STOCK:ANT", label: "ANT", ic: "ANT", ex: "Yahoo Finance", name: "Anthropic", d: "Anthropic, daily candles recorded once a day by CoinAtlas (Yahoo Finance). Listed on the Nasdaq since 19 November 2026.", src: "mkt", file: "S_ANT", tf: CH_DAY },
     { tab: "stocks", sub: "Technology", id: "STOCK:NVDA", label: "NVDA", ic: "NVDA", ex: "Yahoo Finance", name: "NVIDIA", d: "NVIDIA, daily candles recorded once a day by CoinAtlas (Yahoo Finance).", src: "mkt", file: "S_NVDA", tf: CH_DAY },
@@ -5197,9 +5194,9 @@
   };
   function cmIcon(k, ns) { var c = CM_ICONS[k]; return c ? '<svg ' + (ns ? 'xmlns="http://www.w3.org/2000/svg" ' : '') + 'class="csn-cm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="' + c[0] + '"/><g transform="translate(12 12) scale(1.12) translate(-12 -12)">' + c[1] + '</g></svg>' : ""; }
   /* which mini logo each commodity gets: futures by their root, the others by their id */
-  var CHN_CM = { GC: "gold", SI: "silver", PL: "platinum", PA: "palladium", HG: "copper", ALI: "aluminum", HRC: "steel", CL: "oil", BZ: "brent", NG: "natgas", RB: "gasoline", HO: "heatoil",
+  var CHN_CM = { GC: "gold", SI: "silver", PL: "platinum", PA: "palladium", HG: "copper", CL: "oil", BZ: "brent", NG: "natgas", RB: "gasoline", HO: "heatoil",
     ZC: "corn", ZW: "wheat", KE: "kcwheat", ZS: "soy", ZM: "soymeal", ZL: "soyoil", ZO: "oats", ZR: "rice", KC: "coffee", CC: "cocoa", SB: "sugar", CT: "cotton", OJ: "oj", LBR: "lumber",
-    LE: "cattle", GF: "feeder", HE: "hogs", DC: "milk", XAUUSD: "gold", XAGUSD: "silver", OIL: "oil", BRENT: "brent", NATGAS: "natgas" };
+    LE: "cattle", GF: "feeder", HE: "hogs", XAUUSD: "gold", XAGUSD: "silver", OIL: "oil", BRENT: "brent", NATGAS: "natgas" };
   function chnCm(x) { return x.cm || CHN_CM[/1!$/.test(x.id) ? x.id.slice(0, -2) : x.id] || ""; }
   var CHN_BADGE = { NQ: ["#0996C7"], ES: ["#C8102E"], YM: ["#0B2D5B"], RTY: ["#6A2C91"], BTC: ["#F7931A"], ETH: ["#627EEA"], ZT: ["#1F3A5F"], ZF: ["#1F3A5F"], ZN: ["#1F3A5F"], ZB: ["#1F3A5F"], DX: ["#1B7F4C"],
     GC: ["#D4AF37", "#2a2000"], SI: ["#B8BCC2", "#1b1b1b"], HG: ["#B87333"], PL: ["#8E9AA6"], PA: ["#5F6B73"], CL: ["#1C1C1C"], BZ: ["#3A2F25"], NG: ["#2B6CDF"], RB: ["#D9480F"], HO: ["#8A3B12"],
