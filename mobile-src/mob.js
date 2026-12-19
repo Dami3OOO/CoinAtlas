@@ -1289,14 +1289,15 @@
           if (now < s.at) { s.c = s.t.slice(); s.p0 = s.t.slice(); s.v = [0, 0, 0, 0]; s.v0 = [0, 0, 0, 0]; s.ts = now; show(el, s); busy = true; return; } /* waiting for its turn: unseen at its place */
           if (s.ap < 1) s.ap = Math.min(1, (now - s.at) / AP);
           var done = adv(s, now); show(el, s); if (done && s.ap >= 1) { A.delete(el); return; } busy = true; });
-        if (F.v && F.v.map.isConnected && !sqDrag) { var u = Math.min(1, (now - F.ts) / D), h = herm(F.p0, F.v0, F.t, u, D / 1000); F.c = u >= 1 ? F.t : h[0]; F.vel = u >= 1 ? 0 : h[1]; place(F.v, F.c); if (u < 1) busy = true; }
+        if (F.hold && now >= F.hold) { F.hold = 0; F.p0 = F.c; F.v0 = 0; F.ts = now; } /* the new picture is in: now the front moves */
+        if (F.hold) busy = true; else if (F.v && F.v.map.isConnected && !sqDrag) { var u = Math.min(1, (now - F.ts) / D), h = herm(F.p0, F.v0, F.t, u, D / 1000); F.c = u >= 1 ? F.t : h[0]; F.vel = u >= 1 ? 0 : h[1]; place(F.v, F.c); if (u < 1) busy = true; }
         if (busy) raf = requestAnimationFrame(frame); }
       function kick() { if (!raf) raf = requestAnimationFrame(frame); }
       function place(v, x) { var W = v.W; v.gl.style.width = x + "px"; v.rl.style.left = x + "px"; v.rfly.style.left = (-x) + "px"; v.rin.style.left = (W - v.Rw - x) + "px"; v.front.style.left = x + "px"; }
       sqPlaceFront = function (v) { var W = v.W, x = sqSplit != null ? Math.max(W - v.Rw, Math.min(v.Gw, sqSplit * W)) : v.auto;
         var hid = F.hid; F.hid = v.front.hidden; /* the front appearing for the first time stands at its place at once */
-        if (F.v !== v || hid || v.front.hidden || sqDrag || calm()) { F.v = v; F.c = F.t = F.p0 = x; F.vel = F.v0 = 0; F.ts = 0; place(v, x); return; }
-        if (Math.abs(x - F.t) > 0.1) { F.p0 = F.c; F.v0 = F.vel; F.ts = performance.now(); F.t = x; } place(v, F.c); kick(); }; /* the front and both windows glide together */
+        if (F.v !== v || hid || v.front.hidden || sqDrag || calm()) { F.hold = 0; F.v = v; F.c = F.t = F.p0 = x; F.vel = F.v0 = 0; F.ts = 0; place(v, x); return; }
+        if (Math.abs(x - F.t) > 0.1) { F.t = x; if (!F.hold) { F.p0 = F.c; F.v0 = F.vel; F.ts = performance.now(); } } place(v, F.c); kick(); }; /* during a timeframe swap it waits (F.hold) */ /* the front and both windows glide together */
       var dly = function (T, W, H) { return WV * (0.7 * Math.min(1, (T[1] + T[3] / 2) / H) + 0.3 * Math.min(1, (T[0] + T[2] / 2) / W)); }; /* a wave from the top, a little from the left */
       function ghosts(v, now) { /* the old picture as it is seen right now, in a layer of its own, clipped to the side it was on */
         var g = v.map.querySelector(".mb-sqgh"); if (!g) { g = document.createElement("div"); g.className = "mb-sqgh"; g.innerHTML = "<div></div><div></div>"; v.map.appendChild(g); }
@@ -1308,6 +1309,7 @@
       var p0 = sqPaint; sqPaint = function (d) {
         var v0 = sqView && sqBox.contains(sqView.map) ? sqView : null, was = {}, wv = wave && !!v0 && !calm(), now = performance.now(); wave = false;
         if (v0) Object.keys(v0.els).forEach(function (k) { var el = v0.els[k]; was[k] = { el: el, p: el.parentNode }; });
+        if (wv && F.v === v0) { F.hold = now + WV + AP; F.vel = F.v0 = 0; F.p0 = F.c; } /* Dami 12-19: the front stays where it is until the new picture has come in, then it glides */
         if (wv) { ghosts(v0, now); Object.keys(v0.els).forEach(function (k) { var el = v0.els[k]; clearTimeout(el._land); el._land = null; el.remove(); }); } /* the new picture is laid fresh: no square is measured on its way to the other side (that cost half a second) */
         p0.apply(this, arguments);
         var v = sqView; if (!v || !v.W) return; var off = calm(), H = v.map.clientHeight || 1, first = !v0;
