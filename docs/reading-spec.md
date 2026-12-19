@@ -206,9 +206,8 @@ Verteilung der Tage: 1.466 nichts zu tun, 1.189 Kauf in Fear, 209 ETH halten, 6 
   Magnet (Knopf oder Strg): fängt Fadenkreuz und Zeichnungspunkt im Umkreis von 18 px um Open/High/Low/Close ein und lässt erst nach 30 px los,
   eigene Umsetzung statt des Bibliotheks-Magneten. Tasten 1–6 wählen die Werkzeuge (Nummer klein unten rechts am Symbol).
   Leiste über einer ausgewählten Zeichnung mit Symbolen: Zahnrad (Einstellungen), Schloss (Lock), Mülleimer (Remove).
-- Move to Landing Area (20.11.2026): Knopf in der Chart-Leiste links vom Zahnrad. Legt Asset + Zeiteinheit als Mini-Chart in die Landing Area
-  (localStorage "coinatlas-minicharts"), mit den Zeichnungen des Assets (gesperrt), Live-Update alle 10 s, ohne Zoomen und Scrollen.
-  Klick auf den Mini-Chart oder ⤢ öffnet ihn im Vollbild, ✕ entfernt ihn.
+- Move to Landing Area (20.11.2026): am 19.12.2026 auf Damis Wunsch entfernt. Charts lassen sich nicht mehr in die Landing Area legen,
+  gespeicherte Mini-Charts (localStorage "coinatlas-minicharts") werden beim Schließen der Charts gelöscht.
   Dazu Magnet, alle sperren, alle ausblenden, alle löschen. Ausgewählt: Leiste oben mit Farbe, Breite, Stil, ⚙, Lock, Remove.
   Doppelklick oder ⚙ öffnet die Einstellungen; Änderungen wirken sofort, "Save as default" gilt für neue Zeichnungen des Werkzeugs (chS.tdef).
   Entf/Backspace löscht, Esc schließt die Einstellungen oder bricht ein Werkzeug ab.
