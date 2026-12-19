@@ -4030,7 +4030,7 @@ function nyOffset(d) { var t = d || new Date();
   })();
   var chPrecNow = 2, CH_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], CH_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function chDate(dtf, ts, format, type) { /* dates like TradingView: day numbers and month names on the time axis, "Mon Nov 16, 2026   03:00" on the crosshair */
-    if (btHidden()) return btRel(ts); /* Backtest: no dates until the round is revealed */
+    if (btHidden()) return btDay(ts, type); /* Backtest: no dates until the round is revealed, only the weekday */
     var d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, hm = p2(d.getHours()) + ":" + p2(d.getMinutes()), day = chTf === "1D" || chTf === "1W" || chTf === "1M";
     if (type === 1) return CH_WD[d.getDay()] + " " + CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + (day ? "" : "   " + hm);
     if (type === 0) return CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + (day ? "" : " " + hm);
@@ -4687,10 +4687,22 @@ function nyOffset(d) { var t = d || new Date();
       if (!l.length || l.length < raw.length || k >= 2 || acc.length >= 600) return acc; return pages(l[0].timestamp, acc, k + 1); }); };
     return Promise.all([pages(t0, [], 0), btPartial(tf, t0).catch(function () { return null; })]).then(function (q) { var l = q[0]; if (q[1] && (!l.length || q[1].timestamp > l[l.length - 1].timestamp)) l = l.concat([q[1]]); return btPct(l); });
   }
-  function btRel(ts) { /* a time relative to the start of the round: "Start", "−12d 4h", "+3h 15m" */
-    var d = ts - bt.start, a = Math.abs(d), D = Math.floor(a / 864e5), H = Math.floor(a % 864e5 / 36e5), M = Math.floor(a % 36e5 / 6e4), p = [];
-    if (a < 6e4) return "Start"; if (D) p.push(D + "d"); if (H && (!D || CH_DAY.indexOf(chTf) < 0)) p.push(H + "h"); /* on days, weeks and months only the days */ if (M && !D) p.push(M + "m"); return (d < 0 ? "−" : "+") + p.join(" ");
+  /* the FOMC rate decisions since Bitget's BTCUSDT.P began (Sep 2019), the later ones from the FOMC tab; 2020-03-03 and 2020-03-15 were emergency cuts */
+  var BT_FOMC = ["2019-09-18", "2019-10-30", "2019-12-11", "2020-01-29", "2020-03-03", "2020-03-15", "2020-04-29", "2020-06-10", "2020-07-29", "2020-09-16", "2020-11-05", "2020-12-16",
+    "2021-01-27", "2021-03-17", "2021-04-28", "2021-06-16", "2021-07-28", "2021-09-22", "2021-11-03", "2021-12-15", "2022-01-26", "2022-03-16", "2022-05-04", "2022-06-15", "2022-07-27", "2022-09-21", "2022-11-02", "2022-12-14",
+    "2023-02-01", "2023-03-22", "2023-05-03", "2023-06-14", "2023-07-26", "2023-09-20", "2023-11-01", "2023-12-13", "2024-01-31", "2024-03-20", "2024-05-01", "2024-06-12", "2024-07-31", "2024-09-18", "2024-11-07", "2024-12-18",
+    "2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-10"];
+  function btFomc(ts) { /* is ts on an FOMC decision day (or, on weeks and months, does the candle hold one) */
+    var L = BT_FOMC.concat((typeof FOMC !== "undefined" ? FOMC : []).map(function (m) { return m[1]; })), d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, k = function (x) { return x.getFullYear() + "-" + p2(x.getMonth() + 1) + "-" + p2(x.getDate()); };
+    if (chTf === "1W" || chTf === "1M") { var e = chNext(chTf, ts); return L.some(function (f) { var t = Date.parse(f + "T12:00:00Z"); return t >= ts && t < e; }); }
+    return L.indexOf(k(d)) >= 0;
   }
+  function btDay(ts, type) { /* the weekday instead of the date, with the time on intraday candles; on the crosshair and in the legend also FOMC DAY */
+    var d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, day = CH_DAY.indexOf(chTf) >= 0, w = CH_WD[d.getDay()] + (day ? "" : " " + p2(d.getHours()) + ":" + p2(d.getMinutes()));
+    if (type === 0 || type === 1) return btFomc(ts) ? w + "  ·  " + (chTf === "1W" || chTf === "1M" ? "FOMC in this candle" : "FOMC DAY") : w;
+    return w;
+  }
+
   /* the controls in the top bar, the line with its play button over the chart, and the result once revealed */
   var btBtn = document.createElement("button"), btCtl = document.createElement("div"), btLine = document.createElement("div"), btRes = document.createElement("div");
   btBtn.type = "button"; btBtn.id = "cs-bt"; btBtn.className = "cs-bt"; btBtn.title = "Backtest: BTCUSDT.P at a random place in its history, without seeing the future"; btBtn.textContent = "Backtest";
