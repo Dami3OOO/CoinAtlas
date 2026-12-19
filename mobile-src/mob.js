@@ -1262,34 +1262,33 @@
       var box = document.getElementById("sq-container"); if (!box) return;
       new MutationObserver(function () { if (!last) return; Array.prototype.forEach.call(box.querySelectorAll(".sqm-cnt"), function (c) { if (!c.innerHTML) c.innerHTML = last; }); }).observe(box, { childList: true, subtree: true }); })();
 
-    /* ==== Sentiment Squares run clean (Dami 12-18): no CSS glide on left/top/width/height (it laid the whole map out in every frame and started over on every
-       update, so squares jerked). Each square sits at its new place at once and a tween on transform carries it there from where it is seen. Every move
-       starts slowly, speeds up and slows down again before it stops (Dami, second round); a new update mid-flight keeps the square's speed, so the path bends
-       instead of breaking. New squares come in a few at a time, about every second (biggest first), growing and fading in where they belong; squares that
-       leave fade out. The front, its two windows and the squares all move in the same frame. No Loading line: when the squares stop moving, it is done ==== */
+    /* ==== Sentiment Squares run clean (Dami 12-18/19): no CSS glide on left/top/width/height (it laid the whole map out in every frame). Each square sits at its
+       new place at once and a tween on transform carries it there: slow, faster, slow; an update mid-flight keeps its speed. A new timeframe no longer
+       sends every square flying across the map batch after batch (Dami's video 12-19): the old picture stays until the new one is (almost) complete, then
+       it is swapped in one wave from the top: the old squares shrink and fade where they are, the new ones grow and fade in where they belong. The data of
+       every timeframe is fetched in the background while the tab is open, so a switch is usually immediate. No Loading line ==== */
     (function () { if (typeof sqPaint !== "function" || typeof sqTick !== "function") return;
-      var A = new Map(), raf = 0, D = 1000, AP = 750, F = { v: null, c: 0, vel: 0, t: 0, p0: 0, v0: 0, ts: 0 };
+      var A = new Map(), raf = 0, D = 1000, AP = 650, GO = 450, WV = 700, F = { v: null, c: 0, vel: 0, t: 0, p0: 0, v0: 0, ts: 0 }, wave = false;
       var calm = function () { return (typeof dxSilent !== "undefined" && dxSilent) || !sqBox || sqBox.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
       var io = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }; /* slow, faster, slow */
       function tgt(el, v) { var off = el.parentNode === v.rin ? v.W - v.Rw : 0; /* every layer's own origin, put into the map's coordinates */
         return [(parseFloat(el.style.left) || 0) + off, parseFloat(el.style.top) || 0, Math.max(0.5, parseFloat(el.style.width) || 0), Math.max(0.5, parseFloat(el.style.height) || 0)]; }
-      /* one value on its way: a cubic from where it is (with the speed it has) to where it goes (at rest). From rest that is a smooth ease in and out */
       function herm(p0, v0, p1, u, d) { var u2 = u * u, u3 = u2 * u; return [(2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * d * v0 + (3 * u2 - 2 * u3) * p1, ((6 * u2 - 6 * u) * p0 + (3 * u2 - 4 * u + 1) * d * v0 + (6 * u - 6 * u2) * p1) / d]; }
       function aim(s, T, now) { var moved = !s.t || T.some(function (x, i) { return Math.abs(x - s.t[i]) > 0.1; }); s.t = T; if (!moved) return; s.p0 = s.c.slice(); s.v0 = s.v.slice(); s.ts = now; }
       function adv(s, now) { var u = Math.min(1, (now - s.ts) / D); for (var i = 0; i < 4; i++) { var h = herm(s.p0[i], s.v0[i], s.t[i], u, D / 1000); s.c[i] = h[0]; s.v[i] = u >= 1 ? 0 : h[1]; } if (u >= 1) s.c = s.t.slice(); return u >= 1; }
-      function show(el, s) { var e = s.ap < 1 ? 0.3 + 0.7 * io(s.ap) : 1, sx = s.c[2] / s.t[2], sy = s.c[3] / s.t[3], dx = s.c[0] - s.t[0] + s.c[2] * (1 - e) / 2, dy = s.c[1] - s.t[1] + s.c[3] * (1 - e) / 2;
+      var rest = function (T) { return { c: T.slice(), v: [0, 0, 0, 0], p0: T.slice(), v0: [0, 0, 0, 0], t: T, ts: 0, ap: 1, at: 0 }; };
+      function show(el, s) { var e = s.gone ? 0.55 + 0.45 * s.op : s.ap < 1 ? 0.3 + 0.7 * io(s.ap) : 1, sx = s.c[2] / s.t[2], sy = s.c[3] / s.t[3], dx = s.c[0] - s.t[0] + s.c[2] * (1 - e) / 2, dy = s.c[1] - s.t[1] + s.c[3] * (1 - e) / 2;
         var still = Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05 && Math.abs(sx * e - 1) < 0.002 && Math.abs(sy * e - 1) < 0.002;
         el.style.transform = still ? "" : "translate(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px) scale(" + (sx * e).toFixed(4) + "," + (sy * e).toFixed(4) + ")";
-        el.style.opacity = s.ap < 1 ? io(Math.min(1, s.ap * 1.3)).toFixed(3) : s.gone ? Math.max(0, s.op).toFixed(3) : "";
+        el.style.opacity = s.gone ? Math.max(0, s.op).toFixed(3) : s.ap < 1 ? io(Math.min(1, s.ap * 1.3)).toFixed(3) : "";
         var inn = el.firstElementChild, k = Math.min(sx, sy); if (inn) inn.style.transform = Math.abs(sx - sy) < 0.002 ? "" : "scale(" + (k / sx).toFixed(4) + "," + (k / sy).toFixed(4) + ")"; /* logo and % are never stretched */
         el.classList.toggle("mb-sqa", !still || s.ap < 1 || !!s.gone); }
       function frame(now) { raf = 0; var busy = false;
         A.forEach(function (s, el) { if (!el.isConnected) { A.delete(el); return; }
-          if (now < s.at) { s.c = s.t.slice(); s.p0 = s.t.slice(); s.ts = now; show(el, s); busy = true; return; } /* still waiting its turn: unseen at its place */
+          if (s.gone) { s.op = 1 - io(Math.max(0, Math.min(1, (now - s.gt) / GO))); adv(s, now); if (s.op <= 0) { el.remove(); A.delete(el); return; } show(el, s); busy = true; return; }
+          if (now < s.at) { s.c = s.t.slice(); s.p0 = s.t.slice(); s.v = [0, 0, 0, 0]; s.v0 = [0, 0, 0, 0]; s.ts = now; show(el, s); busy = true; return; } /* waiting for its turn: unseen at its place */
           if (s.ap < 1) s.ap = Math.min(1, (now - s.at) / AP);
-          var done = adv(s, now);
-          if (s.gone) { s.op = 1 - io(Math.min(1, (now - s.gt) / 600)); if (s.op <= 0) { el.remove(); A.delete(el); return; } }
-          show(el, s); if (done && s.ap >= 1 && !s.gone) { A.delete(el); return; } busy = true; });
+          var done = adv(s, now); show(el, s); if (done && s.ap >= 1) { A.delete(el); return; } busy = true; });
         if (F.v && F.v.map.isConnected && !sqDrag) { var u = Math.min(1, (now - F.ts) / D), h = herm(F.p0, F.v0, F.t, u, D / 1000); F.c = u >= 1 ? F.t : h[0]; F.vel = u >= 1 ? 0 : h[1]; place(F.v, F.c); if (u < 1) busy = true; }
         if (busy) raf = requestAnimationFrame(frame); }
       function kick() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -1297,33 +1296,53 @@
       sqPlaceFront = function (v) { var W = v.W, x = sqSplit != null ? Math.max(W - v.Rw, Math.min(v.Gw, sqSplit * W)) : v.auto;
         var hid = F.hid; F.hid = v.front.hidden; /* the front appearing for the first time stands at its place at once */
         if (F.v !== v || hid || v.front.hidden || sqDrag || calm()) { F.v = v; F.c = F.t = F.p0 = x; F.vel = F.v0 = 0; F.ts = 0; place(v, x); return; }
-        if (Math.abs(x - F.t) > 0.1) { F.p0 = F.c; F.v0 = F.vel; F.ts = performance.now(); F.t = x; } place(v, F.c); kick(); }; /* the front and both windows glide together, also after a double tap */
+        if (Math.abs(x - F.t) > 0.1) { F.p0 = F.c; F.v0 = F.vel; F.ts = performance.now(); F.t = x; } place(v, F.c); kick(); }; /* the front and both windows glide together */
+      var dly = function (T, W, H) { return WV * (0.7 * Math.min(1, (T[1] + T[3] / 2) / H) + 0.3 * Math.min(1, (T[0] + T[2] / 2) / W)); }; /* a wave from the top, a little from the left */
+      function ghosts(v, now) { /* the old picture as it is seen right now, in a layer of its own, clipped to the side it was on */
+        var g = v.map.querySelector(".mb-sqgh"); if (!g) { g = document.createElement("div"); g.className = "mb-sqgh"; g.innerHTML = "<div></div><div></div>"; v.map.appendChild(g); }
+        var x = F.v === v ? F.c : v.W / 2, L = g.children[0], R = g.children[1], W = v.W, H = v.map.clientHeight || 1; L.style.clipPath = "inset(0 " + Math.max(0, W - x) + "px 0 0)"; R.style.clipPath = "inset(0 0 0 " + x + "px)";
+        Object.keys(v.els).forEach(function (k) { var el = v.els[k], s = el._mbS, c = s ? s.c.slice() : tgt(el, v), red = el.parentNode === v.rin || el.parentNode === v.rfly;
+          if (red ? c[0] + c[2] < x : c[0] > x) return; /* hidden behind the front: nothing to fade */
+          var gh = el.cloneNode(true); gh.classList.remove("pulse", "grow", "nt"); gh.style.left = c[0] + "px"; gh.style.top = c[1] + "px"; gh.style.width = c[2] + "px"; gh.style.height = c[3] + "px"; gh.style.transform = gh.style.opacity = ""; if (gh.firstElementChild) gh.firstElementChild.style.transform = "";
+          (red ? R : L).appendChild(gh); var gs = rest(c); gs.gone = true; gs.op = 1; gs.gt = now + dly(c, W, H) + 120; A.set(gh, gs); show(gh, gs); }); }
       var p0 = sqPaint; sqPaint = function (d) {
-        var v0 = sqView && sqBox.contains(sqView.map) ? sqView : null, was = {}; if (v0) Object.keys(v0.els).forEach(function (k) { var el = v0.els[k]; was[k] = { el: el, p: el.parentNode }; });
+        var v0 = sqView && sqBox.contains(sqView.map) ? sqView : null, was = {}, wv = wave && !!v0 && !calm(), now = performance.now(); wave = false;
+        if (v0) Object.keys(v0.els).forEach(function (k) { var el = v0.els[k]; was[k] = { el: el, p: el.parentNode }; });
+        if (wv) { ghosts(v0, now); Object.keys(v0.els).forEach(function (k) { var el = v0.els[k]; clearTimeout(el._land); el._land = null; el.remove(); }); } /* the new picture is laid fresh: no square is measured on its way to the other side (that cost half a second) */
         p0.apply(this, arguments);
-        var v = sqView; if (!v || !v.W) return; var off = calm(), now = performance.now(), fresh = [];
-        var rest = function (T) { return { c: T.slice(), v: [0, 0, 0, 0], p0: T.slice(), v0: [0, 0, 0, 0], t: T, ts: 0, ap: 1, at: 0 }; };
-        Object.keys(v.els).forEach(function (k) { var el = v.els[k], T = tgt(el, v), s = el._mbS; /* a square at rest keeps its state, so it glides from there to its next place */
+        var v = sqView; if (!v || !v.W) return; var off = calm(), H = v.map.clientHeight || 1, first = !v0;
+        Object.keys(v.els).forEach(function (k) { var el = v.els[k], T = tgt(el, v), s = el._mbS;
           if (off) { A.delete(el); el._mbS = rest(T); el.style.transform = el.style.opacity = ""; if (el.firstElementChild) el.firstElementChild.style.transform = ""; el.classList.remove("mb-sqa"); return; }
+          if (wv || first || !was[k] && !s) { s = el._mbS = rest(T); s.ap = 0; s.at = now + (wv || first ? dly(T, v.W, H) : 0); A.set(el, s); return; } /* the new picture grows in, in the same wave */
           if (s) { aim(s, T, now); A.set(el, s); return; }
-          if (!was[k]) fresh.push([el, T]); else A.set(el, el._mbS = rest(T)); });
-        fresh.sort(function (a, b) { return b[1][2] * b[1][3] - a[1][2] * a[1][3]; }); /* the biggest first, then the rest one after the other */
-        var gap = Math.min(45, 650 / Math.max(1, fresh.length));
-        fresh.forEach(function (f, i) { var s = f[0]._mbS = rest(f[1]); s.ap = 0; s.at = now + i * gap; A.set(f[0], s); show(f[0], s); });
-        if (v0 === v && !off) Object.keys(was).forEach(function (k) { var w = was[k], el = w.el; if (v.els[k] === el || !w.p || !w.p.isConnected) return; /* a coin that left: fades where it was */
+          A.set(el, el._mbS = rest(T)); });
+        if (v0 === v && !off && !wv) Object.keys(was).forEach(function (k) { var w = was[k], el = w.el; if (v.els[k] === el || !w.p || !w.p.isConnected) return; /* a coin that left: fades where it was */
           var s = el._mbS || rest(tgt(el, v)); s.gone = true; s.gt = now; s.op = 1; el.style.pointerEvents = "none"; w.p.appendChild(el); A.set(el, s); });
-        A.forEach(function (s, el) { if (!el.isConnected) return; if (s.ap <= 0) { s.c = s.t.slice(); s.p0 = s.t.slice(); } show(el, s); }); /* this frame already shows every square where it was, no flash at its new place */
-        sqBox.style.transition = v0 === v && !off ? "margin-top 1s cubic-bezier(.65,0,.35,1)" : ""; /* the card, centred in the tab, glides when its height changes instead of jumping */
+        A.forEach(function (s, el) { if (!el.isConnected) return; if (!s.gone && s.ap <= 0) { s.c = s.t.slice(); s.p0 = s.t.slice(); } show(el, s); }); /* this frame already shows every square where it was */
+        sqBox.style.transition = v0 === v && !off ? "margin-top 1s cubic-bezier(.65,0,.35,1)" : "";
         if (A.size) kick(); };
-      /* while coins arrive (a new timeframe, the first opening): about every second the next few, the biggest movers first, so the map fills step by step */
-      var STEP = 1000, nextAt = 0, more = function () { return sqS.tf === "4h" && typeof sq4hBusy !== "undefined" && sq4hBusy > 0; };
-      sqTick = function () { sqTickT = null; if (!sqVisible) return; var d = sqItems(), now = Date.now();
-        if (d.pend.length) { if (now < nextAt && !calm()) { sqTickT = setTimeout(sqTick, nextAt - now); return; }
-          var n = calm() ? d.pend.length : Math.max(10, Math.ceil((d.pend.length + d.items.length) / 7));
-          d.pend.sort(function (a, b) { return Math.abs(b.pc) - Math.abs(a.pc); }).slice(0, n).forEach(function (x) { sqVal[x.sym] = { pc: x.pc, tf: sqS.tf }; });
-          nextAt = now + STEP; sqDraw(); if (sqTickT) return; d = sqItems(); }
-        if (d.pend.length || more()) sqTickT = setTimeout(sqTick, Math.max(200, nextAt - Date.now())); };
-      if (typeof sqLoad4h === "function") { var l4 = sqLoad4h; sqLoad4h = function () { l4.apply(this, arguments); if (sqVisible && !sqTickT) sqTickT = setTimeout(sqTick, 300); }; } /* 4H: its coins come in while they load, not all at the end */
+      /* when coins come in: a new timeframe waits (at most 5 s) until nearly all of its coins are there and then swaps in one wave; the first opening the same
+         (at most 3 s); later single arrivals come about once a second and simply grow in */
+      var nextAt = 0, t1 = 0, pend4 = function () { return sqS.tf === "4h" && typeof sq4hBusy !== "undefined" && sq4hBusy > 0; };
+      var list = function () { return coins.slice(0, sqS.top).filter(function (c) { var y = String(c.symbol).toUpperCase(); return STABLECOINS.indexOf(y) < 0 && y !== "BSV"; }); };
+      function missing() { /* how many coins of the list still wait for an answer of the current timeframe (a coin without a 4H market counts as answered) */
+        var L = list(), tf = sqS.tf; if (tf === "today") return [L.filter(function (c) { return dayOpenCache[c.symbol] === undefined; }).length, L.length];
+        if (tf === "4h") return [L.filter(function (c) { var h = sq4h[String(c.symbol).toUpperCase()]; return !h || h.busy; }).length, L.length];
+        return [sqPap ? 0 : L.length, L.length]; }
+      sqTick = function () { sqTickT = null; if (!sqVisible) return; var d = sqItems(), now = Date.now(), tf = sqS.tf, again = function (ms) { sqTickT = setTimeout(sqTick, ms); };
+        var old = d.items.filter(function (x) { return x.tf !== tf; }), ms = missing();
+        if (old.length) { /* a new timeframe */
+          if (!calm() && ms[0] > ms[1] * 0.07 && now - sqSwitchAt < 5000) return again(150);
+          var has = {}; d.pend.forEach(function (x) { has[x.sym] = 1; sqVal[x.sym] = { pc: x.pc, tf: tf }; }); old.forEach(function (x) { if (!has[x.sym]) delete sqVal[x.sym]; });
+          wave = true; nextAt = now + 1500; sqDraw(); if (sqTickT) return; d = sqItems(); }
+        else if (d.pend.length) {
+          if (!d.items.length) { if (!t1) t1 = now; if (!calm() && ms[0] > ms[1] * 0.1 && now - t1 < 3000) return again(150); } /* the first picture comes whole */
+          else if (now < nextAt && !calm()) return again(nextAt - now);
+          t1 = 0; d.pend.forEach(function (x) { sqVal[x.sym] = { pc: x.pc, tf: tf }; }); nextAt = now + 1000; sqDraw(); if (sqTickT) return; d = sqItems(); }
+        if (d.pend.length || pend4()) again(Math.max(250, nextAt - Date.now())); };
+      if (typeof sqLoad4h === "function") { var l4 = sqLoad4h; sqLoad4h = function () { l4.apply(this, arguments); if (sqVisible && sqS.tf === "4h" && !sqTickT) sqTickT = setTimeout(sqTick, 250); }; }
+      /* every timeframe's numbers are fetched in the background while the tab is open, so switching rarely has to wait */
+      setInterval(function () { if (!sqVisible || calm() || ttDay) return; try { if (sqS.tf !== "4h" && typeof sqLoad4h === "function") sqLoad4h(); if (typeof sqLoadPap === "function") sqLoadPap(); } catch (er) {} }, 500);
     })();
 
     /* ==== Colours in the Chart Viewer (Dami 12-13): a colour picker like TradingView's (preset squares, own colours behind +, opacity), text colour and a two-colour background gradient ==== */
