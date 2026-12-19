@@ -3897,7 +3897,6 @@ function nyOffset(d) { var t = d || new Date();
         area: { lineSize: 2, lineColor: col || S.caLine, value: "close", backgroundColor: [{ offset: 0, color: chRgba(col || S.caLine, 0) }, { offset: 1, color: chRgba(col || S.caLine, 0.22) }], point: { show: false } },
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
         tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
-          : a && a.src === "bt" && btHidden() ? function (d) { return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { var v = d.current[k]; return { title: k, value: (v >= 0 ? "+" : "") + v.toFixed(2) + "%" }; })); } /* Backtest: % from the start */
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
       xAxis: { size: document.documentElement.classList.contains("mob") ? "auto" : 34, axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } }, /* the date row a bit taller on the desktop: easy to grab without touching the Windows taskbar */
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
@@ -4657,10 +4656,10 @@ function nyOffset(d) { var t = d || new Date();
   /* ---------- BACKTEST: BTCUSDT.P from Bitget at a random place in its history, the future hidden behind a copper line (desktop only).
      Play adds one candle of the chosen timeframe every 3 seconds, so on 5m it is a 5m candle and on 1D a day.
      The context to the left is a fixed span of time, chosen at random between 3 and 14 days (Dami): the same in every timeframe, so a change of timeframe never shows more of the past.
-     Until the round is revealed, times are shown relative to the start and prices as % from the price at the start, so known phases and round numbers do not give it away.
+     Dates are hidden: the time axis shows only the weekday (and the time on intraday candles). Prices are real (Dami).
      A start lies between September 2019 and a year ago: Bitget has BTCUSDT.P candles since mid 2019, and a year is left to play. */
   var BT_DATA = Date.UTC(2019, 8, 1), BT_LOW = ["1D", "4h", "1h", "15m", "5m", "1m"];
-  var btA = { g: "Bitget", id: "BACKTEST", label: "Backtest · BTCUSDT.P", name: "Backtest", d: "BTCUSDT.P from Bitget at a random place in its history.", src: "bt", sym: "BTCUSDT", tf: CH_ALL, unit: "%" };
+  var btA = { g: "Bitget", id: "BACKTEST", label: "Backtest · BTCUSDT.P", name: "Backtest", d: "BTCUSDT.P from Bitget at a random place in its history.", src: "bt", sym: "BTCUSDT", tf: CH_ALL };
   var btPerp = { id: "BTCUSDT.P", src: "perp", sym: "BTCUSDT", tf: CH_ALL }, bt = null;
   function btOn() { return !!bt && chAsset === btA; }
   function btHidden() { return btOn() && !bt.revealed; }
@@ -4677,7 +4676,7 @@ function nyOffset(d) { var t = d || new Date();
       return { timestamp: s, open: sub[0].open, close: sub[sub.length - 1].close, high: Math.max.apply(null, sub.map(function (x) { return x.high; })), low: Math.min.apply(null, sub.map(function (x) { return x.low; })), volume: sub.reduce(function (v, x) { return v + (x.volume || 0); }, 0) };
     });
   }
-  function btPct(l) { var b = bt.base, f = function (v) { return (v / b - 1) * 100; }; return l.map(function (x) { return { timestamp: x.timestamp, open: f(x.open), high: f(x.high), low: f(x.low), close: f(x.close), volume: x.volume }; }); }
+  function btPct(l) { var f = function (v) { return v; }; /* Dami: the real price on the axis, always */ return l.map(function (x) { return { timestamp: x.timestamp, open: f(x.open), high: f(x.high), low: f(x.low), close: f(x.close), volume: x.volume }; }); }
   function btLoad(tf, end) { /* chLoadRaw for the backtest: the candles before the line, inside the context, in % from the start */
     if (!bt) return Promise.resolve([]);
     if (bt.revealed) return chLoadRaw(btPerp, tf, end || Math.min(Date.now(), bt.t0 + 120 * btStepOf(tf))); /* revealed: real prices, and what came after the line */
@@ -4757,7 +4756,7 @@ function nyOffset(d) { var t = d || new Date();
     var t0 = lo + Math.random() * (hi - lo); t0 -= t0 % 36e5;
     btStop(); bt = { start: t0, t0: t0, from: t0 - ctx, base: 0, n: 0, revealed: false, playing: false, prev: prev || (chAsset !== btA ? chAsset : null), ready: -1 };
     var me = bt; delete chDraw[btA.id]; try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {}
-    btA.unit = "%"; btA.prec = 2; chAsset = btA; chShown = null; chPick(false); btCoverOn(); ++chSeq; try { chDrawClear(); chChart && chChart.clearData(); } catch (e) {} btUi();
+    btA.unit = null; btA.prec = 0; chAsset = btA; chShown = null; chPick(false); btCoverOn(); ++chSeq; try { chDrawClear(); chChart && chChart.clearData(); } catch (e) {} btUi();
     btPage("1m", t0, 5).catch(function () { return btPage("1h", t0, 5); }).then(function (l) {
       if (bt !== me) return; if (!l.length) return btStart(); /* no candles there: another place */
       bt.base = l[l.length - 1].close; chShow();
