@@ -732,6 +732,22 @@
   .cs-set select { font: inherit; font-size: 12px; color: #e8e2da; background: #1f1915; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px; }
   .cs-set-n { margin-top: 10px; font-size: 11px; line-height: 1.5; color: #9b8f83; }
   .cs-badge { position: absolute; z-index: 2; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; padding: 2px 6px; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif; font-size: 12px; line-height: 1.3; pointer-events: none; box-sizing: border-box; } .cs-badge[hidden] { display: none; } .cs-badge b { font-weight: normal; }
+  /* Backtest: a copper button in the top bar, a copper line with a play button over the chart, the future behind it covered */
+  .cs-bt { font: inherit; font-size: 12px; font-weight: 600; height: 30px; padding: 0 12px; border-radius: 8px; cursor: pointer; color: #e8a96f; background: linear-gradient(180deg, rgba(184,115,51,.22), rgba(184,115,51,.08)); border: 1px solid rgba(184,115,51,.6); margin-right: 8px; }
+  .cs-bt:hover { color: #f4c191; border-color: #c98448; } .cs-bt.on { color: #1b1813; background: linear-gradient(180deg, #d08a4a, #a8622a); border-color: #d08a4a; }
+  .cs-btctl { position: absolute; top: 10px; right: 96px; z-index: 4; display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 12px; border-radius: 12px; background: rgba(27,24,19,.92); border: 1px solid rgba(184,115,51,.6); box-shadow: 0 4px 14px rgba(0,0,0,.2); } .cs-btctl[hidden] { display: none; }
+  .cs-btctl button { font: inherit; font-size: 12px; font-weight: 600; height: 28px; white-space: nowrap; padding: 0 10px; border-radius: 8px; cursor: pointer; color: var(--ink2, #a8987a); background: transparent; border: 1px solid var(--rule, #3b3326); } .cs-btctl button:hover { color: #e8a96f; border-color: rgba(184,115,51,.7); } .cs-btctl button[hidden] { display: none; }
+  .cs-btst { font-size: 12px; color: var(--ink2, #a8987a); margin-right: 4px; white-space: nowrap; } .cs-btst b { color: #e8a96f; font-weight: 600; } .cs-btst i { font-style: normal; } .cs-btst i.up { color: #6fbf73; } .cs-btst i.dn { color: #f07a7a; }
+  .cs-btl { position: absolute; top: 0; z-index: 3; width: 0; pointer-events: none; } .cs-btl[hidden] { display: none; }
+  .cs-btl-fut { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(184,115,51,.07) 0 6px, rgba(184,115,51,.13) 6px 12px); }
+  .cs-btl-ln { position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #d9925a, #b87333 50%, #8a5225); box-shadow: 0 0 6px rgba(184,115,51,.45); }
+  .cs-btl-play { position: absolute; left: -22px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; pointer-events: auto; color: #fff7ee; background: radial-gradient(circle at 35% 30%, #e7a467, #b87333 60%, #8a5225); border: 2px solid #fff3e3; box-shadow: 0 2px 10px rgba(90,45,10,.35); transition: transform .12s ease; }
+  .cs-btl-play:hover { transform: scale(1.07); } .cs-btl-play[hidden] { display: none; }
+  .cs-btres { position: absolute; top: 56px; right: 96px; z-index: 4; width: 290px; padding: 12px 14px; border-radius: 12px; color: var(--ink, #e9dfc8); background: rgba(27,24,19,.94); border: 1px solid rgba(184,115,51,.6); box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 12px; } .cs-btres[hidden] { display: none; }
+  .cs-btres-h { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; color: #e8a96f; margin-bottom: 8px; }
+  .cs-btres-r { display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; padding: 3px 0; } .cs-btres-r span { color: var(--ink2, #a8987a); } .cs-btres-r em { font-style: normal; font-variant-numeric: tabular-nums; }
+  .cs-btres-p { font-size: 16px; font-weight: 700; margin: 8px 0 4px; } .cs-btres-p.up { color: #6fbf73; } .cs-btres-p.dn { color: #f07a7a; } .cs-btres-n { color: var(--ink2, #a8987a); line-height: 1.4; }
+  .cs-btres-x { position: absolute; top: 6px; right: 8px; font: inherit; font-size: 12px; color: var(--ink2, #a8987a); background: transparent; border: 0; cursor: pointer; }
   .cs-set-f { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; } .cs-set-f button { font: inherit; font-size: 12px; color: #e8e2da; background: transparent; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
   /* Dami 12-18: the Chart Viewer's settings look as on the phone: gold serif titles, headings between fading double lines, copper boxes and buttons that light up */
   html:not(.mob) #chart-screen .cs-set-h b { font: 600 19px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; color: #c9a45c; }
@@ -3756,6 +3772,7 @@ function nyOffset(d) { var t = d || new Date();
     chRatioOn = on;
   }
   function chLoadRaw(a, tf, end) { /* resolves to the candles of an asset, the newest last. end: candles before this time, for scrolling back */
+    if (a.src === "bt") return btLoad(tf, end); /* Backtest */
     var lim = end ? 200 : 1000, e = end ? "&endTime=" + (end + Math.floor((CH_STEP[tf] || 864e5 * 14) / 2)) : ""; /* Bitget counts endTime against the end of a candle: asking only up to the start left out the candle right before it */
     if (a.src === "perp") return chBitget("https://api.bitget.com/api/v2/mix/market/" + (end ? "history-candles" : "candles") + "?symbol=" + a.sym + "&productType=USDT-FUTURES&granularity=GRAN&limit=" + lim + e, CH_PERP[tf]);
     if (a.src === "ratio") return (chRatioFull.length && Date.now() - chRatioFull.at < 18e5 ? Promise.resolve(chRatioFull) : rtPrices().then(function (q) { var b = q[0], e = q[1];
@@ -3874,6 +3891,7 @@ function nyOffset(d) { var t = d || new Date();
         area: { lineSize: 2, lineColor: col || S.caLine, value: "close", backgroundColor: [{ offset: 0, color: chRgba(col || S.caLine, 0) }, { offset: 1, color: chRgba(col || S.caLine, 0.22) }], point: { show: false } },
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
         tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
+          : a && a.src === "bt" && btHidden() ? function (d) { return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { var v = d.current[k]; return { title: k, value: (v >= 0 ? "+" : "") + v.toFixed(2) + "%" }; })); } /* Backtest: % from the start */
           : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
       xAxis: { size: document.documentElement.classList.contains("mob") ? "auto" : 34, axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } }, /* the date row a bit taller on the desktop: easy to grab without touching the Windows taskbar */
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
@@ -4007,6 +4025,7 @@ function nyOffset(d) { var t = d || new Date();
   })();
   var chPrecNow = 2, CH_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], CH_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function chDate(dtf, ts, format, type) { /* dates like TradingView: day numbers and month names on the time axis, "Mon Nov 16, 2026   03:00" on the crosshair */
+    if (btHidden()) return btRel(ts); /* Backtest: no dates until the round is revealed */
     var d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, hm = p2(d.getHours()) + ":" + p2(d.getMinutes()), day = chTf === "1D" || chTf === "1W" || chTf === "1M";
     if (type === 1) return CH_WD[d.getDay()] + " " + CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + (day ? "" : "   " + hm);
     if (type === 0) return CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + (day ? "" : " " + hm);
@@ -4026,7 +4045,7 @@ function nyOffset(d) { var t = d || new Date();
     var y = chChart.convertToPixel({ value: x.close }, { paneId: "candle_pane" }).y;
     if (!(y >= 0 && y <= mn.height)) { chBadge.hidden = true; return; }
     var line = chAsset.src === "snap" || chAsset.src === "fred" || chAsset.src === "ratio" || chAsset.src === "mktratio", txt = (x.lo != null ? chRange(x) : null) || chVal(x.close) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow }), left = "";
-    if (!line) {
+    if (!line && chAsset.src !== "bt") { /* a backtest has no clock */
       var now = Date.now(), end;
       if (CH_MS[chTf]) end = x.timestamp + CH_MS[chTf]; else { var d = new Date(x.timestamp); end = chTf === "1W" ? x.timestamp + 6048e5 : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); }
       var s = Math.max(0, Math.round((end - now) / 1000)), dd = Math.floor(s / 86400), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -4593,7 +4612,7 @@ function nyOffset(d) { var t = d || new Date();
         /* the library sizes the price axis by the raw number; with 2.142T or 59.09% it is set here to what the labels need */
         if (a.unit) { var hi = Math.max.apply(null, list.map(function (x) { return Math.abs(x.high); })), tw = Math.max(chMeasure(chVal(hi * 1.5), 12), chMeasure(chVal(-hi * 1.5), 12)); chChart.setStyles({ yAxis: { size: Math.ceil(tw + 26) } }); }
         else chChart.setStyles({ yAxis: { size: "auto" } });
-        chChart.applyNewData(list, !line, function () { chFree(true); if (anchor) chChart.scrollToTimestamp(anchor); chDrawLoad(); });
+        chChart.applyNewData(list, !line, function () { chFree(true); if (anchor) chChart.scrollToTimestamp(anchor); chDrawLoad(); if (a.src === "bt") btReady(seq); });
       };
       if (!anchor || line || l[0].timestamp <= anchor) go(l);
       else (function back(list, n) { /* the place on screen lies further back: fetch older candles until it is covered */
@@ -4601,7 +4620,8 @@ function nyOffset(d) { var t = d || new Date();
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
       chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "okxidx" || a.src === "bgidx" ? a.ex + (tf === "1W" || tf === "1M" ? ", built from daily candles" : "") : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × ECB " + a.cur + " rate") : a.src === "mktratio" ? "CoinAtlas · Gold futures ÷ Silver futures (Yahoo Finance), " + l.length + " candles" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED") + (line ? "" : " · live");
-      if (!line) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
+      if (a.src === "bt") chEl.info.textContent = bt && bt.revealed ? "Bitget · Backtest revealed" : "Backtest · date and price hidden";
+      if (!line && a.src !== "bt") chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
         if (chScreen.hidden || document.hidden) return;
         chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
       }, 5000);
@@ -4627,6 +4647,132 @@ function nyOffset(d) { var t = d || new Date();
   chEl.pick.addEventListener("click", function (e) { if (e.target.closest("[data-star],[data-nsec],.csn-search,.csn-bar")) return; var b = e.target.closest("[data-ch]"); if (!b) return; var x = chAssetById(b.dataset.ch); if (!x) return; chAsset = x; chPick(false); chShow(); });
   chEl.tfs.addEventListener("click", function (e) { var b = e.target.closest("[data-tf]"); if (!b || b.disabled) return; chTf = b.dataset.tf; try { localStorage.setItem(CH_KEY, chTf); } catch (x) {} chShow(); });
   window.addEventListener("resize", function () { if (chChart && !chScreen.hidden) chChart.resize(); });
+
+  /* ---------- BACKTEST: BTCUSDT.P from Bitget at a random place in its history, the future hidden behind a copper line (desktop only).
+     Play adds one candle of the chosen timeframe every 3 seconds, so on 5m it is a 5m candle and on 1D a day.
+     The context to the left is a fixed span of time, chosen at random between 3 and 12 months: the same in every timeframe, so a change of timeframe never shows more of the past.
+     Until the round is revealed, times are shown relative to the start and prices as % from the price at the start, so known phases and round numbers do not give it away.
+     A start lies between September 2020 and a year ago: Bitget has BTCUSDT.P candles since mid 2019, and a year is left to play. */
+  var BT_DATA = Date.UTC(2019, 8, 1), BT_LOW = ["1D", "4h", "1h", "15m", "5m", "1m"], BT_SPEEDS = [3000, 1000, 5000];
+  var btA = { g: "Bitget", id: "BACKTEST", label: "Backtest · BTCUSDT.P", name: "Backtest", d: "BTCUSDT.P from Bitget at a random place in its history.", src: "bt", sym: "BTCUSDT", tf: CH_ALL, unit: "%" };
+  var btPerp = { id: "BTCUSDT.P", src: "perp", sym: "BTCUSDT", tf: CH_ALL }, bt = null, btSpeed = 3000;
+  try { btSpeed = +localStorage.getItem("coinatlas-bt-speed") || 3000; if (BT_SPEEDS.indexOf(btSpeed) < 0) btSpeed = 3000; } catch (e) {}
+  function btOn() { return !!bt && chAsset === btA; }
+  function btHidden() { return btOn() && !bt.revealed; }
+  function btStepOf(tf) { return CH_STEP[tf] || 864e5 * 30; }
+  function btPage(tf, endT, lim) { /* complete candles of tf that end at or before endT, the newest last */
+    return chBitget("https://api.bitget.com/api/v2/mix/market/history-candles?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=GRAN&limit=" + (lim || 200) + "&endTime=" + (endT + Math.floor((CH_STEP[tf] || 864e5 * 14) / 2)), CH_PERP[tf])
+      .then(function (l) { return l.filter(function (x) { return chNext(tf, x.timestamp) <= endT; }); });
+  }
+  function btPartial(tf, t0) { /* the candle that is still running at t0, built from smaller candles up to t0 only: never a look past the line */
+    var s = chBucket(tf, t0); if (s >= t0) return Promise.resolve(null);
+    var seg = [], cur = s; BT_LOW.forEach(function (L) { var st = CH_STEP[L]; if (st >= btStepOf(tf) || cur >= t0) return; var b = t0 - t0 % st; if (b > cur) { seg.push([L, cur, b]); cur = b; } });
+    return Promise.all(seg.map(function (g) { return btPage(g[0], g[2]).then(function (l) { return l.filter(function (x) { return x.timestamp >= g[1]; }); }, function () { return []; }); })).then(function (parts) {
+      var sub = [].concat.apply([], parts); if (!sub.length) return null;
+      return { timestamp: s, open: sub[0].open, close: sub[sub.length - 1].close, high: Math.max.apply(null, sub.map(function (x) { return x.high; })), low: Math.min.apply(null, sub.map(function (x) { return x.low; })), volume: sub.reduce(function (v, x) { return v + (x.volume || 0); }, 0) };
+    });
+  }
+  function btPct(l) { var b = bt.base, f = function (v) { return (v / b - 1) * 100; }; return l.map(function (x) { return { timestamp: x.timestamp, open: f(x.open), high: f(x.high), low: f(x.low), close: f(x.close), volume: x.volume }; }); }
+  function btLoad(tf, end) { /* chLoadRaw for the backtest: the candles before the line, inside the context, in % from the start */
+    if (!bt) return Promise.resolve([]);
+    if (bt.revealed) return chLoadRaw(btPerp, tf, end || Math.min(Date.now(), bt.t0 + 120 * btStepOf(tf))); /* revealed: real prices, and what came after the line */
+    var t0 = bt.t0, from = bt.from, ctx = function (l) { return l.filter(function (x) { return chNext(tf, x.timestamp) > from; }); };
+    if (end) return btPage(tf, Math.min(end, t0)).then(function (l) { return btPct(ctx(l).filter(function (x) { return x.timestamp < end; })); });
+    var pages = function (endT, acc, k) { return btPage(tf, endT).then(function (raw) { var l = ctx(raw); acc = l.concat(acc);
+      if (!l.length || l.length < raw.length || k >= 2 || acc.length >= 600) return acc; return pages(l[0].timestamp, acc, k + 1); }); };
+    return Promise.all([pages(t0, [], 0), btPartial(tf, t0).catch(function () { return null; })]).then(function (q) { var l = q[0]; if (q[1] && (!l.length || q[1].timestamp > l[l.length - 1].timestamp)) l = l.concat([q[1]]); return btPct(l); });
+  }
+  function btRel(ts) { /* a time relative to the start of the round: "Start", "−12d 4h", "+3h 15m" */
+    var d = ts - bt.start, a = Math.abs(d), D = Math.floor(a / 864e5), H = Math.floor(a % 864e5 / 36e5), M = Math.floor(a % 36e5 / 6e4), p = [];
+    if (a < 6e4) return "Start"; if (D) p.push(D + "d"); if (H && (!D || CH_DAY.indexOf(chTf) < 0)) p.push(H + "h"); /* on days, weeks and months only the days */ if (M && !D) p.push(M + "m"); return (d < 0 ? "−" : "+") + p.join(" ");
+  }
+  /* the controls in the top bar, the line with its play button over the chart, and the result once revealed */
+  var btBtn = document.createElement("button"), btCtl = document.createElement("div"), btLine = document.createElement("div"), btRes = document.createElement("div");
+  btBtn.type = "button"; btBtn.id = "cs-bt"; btBtn.className = "cs-bt"; btBtn.title = "Backtest: BTCUSDT.P at a random place in its history, without seeing the future"; btBtn.textContent = "Backtest";
+  btCtl.className = "cs-btctl"; btCtl.hidden = true;
+  btCtl.innerHTML = '<span class="cs-btst" id="cs-btst"></span><button type="button" data-bt="speed" title="Time between two candles"></button><button type="button" data-bt="next" title="One candle now">Next</button><button type="button" data-bt="reveal" title="End the round and show date and price">Reveal</button><button type="button" data-bt="new" title="A new random place">New</button>';
+  btLine.className = "cs-btl"; btLine.hidden = true; btLine.innerHTML = '<div class="cs-btl-fut"></div><div class="cs-btl-ln"></div><button type="button" class="cs-btl-play" aria-label="Play"></button>';
+  btRes.className = "cs-btres"; btRes.hidden = true;
+  if (!document.documentElement.classList.contains("mob")) {
+    chScreen.querySelector(".cs-br").insertBefore(btBtn, document.getElementById("cs-gear"));
+    chEl.chart.appendChild(btLine); chEl.chart.appendChild(btCtl); chEl.chart.appendChild(btRes);
+  }
+  var BT_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', BT_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>';
+  function btCandles() { return bt ? bt.n : 0; }
+  function btUi() {
+    var on = btOn(); btBtn.classList.toggle("on", on); btCtl.hidden = !on; chScreen.classList.toggle("bt", on);
+    if (!on) { btLine.hidden = true; btRes.hidden = true; return; }
+    var dl = chChart && chChart.getDataList(), x = dl && dl[dl.length - 1], pc = x && !bt.revealed ? x.close : bt.revealed && bt.end ? (bt.end / bt.base - 1) * 100 : null;
+    document.getElementById("cs-btst").innerHTML = (bt.revealed ? '<b>Revealed</b>' : '<b>' + (bt.playing ? "Playing" : "Paused") + '</b>') + ' · ' + bt.n + (bt.n === 1 ? " candle" : " candles") + (pc != null ? ' · <i class="' + (pc >= 0 ? "up" : "dn") + '">' + (pc >= 0 ? "+" : "") + pc.toFixed(2) + '% since start</i>' : "");
+    btCtl.querySelector('[data-bt="speed"]').textContent = (btSpeed / 1000) + " s";
+    ["speed", "next"].forEach(function (k) { btCtl.querySelector('[data-bt="' + k + '"]').hidden = bt.revealed; }); btCtl.querySelector('[data-bt="reveal"]').hidden = bt.revealed;
+    var pl = btLine.querySelector(".cs-btl-play"); pl.innerHTML = bt.playing ? BT_PAUSE : BT_PLAY; pl.setAttribute("aria-label", bt.playing ? "Pause" : "Play"); pl.title = (bt.playing ? "Pause" : "Play: a new candle every " + btSpeed / 1000 + " s") + " (Space)"; pl.hidden = bt.revealed;
+  }
+  function btFrame() { /* the copper line follows the chart every frame, at the end of the last candle before the line */
+    requestAnimationFrame(btFrame);
+    if (!btOn() || chScreen.hidden || !chChart) { btLine.hidden = true; return; }
+    var mn = chChart.getSize("candle_pane", "main"), dl = chChart.getDataList(); if (!mn || !dl.length) { btLine.hidden = true; return; }
+    var t = bt.revealed ? chBucket(chTf, bt.t0 - 1) : dl[dl.length - 1].timestamp, bs = chChart.getBarSpace(); bs = typeof bs === "number" ? bs : (bs && bs.bar) || 8;
+    var px = chChart.convertToPixel({ timestamp: t }, { paneId: "candle_pane" }); if (!px || px.x == null) { btLine.hidden = true; return; }
+    var x = Math.round(px.x + bs / 2); if (x < 0 || x > mn.width) { btLine.hidden = true; return; }
+    btLine.hidden = false; btLine.style.left = (mn.left + x) + "px"; btLine.style.height = mn.height + "px"; btLine.querySelector(".cs-btl-fut").style.width = Math.max(0, mn.width - x) + "px";
+  }
+  requestAnimationFrame(btFrame);
+  function btReady(seq) { /* the chart has the candles of this round: playing may go on, and after Reveal the line is brought into view */
+    if (!bt) return; bt.ready = seq; try { chChart.setOffsetRightDistance(bt.revealed ? 80 : 170); } catch (e) {} /* room for the future behind the line */
+    if (bt.revealed && bt.goto) { bt.goto = false; try { chChart.scrollToTimestamp(bt.t0); var w = (chChart.getSize("candle_pane", "main") || {}).width || 800; chChart.scrollByDistance(-w * 0.35); } catch (e) {} }
+    btUi();
+  }
+  function btStop() { if (!bt) return; clearInterval(bt.iv); bt.iv = null; bt.playing = false; }
+  function btPlay(on) { if (!btOn() || bt.revealed) return; btStop(); if (on) { bt.playing = true; bt.iv = setInterval(btStep, btSpeed); btStep(); } btUi(); }
+  function btStep() { /* the next candle in the chosen timeframe: the line moves to its end */
+    if (!btOn() || bt.revealed || bt.busy || bt.ready !== chSeq) return;
+    var tf = chTf, seq = chSeq, t1 = chNext(tf, chBucket(tf, bt.t0));
+    if (t1 > Date.now() - 6e4) { btReveal(); return; } /* the present is reached */
+    bt.busy = true;
+    btPage(tf, t1, 5).then(function (l) { bt.busy = false; if (!btOn() || seq !== chSeq || bt.revealed) return;
+      var dl = chChart.getDataList(), last = dl[dl.length - 1], add = btPct(l.filter(function (x) { return !last || x.timestamp >= last.timestamp; }));
+      if (!add.length) return; bt.t0 = t1; bt.n++; add.forEach(function (x) { chChart.updateData(x); }); btUi();
+    }, function () { bt.busy = false; });
+  }
+  function btStart() { /* a new round at a random place */
+    var prev = bt && bt.prev, ctx = Math.round((90 + Math.random() * 275) * 864e5), lo = BT_DATA + ctx, hi = Date.now() - 365 * 864e5;
+    var t0 = lo + Math.random() * (hi - lo); t0 -= t0 % 36e5;
+    btStop(); bt = { start: t0, t0: t0, from: t0 - ctx, base: 0, n: 0, revealed: false, playing: false, prev: prev || (chAsset !== btA ? chAsset : null), ready: -1 };
+    var me = bt; delete chDraw[btA.id]; try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {}
+    btA.unit = "%"; btA.prec = 2; btRes.hidden = true; chEl.info.textContent = "Loading…"; chAsset = btA; chShown = null; chPick(false); btUi();
+    btPage("1m", t0, 5).catch(function () { return btPage("1h", t0, 5); }).then(function (l) {
+      if (bt !== me) return; if (!l.length) return btStart(); /* no candles there: another place */
+      bt.base = l[l.length - 1].close; chShow();
+    }, function (e) { if (bt === me) { chShow(); chEl.info.textContent = "Backtest: Bitget did not answer (" + (e && e.message ? e.message : "no answer") + ")"; } });
+  }
+  function btFmt(t) { var d = new Date(t), p2 = function (n) { return (n < 10 ? "0" : "") + n; }; return CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " · " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function btReveal() { /* the end of the round: real date and price, the drawings moved into prices, and what came after the line */
+    if (!btOn() || bt.revealed) return; btStop();
+    var dl = chChart.getDataList(), last = dl[dl.length - 1]; bt.end = last ? bt.base * (1 + last.close / 100) : bt.base;
+    var b = bt.base, l = chDraw[btA.id]; if (l) { l.forEach(function (r) { if (r && r.p) r.p = r.p.map(function (q) { return [q[0], b * (1 + q[1] / 100)]; }); }); try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {} }
+    bt.revealed = true; bt.goto = true; chShown = null; btA.unit = null; btA.prec = 0;
+    var pc = (bt.end / b - 1) * 100, f = function (v) { return v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+    btRes.innerHTML = '<button type="button" class="cs-btres-x" aria-label="Close">✕</button><div class="cs-btres-h">Round revealed</div>' +
+      '<div class="cs-btres-r"><span>Start</span><b>' + btFmt(bt.start) + '</b><em>' + f(b) + '</em></div>' +
+      '<div class="cs-btres-r"><span>Line</span><b>' + btFmt(bt.t0) + '</b><em>' + f(bt.end) + '</em></div>' +
+      '<div class="cs-btres-p ' + (pc >= 0 ? "up" : "dn") + '">' + (pc >= 0 ? "+" : "") + pc.toFixed(2) + '% over ' + bt.n + (bt.n === 1 ? " candle" : " candles") + '</div>' +
+      '<div class="cs-btres-n">Context: ' + Math.round((bt.start - bt.from) / 864e5) + ' days before the start. Right of the line is what came next.</div>';
+    btRes.hidden = false; chShow();
+  }
+  function btExit() { var p = bt && bt.prev; btStop(); bt = null; chShown = null; btUi(); try { chChart.setOffsetRightDistance(80); } catch (e) {} chAsset = p || chAssetById("BTCUSDT.P") || chAsset; if (chAsset && chAsset !== btA) chShow(); else chPick(true); }
+  btBtn.addEventListener("click", function () { if (btOn()) btExit(); else btStart(); });
+  btCtl.addEventListener("click", function (e) { var b = e.target.closest("[data-bt]"); if (!b || !bt) return; var k = b.dataset.bt;
+    if (k === "speed") { btSpeed = BT_SPEEDS[(BT_SPEEDS.indexOf(btSpeed) + 1) % BT_SPEEDS.length]; try { localStorage.setItem("coinatlas-bt-speed", btSpeed); } catch (x) {} if (bt.playing) btPlay(true); else btUi(); }
+    else if (k === "next") { btStop(); btStep(); btUi(); }
+    else if (k === "reveal") btReveal();
+    else if (k === "new") btStart(); });
+  btLine.querySelector(".cs-btl-play").addEventListener("click", function () { btPlay(!bt.playing); });
+  btRes.addEventListener("click", function (e) { if (e.target.closest(".cs-btres-x")) btRes.hidden = true; });
+  document.addEventListener("keydown", function (e) { /* Space: play or pause */
+    if (e.key !== " " || chScreen.hidden || !btOn() || bt.revealed || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault(); btPlay(!bt.playing); });
+  setInterval(function () { if (bt && chAsset !== btA) { btStop(); bt = null; btUi(); } }, 500); /* another chart was chosen: the round ends */
 
   /* ---------- CHARTS · NEW: the second Charts screen, next to Legacy, to compare both. More assets, sorted by where they come from:
      Binance Futures and Bitget Futures (perpetuals, .P), Binance Spot (USDT pairs), CoinAtlas Charts (built from our own 5-minute recordings) and the CoinAtlas indexes.
