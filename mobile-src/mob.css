@@ -948,3 +948,4 @@ html.mob .rt-head > .rt-right { margin-left: auto; }
 #cs-dbar [data-mbtbx].on { color: #e3c486; background: rgba(201,164,92,.2); box-shadow: inset 0 0 0 1px rgba(201,164,92,.7), 0 0 10px rgba(201,164,92,.25); }
 html.mob #sq-container .sqm-gl, html.mob #sq-container .sqm-rl, html.mob #sq-container .sqm-in { transition: none !important; } /* the windows move with the front in mob.js (their own CSS glide lagged behind the line after a double tap) */
 html.mob #sq-container .sqm-foot { display: none !important; } /* no Loading / stablecoins line (Dami 12-18): the squares stop moving when they are done */
+html.mob #sq-container .mb-sqgh, html.mob #sq-container .mb-sqgh > div { position: absolute; inset: 0; pointer-events: none; } html.mob #sq-container .mb-sqgh { z-index: 2; } /* the old picture fading out on a timeframe switch */
