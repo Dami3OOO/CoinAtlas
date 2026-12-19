@@ -4655,9 +4655,9 @@ function nyOffset(d) { var t = d || new Date();
 
   /* ---------- BACKTEST: BTCUSDT.P from Bitget at a random place in its history, the future hidden behind a copper line (desktop only).
      Play adds one candle of the chosen timeframe every 3 seconds, so on 5m it is a 5m candle and on 1D a day.
-     The context to the left is a fixed span of time, chosen at random between 3 and 12 months: the same in every timeframe, so a change of timeframe never shows more of the past.
+     The context to the left is a fixed span of time, chosen at random between 3 and 14 days (Dami): the same in every timeframe, so a change of timeframe never shows more of the past.
      Until the round is revealed, times are shown relative to the start and prices as % from the price at the start, so known phases and round numbers do not give it away.
-     A start lies between September 2020 and a year ago: Bitget has BTCUSDT.P candles since mid 2019, and a year is left to play. */
+     A start lies between September 2019 and a year ago: Bitget has BTCUSDT.P candles since mid 2019, and a year is left to play. */
   var BT_DATA = Date.UTC(2019, 8, 1), BT_LOW = ["1D", "4h", "1h", "15m", "5m", "1m"], BT_SPEEDS = [3000, 1000, 5000];
   var btA = { g: "Bitget", id: "BACKTEST", label: "Backtest · BTCUSDT.P", name: "Backtest", d: "BTCUSDT.P from Bitget at a random place in its history.", src: "bt", sym: "BTCUSDT", tf: CH_ALL, unit: "%" };
   var btPerp = { id: "BTCUSDT.P", src: "perp", sym: "BTCUSDT", tf: CH_ALL }, bt = null, btSpeed = 3000;
@@ -4753,7 +4753,7 @@ function nyOffset(d) { var t = d || new Date();
     }, function () { bt.busy = false; });
   }
   function btStart() { /* a new round at a random place */
-    var prev = bt && bt.prev, ctx = Math.round((90 + Math.random() * 275) * 864e5), lo = BT_DATA + ctx, hi = Date.now() - 365 * 864e5;
+    var prev = bt && bt.prev, ctx = Math.round((3 + Math.random() * 11) * 864e5), lo = BT_DATA + ctx, hi = Date.now() - 365 * 864e5;
     var t0 = lo + Math.random() * (hi - lo); t0 -= t0 % 36e5;
     btStop(); bt = { start: t0, t0: t0, from: t0 - ctx, base: 0, n: 0, revealed: false, playing: false, prev: prev || (chAsset !== btA ? chAsset : null), ready: -1 };
     var me = bt; delete chDraw[btA.id]; try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {}
