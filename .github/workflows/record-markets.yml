@@ -1,0 +1,41 @@
+name: Record markets
+
+# Started by hand: records the daily candles of futures, commodities and stocks (scripts/record-markets.mjs) and the FRED series
+# (scripts/record-fred.mjs) right away, e.g. after new assets were added to the Charts screen. The nightly snapshot job does the same every day.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: record-markets
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Record FRED
+        continue-on-error: true
+        run: node scripts/record-fred.mjs
+      - name: Record markets
+        continue-on-error: true
+        run: node scripts/record-markets.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Record markets and FRED"
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          exit 1
