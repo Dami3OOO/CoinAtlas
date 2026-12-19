@@ -175,18 +175,18 @@
        its bronze pill pulls it up to two thirds or down to close it; a tap beside it closes it. Only its content changes ---- */
     document.body.insertAdjacentHTML("beforeend", '<div id="mb-bsbg"></div><div id="mb-bs" role="dialog"><div class="mb-bs-top"><i class="mb-bs-pill"></i></div><div class="mb-bs-in"></div></div><div id="mb-park" hidden></div>');
     /* the Bottom Popup Window: as tall as its content, at most 40 % of the screen; the pill (a tap or a pull) takes it to two thirds and back */
-    var park = $("#mb-park"), BS = (function () { var sh = $("#mb-bs"), bg = $("#mb-bsbg"), slot = $(".mb-bs-in", sh), cur = null, pend = null, MAXF = 0.4;
+    var park = $("#mb-park"), BS = (function () { var sh = $("#mb-bs"), bg = $("#mb-bsbg"), slot = $(".mb-bs-in", sh), cur = null, pend = null, MAXF = 0.4, opT = 0;
       function px(h, anim) { sh.style.transition = anim ? "" : "transform .42s cubic-bezier(.22,1,.36,1)"; sh.style.height = Math.round(h) + "px"; }
       function fitH() { if (!cur) return innerHeight * MAXF; var cs = getComputedStyle(slot), need = 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; return Math.max(90, Math.min(innerHeight * ((cur.o && cur.o.max) || MAXF), need)); } /* the content's height, never more than 40 % */
       function fit(anim) { if (cur && cur.fit) px(fitH(), anim); }
       var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(true); }) : null; /* content that grows after opening (a calendar loading) takes the window along, up to the cap */
       function open(el, o) { o = o || {}; if (cur && cur.el === el) return; if (cur) close(true); if (pend) { var p = pend; pend = null; p(); }
-        cur = { el: el, home: o.home || el.parentNode, next: o.home ? null : el.nextSibling, o: o, fit: true }; slot.appendChild(el);
+        opT = performance.now(); cur = { el: el, home: o.home || el.parentNode, next: o.home ? null : el.nextSibling, o: o, fit: true }; slot.appendChild(el);
         sh.className = o.cls || ""; sh.style.background = o.bg || ""; sh.style.setProperty("--mbsbg", o.bg || "var(--bg)"); /* a sticky title paints this ground */ fit(false); slot.scrollTop = 0; void sh.offsetWidth; sh.classList.add("on"); bg.classList.add("on"); if (o.btn) o.btn.classList.add("on"); if (ro) ro.observe(el); }
       function close(quick) { if (!cur) return; var c = cur; cur = null; if (ro) ro.unobserve(c.el); sh.classList.remove("on"); bg.classList.remove("on"); if (c.o.btn) c.o.btn.classList.remove("on");
         var put = function () { if (cur && cur.el === c.el) return; if (c.el.parentNode === slot) { if (c.next && c.next.parentNode === c.home) c.home.insertBefore(c.el, c.next); else c.home.appendChild(c.el); } };
         if (quick) put(); else { pend = put; setTimeout(function () { if (pend === put) { pend = null; put(); } }, 430); } if (c.o.onClose) c.o.onClose(); }
-      bg.addEventListener("click", function () { close(); });
+      bg.addEventListener("click", function () { if (performance.now() - opT < 450) return; close(); }); /* Dami 12-19: a touchscreen sends the finger's click after the lift that opened the window; it lands on the fresh backdrop and closed it at once */
       function need() { var cs = getComputedStyle(slot); return 26 + cur.el.offsetHeight + parseFloat(cs.paddingBottom || 0) + 2; } function hiF() { return Math.max(2 / 3, (cur && cur.o.max) || 0); } function tall(on) { if (!cur) return; cur.fit = !on; if (on) px(Math.max(90, Math.min(innerHeight * hiF(), need())), true); else fit(true); } /* bigger only as far as there is content: never empty space below it */
       /* the pill: a tap or a pull up = two thirds; again or pulled down = back to its own size; further down closes */
       var top = $(".mb-bs-top", sh), d = null;
