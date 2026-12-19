@@ -1,7 +1,7 @@
 name: Record markets
 
-# Started by hand: records the daily candles of futures, commodities and stocks (scripts/record-markets.mjs) and the FRED series
-# (scripts/record-fred.mjs) right away, e.g. after new assets were added to the Charts screen. The nightly snapshot job does the same every day.
+# Started by hand: records the daily candles of futures, commodities and stocks (scripts/record-markets.mjs) the FRED series
+# (scripts/record-fred.mjs) and the IMF's world commodity prices (scripts/record-world.mjs) right away, e.g. after new assets were added to the Charts screen. The nightly snapshot job does the same every day.
 on:
   workflow_dispatch:
 
@@ -23,6 +23,9 @@ jobs:
       - name: Record FRED
         continue-on-error: true
         run: node scripts/record-fred.mjs
+      - name: Record world commodity prices
+        continue-on-error: true
+        run: node scripts/record-world.mjs
       - name: Record markets
         continue-on-error: true
         run: node scripts/record-markets.mjs

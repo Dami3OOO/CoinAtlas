@@ -84,6 +84,11 @@ jobs:
         if: steps.due.outputs.run == 'true'
         continue-on-error: true
         run: node scripts/record-fred.mjs
+      # World commodity prices of the IMF (monthly) for the Charts screen; a failure here never stops the snapshot.
+      - name: Record world commodity prices
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        run: node scripts/record-world.mjs
       # Daily candles of CME futures and commodities for the Charts screen; a failure here never stops the snapshot.
       - name: Record markets
         if: steps.due.outputs.run == 'true'
