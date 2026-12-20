@@ -557,7 +557,7 @@
   /* the three tenses of Bitcoin development: the release (past) in the bronze of CoinAtlas Charts, the newsletter (present) in silver, the proposals (future) in quartz */
   .btc-t-past { --tc: #c9a45c; --tg: rgba(201,164,92,.10); } .btc-t-now { --tc: #c9ced6; --tg: rgba(201,206,214,.08); } .btc-t-next { --tc: #e8b4c8; --tg: rgba(232,180,200,.09); }
   .btc-t-past > h4, .btc-t-now > h4, .btc-t-next > h4 { color: var(--tc); display: flex; align-items: center; gap: 8px; } .btc-sec > h4 > span { font-size: 9px; letter-spacing: .1em; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--tc); opacity: .8; }
-  .btc-t-past .btc-card, .btc-t-now .btc-card, .btc-t-next .btc-card { border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); background: linear-gradient(160deg, var(--tg), transparent 60%), var(--bg); box-shadow: inset 3px 0 0 var(--tc); }
+  .btc-t-past .btc-card, .btc-t-now .btc-card, .btc-t-next .btc-card { border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); background: linear-gradient(var(--tc), var(--tc)) left top / 3px 100% no-repeat, linear-gradient(160deg, var(--tg), transparent 60%), var(--bg); } /* the coloured edge as a background layer, not an inset shadow: html2canvas filled the whole card with the shadow in the export */
   .btc-t-next .btc-card + .btc-card { margin-top: 8px; }
   .btc-card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
   .btc-card .st { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; color: #f5c451; }
