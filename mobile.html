@@ -572,7 +572,7 @@
   /* the three tenses of Bitcoin development: the release (past) in the bronze of CoinAtlas Charts, the newsletter (present) in silver, the proposals (future) in quartz */
   .btc-t-past { --tc: #c9a45c; --tg: rgba(201,164,92,.10); } .btc-t-now { --tc: #c9ced6; --tg: rgba(201,206,214,.08); } .btc-t-next { --tc: #e8b4c8; --tg: rgba(232,180,200,.09); }
   .btc-t-past > h4, .btc-t-now > h4, .btc-t-next > h4 { color: var(--tc); display: flex; align-items: center; gap: 8px; } .btc-sec > h4 > span { font-size: 9px; letter-spacing: .1em; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--tc); opacity: .8; }
-  .btc-t-past .btc-card, .btc-t-now .btc-card, .btc-t-next .btc-card { border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); background: linear-gradient(160deg, var(--tg), transparent 60%), var(--bg); box-shadow: inset 3px 0 0 var(--tc); }
+  .btc-t-past .btc-card, .btc-t-now .btc-card, .btc-t-next .btc-card { border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); background: linear-gradient(var(--tc), var(--tc)) left top / 3px 100% no-repeat, linear-gradient(160deg, var(--tg), transparent 60%), var(--bg); } /* the coloured edge as a background layer, not an inset shadow: html2canvas filled the whole card with the shadow in the export */
   .btc-t-next .btc-card + .btc-card { margin-top: 8px; }
   .btc-card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
   .btc-card .st { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; color: #f5c451; }
@@ -13640,7 +13640,7 @@ function nyOffset(d) { var t = d || new Date();
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "20 Dec 2026 16:24 UTC \u00b7 0bedb80"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "20 Dec 2026 16:33 UTC \u00b7 0a6940a"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -16344,9 +16344,9 @@ function nyOffset(d) { var t = d || new Date();
       [818087, "2023-11-23", "The expensive mistake", "Mined by AntPool959", "Paxos pays a fee of nearly 20 BTC by mistake; this block's fees come to 85 BTC."],
       [840000, "2024-04-20", "The fourth Halving", "/ViaBTC/Mined by buzz120/", "Runes launch with the Halving: 37.6 BTC in fees, more than the 3.125 BTC reward twelve times over."],
       [900000, "2025-06-06", "Block 900,000", "/ViaBTC/Mined by ndv1/", "Nine hundred thousand blocks."]];
-    var bnS = null, BN = { W: 420, H: 700, OX: 40, OY: 380, PX: 170, BY: 64, SL: 0.085, SP: 205, CZ: 40, BZ: 58, BD: 10, P: 4200, MV: 1500, DN: 1640, HIT: 1840, HOLD: 130, UP: 2600, RH: 118, DY: 90 }; /* RH: how high the press head rests over the belt */
+    var bnS = null, BN = { W: 420, H: 700, OX: 40, OY: 380, PX: 170, BY: 64, SL: 0, SP: 205, CZ: 40, BZ: 58, BD: 10, P: 4200, MV: 1500, DN: 1640, HIT: 1840, HOLD: 130, UP: 2600, RH: 118, DY: 90 }; /* RH: how high the press head rests over the belt */
     function bnCu() { return document.documentElement.style.getPropertyValue("--mbcu").trim() || "#c9a45c"; } /* the UI colour: copper, silver or quartz */
-    function bnY(x) { return BN.BY + (x - BN.PX) * BN.SL; } /* the belt, downhill to the right */
+    function bnY(x) { return BN.BY + (x - BN.PX) * BN.SL; } /* the belt: straight (Dami 12-20: the slope looked crooked) */
     function bnTip() { return 925000 + Math.max(0, Math.floor((Date.now() - Date.UTC(2025, 10, 24, 13, 48)) / 600000)); } /* about how many blocks there are now, without asking the network: one every ten minutes since block 925,000 */
     function bnScene(el) { if (bnS) return bnS; var st = $(".mb-bn", el); if (!st) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(BN.W * D); cv.height = Math.round(BN.H * D);
       var dt = document.createElement("canvas"); dt.width = dt.height = 4; var dg = dt.getContext("2d"); dg.fillStyle = "rgba(255,255,255,.13)"; dg.beginPath(); dg.arc(2, 2, 0.9, 0, 7); dg.fill(); /* the dots on the blocks of the tab */
@@ -16372,19 +16372,39 @@ function nyOffset(d) { var t = d || new Date();
       g.save(); g.translate(X, yH); g.rotate(a); g.fillStyle = st(-48, 48, "#3a3a3d", "#5e5e63", "#2c2c2f"); g.beginPath(); g.roundRect ? g.roundRect(-48, -32, 96, 26, 4) : g.rect(-48, -32, 96, 26); g.fill();
       g.fillStyle = bnCu(); g.fillRect(-48, -20, 96, 2.5); /* the copper line of CoinAtlas */ g.fillStyle = "#1d1d1f"; g.fillRect(-44, -6, 88, 6); /* the hard face that hits */
       if (k > 0) { g.fillStyle = "rgba(255,190,110," + (k * 0.55).toFixed(3) + ")"; g.fillRect(-44, -6, 88, 6); } g.restore(); }
-    function bnFrame(g) { var X = BN.PX; /* the steel frame behind everything */
-      var gr = function (x0) { var q = g.createLinearGradient(x0, 0, x0 + 18, 0); q.addColorStop(0, "#2a2a2c"); q.addColorStop(0.4, "#46464a"); q.addColorStop(1, "#202022"); return q; };
-      [X - 112, X + 94].forEach(function (x0) { g.fillStyle = gr(x0); g.fillRect(x0, -190, 18, 400); });
-      var cg = g.createLinearGradient(0, -210, 0, -154); cg.addColorStop(0, "#56565b"); cg.addColorStop(1, "#2b2b2e"); g.fillStyle = cg; g.beginPath(); g.roundRect ? g.roundRect(X - 128, -210, 256, 56, 7) : g.rect(X - 128, -210, 256, 56); g.fill();
-      g.fillStyle = bnCu(); g.fillRect(X - 128, -174, 256, 2.5); [-110, 110].forEach(function (dx) { g.fillStyle = "#1a1a1c"; g.beginPath(); g.arc(X + dx, -192, 4.5, 0, 7); g.fill(); });
-      var bg = g.createLinearGradient(0, 204, 0, 222); bg.addColorStop(0, "#47474b"); bg.addColorStop(1, "#232325"); g.fillStyle = bg; g.fillRect(X - 136, 204, 272, 16); } /* its foot */
-    function bnBelt(g, off) { var x0 = -80, x1 = 420, a = Math.atan(BN.SL); /* the belt: rubber, its top edge lit, cleats moving with it, a steel rail under it and two legs */
-      [40, 300].forEach(function (lx) { var ly = bnY(lx) + 24; g.fillStyle = "#29292b"; g.fillRect(lx - 6, ly, 12, 212 - ly); g.fillStyle = "#3b3b3e"; g.fillRect(lx - 6, ly, 3, 212 - ly); });
-      g.beginPath(); g.moveTo(x0, bnY(x0) - 5); g.lineTo(x1, bnY(x1) - 5); g.lineTo(x1, bnY(x1) + 16); g.lineTo(x0, bnY(x0) + 16); g.closePath(); g.fillStyle = "#1e1e20"; g.fill();
-      g.save(); g.clip(); g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 2; var s0 = ((off % 26) + 26) % 26; for (var x = x0 - 26 + s0; x < x1 + 26; x += 26) { g.beginPath(); g.moveTo(x, bnY(x) - 5); g.lineTo(x - 4, bnY(x) + 16); g.stroke(); } g.restore();
-      g.beginPath(); g.moveTo(x0, bnY(x0) - 5); g.lineTo(x1, bnY(x1) - 5); g.lineTo(x1, bnY(x1)); g.lineTo(x0, bnY(x0)); g.closePath(); g.fillStyle = "#3a3a3d"; g.fill(); /* the top of the belt, where the cubes ride */
-      g.beginPath(); g.moveTo(x0, bnY(x0) + 16); g.lineTo(x1, bnY(x1) + 16); g.lineTo(x1, bnY(x1) + 24); g.lineTo(x0, bnY(x0) + 24); g.closePath(); g.fillStyle = "#4a4a4e"; g.fill();
-      g.fillStyle = "#2a2a2d"; for (var r = -60; r < 420; r += 58) { g.beginPath(); g.arc(r, bnY(r) + 20, 2, 0, 7); g.fill(); } } /* the rail's bolts */
+    function bnFrame(g, o, now, c) { var X = BN.PX, x0 = -140, x1 = 540, T = -216, B = -158; /* Dami 12-20: no posts, no foot; one steel beam across the top that runs off the screen left and right, where it is mounted, the press hangs from it */
+      var fl = function (y0, h, c0, c1) { var q = g.createLinearGradient(0, y0, 0, y0 + h); q.addColorStop(0, c0); q.addColorStop(1, c1); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, h); };
+      fl(T, 11, "#5c5c61", "#36363a"); fl(B - 11, 11, "#47474c", "#2a2a2d"); /* the flanges of the I-beam */
+      fl(T + 11, B - T - 22, "#2a2a2d", "#1f1f21"); g.fillStyle = o.dot; g.fillRect(x0, T + 11, x1 - x0, B - T - 22); /* its web, dotted like the blocks */
+      g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, T, x1 - x0, 1); g.fillStyle = bnCu(); g.fillRect(x0, B - 4, x1 - x0, 2); /* a lit edge on top, the copper line of CoinAtlas under it */
+      for (var r = -120; r < 540; r += 34) { if (Math.abs(r - X) < 150) continue; [T + 5.5, B - 5.5].forEach(function (y) { g.fillStyle = "#1b1b1d"; g.beginPath(); g.arc(r, y, 2.2, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.arc(r - .6, y - .6, .9, 0, 7); g.fill(); }); } /* rivets */
+      bnLed(g, o, now, c, X, (T + B) / 2);
+      var bx = X + 128, on = o.gim || (t2Hold && t2Hold.bn && !t2Hold.done), bl = on ? 0.5 + 0.5 * Math.sin(now / 70) : 0; /* the beacon on the beam: it lights at once when you hold */
+      g.fillStyle = "#2b2b2e"; g.fillRect(bx - 9, T - 4, 18, 4); g.fillStyle = on ? "rgba(255," + (120 + 60 * bl | 0) + ",30,1)" : "#5a3a12"; g.beginPath(); g.arc(bx, T - 4, 7, Math.PI, 0); g.fill();
+      if (on) { var hg = g.createRadialGradient(bx, T - 6, 0, bx, T - 6, 46); hg.addColorStop(0, "rgba(255,150,40," + (0.25 + 0.35 * bl).toFixed(3) + ")"); hg.addColorStop(1, "rgba(255,150,40,0)"); g.fillStyle = hg; g.fillRect(bx - 46, T - 52, 92, 92); }
+      g.fillStyle = "#26262a"; g.beginPath(); g.moveTo(X - 52, B); g.lineTo(X + 52, B); g.lineTo(X + 36, B + 6); g.lineTo(X - 36, B + 6); g.closePath(); g.fill(); } /* the mount of the cylinder */
+    function bnLed(g, o, now, c, cx, cy) { /* a Dot Matrix display on the beam: the block under the press; when you hold, it says so at once */
+      var F = typeof TX_FONT !== "undefined" ? TX_FONT : null; if (!F) return; var gm = o.gim, ch = t2Hold && t2Hold.bn && !t2Hold.done ? Math.min(1, (now - t2Hold.t) / 480) : 0, txt, col = bnCu(), blink = 1;
+      if (gm && gm.sn) { txt = "BLOCK " + gm.ev[0].toLocaleString("en-US"); col = gm.show ? "#f2c94c" : "#ff9a2e"; if (!gm.show) blink = Math.sin(now / 90) > -0.3 ? 1 : 0.25; }
+      else if (gm) { var sp = 1 + 9 * Math.pow(Math.min(1, (now - gm.t0) / 3000), 0.55); txt = "RUSH X" + Math.round(sp); col = "#ff9a2e"; }
+      else txt = "BLOCK " + Math.floor(bnRnd(o, c.n) * bnTip()).toLocaleString("en-US");
+      var P = 3, R = 2.1, cols = 15 * 6 - 1, w = cols * P, x0 = Math.round(cx - w / 2), y0 = Math.round(cy - 3.5 * P);
+      g.fillStyle = "#0d0d0e"; g.fillRect(x0 - 6, y0 - 5, w + 12, 7 * P + 10); g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1; g.strokeRect(x0 - 5.5, y0 - 4.5, w + 11, 7 * P + 9);
+      var L = txt.length * 6 - 1, sx = Math.floor((cols - L) / 2), lit = {}; for (var i = 0; i < txt.length; i++) { var f = F[txt[i]] || F[" "]; for (var rr = 0; rr < 7; rr++) for (var cc = 0; cc < 5; cc++) if (f[rr * 5 + cc] === "1") lit[(sx + i * 6 + cc) + "," + rr] = 1; }
+      g.fillStyle = "rgba(255,255,255,.05)"; for (var X = 0; X < cols; X++) for (var Y = 0; Y < 7; Y++) if (!lit[X + "," + Y]) g.fillRect(x0 + X * P, y0 + Y * P, R, R); /* the dots that are off */
+      if (ch > 0) { g.fillStyle = "rgba(255,154,46,.55)"; for (var X2 = 0; X2 < cols * ch; X2++) for (var Y2 = 0; Y2 < 7; Y2++) g.fillRect(x0 + X2 * P, y0 + Y2 * P, R, R); } /* still holding: the display fills up, so you see it is coming */
+      g.save(); g.globalAlpha = blink; g.shadowColor = col; g.shadowBlur = 6; g.fillStyle = col; for (var k in lit) { var q = k.split(","); g.fillRect(x0 + q[0] * P, y0 + q[1] * P, R, R); } g.restore(); }
+    function bnBelt(g, off) { var x0 = -140, x1 = 540, y = BN.BY, gp = 22, s0 = ((off % gp) + gp) % gp; /* Dami 12-20: a real rolling belt (Core Keeper): thick, plates that roll over rollers you can see turning */
+      var sh = g.createLinearGradient(0, y + 46, 0, y + 110); sh.addColorStop(0, "rgba(0,0,0,.5)"); sh.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = sh; g.fillRect(x0, y + 46, x1 - x0, 64); /* its shadow, no floor */
+      g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + 10, y - 10); g.lineTo(x1 + 10, y - 10); g.lineTo(x1, y); g.closePath(); var tg = g.createLinearGradient(0, y - 10, 0, y); tg.addColorStop(0, "#2c2c2f"); tg.addColorStop(1, "#48484c"); g.fillStyle = tg; g.fill(); /* the top of the belt, where the cubes ride */
+      g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 1.5; for (var x = x0 - gp + s0; x < x1 + gp; x += gp) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y - 10); g.stroke(); } /* the seams between its plates, moving with it */
+      g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1; for (var x3 = x0 - gp + s0 + 11; x3 < x1 + gp; x3 += gp) { g.beginPath(); g.moveTo(x3 - 3, y - 2); g.lineTo(x3 + 3, y - 5); g.lineTo(x3 - 1, y - 8); g.stroke(); } /* a little ridge on each plate */
+      g.fillStyle = "#1a1a1c"; g.fillRect(x0, y, x1 - x0, 46); /* inside the loop */
+      for (var rx = -126; rx < 540; rx += 44) { var ry = y + 23, a = off / 13; g.save(); g.translate(rx, ry); var rg = g.createRadialGradient(-4, -4, 1, 0, 0, 14); rg.addColorStop(0, "#6a6a70"); rg.addColorStop(1, "#2e2e31"); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); /* the rollers turn with the belt */
+        g.rotate(a); g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 2; for (var k = 0; k < 3; k++) { g.rotate(Math.PI * 2 / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(11, 0); g.stroke(); } g.fillStyle = "#1c1c1e"; g.beginPath(); g.arc(0, 0, 3, 0, 7); g.fill(); g.fillStyle = bnCu(); g.beginPath(); g.arc(0, 0, 1.4, 0, 7); g.fill(); g.restore(); }
+      var plate = function (yt, h, ph, c0, c1) { var q = g.createLinearGradient(0, yt, 0, yt + h); q.addColorStop(0, c0); q.addColorStop(1, c1); g.fillStyle = q; g.fillRect(x0, yt, x1 - x0, h); g.fillStyle = "rgba(0,0,0,.6)"; for (var x2 = x0 - gp + ph; x2 < x1 + gp; x2 += gp) g.fillRect(x2 - 0.75, yt, 1.5, h); };
+      plate(y, 9, s0, "#3e3e42", "#242426"); plate(y + 39, 8, gp - s0, "#2c2c2f", "#18181a"); /* the plates on top roll right, the ones underneath come back left */
+      g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(x0, y, x1 - x0, 1); }
     function bnBurst(o, now, big) { var X = BN.PX, y = bnY(X); for (var k = 0; k < (big ? 46 : 16); k++) { var sp = k % 3 === 0, s = (Math.random() < 0.5 ? -1 : 1);
         o.parts.push({ t0: now, dur: sp ? 420 + Math.random() * 300 : 650 + Math.random() * 400, x: X + s * (14 + Math.random() * 16), y: y - 4 - Math.random() * 10, vx: s * (sp ? 160 + Math.random() * 260 : 40 + Math.random() * 90) * (big ? 1.6 : 1), vy: -(sp ? 120 + Math.random() * 220 : 20 + Math.random() * 50) * (big ? 1.5 : 1), r: sp ? 1.6 + Math.random() * 1.4 : 4 + Math.random() * 7, sp: sp || (big && Math.random() < 0.5) }); } }
     function bnCyc(o, now) { /* where the machine is: the cycle, the time in it, the belt and the press */
@@ -16398,14 +16418,13 @@ function nyOffset(d) { var t = d || new Date();
       if (o.gim && !el._cap) { var r0 = el.getBoundingClientRect(); if (Math.abs(r0.left) > 3 || (hs && hs.lock === "x")) bnGimEnd(o); else o.seen = now; }
       if (!v) { o.m = 0; o.parts = []; o.shk = null; o.spec = null; } else if (v === 3) { o.m = 0; o.parts = []; } /* away: at rest; arriving: it starts fresh */
       var gm = o.gim, rate = 1; if (gm) { var tau = now - gm.t0; if (!gm.sn && tau >= 3000) { gm.sn = Math.floor(o.m / BN.P) + 1; o.spec = { j: gm.sn, ev: gm.ev }; } /* after the rush: the next cube is the orange one */
-        if (!gm.sn || o.m < gm.sn * BN.P) rate = 1 + 9 * Math.pow(Math.min(1, tau / 3000), 2); else if (gm.show) rate = 0; else rate = 0.9; }
+        if (!gm.sn || o.m < gm.sn * BN.P) rate = 1 + 9 * Math.pow(Math.min(1, tau / 3000), 0.55); /* Dami 12-20: it must speed up at once, so you know it started */ else if (gm.show) rate = 0; else rate = 0.9; }
       if (v) o.m += dt * rate; var c = bnCyc(o, now), P = BN.P;
       if (gm && gm.sn && c.n === gm.sn && c.u >= BN.UP + 150 && !gm.show) { gm.show = now; o.m = gm.sn * P + BN.UP + 150; c = bnCyc(o, now); bnLore(o, gm); } /* the history block is out: it comes forward */
       if (v && o.hit !== c.n && c.u >= BN.HIT) { o.hit = c.n; var big = o.spec && o.spec.j === c.n; bnBurst(o, now, big); o.shk = { t0: now, a: big ? 7 : 2.4, d: big ? 420 : 170 }; if (big) { o.flash = now; if (!gm || !gm.quiet) { if (navigator.vibrate) navigator.vibrate([25, 40, 60]); } } } /* the hit: dust, sparks, the card shakes a little */
       var g = o.cv.getContext("2d"), D = o.D, sx = 0, sy = 0; if (o.shk) { var q = (now - o.shk.t0) / o.shk.d; if (q >= 1) o.shk = null; else { sy = Math.sin(q * 40) * o.shk.a * (1 - q); sx = Math.cos(q * 31) * o.shk.a * 0.4 * (1 - q); } }
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, BN.W, BN.H); g.translate(BN.OX + sx + tilt.y * 4, BN.OY + BN.DY + sy + tilt.x * 3); /* DY: the machine a little lower, the belt in the middle of the screen */
-      tpEll(g, BN.PX, 222, 160, 9, [[0, "rgba(0,0,0,.6)"], [.55, "rgba(0,0,0,.3)"], [1, "rgba(0,0,0,0)"]]); /* its shadow on the floor */
-      bnFrame(g); bnBelt(g, (c.n + c.mv) * BN.SP);
+      bnFrame(g, o, now, c); bnBelt(g, (c.n + c.mv) * BN.SP);
       var hold = BN.HIT + BN.HOLD, lift = null;
       for (var j = c.n - 2; j <= c.n + 1; j++) { var x = BN.PX + (c.n - j) * BN.SP + (c.mv - 1) * BN.SP; if (x < -90 || x > 440) continue; /* the cube of this round arrives under the press as the belt stops */
         var sp = o.spec && o.spec.j === j, it = { h: sp ? o.spec.ev[0] : Math.floor(bnRnd(o, j) * bnTip()), gold: sp, s: 1, sy: 1, fl: 0 };
@@ -16426,11 +16445,11 @@ function nyOffset(d) { var t = d || new Date();
       t.style.top = Math.round(r.bottom + 18) + "px"; t.classList.add("mb-lore"); t.innerHTML = '<div class="mb-bnh">Block ' + ev[0].toLocaleString("en-US") + ' · ' + ds + '</div><div class="pf-title" style="margin:0">' + esc(ev[2]) + '</div>' + (ev[3] ? '<q class="mb-bnq">' + esc(ev[3]) + '</q>' : '') + '<div class="mb-lore-t">' + esc(ev[4]) + '</div>';
       t.classList.add("on"); clearTimeout(o.ltm); o.ltm = setTimeout(function () { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); }, gm.hold - 300); }
     function bnHold(q) { var o = bnS; if (!o || o.gim) return; var ev, k = 0; do { ev = BNEV[Math.floor(Math.random() * BNEV.length)]; } while (o.lastEv === ev && ++k < 5); o.lastEv = ev; /* never the same one twice in a row */
-      o.gim = { t0: performance.now(), ev: ev, quiet: q && q.quiet, hold: (q && q.hold) || 7000 }; if (!o.gim.quiet && navigator.vibrate) navigator.vibrate([8, 30, 8]); }
+      o.gim = { t0: performance.now(), ev: ev, quiet: q && q.quiet, hold: (q && q.hold) || 7000 }; if (!o.gim.quiet) { o.shk = { t0: o.gim.t0, a: 3, d: 260 }; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); } } /* a jolt right away: it started */
     function bnGimEnd(o) { var gm = o.gim; if (!gm) return; o.gim = null; if (gm.show) o.m = Math.max(o.m, gm.sn * BN.P + BN.UP + 150); if (!gm.quiet) { clearTimeout(o.ltm); var t = $("#mb-toast"); if (t.classList.contains("mb-lore")) { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); } } } /* the orange block stays gold on the belt and rides off */
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
     document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp), bn = tp && $(".mb-bn", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk && !bn) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else if (bn) bnHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+      var h = t2Hold = { x: e.clientX, y: e.clientY, bn: !!bn, t: performance.now(), tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else if (bn) bnHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
