@@ -971,5 +971,16 @@ html.mob #cs-pick { --mbcp: 0; }
 html.mob #cs-pick .csn-h { opacity: calc(1 - var(--mbcp) * 1.6); transform: translateY(calc(var(--mbcp) * -10px)) scale(calc(1 - var(--mbcp) * .06)); }
 html.mob #cs-pick.mb-csup .csn-h, html.mob #cs-pick.mb-csup .csn-bar > .csn-fbtn[data-fbtn] { pointer-events: none; }
 html.mob #cs-pick .csn-bar { transform: translateY(calc(var(--mbcp) * -64px)); }
-html.mob #cs-pick .csn-bar > .csn-sw { margin-left: calc(var(--mbcp) * 40px); margin-right: calc(48px - var(--mbcp) * 8px); }
+html.mob #cs-pick .csn-bar > .csn-sw { margin-right: 48px; transform-origin: 50% 50%; transform: translateX(calc(var(--mbcp) * 24px)) scale(calc(1 - var(--mbcp) * .105)); }
+html.mob #cs-pick .csn-h, html.mob #cs-pick .csn-bar, html.mob #cs-pick .csn-bar > .csn-sw, html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { transition: none !important; will-change: transform, opacity; }
+/* Dami 12-20 (smoother): only transforms and opacity (no width change, so no text reflow and no hint font steps), and where the browser can (Safari 26+, Chrome) driven by the scroll itself, so it never lags a frame behind the finger */
+@supports (animation-timeline: scroll()) {
+  html.mob #cs-pick { scroll-timeline: --mbcs block; }
+  html.mob #cs-pick .csn-h, html.mob #cs-pick .csn-bar, html.mob #cs-pick .csn-bar > .csn-sw, html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { animation-timeline: --mbcs; animation-range: 0 80px; animation-fill-mode: both; animation-timing-function: linear; animation-duration: auto; }
+  html.mob #cs-pick .csn-h { animation-name: mbCsH; } html.mob #cs-pick .csn-bar { animation-name: mbCsBar; } html.mob #cs-pick .csn-bar > .csn-sw { animation-name: mbCsSw; } html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { animation-name: mbCsF; }
+}
+@keyframes mbCsH { from { opacity: 1; transform: none; } 62.5% { opacity: 0; } to { opacity: 0; transform: translateY(-10px) scale(.94); } }
+@keyframes mbCsBar { from { transform: none; } to { transform: translateY(-64px); } }
+@keyframes mbCsSw { from { transform: none; } to { transform: translateX(24px) scale(.895); } }
+@keyframes mbCsF { from { opacity: 1; transform: none; } 66.7% { opacity: 0; } to { opacity: 0; transform: scale(.5); } }
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { position: absolute; right: 0; top: 8px; bottom: 8px; height: auto; width: 40px; margin: 0; opacity: calc(1 - var(--mbcp) * 1.5); transform: scale(calc(1 - var(--mbcp) * .5)); }
