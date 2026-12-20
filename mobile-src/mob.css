@@ -949,3 +949,27 @@ html.mob .rt-head > .rt-right { margin-left: auto; }
 html.mob #sq-container .sqm-gl, html.mob #sq-container .sqm-rl, html.mob #sq-container .sqm-in { transition: none !important; } /* the windows move with the front in mob.js (their own CSS glide lagged behind the line after a double tap) */
 html.mob #sq-container .sqm-foot { display: none !important; } /* no Loading / stablecoins line (Dami 12-18): the squares stop moving when they are done */
 html.mob #sq-container .mb-sqgh, html.mob #sq-container .mb-sqgh > div { position: absolute; inset: 0; pointer-events: none; } html.mob #sq-container .mb-sqgh { z-index: 2; } /* the old picture fading out on a timeframe switch */
+/* Dami 12-20: the search bar, the X and the settings stay where they are at the top while the list scrolls: the title and the search stick at their own places, a cover behind them hides the tiles (on a notch the bar no longer runs under it) */
+html.mob #cs-pick .csn-h { position: sticky; top: calc(var(--sat) + 6px); z-index: 7; }
+html.mob #cs-pick .csn-bar { top: calc(var(--sat) + 66px); }
+html.mob #cs-pick .csn-bar::before { content: ""; position: absolute; left: -40px; right: -40px; bottom: 100%; height: calc(var(--sat) + 66px); background: inherit; pointer-events: none; }
+html.mob #cs-pick .csn-bar::after { content: ""; position: absolute; left: -40px; right: -40px; top: 0; bottom: 0; z-index: -1; background: inherit; pointer-events: none; }
+/* Dami 12-20: the list's titles as on the desktop: a section centred in copper between double lines with columns at their ends, its subsections smaller, centred, in copper */
+html.mob #cs-pick .csn-res .csn-cat { align-items: center; gap: 12px; padding-bottom: 0; border-bottom: 0; }
+html.mob #cs-pick .csn-res .csn-cat::before, html.mob #cs-pick .csn-res .csn-cat::after { content: ""; flex: 1; min-width: 28px; height: 11px; opacity: .8;
+  background: linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 3px / 100% 1px no-repeat, linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 7px / 100% 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 0 top 0 / 1px 11px no-repeat, linear-gradient(#c9a45c, #c9a45c) right 4px top 2px / 1px 7px no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
+html.mob #cs-pick .csn-res .csn-cat::after { background: linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 3px / 100% 1px no-repeat, linear-gradient(rgba(201,164,92,.75), rgba(201,164,92,.75)) 0 7px / 100% 1px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 0 top 0 / 1px 11px no-repeat, linear-gradient(#c9a45c, #c9a45c) left 4px top 2px / 1px 7px no-repeat;
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 38%); mask-image: linear-gradient(to left, transparent, #000 38%); }
+html.mob #cs-pick .csn-res .csn-cat span { font-weight: 600; font-size: 20px; letter-spacing: .06em; color: #c9a45c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html.mob #cs-pick .csn-res .csn-cat i { margin-left: -5px; color: rgba(201,164,92,.7); white-space: nowrap; }
+html.mob #cs-pick .csn-res .csn-gh { position: relative; justify-content: center; align-items: baseline; gap: 8px; border-bottom: 0; margin: 20px 0 10px; padding-bottom: 0; }
+html.mob #cs-pick .csn-res .csn-gh span { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; font-size: 15px; letter-spacing: .07em; color: #c9a45c; }
+html.mob #cs-pick .csn-res .csn-gh i { font-style: normal; font-size: 11px; color: rgba(201,164,92,.65); } html.mob #cs-pick .csn-res .csn-gh .csn-gt { position: absolute; right: 0; bottom: 2px; }
+/* Dami 12-20: scrolling away from the top plays a progressive move (--mbcp 0..1 from mob.js): the title fades out, the search bar with its Watchlist button shrinks and slides up between the X and the gear, the filter disappears (it is set at the very top) */
+html.mob #cs-pick { --mbcp: 0; }
+html.mob #cs-pick .csn-h { opacity: calc(1 - var(--mbcp) * 1.6); transform: translateY(calc(var(--mbcp) * -10px)) scale(calc(1 - var(--mbcp) * .06)); }
+html.mob #cs-pick.mb-csup .csn-h, html.mob #cs-pick.mb-csup .csn-bar > .csn-fbtn[data-fbtn] { pointer-events: none; }
+html.mob #cs-pick .csn-bar { transform: translateY(calc(var(--mbcp) * -64px)); }
+html.mob #cs-pick .csn-bar > .csn-sw { margin-left: calc(var(--mbcp) * 40px); margin-right: calc(48px - var(--mbcp) * 8px); }
+html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { position: absolute; right: 0; top: 8px; bottom: 8px; height: auto; width: 40px; margin: 0; opacity: calc(1 - var(--mbcp) * 1.5); transform: scale(calc(1 - var(--mbcp) * .5)); }
