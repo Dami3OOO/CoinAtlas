@@ -566,12 +566,12 @@
       CAL_HALV.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); calMap = null;
       var calEv0 = calEv; calEv = function () { var m = calEv0.apply(this, arguments); CAL_HALV.forEach(function (x) { if (x.note) (m[x.d] || []).forEach(function (e) { if (e[0] === "halv" && e[5] && e[5].url === x.url) e[4] = x.note; }); }); return m; }; }
 
-    /* ---- Calendar: "Look for Individual Events" (Dami 12-11). A button joined to the calendar card opens every coming event below it, with a search on top.
+    /* ---- Calendar: "Look for Individual Events" (Dami 12-11). A button joined to the calendar card opens every coming event, with a search on top;
+       since Dami 12-20 in the coin picker's bottom popup (pill, search bar, same rows), and a pick shows the day in the calendar.
        Order by weight: the Bitcoin Halving, the other halvings, then the red (Important) and the orange (Medium) events, each by date.
        Right side: the blue countdown while the event is 14 days away or less, else the date with the month written out (14 January 2027) ---- */
     if (typeof renderFOMC === "function" && typeof calEv === "function") (function () {
-      var box = document.createElement("div"); box.id = "mb-cev"; box.innerHTML = '<div class="mb-cev-top"><input type="search" id="mb-cev-q" placeholder="Search events" autocomplete="off" spellcheck="false" aria-label="Search events"></div><div class="mb-cev-list"></div>';
-      var q = $("#mb-cev-q", box), list = $(".mb-cev-list", box), tick = 0, rows = [];
+      var tick = 0, rows = [];
       var LIM = 14 * 864e5, longD = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
       function all() { var m = calEv(), now = calNow(), out = [];
         Object.keys(m).forEach(function (d) { m[d].forEach(function (e) { var at = etAt(d, e[3]); if (at <= now) return;
@@ -580,40 +580,30 @@
         return out.sort(function (a, b) { return a.w - b.w || a.at - b.at; }); }
       var SEC = ["Halvings", "Halvings", "Important", "Medium"];
       function right(r, now) { var left = r.at - now; return left <= LIM ? '<b class="mb-cev-cd" data-at="' + r.at + '">' + calCd(left) + '</b>' : '<span class="mb-cev-dt">' + longD(r.d) + '</span>'; }
-      function draw() { var now = calNow(), t = q.value.trim().toLowerCase(), last = -1, h = "", n = 0;
-        rows = all();
-        rows.forEach(function (r, i) { var e = r.e, sym = e[5] && e[5].c ? String(e[5].c.symbol) : "", ld = longD(r.d);
-          if (t && (e[1] + " " + sym + " " + e[4] + " " + ld + " " + SEC[r.w]).toLowerCase().indexOf(t) < 0) return;
-          if (SEC[r.w] !== SEC[last]) h += '<div class="mb-cev-sec">' + SEC[r.w] + '</div>'; last = r.w; n++;
-          h += '<button type="button" class="mb-cev-row" data-cev="' + i + '">' + (e[5] ? logoHtml(e[5].c).replace(' loading="lazy"', '') : '<i class="cal-dot l' + e[2] + '"></i>') +
-            '<span class="mb-cev-n"><b>' + esc(e[1]) + '</b><small>' + (e[5] ? 'Estimated date' : new Date(r.d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + ' · ' + etTxt(e[3])) + '</small></span>' + right(r, now) + '</button>'; });
-        list.innerHTML = h || '<div class="mb-cev-none">No event found.</div>'; }
-      var on = false; /* the list hangs under the calendar card, opened and closed by the button joined to the card (as Details in the coin view) */
-      function live() { return on && box.isConnected && box.offsetWidth > 0; }
-      function upd() { if (!live()) { clearInterval(tick); tick = 0; return; } if (ttDay) return; var now = Date.now(), re = false;
-        [].forEach.call(list.querySelectorAll(".mb-cev-cd"), function (b) { var l = +b.dataset.at - now; if (l <= 0) re = true; else b.textContent = calCd(l); });
-        [].forEach.call(list.querySelectorAll(".mb-cev-dt"), function (s) { var r = rows[+s.parentNode.dataset.cev]; if (r && r.at - now <= LIM) re = true; }); /* an event comes within 14 days: the date turns into a countdown */
-        if (re) draw(); }
-      function run() { clearInterval(tick); tick = on ? setInterval(upd, 1000) : 0; }
-      function toTop(el, gap) { glide(el.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - gap); }
-      function toggle() { on = !on; var c = document.getElementById("fomc-container"), card = c && c.querySelector(".fomc-card");
-        var h0 = card ? card.offsetHeight : 0, gh = null; if (!on && card) { gh = box.cloneNode(true); gh.removeAttribute("id"); gh.classList.add("mb-cev-gh"); }
-        if (on) { q.value = ""; if (q._qx) q._qx.hidden = true; draw(); }
-        if (card) { card.classList.toggle("mb-cev-on", on); mbGrow(card, h0, gh); } run(); /* Dami 12-13: the list slides open and closed */
-        if (on) toTop(card.querySelector(".mb-cev-b"), 90); else { q.blur(); col.scrollTo({ top: 0, behavior: "smooth" }); } }
-      q.addEventListener("input", draw);
-      list.addEventListener("click", function (e) { var b = e.target.closest("[data-cev]"); if (!b) return; var r = rows[+b.dataset.cev]; if (!r) return; /* the event's day opens in the calendar, the list stays */
-        var y0 = col.scrollTop; calMonth = r.d.slice(0, 7); calSel = r.d; renderFOMC(); col.scrollTop = y0; /* the card is drawn anew: keep the page where it was, never a jump */
-        var t = document.querySelector("#fomc-container .fomc-card .cal-grid"); if (t) glide(t.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 70); });
+      function items() { var now = calNow(); rows = all();
+        return rows.map(function (r, i) { var e = r.e, sym = e[5] && e[5].c ? String(e[5].c.symbol) : "";
+          return { k: String(i), sec: SEC[r.w], text: e[1] + " " + sym + " " + e[4] + " " + longD(r.d) + " " + SEC[r.w],
+            html: cpkRow(String(i), { logo: e[5] ? logoHtml(e[5].c).replace(' loading="lazy"', '') : '<i class="cal-dot l' + e[2] + '"></i>', b: esc(e[1]),
+              i: e[5] ? 'Estimated date' : new Date(r.d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + ' · ' + etTxt(e[3]), p: right(r, now) }) }; }); }
+      function live() { return CPK.is("mb-cpk-ev"); }
+      function upd() { if (!live()) { clearInterval(tick); tick = 0; return; } if (ttDay) return; var now = Date.now(), re = false, L = CPK.el;
+        [].forEach.call(L.querySelectorAll(".mb-cev-cd"), function (b) { var l = +b.dataset.at - now; if (l <= 0) re = true; else b.textContent = calCd(l); });
+        [].forEach.call(L.querySelectorAll(".mb-cev-dt"), function (s) { var r = rows[+s.closest("[data-mbcp]").dataset.mbcp]; if (r && r.at - now <= LIM) re = true; }); /* an event comes within 14 days: the date turns into a countdown */
+        if (re) { var q = $("#mb-cpq", L); if (q) q.dispatchEvent(new Event("input")); } }
+      function openEv() { CPK.open({ title: "Look for Individual Events", kind: "mb-cpk-ev", ph: "Search events", none: "No event found.", items: items,
+          onPick: function (k) { var r = rows[+k]; if (!r) return; /* the event's day opens in the calendar, with its events under it */
+            var y0 = col.scrollTop; calMonth = r.d.slice(0, 7); calSel = r.d; renderFOMC(); col.scrollTop = y0; /* the card is drawn anew: keep the page where it was, never a jump */
+            var t = document.querySelector("#fomc-container .fomc-card .cal-grid"); if (t) glide(t.getBoundingClientRect().top + col.scrollTop - col.getBoundingClientRect().top - 70); } });
+        clearInterval(tick); tick = setInterval(upd, 1000); }
       /* Dami 12-12: up to the calendar without a hitch at the start. Our own glide, started in the same frame as the tap: it moves at once and slows down at the end; a finger stops it */
       var gl = 0; function glideStop() { if (gl) cancelAnimationFrame(gl); gl = 0; } ["touchstart", "wheel", "pointerdown"].forEach(function (k) { col.addEventListener(k, glideStop, { passive: true }); });
       function glide(to) { glideStop(); to = Math.max(0, Math.min(to, col.scrollHeight - col.clientHeight)); var from = col.scrollTop, d = to - from; if (Math.abs(d) < 2) return;
         var dur = Math.min(1000, 380 + Math.sqrt(Math.abs(d)) * 6), t0 = null;
         gl = requestAnimationFrame(function f(ts) { if (t0 === null) t0 = ts - 16; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3); col.scrollTop = from + d * e; gl = k < 1 ? requestAnimationFrame(f) : 0; }); }
       var rf0 = renderFOMC; renderFOMC = function () { var x = rf0.apply(this, arguments); var c = document.getElementById("fomc-container"), card = c && c.querySelector(".fomc-card");
-        if (card && !c.hidden) { card.insertAdjacentHTML("beforeend", '<button type="button" class="gear mb-cev-b">Look for Individual Events ' + IC.up + '</button>'); card.appendChild(box); card.classList.toggle("mb-cev-on", on); run(); }
+        if (card && !c.hidden) card.insertAdjacentHTML("beforeend", '<button type="button" class="gear mb-cev-b">Look for Individual Events ' + IC.up + '</button>');
         return x; };
-      document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".mb-cev-b")) toggle(); });
+      document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".mb-cev-b")) openEv(); });
       if (fomcVisible) renderFOMC();
     })();
 
@@ -2564,23 +2554,63 @@
       if (all.length > 1) { for (var i = pfWallets.length - 1; i >= 0; i--) if (txIsW(pfWallets[i]) && pfWallets[i] !== keep) pfWallets.splice(i, 1); try { pfWalletsSave(); } catch (er) {} } return keep; }
     try { if (typeof pfWallets !== "undefined" && pfWallets.filter(txIsW).length > 1) { txWallet(); setTimeout(function () { try { pfLoadAll(); } catch (er) {} }, 0); } } catch (er) {} /* duplicates made before this fix: gone on the next start */
     /* ==== Dami 12-11: ONE coin picker everywhere (a search bar + the main list's rows, in the bottom popup): Add Transaction, the Transactions filter, the coin export ==== */
+    /* Dami 12-20: the same picker for every list of single things (Staking assets and providers, Transactions to share, the Calendar's events, Share Individual Coins):
+       o.items() = [{k, text, html, sec}] instead of coins, o.ph = search placeholder, o.lim = most picks, o.okL(n)/o.okNeed/o.allL = the buttons under a multi list, o.back = a Back button, o.kind = extra class */
     var CPK = (function () {
-      var box = document.createElement("div"); box.className = "mb-cpk"; box.innerHTML = '<div class="mb-cpk-h"></div><input id="mb-cpq" class="mb-cpq" type="search" placeholder="Search a coin" autocomplete="off" spellcheck="false" enterkeyhint="search"><div class="mb-cpk-l"></div><div class="mb-cpk-f"></div>'; park.appendChild(box);
-      var q = $("#mb-cpq", box), L2 = $(".mb-cpk-l", box), F = $(".mb-cpk-f", box), cur = null, U = function (x) { return String(x || "").toUpperCase(); };
-      function list() { if (!cur) return; var s2 = q.value.trim().toLowerCase(), src = cur.coins ? cur.coins() : (coins || []).slice(0, 200);
+      var box = document.createElement("div"); box.className = "mb-cpk"; box.innerHTML = '<div class="mb-cpk-hr"><button type="button" class="gear mb-cpk-bk" hidden>\u2039 Back</button><div class="mb-cpk-h"></div></div><input id="mb-cpq" class="mb-cpq" type="search" placeholder="Search a coin" autocomplete="off" spellcheck="false" enterkeyhint="search"><div class="mb-cpk-l"></div><div class="mb-cpk-f"></div>'; park.appendChild(box);
+      var q = $("#mb-cpq", box), L2 = $(".mb-cpk-l", box), F = $(".mb-cpk-f", box), BK = $(".mb-cpk-bk", box), cur = null, U = function (x) { return String(x || "").toUpperCase(); };
+      function keyOf(c) { return cur.key ? cur.key(c) : U(c.symbol); }
+      function offs() { if (!cur || !cur.lim) return; var full = Object.keys(cur.sel).length >= cur.lim; [].forEach.call(L2.querySelectorAll("[data-mbcp]"), function (r) { r.classList.toggle("off", full && !cur.sel[r.dataset.mbcp]); }); }
+      function list() { if (!cur) return; var s2 = q.value.trim().toLowerCase();
+        if (cur.items) { var h = "", sec = null, n = 0; cur.items().forEach(function (it) { if (s2 && (it.text || "").toLowerCase().indexOf(s2) < 0) return; n++;
+            if (it.sec && it.sec !== sec) { h += '<div class="mb-cpk-sec">' + esc(it.sec) + '</div>'; sec = it.sec; } h += it.html; });
+          L2.innerHTML = n ? '<div class="al-list">' + h + '</div>' : '<div class="mb-cpk-none">' + esc(cur.none || "Nothing found") + '</div>';
+          if (cur.multi) [].forEach.call(L2.querySelectorAll("[data-mbcp]"), function (r) { r.classList.toggle("on", !!cur.sel[r.dataset.mbcp]); }); offs(); return; }
+        var src = cur.coins ? cur.coins() : (coins || []).slice(0, 200);
         var l = src.filter(function (c) { return !s2 || String(c.symbol).toLowerCase().indexOf(s2) === 0 || String(c.name).toLowerCase().indexOf(s2) > -1; });
-        L2.innerHTML = l.length ? assetRowsHtml(l, ["data-mbcp", function (c) { return U(c.symbol); }], cur.multi ? function (c) { return !!cur.sel[U(c.symbol)]; } : null) : '<div class="mb-cpk-none">' + ((coins || []).length ? "No coin found" : "The coin list is still loading") + '</div>'; }
-      function foot() { var n = Object.keys(cur.sel).length; F.hidden = !cur.multi; F.innerHTML = cur.multi ? '<button type="button" class="gear mb-cpk-all"' + (n ? '' : ' disabled') + '>All Coins</button><button type="button" class="gear mb-cpk-ok">' + (n ? "Show " + n + (n === 1 ? " Coin" : " Coins") : "Done") + '</button>' : ""; }
+        L2.innerHTML = l.length ? assetRowsHtml(l, ["data-mbcp", keyOf], cur.multi ? function (c) { return !!cur.sel[keyOf(c)]; } : null) : '<div class="mb-cpk-none">' + (cur.none ? esc(cur.none) : (coins || []).length ? "No coin found" : "The coin list is still loading") + '</div>'; offs(); }
+      function foot() { var n = Object.keys(cur.sel).length, allL = cur.allL === undefined ? "All Coins" : cur.allL; F.hidden = !cur.multi; F.classList.toggle("mb-cpk-f1", !allL);
+        F.innerHTML = cur.multi ? (allL ? '<button type="button" class="gear mb-cpk-all"' + (n ? '' : ' disabled') + '>' + esc(allL) + '</button>' : '') + '<button type="button" class="gear mb-cpk-ok"' + (cur.okNeed && !n ? ' disabled' : '') + '>' + esc(cur.okL ? cur.okL(n) : n ? "Show " + n + (n === 1 ? " Coin" : " Coins") : "Done") + '</button>' : ""; }
       q.addEventListener("input", list);
       q.addEventListener("keydown", function (e) { if (e.key !== "Enter" || !cur || cur.multi) return; var f = $("[data-mbcp]", L2); if (f) { e.preventDefault(); f.click(); } });
       box.addEventListener("click", function (e) { if (!cur) return; var r = e.target.closest("[data-mbcp]");
-        if (r) { var S = r.dataset.mbcp; if (cur.multi) { if (cur.sel[S]) delete cur.sel[S]; else cur.sel[S] = 1; r.classList.toggle("on", !!cur.sel[S]); foot(); if (cur.onChange) cur.onChange(Object.keys(cur.sel)); return; } var o = cur; cur = null; q.blur(); BS.close(); o.onPick(S); return; }
+        if (r) { var S = r.dataset.mbcp; if (cur.multi) { if (cur.sel[S]) delete cur.sel[S]; else if (!cur.lim || Object.keys(cur.sel).length < cur.lim) cur.sel[S] = 1; r.classList.toggle("on", !!cur.sel[S]); offs(); foot(); if (cur.onChange) cur.onChange(Object.keys(cur.sel)); return; } var o = cur; cur = null; q.blur(); BS.close(); o.onPick(S); return; }
+        if (e.target.closest(".mb-cpk-bk")) { var ob = cur; cur = null; q.blur(); BS.close(true); ob.back(); return; }
         if (e.target.closest(".mb-cpk-all")) { cur.sel = {}; list(); foot(); if (cur.onChange) cur.onChange([]); return; }
-        if (e.target.closest(".mb-cpk-ok")) { var o2 = cur; BS.close(); if (o2.onDone) o2.onDone(); } });
-      function open(o) { var sel = {}; (o.sel || []).forEach(function (S) { sel[U(S)] = 1; }); cur = Object.assign({}, o, { sel: sel }); $(".mb-cpk-h", box).textContent = o.title || "Pick a Coin"; q.value = ""; if (q._qx) q._qx.hidden = true; list(); foot();
+        var okb = e.target.closest(".mb-cpk-ok"); if (okb && !okb.disabled) { var o2 = cur, ks = Object.keys(cur.sel); BS.close(); if (o2.onDone) o2.onDone(ks); } });
+      function open(o) { var sel = {}; (o.sel || []).forEach(function (S) { sel[o.items || o.key ? S : U(S)] = 1; }); cur = Object.assign({}, o, { sel: sel }); $(".mb-cpk-h", box).textContent = o.title || "Pick a Coin"; BK.hidden = !o.back;
+        box.className = "mb-cpk" + (o.kind ? " " + o.kind : ""); q.placeholder = o.ph || "Search a coin"; q.value = ""; if (q._qx) q._qx.hidden = true; list(); foot();
         BS.open(box, { home: park, cls: "mb-bs-cpk", max: 0.75, onClose: function () { cur = null; q.blur(); } }); $(".mb-cpk-l", box).scrollTop = 0; }
-      return { open: open, el: box };
+      return { open: open, el: box, is: function (k) { return !!cur && BS.is(box) && cur.kind === k; } };
     })();
+    /* one row of such a list, laid out as the coin rows: left (rank or #), logo + name + small line, right value, far right muted value */
+    function cpkRow(k, o) { return '<button type="button" class="al-row' + (o.cls ? " " + o.cls : "") + '" data-mbcp="' + esc(k) + '"><span class="al-n">' + (o.n || "") + '</span><span class="al-c">' + (o.logo || "") + '<span class="mb-cpk-t"><b>' + o.b + '</b>' + (o.i ? '<i>' + o.i + '</i>' : '') + '</span></span><span class="al-p">' + (o.p || "") + '</span><span class="al-m">' + (o.m || "") + '</span>' + (o.ck ? '<span class="al-ck"></span>' : '') + '</button>'; }
+    /* Data Export Staking (Dami 12-20): the asset, then its provider, in this picker; the card's "Providers" button comes back here */
+    if (typeof stkShareOpen === "function" && typeof stakeData !== "undefined") stkShareOpen = function (sym) { var sk = document.getElementById("sk-pk"); if (sk) sk.hidden = true;
+      var st = sym && stakeData[sym], c = sym && stkCoin(sym);
+      if (st && c) { CPK.open({ title: "Staking \u00b7 " + c.name, kind: "mb-cpk-pv", ph: "Search a provider", none: "No provider found", back: function () { stkShareOpen(null); },
+          items: function () { return st.list.filter(function (x) { return x.apy != null; }).map(function (x) { return { k: x.name, text: x.name + " " + x.kind, html: cpkRow(x.name, { b: esc(x.name), i: esc(x.kind), p: esc(stkRateTxt(x)) }) }; }); },
+          onPick: function (P) { stkShareCard(sym, P); } }); return; }
+      var have = Object.keys(stakeData).filter(function (S) { return stakeData[S] && stakeData[S].list && stakeData[S].list.some(function (x) { return x.apy != null; }); });
+      CPK.open({ title: "Export Staking", none: have.length ? "No coin found" : "No staking data loaded yet", coins: function () { return have.map(stkCoin).filter(Boolean); }, onPick: function (S) { stkShareOpen(S); } }); };
+    /* Data Export Transactions (Dami 12-20): newest first, a search for when there are many, up to three picked, then Uncensored or Censored */
+    if (typeof txPickOpen === "function" && typeof txList !== "undefined") txPickOpen = function () { var tp = document.getElementById("tx-pk"); if (tp) tp.hidden = true;
+      var all = txList.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (t, i) { return [t, i + 1]; }).reverse();
+      CPK.open({ title: "Export a Transaction", kind: "mb-cpk-tx", ph: "Search a transaction", none: txList.length ? "No transaction found" : "No transactions yet. Add them in the Transactions tab.", multi: true, lim: TX_SH_MAX, allL: null, okNeed: true,
+        okL: function (n) { return "Confirm Selection" + (n ? " (" + n + ")" : ""); },
+        items: function () { return all.map(function (x) { var t = x[0], w = txWhen(t.t), S = String(t.sym).toUpperCase(), c = txCoin(t.sym), ty = txTypeName(t.type), amt = (txOut(t.type) ? "\u2212" : "+") + pfAmt(+t.amt || 0) + " " + S;
+          return { k: t.id, text: "#" + x[1] + " " + ty + " " + S + " " + (c && c.name || "") + " " + w.d + " " + amt, html: cpkRow(t.id, { n: "#" + x[1], logo: logoHtml(c), b: esc(ty) + " " + esc(S), i: esc(amt) + (t.usd != null ? " \u00b7 " + esc(price(+t.usd)) : ""), p: esc(w.d), ck: true }) }; }); },
+        onDone: function (ids) { var ms = ids.map(function (id) { return txShareModel(txList.filter(function (x) { return x.id === id; })[0]); }).filter(Boolean); if (!ms.length) return;
+          setTimeout(function () { txShareMenu(document.body, ms[0]); var m = document.getElementById("tx-share-m"); if (m) m._more = ms.slice(1); }, 60); } }); };
+    /* Share Individual Coins of the Portfolio (Data Export, Portfolio Manager): the coins in this picker, all picked at first; the image keeps its own window */
+    if (typeof pfCoinsOpen === "function" && typeof pfRows === "function") { var pfCoinsOpenM = pfCoinsOpen; pfCoinsOpen = function (step) { if (step === 2) return pfCoinsOpenM.apply(this, arguments);
+      pfShareMenu(false); if (!pfShareOk()) return; var co = document.getElementById("pf-co"); if (co) co.hidden = true;
+      var rows = pfRows(), byC = function (c) { var r = rows.filter(function (q) { return q.c === c; })[0]; return r ? r.h.sym : ""; };
+      if (!pfCoinsSel) { pfCoinsSel = {}; rows.forEach(function (r) { pfCoinsSel[r.h.sym] = 1; }); }
+      CPK.open({ title: "Share Individual Coins", kind: "mb-cpk-pf", multi: true, allL: null, okNeed: true, sel: Object.keys(pfCoinsSel), key: byC, none: "No coin found",
+        coins: function () { return rows.map(function (r) { return r.c; }); }, okL: function () { return "Show Image"; },
+        onChange: function (a) { pfCoinsSel = {}; a.forEach(function (S) { pfCoinsSel[S] = 1; }); },
+        onDone: function (a) { pfCoinsSel = {}; a.forEach(function (S) { pfCoinsSel[S] = 1; }); setTimeout(function () { pfCoinsOpenM(2); }, 60); } }); }; }
     if (typeof txCpSet === "function") document.addEventListener("click", function (e) { var v = e.target.closest && e.target.closest("#tx-ov .tx-cpv"); if (!v) return; e.stopImmediatePropagation(); e.preventDefault(); var cp = v.closest(".tx-cp"), lb = cp.closest(".tx-f"), sp = lb && $("span", lb);
       CPK.open({ title: sp ? sp.textContent : "Coin", onPick: function (S) { txCpSet(cp, S); } }); }, true); /* Add Transaction: the coin fields open the picker */
     if (typeof asOpen === "function") { var asOpenM = asOpen; asOpen = function (step) { if (step === 2) return asOpenM.apply(this, arguments); var ov = document.getElementById("as-sh"); if (ov) ov.hidden = true; /* the coin export: pick the coin in the picker, then straight to its export */
