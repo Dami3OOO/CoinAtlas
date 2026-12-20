@@ -1954,6 +1954,8 @@ html.mob .pf-sh-img .mb-wov { position: absolute; inset: 0; padding: 0; backgrou
 html.mob .pf-sh-box:has(.pf-sh-img.mb-wait) .pf-sh-foot { pointer-events: none; opacity: .35; }
 
 html.mob .btc-t-next .mb-bipd { white-space: nowrap; color: var(--muted); }
+/* Bitcoin Network export (Dami 12-20): html2canvas fills an inset box-shadow over the whole card, so the Past/Present/Future cards became solid bars. In the image the 3px edge is painted as a background layer instead, the page keeps its own look */
+html.mob .dxi-btc .btc-t-past .btc-card, html.mob .dxi-btc .btc-t-now .btc-card, html.mob .dxi-btc .btc-t-next .btc-card { box-shadow: none !important; background: linear-gradient(var(--tc), var(--tc)) left top / 3px 100% no-repeat, linear-gradient(160deg, var(--tg), transparent 60%), var(--bg) !important; }
 html.mob .mb-bft { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; } html.mob .mb-bft .mb-bdt { white-space: nowrap; color: var(--muted); } html.mob .mb-bft .btc-more { margin-left: auto; padding: 0; } html.mob .mb-bipd .mb-bips { color: #f5c451; font-weight: 600; }
 
 /* Dami 12-12: Add Transaction lives only in the Transactions tab, never in the Portfolio Manager (the hidden button still serves the tab's own + Add Transaction) */
@@ -13638,7 +13640,7 @@ function nyOffset(d) { var t = d || new Date();
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "20 Dec 2026 16:24 UTC \u00b7 2de7387"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "20 Dec 2026 16:24 UTC \u00b7 0bedb80"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
