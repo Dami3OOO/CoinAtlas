@@ -5,7 +5,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /* FRED sometimes does not answer in time: try up to three times */
-const fetchFred = async (url, opt) => { for (let i = 0; ; i++) { try { return await fetch(url, { ...opt, signal: AbortSignal.timeout(30000) }); } catch (e) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 5000 * (i + 1))); } } };
+/* FRED sometimes does not answer in time, and answers 403 or 429 when asked too fast: wait and try again, up to four times; a short pause before every request */
+const fetchFred = async (url, opt) => { for (let i = 0; ; i++) { await new Promise(r => setTimeout(r, i ? 8000 * i : 1200));
+  try { const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(30000) }); if ((r.status === 403 || r.status === 429) && i < 4) continue; return r; } catch (e) { if (i >= 4) throw e; } } };
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "fred-walcl.json");
 const res = await fetchFred("https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL", { headers: { "User-Agent": "CoinAtlas data job" } });
 if (!res.ok) throw new Error("FRED answered " + res.status);
