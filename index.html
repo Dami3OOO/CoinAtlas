@@ -3797,7 +3797,9 @@ function nyOffset(d) { var t = d || new Date();
         var upto = A.year ? F.filter(function (x) { return x.timestamp < Date.UTC(A.year + 1, 0, 1); }) : F; /* the All Time Line as it stood at the end of that year */
         var at = upto.length ? rtWMedian({ t: upto.map(function (x) { return x.timestamp; }), r: upto.map(function (x) { return x.close; }) }) : null;
         chRatioInd.yl = A.year ? fy[A.year] : null; chRatioInd.at = at;
-        return L.map(function (x) { var yl = fy[new Date(x.timestamp).getUTCFullYear()]; return { c: yl ? rtRCol(x.close / yl - 1) : GREY_C, yl: chRatioInd.yl || undefined, at: at }; }); },
+        var out = L.map(function (x) { var yl = fy[new Date(x.timestamp).getUTCFullYear()]; return { c: yl ? rtRCol(x.close / yl - 1) : GREY_C, yl: chRatioInd.yl || undefined, at: at }; });
+        chRatioInd.last = out.length ? out[out.length - 1].c : null; /* the price label on the scale takes the colour of the newest day: grey Neutral, orange ETH, blue BTC */
+        return out; },
       draw: function (o) {
         var c = o.ctx, L = o.kLineDataList, R = o.indicator.result, X = o.xAxis, Y = o.yAxis, v = o.visibleRange, b = o.bounding, i;
         if (!R || !R.length) return true; c.save(); c.lineWidth = 2; c.lineJoin = "round";
@@ -4144,7 +4146,7 @@ function nyOffset(d) { var t = d || new Date();
     }
     /* every frame only the position changes: the text, the colour and the place in the page are touched only when they change, so the label moves with the scale like the crosshair's own */
     var h = '<b>' + txt + '</b>' + (left ? '<span>' + left + '</span>' : ''); if (h !== chBadgeHtml) { chBadgeHtml = h; chBadge.innerHTML = h; }
-    var E = chEff(chAsset), bg = line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn; if (bg !== chBadgeBg) { chBadgeBg = bg; chBadge.style.background = bg; }
+    var E = chEff(chAsset), bg = chAsset.src === "ratio" && chRatioOn && chRatioInd.last ? chRatioInd.last : line ? chLineCol(chAsset) : x.close >= x.open ? E.up : E.dn; if (bg !== chBadgeBg) { chBadgeBg = bg; chBadge.style.background = bg; }
     /* the badge sits inside the price axis, between its scale and the crosshair layer, so the crosshair's price label stays on top where they overlap */
     var yc = chBadgeYc; if (!yc || !yc.isConnected || yc.offsetLeft !== ax.left || yc.offsetWidth !== ax.width) { var pane = chEl.chart.querySelector(":scope > div > div"); yc = chBadgeYc = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === ax.left && d.offsetWidth === ax.width && d.querySelectorAll("canvas").length === 2; })[0] || null; }
     if (yc) { if (chBadge.parentNode !== yc || chBadge.nextSibling !== yc.lastElementChild) yc.insertBefore(chBadge, yc.lastElementChild); if (chBadge.style.left !== "0px") { chBadge.style.left = "0px"; chBadge.style.width = "100%"; } }
