@@ -13652,7 +13652,7 @@ function nyOffset(d) { var t = d || new Date();
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "20 Dec 2026 17:51 UTC \u00b7 72253e0"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "20 Dec 2026 17:53 UTC \u00b7 6029b7b"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -16739,7 +16739,7 @@ function nyOffset(d) { var t = d || new Date();
         if (!U) U = [0, 0, 2, 2]; var N = fr.length, FF = getComputedStyle(document.body).fontFamily, uw = (U[2] - U[0]) / S, uh = (U[3] - U[1]) / S, hasL = !!lore;
         var AY = 172, AW = TPW - 28, AH = hasL ? 290 : 350, C = null; fr.forEach(function (f) { if (f.core && f.c) C = C ? [Math.min(C[0], f.x), Math.min(C[1], f.y), Math.max(C[2], f.x + f.c.width), Math.max(C[3], f.y + f.c.height)] : [f.x, f.y, f.x + f.c.width, f.y + f.c.height]; }); C = C || U; /* the card at rest (Data Export: until it lies on its back) */
         var f0 = { x: C[0], y: C[1], c: { width: C[2] - C[0], height: C[3] - C[1] } }, w0 = f0.c.width / S, h0 = f0.c.height / S;
-        var rest = kind === "cal" || kind === "dx" || kind === "dom", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
+        var rest = kind === "cal" || kind === "dx" || kind === "dom" || kind === "snp", sc = Math.min(rest ? Math.max(Math.min(AW / uw, AH / uh), Math.min(AW * 0.74 / w0, AH * 0.86 / h0)) : Math.min(AW / uw, AH / uh), 1.6), dw = uw * sc, dh = uh * sc; /* Calendar and Data Export: sized by the card at rest, the sheets and coins that fly off may leave the picture; the others: all of the gimmick in view */
         var dx = rest ? TPW / 2 - ((f0.x - U[0]) / S + w0 / 2) * sc : (TPW - dw) / 2, dy = rest ? AY + AH / 2 - ((f0.y - U[1]) / S + h0 / 2) * sc : AY + (AH - dh) / 2, art = null;
         var paint = function (g, f, hi) { g.fillStyle = bg; g.fillRect(0, 0, TPW, TPH); /* CoinAtlas grey, edge to edge */
           g.textBaseline = "alphabetic"; g.font = "700 23px " + FF; g.fillStyle = "#e8e2da"; g.textAlign = "left"; var tw = g.measureText("CoinAtlas").width, lx = (TPW - tw - 36) / 2; if (logo.width) g.drawImage(logo, lx, 99, 28, 28); g.fillText("CoinAtlas", lx + 36, 121); /* line 1: logo + CoinAtlas */
