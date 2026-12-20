@@ -2872,11 +2872,11 @@
     function bnHold(q) { var o = bnS; if (!o || o.gim) return; var ev, k = 0; do { ev = BNEV[Math.floor(Math.random() * BNEV.length)]; } while (o.lastEv === ev && ++k < 5); o.lastEv = ev; /* never the same one twice in a row */
       o.gim = { t0: performance.now(), ev: ev, quiet: q && q.quiet, hold: (q && q.hold) || 7000 }; if (!o.gim.quiet) { o.shk = { t0: o.gim.t0, a: 3, d: 260 }; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); } } /* a jolt right away: it started */
     function bnGimEnd(o) { var gm = o.gim; if (!gm) return; o.gim = null; if (gm.show) o.m = Math.max(o.m, gm.sn * BN.P + BN.UP + 150); if (!gm.quiet) { clearTimeout(o.ltm); var t = $("#mb-toast"); if (t.classList.contains("mb-lore")) { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); } } } /* the orange block stays gold on the belt and rides off */
-    /* Snapshots (Dami 12-20): a dataset of our page floats over a folder: Bitcoin, Fear and Greed, TOTAL 200, Dominance, the Ratio, the Top coins, Staking; every round another one.
-       A viewfinder closes in on it, click, a white boom: it is a photo now, with its date under it. The photo flies into the folder, the flap opens, it slides in, the flap shuts.
-       That is what the tab is: every day saved, kept in one place. The data is the Snapshot of 9 Dec 2026, frozen into the file: nothing is asked for, nothing lags.
-       Held: burst mode, the whole database: shot after shot, faster and faster, the folder swells; it shuts, shakes, and a white boom: back as it was */
-    var SNAPD = /*SNAPD*/null, snpS = null, SNP = { W: 420, H: 700, OX: 40, OY: 380, CX: 170, CY: 44, CW: 250, CH: 150, P: 3900, IN: 450, BR: 330, CLK: 1350, FLY0: 1480, FLY: 1000, SINK: 420, FX: 60, FW: 220, FT: 214, FB: 320, MY: 150 };
+    /* Snapshots (Dami 12-20): a dataset of our page in the middle: Bitcoin, Fear and Greed, TOTAL 200, Dominance, the Ratio, the Top coins, Staking. A viewfinder closes in on it,
+       click, a white boom: a photo of it, a Polaroid with a dark grey frame and its date. A grey pipe comes down from the top of the screen and sucks the photo up; the dataset
+       slides out to the right while the next one slides in from the left. The data is the Snapshot of 9 Dec 2026, frozen into the file: nothing is asked for, nothing lags.
+       Held: burst mode, the whole database: the datasets run through faster and faster, every one shot and sucked up; the pipe swells, shakes, a white boom, and it goes back up */
+    var SNAPD = /*SNAPD*/null, snpS = null, SNP = { W: 420, H: 820, OX: 40, OY: 380, CX: 170, CY: 205, CW: 250, CH: 150, P: 3800, BR: 300, CLK: 1100, PD0: 980, PD: 520, SK0: 1480, SK: 640, SL0: 1650, SL: 800, UP0: 2600, UP: 600, MY: 22, HY: -430, SW: 390, LW: 160, BW: 128, LH: 36 };
     function snpSets() { var S = SNAPD; if (!S) return []; var A = [], P = PREV5 || [], btc = P.filter(function (c) { return c.s === "BTC"; })[0];
       if (btc && btc.p) A.push({ k: "line", t: "Bitcoin", v: pvUsd(btc.p[btc.p.length - 1]), p: btc.p, c: "#f7931a", logo: btc.logo });
       A.push({ k: "fg", t: "Fear and Greed", v: S.fg, p: S.fgh });
@@ -2911,70 +2911,69 @@
           g.fillStyle = "#fff"; g.font = "700 12px " + FF; g.fillText(q[0], 14, y + 4); g.fillStyle = "rgba(255,255,255,.07)"; snpRR(g, 58, y - 6, W - 130, 12, 6); g.fill(); g.fillStyle = "#b9a3fb"; snpRR(g, 58, y - 6, Math.max(12, (W - 130) * q[1] / mx), 12, 6); g.fill();
           g.textAlign = "right"; g.fillStyle = "#4cc27a"; g.font = "700 12.5px " + FF; g.fillText(q[1].toFixed(2) + "%", W - 14, y + 4); g.textAlign = "left"; }); g.fillStyle = "rgba(232,226,218,.5)"; g.font = "600 10.5px " + FF; g.fillText("Best APY", 14, H - 14); }
       return c; }
-    function snpPhoto(o, i) { /* the same card as a photo: a white border, the date under it */ var key = "p" + i, c = o.cache[key]; if (c) return c; var card = snpCard(o, i), W = SNP.CW + 16, H = SNP.CH + 34, K = o.D * 1.25;
+    function snpPhoto(o, i) { /* the same card as a Polaroid: a dark grey frame, the date under it */ var key = "p" + i, c = o.cache[key]; if (c) return c; var card = snpCard(o, i), W = SNP.CW + 16, H = SNP.CH + 34, K = o.D * 1.25;
       c = o.cache[key] = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(H * K); var g = c.getContext("2d"); g.scale(K, K);
-      g.fillStyle = "#f4f1ea"; snpRR(g, 0, 0, W, H, 5); g.fill(); g.drawImage(card, 8, 8, SNP.CW, SNP.CH); g.fillStyle = "#1d1d1b"; g.fillRect(8, 8, SNP.CW, 8); g.fillRect(8, 8, 8, SNP.CH); g.fillRect(SNP.CW, 8, 8, SNP.CH); g.fillRect(8, SNP.CH, SNP.CW, 8); g.drawImage(card, 8, 8, SNP.CW, SNP.CH); /* square corners in the photo */
-      g.fillStyle = "#3a3630"; g.font = "700 11px " + o.ff; g.textAlign = "left"; g.fillText("Snapshot", 12, H - 10); g.textAlign = "right"; g.fillStyle = "#7a7366"; g.font = "600 10.5px " + o.ff; g.fillText(snpDate(), W - 12, H - 10); return c; }
+      g.fillStyle = "#34332f"; snpRR(g, 0, 0, W, H, 6); g.fill(); g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = 1; snpRR(g, 0.5, 0.5, W - 1, H - 1, 5.5); g.stroke();
+      g.save(); g.beginPath(); g.rect(8, 8, SNP.CW, SNP.CH); g.clip(); g.fillStyle = "#1d1d1b"; g.fillRect(8, 8, SNP.CW, SNP.CH); g.drawImage(card, 8, 8, SNP.CW, SNP.CH); g.restore(); /* square corners in the photo */
+      g.fillStyle = "#e8e2da"; g.font = "700 11px " + o.ff; g.textAlign = "left"; g.fillText("Snapshot", 12, H - 10); g.textAlign = "right"; g.fillStyle = "rgba(232,226,218,.55)"; g.font = "600 10.5px " + o.ff; g.fillText(snpDate(), W - 12, H - 10); return c; }
     function snpScene(el) { if (snpS) return snpS; var st = $(".mb-snp", el); if (!st || !SNAPD) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(SNP.W * D); cv.height = Math.round(SNP.H * D);
-      var sets = snpSets(); snpS = { el: el, st: st, cv: cv, D: D, sets: sets, cache: [], img: {}, ff: getComputedStyle(document.body).fontFamily, m: 500, last: 0, seen: 0, ds0: Math.floor(Math.random() * sets.length), L: 1e9, gim: null, boom: 0 }; return snpS; }
+      var sets = snpSets(); snpS = { el: el, st: st, cv: cv, D: D, sets: sets, cache: [], img: {}, ff: getComputedStyle(document.body).fontFamily, m: 0, last: 0, seen: 0, ds0: Math.floor(Math.random() * sets.length), L: 1e9, gim: null, boom: 0 }; return snpS; }
     function snpIdx(o, n) { var N = o.sets.length; return ((o.ds0 + (((n % o.L) + o.L) % o.L)) % N + N) % N; }
     function snpJit(n) { var x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); }
     function snpFrame(g, o, a) { /* the viewfinder: four copper corners around the card */ if (a.al <= 0) return; var w = SNP.CW / 2 + a.pad, h = SNP.CH / 2 + a.pad, L = 20, x = SNP.CX, y = SNP.CY, cu = bnCu();
       g.save(); g.globalAlpha = a.al; g.strokeStyle = cu; g.lineWidth = 2.6; g.lineCap = "round"; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (s) { g.beginPath(); g.moveTo(x + s[0] * w, y + s[1] * (h - L)); g.lineTo(x + s[0] * w, y + s[1] * h); g.lineTo(x + s[0] * (w - L), y + s[1] * h); g.stroke(); });
       if (a.rec) { g.fillStyle = "#f0716a"; g.globalAlpha = a.al * a.rec; g.beginPath(); g.arc(x - w + 12, y - h - 10, 3.2, 0, 7); g.fill(); } g.restore(); }
-    function snpPh(g, o, i, x, y, s, r, wf) { /* a photo at (x, y), its size s, turned by r; wf: still white from the flash */ var c = snpPhoto(o, i), W = SNP.CW + 16, H = SNP.CH + 34; g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s);
-      g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14 * s; g.shadowOffsetY = 5 * s; g.drawImage(c, -W / 2, -H / 2 + 9, W, H); g.shadowColor = "transparent";
-      if (wf > 0) { g.globalAlpha = Math.min(1, wf); g.fillStyle = "#fff"; snpRR(g, -W / 2, -H / 2 + 9, W, H, 5); g.fill(); } g.restore(); }
-    function snpFly(o, i, p, jx, rot) { /* where a photo is on its way: p 0..1 the flight, then 1..2 the slide into the folder */ var q = bnIO(Math.min(1, Math.max(0, p))), mx = SNP.CX + jx, cx0 = SNP.CX + jx * 2.2 + (jx < 0 ? -30 : 30), cy0 = SNP.CY - 20, u = 1 - q;
-      var x = u * u * SNP.CX + 2 * u * q * cx0 + q * q * mx, y = u * u * SNP.CY + 2 * u * q * cy0 + q * q * SNP.MY, s = 1 - 0.5 * q, r = rot * Math.sin(q * Math.PI * 0.9) + rot * 0.35 * q;
-      if (p > 1) { var k = Math.min(1, p - 1), e = k * k * (3 - 2 * k); y = SNP.MY + (SNP.FT + 62 - SNP.MY) * e; x = mx + (SNP.CX + jx * 0.4 - mx) * e; r = rot * 0.35 * (1 - e); } return { x: x, y: y, s: s, r: r }; }
-    function snpFolder(g, o, part, open, fat, now, glow) { /* the folder: back (with its tab and the photos in it), then the front flap */ var x0 = SNP.FX, x1 = SNP.FX + SNP.FW, T = SNP.FT, B = SNP.FB, cu = bnCu();
-      if (part === "back") { var bt = T - 18 - 10 * fat; g.fillStyle = "#2b2925"; snpRR(g, x0, bt, SNP.FW, B - bt, 7); g.fill();
-          g.beginPath(); g.moveTo(x0 + 1, bt + 4); g.lineTo(x0 + 1, bt - 7); g.quadraticCurveTo(x0 + 1, bt - 13, x0 + 7, bt - 13); g.lineTo(x0 + 70, bt - 13); g.quadraticCurveTo(x0 + 75, bt - 13, x0 + 78, bt - 8); g.lineTo(x0 + 86, bt + 4); g.closePath(); g.fill(); /* the tab, top left */
-          g.fillStyle = "rgba(232,226,218,.55)"; g.font = "700 9.5px " + o.ff; g.textAlign = "left"; g.fillText("SNAPSHOTS", x0 + 10, bt - 2.5);
-          g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x0 + 6, bt + 4, SNP.FW - 12, B - bt - 8); /* its inside, in the shadow */
-          var pk = [[-36, -7, 0.06], [2, -12, -0.04], [38, -5, 0.08]], N = o.sets.length; pk.forEach(function (q, k) { var py = T + 50 + q[1] - fat * (12 + k * 4); snpPh(g, o, (o.ds0 + N - 1 - k) % N, SNP.CX + q[0], py, 0.5, q[2], 0); }); return; } /* three photos already in it peek out */
-      var lo = 30 * open, wx = 11 * open, ft = T + lo; g.save(); var gr = g.createLinearGradient(0, ft, 0, B); gr.addColorStop(0, open > 0.05 ? "#4a453d" : "#3b3832"); gr.addColorStop(1, "#2f2c27"); g.fillStyle = gr;
-      g.beginPath(); g.moveTo(x0, B); g.lineTo(x0 - wx, ft + 6); g.quadraticCurveTo(x0 - wx, ft, x0 - wx + 6, ft); g.lineTo(x1 + wx - 6, ft); g.quadraticCurveTo(x1 + wx, ft, x1 + wx, ft + 6); g.lineTo(x1, B); g.closePath(); g.fill();
-      g.strokeStyle = cu; g.globalAlpha = 0.85; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0 - wx + 6, ft + 0.8); g.lineTo(x1 + wx - 6, ft + 0.8); g.stroke(); g.globalAlpha = 1; /* the copper edge of the flap */
-      g.fillStyle = "rgba(232,226,218,.12)"; g.beginPath(); g.arc(SNP.CX, ft + (B - ft) * 0.52, 15, 0, 7); g.fill(); g.strokeStyle = "rgba(232,226,218,.38)"; g.lineWidth = 1.6; g.beginPath(); g.arc(SNP.CX, ft + (B - ft) * 0.52, 15, 0, 7); g.stroke(); /* a lens on the flap */
-      g.beginPath(); g.arc(SNP.CX, ft + (B - ft) * 0.52, 7, 0, 7); g.stroke();
-      if (glow > 0) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(255,255,255," + (0.85 * glow).toFixed(3) + ")"; g.fillRect(x0 - 20, ft - 4, SNP.FW + 40, B - ft + 8); g.globalCompositeOperation = "source-over"; } g.restore(); }
+    function snpPh(g, o, i, x, y, sx, sy, r, wf) { /* a photo at (x, y), its size sx/sy, turned by r; wf: still white from the flash */ var c = snpPhoto(o, i), W = SNP.CW + 16, H = SNP.CH + 34; g.save(); g.translate(x, y); g.rotate(r); g.scale(sx, sy);
+      g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 16; g.shadowOffsetY = 6; g.drawImage(c, -W / 2, -H / 2 + 9, W, H); g.shadowColor = "transparent";
+      if (wf > 0) { g.globalAlpha = Math.min(1, wf); g.fillStyle = "#fff"; snpRR(g, -W / 2, -H / 2 + 9, W, H, 6); g.fill(); } g.restore(); }
+    function snpSuck(p, x0, y0) { /* a photo on its way up: p 0..1, from the card to inside the pipe; slow at first, then pulled in */ var e = p * p * (3 - 2 * p) * 0.35 + p * p * p * 0.65, top = SNP.MY - 120;
+      return { x: x0 + (SNP.CX - x0) * e, y: y0 + (top - y0) * e, sx: 1 - 0.6 * Math.min(1, e * 1.7), sy: (1 - 0.6 * Math.min(1, e * 1.7)) * (1 + 0.22 * Math.sin(Math.min(1, e) * Math.PI)), r: 0.06 * Math.sin(p * 9) * (1 - p) }; }
+    function snpPipe(g, o, my, bul, fat, glow, now) { /* the pipe, hanging down from the top of the screen, its wide lip at the bottom: CoinAtlas grey */ if (my < SNP.HY + 2) return; var cx = SNP.CX, top = -SNP.OY - 20, lb = my, lt = my - SNP.LH, bw = SNP.BW / 2 + 6 * fat, lw = SNP.LW / 2 + 6 * fat;
+      function shade(x0, x1, a, b) { var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, a ? "#3a3833" : "#3f3d38"); gr.addColorStop(0.22, a ? "#6b6860" : "#5f5c55"); gr.addColorStop(0.32, a ? "#5a5750" : "#4f4d47"); gr.addColorStop(0.78, a ? "#3e3c37" : "#383631"); gr.addColorStop(1, a ? "#2a2925" : "#262521"); return gr; }
+      g.save(); g.fillStyle = shade(cx - bw - 14, cx + bw + 14, 0); g.beginPath(); var L = [], R = []; for (var y = top; y <= lt + 1; y += 4) { var w = bw; bul.forEach(function (b) { var d = (y - b.y) / 20; w += b.a * 14 * Math.exp(-d * d); }); L.push([cx - w, y]); R.push([cx + w, y]); }
+      if (L.length) { g.moveTo(L[0][0], L[0][1]); L.forEach(function (q) { g.lineTo(q[0], q[1]); }); R.reverse().forEach(function (q) { g.lineTo(q[0], q[1]); }); g.closePath(); g.fill(); }
+      g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(cx - bw, lt - 6, bw * 2, 6); /* the lip's shadow on the pipe */
+      g.fillStyle = shade(cx - lw, cx + lw, 1); snpRR(g, cx - lw, lt, lw * 2, SNP.LH, 5); g.fill(); g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 1.2; snpRR(g, cx - lw + 0.6, lt + 0.6, lw * 2 - 1.2, SNP.LH - 1.2, 4.5); g.stroke();
+      g.fillStyle = "#121211"; g.beginPath(); g.ellipse(cx, lb - 1, lw - 8, 5, 0, 0, 7); g.fill(); /* the dark opening at its mouth */
+      if (glow > 0) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(255,255,255," + (0.9 * glow).toFixed(3) + ")"; g.fillRect(cx - lw - 30, top, lw * 2 + 60, lb - top + 4); g.globalCompositeOperation = "source-over"; } g.restore(); }
+    function snpWind(g, my, a, now) { /* the pull of the pipe: light streaks rising into its mouth */ if (a <= 0) return; g.save(); g.strokeStyle = "rgba(232,226,218,1)"; g.lineCap = "round"; g.lineWidth = 1.4;
+      for (var k = 0; k < 7; k++) { var ph = ((now / 520 + k / 7) % 1), x = SNP.CX + (k - 3) * 22 * (1 - ph * 0.7), y = my + 150 - ph * 140; g.globalAlpha = a * 0.28 * Math.sin(ph * Math.PI); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (SNP.CX - x) * 0.12, y - 22); g.stroke(); } g.restore(); }
     function snpBoom(g, x, y, a, R) { if (a <= 0) return; var gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, "rgba(255,255,255," + a.toFixed(3) + ")"); gr.addColorStop(0.35, "rgba(255,255,255," + (a * 0.55).toFixed(3) + ")"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+    function snpCardAt(g, o, i, x, s, al) { if (x < -SNP.CW / 2 - SNP.OX - 10 || x > SNP.W + SNP.CW / 2) return; var cy = SNP.CY + Math.sin(s * 0.9) * 3; g.save(); g.globalAlpha = al; g.translate(x, cy); g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.drawImage(snpCard(o, i), -SNP.CW / 2, -SNP.CH / 2, SNP.CW, SNP.CH); g.restore(); }
     function snpAnim(now, el) { var o = snpScene(el); if (!o || !o.sets.length) return; var v = o.gim ? 2 : tpVis(o, el, now), dt = o.last ? Math.min(60, Math.max(0, now - o.last)) : 0; o.last = now;
       if (o.gim && !el._cap) { var r0 = el.getBoundingClientRect(); if (Math.abs(r0.left) > 3 || (hs && hs.lock === "x")) snpGimEnd(o); else o.seen = now; }
-      if (!v) o.m = 500; else if (v === 3) o.m = 500; else if (!o.gim) o.m += dt; /* away: the card at rest, framed; arriving: it starts there */
-      var g = o.cv.getContext("2d"), D = o.D, P = SNP.P, n = Math.floor(o.m / P), u = o.m - n * P, i = snpIdx(o, n), s = now / 1000, gm = o.gim; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, SNP.W, SNP.H); g.translate(SNP.OX + tilt.y * 4, SNP.OY + tilt.x * 3);
-      var open = 0, fat = 0, bump = 0, glow = 0, fly = [], card = null, fr = { al: 0, pad: 30, rec: 0 }, flash = null;
-      if (gm) { var tau = now - gm.t0, B = 3000;
-        while (tau < B && tau >= gm.next) { var k = gm.shots.length; gm.shots.push({ t: gm.t0 + gm.next, ds: (gm.ds + k) % o.sets.length, jx: (snpJit(k + gm.seed) - 0.5) * 70, rot: (snpJit(k * 3 + gm.seed) - 0.5) * 0.5 }); gm.next += 560 - 470 * Math.pow(Math.min(1, gm.next / B), 0.55); if (!gm.quiet && navigator.vibrate) navigator.vibrate(6); } /* faster and faster */
-        var last = gm.shots[gm.shots.length - 1], C = Math.max(B, last ? last.t - gm.t0 + 760 : B);
-        gm.shots.forEach(function (q) { var a = now - q.t, p = a < 120 ? -1 : a < 640 ? (a - 120) / 520 : 1 + (a - 640) / 220; if (p < 2) fly.push([q.ds, snpFly(o, q.ds, Math.max(0, p), q.jx, q.rot), a < 90 ? 0.7 * (1 - a / 90) : 0]); });
-        fat = Math.min(1, gm.shots.length / 16) * (tau < C + 1100 ? 1 : 0); open = tau < C ? Math.min(1, tau / 220) : Math.max(0, 1 - (tau - C) / 250);
-        if (tau < B) { var cur = gm.shots.length ? gm.shots[gm.shots.length - 1] : null, ca = cur ? now - cur.t : 999; card = { i: cur ? (cur.ds + 1) % o.sets.length : gm.ds, a: 1, s: 1 }; fr = { al: 1, pad: 4 + 6 * Math.min(1, ca / 120), rec: 0.5 + 0.5 * Math.sin(now / 90) }; if (ca < 110) flash = { a: 0.35 * (1 - ca / 110), x: SNP.CX, y: SNP.CY, R: 190 }; }
-        else if (tau < B + 300) fr = { al: 1 - (tau - B) / 300, pad: 10, rec: 0 };
-        if (tau > C + 250 && tau < C + 1100) { var sh = (tau - C - 250) / 850; glow = sh * sh; bump = Math.sin(tau / 22) * 2.2 * sh; } /* shut, it shakes and whitens */
-        if (tau >= C + 1100 && !gm.boom) { gm.boom = now; if (!gm.quiet && navigator.vibrate) navigator.vibrate([20, 30, 50]); }
-        if (gm.boom) { var bq = (now - gm.boom) / 750; flash = { a: Math.max(0, 1 - bq), x: SNP.CX, y: (SNP.FT + SNP.FB) / 2, R: 330 }; glow = Math.max(0, 1 - bq * 2.2); fat = 0; bump = -Math.sin(Math.min(1, bq * 1.6) * Math.PI) * 4 * (1 - bq); if (bq >= 1) snpGimEnd(o); } }
-      else { if (u < SNP.CLK) card = { i: i, a: bnIO(Math.min(1, u / SNP.IN)), s: 0.96 + 0.04 * bnIO(Math.min(1, u / SNP.IN)) };
-        if (u >= SNP.BR && u < SNP.CLK) { var kk = bnIO(Math.min(1, (u - SNP.BR) / (SNP.CLK - SNP.BR - 260))); fr = { al: kk, pad: 34 - 24 * kk, rec: kk * (0.5 + 0.5 * Math.sin(u / 160)) }; }
-        else if (u >= SNP.CLK) { var c2 = u - SNP.CLK; fr = { al: Math.max(0, 1 - Math.max(0, c2 - 140) / 280), pad: c2 < 110 ? 10 - 7 * (c2 / 110) : 3, rec: 0 }; }
-        if (u >= SNP.CLK) { var t = u - SNP.CLK; flash = { a: Math.max(0, 0.9 * (1 - t / 520)), x: SNP.CX, y: SNP.CY, R: 60 + 220 * Math.min(1, t / 300) }; /* click: the white boom */
-          var p = u < SNP.FLY0 ? 0 : u < SNP.FLY0 + SNP.FLY ? (u - SNP.FLY0) / SNP.FLY : 1 + (u - SNP.FLY0 - SNP.FLY) / SNP.SINK, jx = (snpJit(n) - 0.5) * 60, rot = (snpJit(n + 7.3) - 0.5) * 0.42;
-          if (p < 2) { var ps = snpFly(o, i, p, jx, rot); if (p === 0) ps.y -= 6 * Math.sin(Math.min(1, t / (SNP.FLY0 - SNP.CLK)) * Math.PI / 2); fly.push([i, ps, Math.max(0, 1 - t / 260)]); }
-          var fe = SNP.FLY0 + SNP.FLY + SNP.SINK; open = u < SNP.FLY0 + SNP.FLY - 380 ? 0 : u < SNP.FLY0 + SNP.FLY ? bnIO((u - SNP.FLY0 - SNP.FLY + 380) / 380) : u < fe ? 1 : Math.max(0, 1 - bnIO(Math.min(1, (u - fe) / 260)));
-          if (u > fe + 200) { var bt2 = (u - fe - 200) / 420; if (bt2 < 1) bump = -Math.sin(bt2 * Math.PI) * 3.5 * (1 - bt2); } } } /* the flap shuts: a small bump */
-      var fl = Math.sin(s * 1.1) * 3; /* the folder floats a little */
-      g.save(); g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(SNP.CX, SNP.FB + 14, 118 - fl * 2, 10, 0, 0, 7); g.fill(); g.restore();
-      g.save(); g.translate(0, fl * 0.6 + bump); var fs = 1 + 0.05 * fat; g.translate(SNP.CX, SNP.FB); g.scale(1 + 0.04 * fat, fs); g.translate(-SNP.CX, -SNP.FB);
-      snpFolder(g, o, "back", open, fat, now, glow);
-      fly.forEach(function (f) { if (f[1].y > SNP.MY + 2) snpPh(g, o, f[0], f[1].x, f[1].y, f[1].s, f[1].r, f[2]); }); /* the photos going in: between the back and the flap */
-      snpFolder(g, o, "front", open, fat, now, glow); g.restore();
-      if (card) { var cy = SNP.CY + Math.sin(s * 0.9) * 3; g.save(); g.globalAlpha = card.a; g.translate(SNP.CX, cy); g.scale(card.s, card.s); g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.drawImage(snpCard(o, card.i), -SNP.CW / 2, -SNP.CH / 2, SNP.CW, SNP.CH); g.restore(); }
-      fly.forEach(function (f) { if (f[1].y <= SNP.MY + 2) snpPh(g, o, f[0], f[1].x, f[1].y, f[1].s, f[1].r, f[2]); }); /* the photos in the air: over everything */
-      snpFrame(g, o, fr); if (flash) snpBoom(g, flash.x, flash.y, flash.a, flash.R); }
-    function snpHold(q) { var o = snpS; if (!o || o.gim) return; var P = SNP.P, n = Math.floor(o.m / P); o.gim = { t0: performance.now(), next: 0, shots: [], ds: snpIdx(o, n), seed: Math.random() * 100, quiet: q && q.quiet }; }
-    function snpGimEnd(o) { if (!o.gim) return; var P = SNP.P; o.gim = null; o.m = (Math.floor(o.m / P) + 1) * P; } /* back as it was: the next dataset fades in */
+      if (!v || v === 3) o.m = 0; else if (!o.gim) o.m += dt; /* away: the dataset at rest in the middle, no pipe; arriving: it starts from there */
+      var g = o.cv.getContext("2d"), D = o.D, P = SNP.P, n = Math.floor(o.m / P), u = o.m - n * P, s = now / 1000, gm = o.gim; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, SNP.W, SNP.H); g.translate(SNP.OX + tilt.y * 4, SNP.OY + tilt.x * 3);
+      var my = SNP.HY, bul = [], fat = 0, glow = 0, wind = 0, ph = [], cards = [], fr = { al: 0, pad: 30, rec: 0 }, flash = null, shake = 0;
+      if (gm) { var tau = now - gm.t0, B = 3200; gm.last = gm.last || now; var gdt = Math.min(60, now - gm.last); gm.last = now;
+        var rate = tau < B ? 1 / (1100 - 960 * Math.pow(Math.min(1, tau / B), 0.55)) : 1 / 700; /* faster and faster: from one in 1.1 s to one in 0.14 s */
+        if (!gm.stop) { var nf = gm.f + gdt * rate; if (tau >= B && Math.floor(nf) > Math.floor(gm.f)) { nf = Math.floor(nf); gm.stop = now; } gm.f = nf; }
+        while (!gm.stop && gm.f >= gm.k + 1) { gm.k++; gm.shots.push({ t: now, i: snpIdx(o, gm.k), b: 0 }); if (!gm.quiet && navigator.vibrate) navigator.vibrate(6); } /* a dataset in the middle: click */
+        for (var k = Math.floor(gm.f) - 1; k <= Math.floor(gm.f) + 1; k++) cards.push([snpIdx(o, k), SNP.CX + (gm.f - k) * SNP.SW, 1]);
+        my = SNP.HY + (SNP.MY - SNP.HY) * bnIO(Math.min(1, tau / 320)); wind = Math.min(1, tau / 300);
+        gm.shots.forEach(function (q) { var a = now - q.t, p = a / 460; if (p < 1) { var ps = snpSuck(p, SNP.CX, SNP.CY); ph.push([q.i, ps, a < 90 ? 0.7 * (1 - a / 90) : 0]); } else if (!q.b) { q.b = now; gm.n++; } }); /* each shot goes up at once */
+        gm.shots.forEach(function (q) { if (q.b) { var bp = (now - q.b) / 520; if (bp < 1) bul.push({ y: SNP.MY - SNP.LH - bp * (SNP.MY - SNP.LH + SNP.OY + 40), a: 1 - bp * 0.4 }); } }); fat = Math.min(1, gm.n / 14);
+        if (!gm.stop) { var cur = gm.shots[gm.shots.length - 1], ca = cur ? now - cur.t : 999; fr = { al: Math.min(1, tau / 150), pad: 4 + 6 * Math.min(1, ca / 120), rec: 0.5 + 0.5 * Math.sin(now / 90) }; if (ca < 110) flash = { a: 0.35 * (1 - ca / 110), x: SNP.CX, y: SNP.CY, R: 190 }; }
+        else { var st = now - gm.stop; fr = { al: Math.max(0, 1 - st / 250), pad: 10, rec: 0 }; wind = Math.max(0, 1 - st / 300);
+          if (st > 350 && !gm.boom) { var sh = Math.min(1, (st - 350) / 800); glow = sh * sh; shake = Math.sin(now / 22) * 2.4 * sh; fat = Math.min(1, fat + 0.3 * sh); } /* full: it swells, shakes and whitens */
+          if (st >= 1150 && !gm.boom) { gm.boom = now; if (!gm.quiet && navigator.vibrate) navigator.vibrate([20, 30, 50]); }
+          if (gm.boom) { var bq = (now - gm.boom) / 900; flash = { a: Math.max(0, 1 - bq * 1.2), x: SNP.CX, y: SNP.MY - 30, R: 300 }; glow = Math.max(0, 1 - bq * 2.5); fat = 0; my = SNP.HY + (SNP.MY - SNP.HY) * (1 - bnIO(Math.min(1, Math.max(0, bq - 0.15) / 0.75))); if (bq >= 1) snpGimEnd(o); } } } /* the boom, and it goes back up */
+      else { var i = snpIdx(o, n), j = snpIdx(o, n + 1), e = u < SNP.SL0 ? 0 : bnIO(Math.min(1, (u - SNP.SL0) / SNP.SL)); /* the shot one goes out to the right, the next comes in from the left */
+        cards.push([i, SNP.CX + SNP.SW * e, 1]); if (e > 0) cards.push([j, SNP.CX - SNP.SW + SNP.SW * e, 1]);
+        if (u >= SNP.BR && u < SNP.CLK) { var kk = bnIO(Math.min(1, (u - SNP.BR) / (SNP.CLK - SNP.BR - 220))); fr = { al: kk, pad: 34 - 24 * kk, rec: kk * (0.5 + 0.5 * Math.sin(u / 160)) }; }
+        else if (u >= SNP.CLK) { var c2 = u - SNP.CLK; fr = { al: Math.max(0, 1 - Math.max(0, c2 - 140) / 280), pad: c2 < 110 ? 10 - 7 * (c2 / 110) : 3, rec: 0 }; flash = { a: Math.max(0, 0.9 * (1 - c2 / 520)), x: SNP.CX, y: SNP.CY, R: 60 + 190 * Math.min(1, c2 / 300) }; } /* click: the white boom */
+        var pd = u < SNP.PD0 ? 0 : u < SNP.UP0 ? Math.min(1, (u - SNP.PD0) / SNP.PD) : 1 - Math.min(1, (u - SNP.UP0) / SNP.UP), pe = u < SNP.UP0 ? 1 - Math.pow(1 - pd, 3) * (1 - pd * 0) + (pd < 1 ? 0 : 0) : pd * pd * pd;
+        if (u < SNP.UP0 && pd > 0.6) pe += Math.sin((pd - 0.6) / 0.4 * Math.PI) * 0.03; my = SNP.HY + (SNP.MY - SNP.HY) * pe; /* down it comes, a little bounce; later back up */
+        if (u >= SNP.CLK && u < SNP.SK0 + SNP.SK) { var lift = Math.min(1, (u - SNP.CLK) / 300), p = u < SNP.SK0 ? 0 : (u - SNP.SK0) / SNP.SK, ps = snpSuck(p, SNP.CX, SNP.CY - 10 * lift); if (!p) { ps.sx = ps.sy = 1 + 0.03 * lift; ps.r = -0.03 * lift; } ph.push([i, ps, Math.max(0, 1 - (u - SNP.CLK) / 260)]); } /* the photo lifts off the dataset, then the pipe takes it */
+        wind = u < SNP.SK0 - 200 ? 0 : u < SNP.SK0 + SNP.SK ? Math.min(1, (u - SNP.SK0 + 200) / 250) : Math.max(0, 1 - (u - SNP.SK0 - SNP.SK) / 300);
+        var gb = u - SNP.SK0 - SNP.SK; if (gb >= 0 && gb < 560) bul.push({ y: SNP.MY - SNP.LH - gb / 560 * (SNP.MY - SNP.LH + SNP.OY + 40), a: 1 }); } /* a gulp goes up the pipe */
+      cards.forEach(function (c) { snpCardAt(g, o, c[0], c[1], s, c[2]); });
+      snpFrame(g, o, fr); snpWind(g, my, wind, now);
+      ph.forEach(function (f) { snpPh(g, o, f[0], f[1].x, f[1].y, f[1].sx, f[1].sy, f[1].r, f[2]); }); /* the photos: under the pipe, so they vanish into it */
+      g.save(); g.translate(shake, 0); snpPipe(g, o, my, bul, fat, glow, now); g.restore(); if (flash) snpBoom(g, flash.x, flash.y, flash.a, flash.R); }
+    function snpHold(q) { var o = snpS; if (!o || o.gim) return; var n = Math.floor(o.m / SNP.P), u = o.m - n * SNP.P; if (u >= SNP.CLK) n++; /* already shot: from the next one */
+      o.gim = { t0: performance.now(), f: n, k: n - 1, shots: [], n: 0, quiet: q && q.quiet }; }
+    function snpGimEnd(o) { var gm = o.gim; if (!gm) return; o.gim = null; o.m = Math.round(gm.f) * SNP.P; } /* back as it was: the dataset in the middle at rest */
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
     document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp), bn = tp && $(".mb-bn", tp), snp = tp && $(".mb-snp", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk && !bn && !snp) || H.classList.contains("mb-land")) return;
       var h = t2Hold = { x: e.clientX, y: e.clientY, bn: !!bn, t: performance.now(), tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else if (bn) bnHold(); else if (snp) snpHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
@@ -3069,7 +3068,7 @@
       tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
     function tpEll(g, x, y, rx, ry, stops) { g.save(); g.translate(x, y); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
     function tpComp(st, kind, S) { /* the stage drawn by hand: its canvases, their shadows and the lit floor; nothing of the page around it */
-      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : kind === "stk" || kind === "bn" ? 400 : 110, b: 60 };
+      var sr = st.getBoundingClientRect(), f = sr.width / (st.offsetWidth || sr.width), M = kind === "dom" ? { l: 260, r: 260, t: 300, b: 260 } : { l: 60, r: 60, b: kind === "snp" ? 180 : 60, t: kind === "dx" ? 420 : kind === "t2" ? 230 : kind === "stk" || kind === "bn" || kind === "snp" ? 400 : 110 };
       var c = document.createElement("canvas"); c.width = Math.round((sr.width + M.l + M.r) * S); c.height = Math.round((sr.height + M.t + M.b) * S); var g = c.getContext("2d"); g.scale(S, S); g.translate(M.l, M.t);
       [].forEach.call(st.children, function (n) { var r = n.getBoundingClientRect(); if (!r.width || !r.height) return; var x = r.left - sr.left, y = r.top - sr.top;
         if (n.classList.contains("mb-dsh")) { var op = +(n.style.opacity || getComputedStyle(n).opacity); if (op > 0) { g.save(); g.globalAlpha = Math.min(1, op); tpEll(g, x + r.width / 2, y + r.height / 2, r.width / 2, r.height / 2, [[0, "rgba(0,0,0,.95)"], [.55, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); g.restore(); } }
@@ -3093,7 +3092,7 @@
         else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
         else if (kind === "stk" && (o = stkS)) { if (o.gim) stkGimEnd(o); stkStart(o, V0); }
         else if (kind === "bn" && (o = bnS)) { if (o.gim) bnGimEnd(o); o.m = 0; o.last = V0; o.L = 2; o.parts = []; o.shk = null; o.flash = 0; o.spec = null; o.hit = -1; o.seen = V0; } /* two rounds, two blocks that repeat: the GIF loops */
-        else if (kind === "snp" && (o = snpS)) { if (o.gim) snpGimEnd(o); o.m = 500; o.L = 2; o.last = V0; o.seen = V0; } /* two datasets, then the first again: the GIF loops */
+        else if (kind === "snp" && (o = snpS)) { if (o.gim) snpGimEnd(o); o.m = 0; o.L = 2; o.last = V0; o.seen = V0; } /* two datasets, then the first again: the GIF loops */
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
@@ -3148,7 +3147,7 @@
       else if (kind === "dom" && domS) { domReset(n); domS.last = n; }
       else if (kind === "stk" && stkS) stkStart(stkS, n);
       else if (kind === "bn" && bnS) { bnS.L = 1e9; bnS.m = 0; bnS.last = n; bnS.parts = []; bnS.spec = null; bnS.hit = -1; }
-      else if (kind === "snp" && snpS) { snpS.L = 1e9; snpS.m = 500; snpS.last = n; snpS.gim = null; }
+      else if (kind === "snp" && snpS) { snpS.L = 1e9; snpS.m = 0; snpS.last = n; snpS.gim = null; }
       else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
