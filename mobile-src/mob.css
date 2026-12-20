@@ -984,3 +984,5 @@ html.mob #cs-pick .csn-h, html.mob #cs-pick .csn-bar, html.mob #cs-pick .csn-bar
 @keyframes mbCsSw { from { transform: none; } to { transform: translateX(24px) scale(.895); } }
 @keyframes mbCsF { from { opacity: 1; transform: none; } 66.7% { opacity: 0; } to { opacity: 0; transform: scale(.5); } }
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { position: absolute; right: 0; top: 8px; bottom: 8px; height: auto; width: 40px; margin: 0; opacity: calc(1 - var(--mbcp) * 1.5); transform: scale(calc(1 - var(--mbcp) * .5)); }
+/* Dami 12-20: the list never scrolls sideways (the full-width cover behind the search bar reached past the right edge and let a thumb drag the list left) */
+html.mob #chart-screen #cs-pick { overflow-x: hidden; overscroll-behavior-x: none; }
