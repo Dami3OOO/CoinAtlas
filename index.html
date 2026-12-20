@@ -762,8 +762,41 @@
   html:not(.mob) #chart-screen .cs-scope button.on { background: rgba(201,164,92,.2); color: #e3c486; box-shadow: inset 0 0 0 1px rgba(201,164,92,.7), 0 0 10px rgba(201,164,92,.2); }
   html:not(.mob) #chart-screen .cs-set-f button { border: 1px solid rgba(201,164,92,.55); background: rgba(201,164,92,.08); color: #e3c486; border-radius: 10px; min-height: 34px; padding: 0 14px; } html:not(.mob) #chart-screen .cs-set-f button:hover { background: rgba(201,164,92,.25); }
   html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: 0 0 auto; width: 20px; height: 20px; margin: 0 8px 0 0; border-radius: 6px; border: 1px solid rgba(201,164,92,.55); background: rgba(201,164,92,.05); cursor: pointer; position: relative; transition: border-color .25s, box-shadow .3s; }
-  html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(180deg, #e3c486, #c9a45c); box-shadow: inset 0 1px 0 rgba(255,240,215,.5); transform: scale(0); opacity: 0; transition: transform .34s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
+  html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]::after { content: ""; position: absolute; inset: 2px; border-radius: 4px; background: linear-gradient(180deg, #e3c486, #c9a45c); box-shadow: inset 0 1px 0 rgba(255,240,215,.5); transform: scale(0); opacity: 0; transition: transform .34s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
   html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]:checked { background: rgba(201,164,92,.12); border-color: #c9a45c; box-shadow: 0 0 12px rgba(201,164,92,.45); } html:not(.mob) #chart-screen .cs-set-in input[type="checkbox"]:checked::after { transform: scale(1); opacity: 1; }
+  /* Charts: popovers (timeframes, a drawing's ⋯), undo/redo, UI Color — desktop's own look */
+  html:not(.mob) .cs-pop { position: absolute; z-index: 30; min-width: 250px; max-width: 360px; padding: 14px; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.55); color: #e8e2da; animation: tfMenuIn .16s ease-out; } html:not(.mob) .cs-pop[hidden] { display: none; }
+  html:not(.mob) .cs-pop-h { font: 600 15px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #e3c486; letter-spacing: .03em; margin: 0 0 10px; text-align: center; }
+  html:not(.mob) .cs-pop-s { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #9b8f83; margin: 12px 0 6px; }
+  html:not(.mob) .cs-pop-n { font-size: 11px; color: #8a8178; margin-top: 10px; text-align: center; }
+  html:not(.mob) .cs-pop-row { display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 0 0 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); color: #e8e2da; cursor: pointer; font: inherit; }
+  html:not(.mob) .cs-pop-row:hover { background: rgba(201,164,92,.12); border-color: rgba(201,164,92,.4); } html:not(.mob) .cs-pop-row.on { box-shadow: inset 0 0 0 1px rgba(201,164,92,.7); background: rgba(201,164,92,.14); }
+  html:not(.mob) .cs-pop-row b { display: block; font-size: 13px; font-weight: 600; } html:not(.mob) .cs-pop-row span { display: block; font-size: 11px; color: #9b8f83; margin-top: 2px; }
+  html:not(.mob) .cs-pop-ok { display: block; width: 100%; margin-top: 12px; min-height: 34px; border-radius: 10px; border: 1px solid #c9a45c; background: rgba(201,164,92,.2); color: #e3c486; font: 600 13px inherit; cursor: pointer; } html:not(.mob) .cs-pop-ok:hover { background: rgba(201,164,92,.32); }
+  html:not(.mob) .cs-tfa { display: flex; gap: 10px; align-items: flex-start; } html:not(.mob) .cs-tfan { width: 64px; height: 34px; border-radius: 9px; border: 1px solid rgba(201,164,92,.5); background: #141210; color: #e8e2da; font: 600 15px inherit; text-align: center; }
+  html:not(.mob) .cs-tfau, html:not(.mob) .cs-tfhid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
+  html:not(.mob) .cs-tfau button, html:not(.mob) .cs-tfhid button { min-height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #d8d0c6; font: 12px inherit; cursor: pointer; white-space: nowrap; }
+  html:not(.mob) .cs-tfau button:hover, html:not(.mob) .cs-tfhid button:hover { border-color: rgba(201,164,92,.5); } html:not(.mob) .cs-tfau button.on { color: #e3c486; background: rgba(201,164,92,.16); box-shadow: inset 0 0 0 1px rgba(201,164,92,.7); }
+  html:not(.mob) .cs-tfplus { flex: 0 0 auto; width: 26px; height: 26px; margin-left: 4px; border-radius: 7px; border: 1px dashed rgba(201,164,92,.55); background: transparent; color: #c9a45c; font: 600 16px/1 inherit; cursor: pointer; } html:not(.mob) .cs-tfplus:hover { background: rgba(201,164,92,.15); border-style: solid; }
+  html.mob .cs-tfplus, html.mob .cs-ur { display: none; }
+  html:not(.mob) .cs-ur { position: absolute; z-index: 4; left: 10px; bottom: 40px; display: flex; gap: 6px; }
+  html:not(.mob) .cs-ur button { width: 32px; height: 30px; display: grid; place-items: center; border-radius: 9px; border: 1px solid rgba(255,255,255,.12); background: rgba(30,28,25,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #d8d0c6; cursor: pointer; transition: opacity .2s, border-color .2s; }
+  html:not(.mob) .cs-ur button:hover:not(:disabled) { border-color: rgba(201,164,92,.6); color: #e3c486; } html:not(.mob) .cs-ur button:disabled { opacity: .3; cursor: default; }
+  html:not(.mob) #chart-screen.picking :is(.cs-ur, .cs-tfplus) { display: none; }
+  html:not(.mob) .cs-pop:has(.mb-vis) { width: 360px; max-width: 360px; }
+  html:not(.mob) .cs-pop .mb-vis { display: grid; gap: 8px; } html:not(.mob) .cs-pop .mb-vr { display: grid; grid-template-columns: 92px 26px 1fr 26px; align-items: center; gap: 6px; font-size: 12px; } html:not(.mob) .cs-pop .mb-vr.off { opacity: .45; }
+  html:not(.mob) .cs-pop .mb-vr label { display: flex; align-items: center; gap: 6px; cursor: pointer; } html:not(.mob) .cs-pop .mb-vr b { font-weight: 600; text-align: center; color: #e3c486; font-size: 11px; }
+  html:not(.mob) .cs-pop .mb-vr input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; border-radius: 5px; border: 1px solid rgba(201,164,92,.55); position: relative; cursor: pointer; }
+  html:not(.mob) .cs-pop .mb-vr input[type=checkbox]::after { content: ""; position: absolute; inset: 2px; border-radius: 3px; background: linear-gradient(180deg, #e3c486, #c9a45c); transform: scale(0); transition: transform .25s cubic-bezier(.34,1.56,.64,1); } html:not(.mob) .cs-pop .mb-vr input:checked::after { transform: scale(1); }
+  html:not(.mob) .cs-pop .mb-dr { position: relative; height: 20px; } html:not(.mob) .cs-pop .mb-dr input[type=range] { position: absolute; inset: 0; width: 100%; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; }
+  html:not(.mob) .cs-pop .mb-dr input[type=range]:first-child { background: linear-gradient(rgba(201,164,92,.35), rgba(201,164,92,.35)) center / 100% 2px no-repeat; }
+  html:not(.mob) .cs-pop .mb-dr input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: #e3c486; border: 2px solid #1d1b18; cursor: pointer; }
+  html:not(.mob) .cs-pop .mb-dr input[type=range]::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; border-radius: 50%; background: #e3c486; border: 2px solid #1d1b18; cursor: pointer; }
+  html:not(.mob) #chart-screen .cs-uis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  html:not(.mob) #chart-screen .cs-uis button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); color: #e8e2da; cursor: pointer; font: inherit; }
+  html:not(.mob) #chart-screen .cs-uis button:hover { border-color: rgba(201,164,92,.45); } html:not(.mob) #chart-screen .cs-uis button.on { box-shadow: inset 0 0 0 1px rgba(201,164,92,.75), 0 0 12px rgba(201,164,92,.2); }
+  html:not(.mob) #chart-screen .cs-uis i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); } html:not(.mob) #chart-screen .cs-uis b { font-size: 12px; font-weight: 600; } html:not(.mob) #chart-screen .cs-uis span { font-size: 10px; color: #9b8f83; text-align: center; line-height: 1.25; }
+  html.ui-fade body * { transition: color .45s, background-color .45s, border-color .45s, box-shadow .45s !important; }
   input.cs-sw { -webkit-appearance: none !important; appearance: none !important; width: 28px !important; height: 28px !important; min-width: 28px; padding: 0 !important; margin: 0 0 0 6px; border-radius: 8px !important; border: 1px solid rgba(255,255,255,.2) !important; color: transparent !important; caret-color: transparent; font-size: 0 !important; cursor: pointer; flex: 0 0 auto;
     background: linear-gradient(var(--c), var(--c)), repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 0 0 / 8px 8px !important; box-shadow: none !important; outline: none !important; }
   #cs-cp { position: fixed; inset: 0; z-index: 2147483000; } #cs-cp[hidden] { display: none; }
@@ -12049,6 +12082,108 @@ function nyOffset(d) { var t = d || new Date();
     function put() { var sw = chEl.pick && chEl.pick.querySelector(".csn-sw"), b = chEl.pick && chEl.pick.querySelector(".csn-bar > .csn-wlb"); if (sw && b) sw.appendChild(b);
       var w = chEl.pick && chEl.pick.querySelector(".csn-sw .csn-wlb"); if (w && !w.querySelector(".wl-kbd")) { w.insertAdjacentHTML("beforeend", WL_KBD); w.title = "Watchlist (W)"; w.setAttribute("aria-label", "Watchlist (W)"); } }
     put(); if (chEl.pick && window.MutationObserver) new MutationObserver(put).observe(chEl.pick, { childList: true, subtree: true });
+  })();
+  /* ==== Charts: what the phone's Chart Viewer can do, built for the desktop (Dami 12-20: the same content, an own desktop UI) ==== */
+  if (!document.documentElement.classList.contains("mob") && typeof chDrawSave === "function") (function () { var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+    function SV(p, w) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="' + (w || 1.7) + '" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+    var body = document.querySelector("#chart-screen .cs-body"), pop = document.createElement("div"); pop.className = "cs-pop"; pop.hidden = true; body.appendChild(pop);
+    function popAt(el, html) { pop.innerHTML = html; pop.hidden = false; var b = body.getBoundingClientRect(), r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.width - pop.offsetWidth - 8, r.left - b.left + r.width / 2 - pop.offsetWidth / 2)) + "px"; pop.style.top = (r.bottom - b.top + 8) + "px"; }
+    document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest("[data-zm], #cs-tfplus")) pop.hidden = true; }, true);
+    /* Ctrl and Shift are read again from every mouse move over the chart, so a key pressed while the page had no focus (or let go outside it) never leaves the magnet, the box selection or straight lines stuck or dead */
+    document.addEventListener("pointermove", function (e) { if (chScreen.hidden || !chChart || e.pointerType !== "mouse") return; var c = !!(e.ctrlKey || e.metaKey), s = !!e.shiftKey;
+      if (c !== chCtrl) { chCtrl = c; chModeAll(); if (chTool === "cursor" && !chMarq.on) chCursor(c ? "cell" : ""); } if (s !== chShift) { chShift = s; chToolsHtml(); } }, true);
+
+    /* -- own timeframes: right-click a timeframe to take it off the bar, + adds one (5h, 2W, 3M, 2Y ...) built from smaller candles -- */
+    var STD = ["1m", "3m", "5m", "15m", "1h", "4h", "1D", "1W", "1M"], K = "coinatlas-tfw", W = { hide: [], add: [] };
+      try { var w0 = JSON.parse(localStorage.getItem(K)); if (w0) W = { hide: w0.hide || [], add: w0.add || [] }; } catch (er) {}
+      var UM = { m: 6e4, h: 36e5, D: 864e5, W: 6048e5, M: 2629746e3, Y: 31556952e3 };
+      function prs(t) { var m = /^(\d+)([mhDWMY])$/.exec(t); return m ? { n: +m[1], u: m[2] } : null; }
+      function dur(t) { var q = prs(t); return q ? q.n * UM[q.u] : 0; }
+      function cust(t) { return STD.indexOf(t) < 0 && !!prs(t); }
+      function base(t) { var q = prs(t); if (q.u === "m") return q.n % 15 ? q.n % 5 ? q.n % 3 ? "1m" : "3m" : "5m" : "15m"; if (q.u === "h") return q.n % 4 ? "1h" : "4h"; if (q.u === "D") return "1D"; if (q.u === "W") return "1W"; return "1M"; }
+      function apply() { var l = STD.filter(function (t) { return W.hide.indexOf(t) < 0; }).concat(W.add.filter(cust)); l.sort(function (a, b) { return dur(a) - dur(b); });
+        CH_TF.length = 0; l.forEach(function (t) { CH_TF.push(t); }); W.add.filter(cust).forEach(function (t) { var q = prs(t), d = dur(t); CH_STEP[t] = d; if (q.u !== "M" && q.u !== "Y") CH_MS[t] = d;
+          if ("DWMY".indexOf(q.u) > -1 && CH_DAY.indexOf(t) < 0) CH_DAY.push(t); });
+        try { localStorage.setItem(K, JSON.stringify(W)); } catch (er) {} try { chTfs(); } catch (er) {} }
+      var bk0 = chBucket; chBucket = function (tf, t) { if (!cust(tf)) return bk0.apply(this, arguments); var q = prs(tf), d = new Date(t);
+        if (q.u === "M" || q.u === "Y") { var k = q.n * (q.u === "Y" ? 12 : 1), i = d.getUTCFullYear() * 12 + d.getUTCMonth(); i -= i % k; return Date.UTC(Math.floor(i / 12), i % 12, 1); }
+        if (q.u === "W") { var wk = bk0("1W", t), M0 = Date.UTC(1970, 0, 5), P = q.n * 6048e5; return wk - ((wk - M0) % P + P) % P; }
+        var P2 = q.n * UM[q.u]; return t - t % P2; };
+      var lr0 = chLoadRaw; chLoadRaw = function (a, tf, end) { if (!cust(tf)) return lr0.apply(this, arguments); return lr0.call(this, a, base(tf), end).then(function (l) { return chMerge(l, tf, false); }); };
+      apply();
+      var tfPlus = function () { if (!$("#cs-tfplus")) chEl.tfs.insertAdjacentHTML("afterend", '<button type="button" id="cs-tfplus" class="cs-tfplus" title="Add a timeframe · right-click a timeframe to remove it" aria-label="Add a timeframe">+</button>'); };
+      var th0 = chTfs; chTfs = function () { th0.apply(this, arguments); tfPlus(); }; tfPlus();
+      var UN = [["m", "Minutes"], ["h", "Hours"], ["D", "Days"], ["W", "Weeks"], ["M", "Months"], ["Y", "Years"]], unit = "h";
+      chEl.tfs.addEventListener("contextmenu", function (e) { var b = e.target.closest("[data-tf]"); if (!b) return; e.preventDefault(); if (CH_TF.length < 2) return; var t = b.dataset.tf; if (t === chTf) return;
+        if (STD.indexOf(t) > -1) { if (W.hide.indexOf(t) < 0) W.hide.push(t); } else W.add = W.add.filter(function (x) { return x !== t; }); apply(); });
+      document.addEventListener("click", function (e) { var p = e.target.closest("#cs-tfplus"); if (p) { if (!pop.hidden && pop.dataset.k === "tf") { pop.hidden = true; return; } pop.dataset.k = "tf";
+          popAt(p, '<div class="cs-pop-h">Add Timeframe</div><div class="cs-tfa"><input type="number" min="1" max="999" step="1" value="2" class="cs-tfan"><div class="cs-tfau">' + UN.map(function (u) { return '<button type="button" data-tfu="' + u[0] + '"' + (u[0] === unit ? ' class="on"' : '') + '>' + u[1] + '</button>'; }).join("") + '</div></div>' +
+            (W.hide.length ? '<div class="cs-pop-s">Taken off</div><div class="cs-tfhid">' + W.hide.map(function (t) { return '<button type="button" data-tfback="' + t + '">' + t + '</button>'; }).join("") + '</div>' : '') +
+            '<button type="button" class="cs-pop-ok" data-tfok="1">Add</button><div class="cs-pop-n">Right-click a timeframe to take it off the bar</div>'); $(".cs-tfan", pop).focus(); return; }
+        if (!e.target.closest(".cs-pop")) return; var u = e.target.closest("[data-tfu]"); if (u) { unit = u.dataset.tfu; $$("[data-tfu]", pop).forEach(function (b) { b.classList.toggle("on", b === u); }); return; }
+        var bk = e.target.closest("[data-tfback]"); if (bk) { W.hide = W.hide.filter(function (x) { return x !== bk.dataset.tfback; }); apply(); pop.hidden = true; return; }
+        if (!e.target.closest("[data-tfok]")) return; var n = Math.round(+$(".cs-tfan", pop).value); if (!(n >= 1 && n <= 999)) return; var t = n + unit;
+        if (t === "60m") t = "1h"; if (t === "24h") t = "1D"; if (t === "7D") t = "1W"; if (t === "12M") t = "1Y";
+        var hi = W.hide.indexOf(t); if (hi > -1) W.hide.splice(hi, 1); else if (CH_TF.indexOf(t) < 0 && STD.indexOf(t) < 0) W.add.push(t); apply(); pop.hidden = true; });
+      pop.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.classList.contains("cs-tfan")) { var ok = $("[data-tfok]", pop); if (ok) ok.click(); } });
+
+    /* -- Undo and Redo of the drawings (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z), two small buttons at the bottom left of the chart -- */
+    body.insertAdjacentHTML("beforeend", '<div class="cs-ur"><button type="button" id="cs-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>' + SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>') + '</button><button type="button" id="cs-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>' + SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>') + '</button></div>');
+    var U = {}, R = {}, last = {}, ubusy = 0, ub = document.getElementById("cs-undo"), rb = document.getElementById("cs-redo");
+    function ukey() { return chAsset ? chAsset.id : ""; } function unow() { return JSON.stringify(chDraw[ukey()] || []); }
+    function undoUi() { var k = ukey(); ub.disabled = !(U[k] && U[k].length); var on = !!(R[k] && R[k].length); rb.disabled = !on; }
+    var sv0 = chDrawSave; chDrawSave = function () { var k = ukey(), prev = last[k], r = sv0.apply(this, arguments); if (!ubusy && k) { var n = unow(); if (prev != null && n !== prev) { (U[k] = U[k] || []).push(prev); if (U[k].length > 100) U[k].shift(); R[k] = []; } last[k] = n; } undoUi(); return r; };
+    var ld0 = chDrawLoad; chDrawLoad = function () { var r = ld0.apply(this, arguments), k = ukey(); if (k && last[k] == null) last[k] = unow(); undoUi(); return r; };
+    function ustep(from, to) { var k = ukey(); if (!k || !(from[k] && from[k].length) || !chChart) return; var s = from[k].pop(); (to[k] = to[k] || []).push(unow()); ubusy = 1;
+      try { var l = JSON.parse(s); if (l.length) chDraw[k] = l; else delete chDraw[k]; try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (er) {} last[k] = s; chDrawLoad(); } finally { ubusy = 0; } undoUi(); }
+    ub.onclick = function () { ustep(U, R); }; rb.onclick = function () { ustep(R, U); };
+    document.addEventListener("keydown", function (e) { if (chScreen.hidden || !chChart || !(e.ctrlKey || e.metaKey) || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) return; var k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); ustep(U, R); } else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); ustep(R, U); } }, true);
+
+    /* -- a drawing's "No line" (boxes), and its ⋯: Change Layer and Timeframe Visibility -- */
+    var ln0 = chLn; chLn = function (c, w, st) { var o = ln0.apply(this, arguments); if (st === "none") { o.color = "rgba(0,0,0,0)"; o.size = 0; } return o; };
+    var ds0 = chDsetShow; chDsetShow = function () { var r0 = ds0.apply(this, arguments), rc = chDrawRec[chSel];
+      if (rc && rc.o && /Rect|Range|Price|Long|Short|Circle|Ellipse|Tri|Poly|Box/.test(rc.n)) Array.prototype.forEach.call(chDset.querySelectorAll('select[data-o="style"]'), function (sl) {
+        if (!sl.querySelector('option[value="none"]')) { sl.insertAdjacentHTML("afterbegin", '<option value="none">\u00a0</option>'); if (rc.o.style === "none") sl.value = "none"; } }); return r0; };
+    var db1 = chDbarShow; chDbarShow = function () { var r = db1.apply(this, arguments); if (!chMulti.length && chDrawRec[chSel] && !chDbar.hidden && !$("[data-zm]", chDbar)) chDbar.insertAdjacentHTML("beforeend", '<button type="button" data-zm="1" title="More: layer and timeframe visibility" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>', 1.4) + '</button>'); return r; };
+    var zm = pop;
+    var VU = [["m", "Minutes", 59], ["h", "Hours", 24], ["D", "Days", 366], ["W", "Weeks", 52], ["M", "Months", 12]];
+    function tfParse(t) { var m = /^(\d+)([mhDWMY])$/.exec(t || ""); if (!m) return null; var n = +m[1], u = m[2]; if (u === "Y") { u = "M"; n *= 12; } return { n: n, u: u }; }
+    function visOk(r, t) { var v = r && r.vis, q = tfParse(t); if (!v || !q || !v[q.u]) return true; var x = v[q.u], mx = VU.filter(function (k) { return k[0] === q.u; })[0][2]; if (!x.on) return false; return q.n >= x.lo && (x.hi >= mx || q.n <= x.hi); }
+    function visAll() { if (!chChart) return; Object.keys(chDrawRec).forEach(function (id) { try { chChart.overrideOverlay({ id: id, visible: visOk(chDrawRec[id], chTf) }); } catch (er) {} }); }
+    var ov9 = chOv; chOv = function (r) { var id = ov9.apply(this, arguments); if (id && r && r.vis && chChart) { try { chChart.overrideOverlay({ id: id, visible: visOk(r, chTf) }); } catch (er) {} } return id; };
+    if (chEl.tfs) new MutationObserver(function () { setTimeout(visAll, 0); }).observe(chEl.tfs, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+    function zmLayer(r) { zm.innerHTML = '<div class="mb-pt mb-pt-s">Change Layer</div><button type="button" data-mbzo="fg"' + (r.bg ? '' : ' class="on"') + '><b>Send to Foreground</b><span>In front of the candles and the other drawings</span></button>' +
+        '<button type="button" data-mbzo="bg"' + (r.bg ? ' class="on"' : '') + '><b>Send to Background</b><span>Behind the candles</span></button>'; }
+    function zmVis(r) { var v = r.vis || {}; zm.innerHTML = '<div class="mb-pt mb-pt-s">Timeframe Visibility</div><div class="mb-vis">' + VU.map(function (k) { var x = v[k[0]] || { on: 1, lo: 1, hi: k[2] };
+        return '<div class="mb-vr" data-u="' + k[0] + '"><label><input type="checkbox" data-von="1"' + (x.on ? ' checked' : '') + '><span>' + k[1] + '</span></label><b>' + x.lo + '</b><div class="mb-dr"><input type="range" data-vlo="1" min="1" max="' + k[2] + '" value="' + x.lo + '"><input type="range" data-vhi="1" min="1" max="' + k[2] + '" value="' + x.hi + '"></div><b>' + x.hi + '</b></div>'; }).join("") + '</div>'; }
+    function visRead(r) { var v = {}; Array.prototype.forEach.call(zm.querySelectorAll(".mb-vr"), function (row) { var lo = $("[data-vlo]", row), hi = $("[data-vhi]", row), a = +lo.value, b = +hi.value;
+        if (a > b) { if (document.activeElement === hi) a = b; else b = a; lo.value = a; hi.value = b; } var bs = row.querySelectorAll("b"); bs[0].textContent = a; bs[1].textContent = b;
+        v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); r.vis = v; }
+    chDbar.addEventListener("click", function (e) { var b = e.target.closest("[data-zm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[chSel]; if (!r) return; if (!pop.hidden && pop.dataset.k === "zm") { pop.hidden = true; return; } zm._id = chSel; pop.dataset.k = "zm";
+      popAt(b, '<div class="cs-pop-h">' + esc(CH_TNAME[r.n] || "Drawing") + '</div><button type="button" class="cs-pop-row" data-mbzm="layer"><b>Change Layer</b><span>In front of or behind the candles</span></button><button type="button" class="cs-pop-row" data-mbzm="vis"><b>Timeframe Visibility</b><span>On which timeframes this drawing shows</span></button>'); }, true);
+    pop.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[zm._id]; if (!r) return; if (b.dataset.mbzm === "layer") zmLayer(r); else zmVis(r); $$(".mb-pt", pop).forEach(function (t) { t.className = "cs-pop-h"; }); $$("[data-mbzo]", pop).forEach(function (t) { t.classList.add("cs-pop-row"); }); }, true);
+    zm.addEventListener("input", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
+    zm.addEventListener("change", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
+    zm.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzo]"); if (!b) return; var id = zm._id, r = chDrawRec[id]; setTimeout(function () { zm.hidden = true; }, 150); if (!r || !chChart) return;
+      var bg = b.dataset.mbzo === "bg", zs = Object.keys(chDrawRec).map(function (k) { return +chDrawRec[k].zl || 0; }); if (bg) r.bg = 1; else delete r.bg;
+      r.zl = bg ? Math.min.apply(null, zs) - 1 : Math.max.apply(null, zs) + 1; try { chChart.overrideOverlay({ id: id, zLevel: r.zl }); } catch (er) {} chDrawSave(); try { chChart.resize(); } catch (er) {} });
+    /* -- UI Color, in the list's settings: Copper (CoinAtlas), Silver or Quartz; every copper of the page takes the new tone -- */
+    var UIK = "coinatlas-ui", UI = { copper: ["Copper", "CoinAtlas Default", "#c9a45c", "#1b1813"], silver: ["Silver", "Bitcoin Network · Present", "#c9ced6", "#18191b"], quartz: ["Quartz", "Bitcoin Network · Future", "#e8b4c8", "#1c1619"] };
+    var MAP = { silver: [["#c9a45c", "#c9ced6"], ["201,164,92", "201,206,214"], ["#e3c486", "#e6e9ee"], ["#dcbc82", "#dfe3e8"], ["#e8c987", "#eef0f3"], ["#1b1813", "#18191b"], ["#231f18", "#202226"], ["#3b3326", "#33363c"], ["#211d16", "#1d1f22"], ["#e9dfc8", "#e4e6ea"], ["#a8987a", "#9aa0a8"], ["22,19,14", "19,20,22"], ["60,50,36", "52,55,60"], ["27,24,19", "24,25,27"], ["20,18,14", "18,19,21"], ["16,15,12", "15,16,17"]],
+      quartz: [["#c9a45c", "#e8b4c8"], ["201,164,92", "232,180,200"], ["#e3c486", "#f3d3df"], ["#dcbc82", "#efc8d6"], ["#e8c987", "#f5dbe5"], ["#1b1813", "#1c1619"], ["#231f18", "#251d21"], ["#3b3326", "#3d2d35"], ["#211d16", "#221a1e"], ["#e9dfc8", "#efe1e7"], ["#a8987a", "#ab8c99"], ["22,19,14", "23,17,20"], ["60,50,36", "62,45,54"], ["27,24,19", "28,21,25"], ["20,18,14", "21,16,19"], ["16,15,12", "17,13,15"]] };
+    function rx(f) { return new RegExp(f.charAt(0) === "#" ? f : f.split(",").join(",\\s*"), "gi"); }
+    var uiNow = "copper"; try { uiNow = localStorage.getItem(UIK) || "copper"; } catch (er) {} if (!UI[uiNow]) uiNow = "copper";
+    function uiSet(t) { uiNow = UI[t] ? t : "copper"; try { localStorage.setItem(UIK, uiNow); } catch (er) {}
+      document.documentElement.style.setProperty("--mbcu", UI[uiNow][2]); document.documentElement.dataset.mbui = uiNow;
+      Array.prototype.forEach.call(document.querySelectorAll("style"), function (el) { if (el.id === "mb-uix") return; if (el._mbo == null) { if (uiNow === "copper") return; el._mbo = el.textContent; }
+        if (!/c9a45c|201,\s*164,\s*92|1b1813|3b3326/i.test(el._mbo)) return;
+        var M = MAP[uiNow], txt = uiNow === "copper" ? el._mbo : el._mbo.split("}").map(function (c) { if (/btc-t-/.test(c)) return c; M.forEach(function (m) { c = c.replace(rx(m[0]), m[1]); }); return c; }).join("}");
+        if (el.textContent !== txt) el.textContent = txt; }); }
+    if (uiNow !== "copper") uiSet(uiNow); else document.documentElement.style.setProperty("--mbcu", UI.copper[2]);
+    var ls1 = chListSettings; chListSettings = function (show) { ls1.apply(this, arguments); if (!show) return; var bx = chSet.querySelector(".cs-set-in"); if (!bx) return;
+      bx.insertAdjacentHTML("beforeend", '<div class="cs-set-t">UI Color</div><div class="cs-uis">' + Object.keys(UI).map(function (k) { var u = UI[k]; return '<button type="button" data-ui="' + k + '"' + (k === uiNow ? ' class="on"' : '') + '><i style="background:linear-gradient(150deg,' + u[3] + ' 25%,' + u[2] + ')"></i><b>' + u[0] + '</b><span>' + u[1] + '</span></button>'; }).join("") + '</div>'); };
+    chSet.addEventListener("click", function (e) { var b = e.target.closest("[data-ui]"); if (!b) return; $$("[data-ui]", chSet).forEach(function (x) { x.classList.toggle("on", x === b); }); document.documentElement.classList.add("ui-fade"); uiSet(b.dataset.ui); setTimeout(function () { document.documentElement.classList.remove("ui-fade"); }, 500); });
   })();
 })();
 </script>
