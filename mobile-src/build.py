@@ -16,6 +16,14 @@ for _sym, _nm in (('BTC', 'Bitcoin'), ('ETH', 'Ethereum'), ('BNB', 'BNB'), ('XRP
     _P.append({'s': _sym, 'n': _nm, 'p': _pts, 'logo': 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, 'data', 'logos', _sym + '.png'), 'rb').read()).decode()})
 _P.append({'s': 'USDT', 'n': 'Tether', 'p': None, 'logo': 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, 'data', 'logos', 'USDT.png'), 'rb').read()).decode()})
 js = js.replace('/*PREV5*/null', _json.dumps(_P, separators=(',', ':')), 1)
+_SD = '2026-12-09'                                                                   # the Snapshots card: the datasets of that same day, frozen once (Dami 12-20), never asked for live
+_s = _json.load(open(os.path.join(R, 'data', 'snapshots', _SD + '.json'))); _dom = _json.load(open(os.path.join(R, 'data', 'dominance.json'))); _rd = _json.load(open(os.path.join(R, 'data', 'readings.json')))
+_sh = _json.load(open(os.path.join(R, 'data', 'staking-history.json'))).get(_SD, {})
+_rt = [_json.load(open(f)).get('ratio') for f in sorted(glob.glob(os.path.join(R, 'data', 'snapshots', '*.json'))) if os.path.basename(f)[:10] <= _SD]
+_SN = {'d': _SD, 'total': _s['total'], 'dom': [_s['btc'], _s['eth'], _s['stable'], _s['alts']], 'ratio': _s['ratio'], 'fg': _s['fg'], 'coins': [[c[0], c[2], c[3]] for c in _s['coins'][:4]],
+       't200': [_dom[k][2] for k in sorted(k for k in _dom if k <= _SD)[-30:]], 'fgh': [_rd[k]['fg'] for k in sorted(k for k in _rd if k <= _SD and 'fg' in _rd[k])[-30:]],
+       'rt': [round(r, 3) for r in _rt if r], 'stk': [[a, max(_sh[a].values())] for a in ('ETH', 'SOL', 'AVAX') if a in _sh]}
+js = js.replace('/*SNAPD*/null', _json.dumps(_SN, separators=(',', ':')), 1)
 import subprocess, datetime
 try: _sha = subprocess.check_output(['git', '-C', R, 'rev-parse', '--short', 'HEAD']).decode().strip()
 except Exception: _sha = '?'

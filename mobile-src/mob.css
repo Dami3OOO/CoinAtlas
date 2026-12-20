@@ -294,6 +294,9 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   .mb-stage.mb-bn::before { content: ""; position: absolute; left: -40px; right: -40px; height: 240px; top: 100px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(140,180,255,.07), rgba(140,180,255,.022) 55%, transparent 100%); }
   .mb-bnh { font-size: 11.5px; font-weight: 700; letter-spacing: .3px; color: var(--mbcu, #c9a45c); margin-bottom: 3px; }
   .mb-bnq { display: block; margin: 8px 0 2px; padding: 8px 10px; border-left: 3px solid #f7931a; background: rgba(0,0,0,.28); border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.4; text-align: left; quotes: none; word-break: break-word; color: var(--fg); }
+  .mb-stage.mb-snp { display: block; width: 340px; height: 330px; perspective: none; } /* Snapshots: a dataset photographed and filed */
+  .mb-snpcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
+  .mb-stage.mb-snp::before { content: ""; position: absolute; left: -40px; right: -40px; height: 240px; top: 150px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(255,236,205,.07), rgba(255,236,205,.022) 55%, transparent 100%); }
   .mb-stkcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
   .mb-stage.mb-stk::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 168px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(214,200,255,.085), rgba(214,200,255,.028) 55%, transparent 100%); }
   .mb-dxcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
