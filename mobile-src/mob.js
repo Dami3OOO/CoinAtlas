@@ -1239,6 +1239,9 @@
         fs.addEventListener("click", function (e) { var f = e.target.closest("[data-flt]"); if (f) { chnF[f.dataset.flt] = !chnF[f.dataset.flt]; chnFSave(); chnRender(); paint(); pick.scrollTop = 0; return; }
           if (e.target.closest("[data-fall]")) { Object.keys(chnF).forEach(function (k) { if (k !== "watch") chnF[k] = false; }); chnFSave(); chnRender(); pick.scrollTop = 0; setTimeout(function () { if (BS.is(fs)) BS.close(); }, SHUT); /* Dami 12-16: Clear Filters closes the sheet */ } }); })();
 
+      /* Dami 12-20: the header follows the scroll: 0 at the very top, 1 after 80px (CSS uses --mbcp to fade the title, move the search between the X and the gear and hide the filter) */
+      (function () { var raf = 0; function upd() { raf = 0; var p = Math.max(0, Math.min(1, pick.scrollTop / 80)); pick.style.setProperty("--mbcp", p.toFixed(3)); pick.classList.toggle("mb-csup", p > .5); }
+        pick.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd(); })();
       /* the list keeps its place (Dami 12-13): back from a chart, the list is exactly where it was left; it never scrolls while it is not shown */
       (function () { var keep = 0, until = 0;
         pick.addEventListener("scroll", function () { if (!pick.hidden && performance.now() > until) keep = pick.scrollTop; }, { passive: true });
