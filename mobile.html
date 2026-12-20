@@ -1743,6 +1743,9 @@ html.mob #chart-screen #cs-wl.mb-wli, html.mob #chart-screen #cs-wl.mb-wli.on { 
   .mb-stage.mb-bn::before { content: ""; position: absolute; left: -40px; right: -40px; height: 240px; top: 100px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(140,180,255,.07), rgba(140,180,255,.022) 55%, transparent 100%); }
   .mb-bnh { font-size: 11.5px; font-weight: 700; letter-spacing: .3px; color: var(--mbcu, #c9a45c); margin-bottom: 3px; }
   .mb-bnq { display: block; margin: 8px 0 2px; padding: 8px 10px; border-left: 3px solid #f7931a; background: rgba(0,0,0,.28); border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.4; text-align: left; quotes: none; word-break: break-word; color: var(--fg); }
+  .mb-stage.mb-snp { display: block; width: 340px; height: 330px; perspective: none; } /* Snapshots: a dataset photographed and filed */
+  .mb-snpcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
+  .mb-stage.mb-snp::before { content: ""; position: absolute; left: -40px; right: -40px; height: 240px; top: 150px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(255,236,205,.07), rgba(255,236,205,.022) 55%, transparent 100%); }
   .mb-stkcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
   .mb-stage.mb-stk::before { content: ""; position: absolute; left: -40px; right: -40px; height: 220px; top: 168px; pointer-events: none; background: radial-gradient(ellipse 48% 24% at 50% 50%, rgba(214,200,255,.085), rgba(214,200,255,.028) 55%, transparent 100%); }
   .mb-dxcv { position: absolute; left: -40px; top: -380px; width: 420px; height: 700px; pointer-events: none; }
@@ -13649,7 +13652,7 @@ function nyOffset(d) { var t = d || new Date();
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "20 Dec 2026 16:35 UTC \u00b7 baeca23"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "20 Dec 2026 16:41 UTC \u00b7 cc66ac0"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -15644,6 +15647,7 @@ function nyOffset(d) { var t = d || new Date();
       return '<div class="pinned-card chart-container mb-ph mb-pv">' + hd + body + '</div>'; }
     $("#mb-tabs").innerHTML = TABS.map(function (t, i) { var nm = esc(t.btn.textContent.trim()), id = t.btn.id;
       if (id === "dom-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dom"></div><div class="mb-tn">' + nm + '</div></div>';
+      if (id === "snap-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-snp"><canvas class="mb-snpcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Snapshots: a dataset is photographed and filed */
       if (id === "btc-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-bn"><canvas class="mb-bncv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Bitcoin Network: a press that makes blocks */
       if (id === "stake-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-stk"><i class="mb-dsh"></i><canvas class="mb-stkcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Staking: a Polygon token that makes new tokens */
       if (id === "dx-btn") return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage mb-dxs"><i class="mb-dsh"></i><canvas class="mb-dxcv"></canvas></div><div class="mb-tn">' + nm + '</div></div>'; /* Data Export: the download coin that swallows the Top 200 */
@@ -16486,9 +16490,112 @@ function nyOffset(d) { var t = d || new Date();
     function bnHold(q) { var o = bnS; if (!o || o.gim) return; var ev, k = 0; do { ev = BNEV[Math.floor(Math.random() * BNEV.length)]; } while (o.lastEv === ev && ++k < 5); o.lastEv = ev; /* never the same one twice in a row */
       o.gim = { t0: performance.now(), ev: ev, quiet: q && q.quiet, hold: (q && q.hold) || 7000 }; if (!o.gim.quiet) { o.shk = { t0: o.gim.t0, a: 3, d: 260 }; if (navigator.vibrate) navigator.vibrate([8, 30, 8]); } } /* a jolt right away: it started */
     function bnGimEnd(o) { var gm = o.gim; if (!gm) return; o.gim = null; if (gm.show) o.m = Math.max(o.m, gm.sn * BN.P + BN.UP + 150); if (!gm.quiet) { clearTimeout(o.ltm); var t = $("#mb-toast"); if (t.classList.contains("mb-lore")) { t.classList.remove("on"); setTimeout(function () { t.classList.remove("mb-lore"); }, 400); } } } /* the orange block stays gold on the belt and rides off */
+    /* Snapshots (Dami 12-20): a dataset of our page floats over a folder: Bitcoin, Fear and Greed, TOTAL 200, Dominance, the Ratio, the Top coins, Staking; every round another one.
+       A viewfinder closes in on it, click, a white boom: it is a photo now, with its date under it. The photo flies into the folder, the flap opens, it slides in, the flap shuts.
+       That is what the tab is: every day saved, kept in one place. The data is the Snapshot of 9 Dec 2026, frozen into the file: nothing is asked for, nothing lags.
+       Held: burst mode, the whole database: shot after shot, faster and faster, the folder swells; it shuts, shakes, and a white boom: back as it was */
+    var SNAPD = {"d":"2026-12-09","total":1737244645390,"dom":[56.167,10.455,15.251,18.126],"ratio":32.8106,"fg":5,"coins":[["BTC",48800.515,975763791831.3401],["ETH",1487.3400000000001,181637040492.04498],["USDT",0.9997893373615943,172809250868.31],["USDC",1.000475,71989967676.03]],"t200":[2566545995781,2512811485177,2372222338598,2275850814072,2130508009539,2195997082060,2181286580263,2191494661580,2144543751440,2108684339033,2007743617758,2021475825342,2076052270410,2060696334521,2018896014775,2069323857393,2063333489242,2037828095425,2021225754976,2032010529464,2048379063511,2022940495523,1933358437429,1931601224387,1837291752502,1822479899107,1866335082487,1698720264611,1701817161497,1737244645390],"fgh":[12,11,11,11,13,11,12,10,11,19,12,12,13,6,9,8,6,7,5],"rt":[35.36,35.403,36.361,35.595,35.661,35.605,35.495,35.268,36.321,35.634,35.463,35.528,35.639,35.83,35.435,36.066,36.098,35.911,35.95,35.677,32.761,32.791,31.891,31.697,32.0,32.696,33.422,32.811],"stk":[["ETH",2.46],["SOL",5.57],["AVAX",3.76]]}, snpS = null, SNP = { W: 420, H: 700, OX: 40, OY: 380, CX: 170, CY: 44, CW: 250, CH: 150, P: 3900, IN: 450, BR: 330, CLK: 1350, FLY0: 1480, FLY: 1000, SINK: 420, FX: 60, FW: 220, FT: 214, FB: 320, MY: 150 };
+    function snpSets() { var S = SNAPD; if (!S) return []; var A = [], P = PREV5 || [], btc = P.filter(function (c) { return c.s === "BTC"; })[0];
+      if (btc && btc.p) A.push({ k: "line", t: "Bitcoin", v: pvUsd(btc.p[btc.p.length - 1]), p: btc.p, c: "#f7931a", logo: btc.logo });
+      A.push({ k: "fg", t: "Fear and Greed", v: S.fg, p: S.fgh });
+      if (S.t200 && S.t200.length) A.push({ k: "line", t: "TOTAL 200", v: "$" + (S.total / 1e12).toFixed(2) + "T", p: S.t200, c: "#e0b04f" });
+      A.push({ k: "dom", t: "Dominance", v: S.dom });
+      if (S.rt && S.rt.length > 2) A.push({ k: "line", t: "BTC|ETH Ratio", v: S.ratio.toFixed(2), p: S.rt, c: "#9db4ff" });
+      A.push({ k: "top", t: "Top Coins", v: S.coins });
+      if (S.stk && S.stk.length) A.push({ k: "stk", t: "Staking", v: S.stk });
+      return A; }
+    function snpDate() { var p = SNAPD.d.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+    function snpRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function snpCard(o, i) { /* the dataset as a small card of the page, drawn once */ var c = o.cache[i]; if (c) return c; var d = o.sets[i], W = SNP.CW, H = SNP.CH, K = o.D * 1.25, FF = o.ff;
+      c = o.cache[i] = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(H * K); var g = c.getContext("2d"); g.scale(K, K);
+      g.fillStyle = "#1d1d1b"; snpRR(g, 0, 0, W, H, 12); g.fill(); g.strokeStyle = "rgba(255,255,255,.09)"; g.lineWidth = 1; snpRR(g, 0.5, 0.5, W - 1, H - 1, 11.5); g.stroke();
+      g.textBaseline = "alphabetic"; g.textAlign = "left"; g.fillStyle = "#e8e2da"; g.font = "700 13px " + FF; g.fillText(d.t, 14, 24);
+      g.textAlign = "right"; g.fillStyle = "rgba(232,226,218,.5)"; g.font = "600 10.5px " + FF; g.fillText(snpDate(), W - 14, 24); g.textAlign = "left";
+      function line(p, x, y, w, h, col) { var lo = Math.min.apply(null, p), hi = Math.max.apply(null, p), r = hi - lo || 1; g.beginPath(); p.forEach(function (v, k) { var px = x + k / (p.length - 1) * w, py = y + h - (v - lo) / r * h; if (k) g.lineTo(px, py); else g.moveTo(px, py); });
+        g.strokeStyle = col; g.lineWidth = 1.8; g.lineJoin = "round"; g.stroke(); g.lineTo(x + w, y + h + 6); g.lineTo(x, y + h + 6); g.closePath(); var gr = g.createLinearGradient(0, y, 0, y + h + 6); gr.addColorStop(0, col + "55"); gr.addColorStop(1, col + "00"); g.fillStyle = gr; g.fill(); }
+      if (d.k === "line") { var lx = 14; if (d.logo) { if (o.img[d.logo] && o.img[d.logo].width) { g.drawImage(o.img[d.logo], 14, 38, 22, 22); lx = 42; } else if (!o.img[d.logo]) { var im = o.img[d.logo] = new Image(); im.onload = function () { o.cache = []; }; im.src = d.logo; } }
+        g.fillStyle = "#fff"; g.font = "700 21px " + FF; g.fillText(d.v, lx, 57); line(d.p, 14, 72, W - 28, 58, d.c); }
+      else if (d.k === "fg") { var v = d.v, z = v < 25 ? "Extreme Fear" : v < 45 ? "Fear" : v < 56 ? "Neutral" : v < 76 ? "Greed" : "Extreme Greed", zc = v < 25 ? "#f0716a" : v < 45 ? "#f2a35b" : v < 56 ? "#e0c25a" : "#4cc27a", cx = 62, cy = 112, R = 44;
+        for (var a = 0; a < 40; a++) { var t0 = a / 40, t1 = (a + 0.8) / 40, hue = t0 * 125; g.beginPath(); g.arc(cx, cy, R, Math.PI + t0 * Math.PI, Math.PI + t1 * Math.PI); g.strokeStyle = "hsl(" + hue.toFixed(0) + ",62%,58%)"; g.lineWidth = 9; g.stroke(); }
+        var an = Math.PI + v / 100 * Math.PI; g.strokeStyle = "#fff"; g.lineWidth = 2.2; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * (R - 12), cy + Math.sin(an) * (R - 12)); g.stroke(); g.lineCap = "butt"; g.fillStyle = "#fff"; g.beginPath(); g.arc(cx, cy, 3.5, 0, 7); g.fill();
+        g.fillStyle = "#fff"; g.font = "700 30px " + FF; g.fillText(String(v), 124, 82); g.fillStyle = zc; g.font = "700 12.5px " + FF; g.fillText(z, 124, 100); if (d.p && d.p.length > 2) line(d.p, 124, 110, W - 138, 22, zc); }
+      else if (d.k === "dom") { var L = [["BTC", "#f7931a"], ["ETH", "#8c9eff"], ["Stablecoins", "#4cc27a"], ["Alts", "#c9a45c"]], x = 14, tot = d.v.reduce(function (s, q) { return s + q; }, 0);
+        d.v.forEach(function (q, k) { var w = (W - 28) * q / tot; g.fillStyle = L[k][1]; g.fillRect(x, 40, Math.max(0, w - 2), 16); x += w; });
+        d.v.forEach(function (q, k) { var col = k % 2, row = k >> 1, px = 14 + col * 118, py = 82 + row * 32; g.fillStyle = L[k][1]; g.beginPath(); g.arc(px + 5, py - 4, 4, 0, 7); g.fill(); g.fillStyle = "rgba(232,226,218,.7)"; g.font = "600 11px " + FF; g.fillText(L[k][0], px + 15, py); g.fillStyle = "#fff"; g.font = "700 14px " + FF; g.fillText(q.toFixed(1) + "%", px + 15, py + 17); }); }
+      else if (d.k === "top") { d.v.forEach(function (r, k) { var y = 50 + k * 25, lg = PVLOGO[r[0]]; if (lg) { if (o.img[lg] && o.img[lg].width) g.drawImage(o.img[lg], 14, y - 13, 16, 16); else if (!o.img[lg]) { var im2 = o.img[lg] = new Image(); im2.onload = function () { o.cache = []; }; im2.src = lg; } }
+          g.textAlign = "left"; g.fillStyle = "#fff"; g.font = "700 12px " + FF; g.fillText(r[0], 38, y); g.textAlign = "right"; g.fillStyle = "rgba(232,226,218,.85)"; g.font = "600 12px " + FF; g.fillText(pvUsd(r[1]), 162, y); g.fillStyle = "rgba(232,226,218,.5)"; g.fillText("$" + (r[2] / 1e9).toFixed(1) + "B", W - 14, y);
+          if (k < 3) { g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(14, y + 8, W - 28, 1); } }); g.textAlign = "left"; }
+      else if (d.k === "stk") { var mx = Math.max.apply(null, d.v.map(function (q) { return q[1]; })); d.v.forEach(function (q, k) { var y = 48 + k * 30, lg = PVLOGO[q[0]];
+          g.fillStyle = "#fff"; g.font = "700 12px " + FF; g.fillText(q[0], 14, y + 4); g.fillStyle = "rgba(255,255,255,.07)"; snpRR(g, 58, y - 6, W - 130, 12, 6); g.fill(); g.fillStyle = "#b9a3fb"; snpRR(g, 58, y - 6, Math.max(12, (W - 130) * q[1] / mx), 12, 6); g.fill();
+          g.textAlign = "right"; g.fillStyle = "#4cc27a"; g.font = "700 12.5px " + FF; g.fillText(q[1].toFixed(2) + "%", W - 14, y + 4); g.textAlign = "left"; }); g.fillStyle = "rgba(232,226,218,.5)"; g.font = "600 10.5px " + FF; g.fillText("Best APY", 14, H - 14); }
+      return c; }
+    function snpPhoto(o, i) { /* the same card as a photo: a white border, the date under it */ var key = "p" + i, c = o.cache[key]; if (c) return c; var card = snpCard(o, i), W = SNP.CW + 16, H = SNP.CH + 34, K = o.D * 1.25;
+      c = o.cache[key] = document.createElement("canvas"); c.width = Math.round(W * K); c.height = Math.round(H * K); var g = c.getContext("2d"); g.scale(K, K);
+      g.fillStyle = "#f4f1ea"; snpRR(g, 0, 0, W, H, 5); g.fill(); g.drawImage(card, 8, 8, SNP.CW, SNP.CH); g.fillStyle = "#1d1d1b"; g.fillRect(8, 8, SNP.CW, 8); g.fillRect(8, 8, 8, SNP.CH); g.fillRect(SNP.CW, 8, 8, SNP.CH); g.fillRect(8, SNP.CH, SNP.CW, 8); g.drawImage(card, 8, 8, SNP.CW, SNP.CH); /* square corners in the photo */
+      g.fillStyle = "#3a3630"; g.font = "700 11px " + o.ff; g.textAlign = "left"; g.fillText("Snapshot", 12, H - 10); g.textAlign = "right"; g.fillStyle = "#7a7366"; g.font = "600 10.5px " + o.ff; g.fillText(snpDate(), W - 12, H - 10); return c; }
+    function snpScene(el) { if (snpS) return snpS; var st = $(".mb-snp", el); if (!st || !SNAPD) return null; var D = Math.min(2, window.devicePixelRatio || 1), cv = $("canvas", st); cv.width = Math.round(SNP.W * D); cv.height = Math.round(SNP.H * D);
+      var sets = snpSets(); snpS = { el: el, st: st, cv: cv, D: D, sets: sets, cache: [], img: {}, ff: getComputedStyle(document.body).fontFamily, m: 500, last: 0, seen: 0, ds0: Math.floor(Math.random() * sets.length), L: 1e9, gim: null, boom: 0 }; return snpS; }
+    function snpIdx(o, n) { var N = o.sets.length; return ((o.ds0 + (((n % o.L) + o.L) % o.L)) % N + N) % N; }
+    function snpJit(n) { var x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); }
+    function snpFrame(g, o, a) { /* the viewfinder: four copper corners around the card */ if (a.al <= 0) return; var w = SNP.CW / 2 + a.pad, h = SNP.CH / 2 + a.pad, L = 20, x = SNP.CX, y = SNP.CY, cu = bnCu();
+      g.save(); g.globalAlpha = a.al; g.strokeStyle = cu; g.lineWidth = 2.6; g.lineCap = "round"; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (s) { g.beginPath(); g.moveTo(x + s[0] * w, y + s[1] * (h - L)); g.lineTo(x + s[0] * w, y + s[1] * h); g.lineTo(x + s[0] * (w - L), y + s[1] * h); g.stroke(); });
+      if (a.rec) { g.fillStyle = "#f0716a"; g.globalAlpha = a.al * a.rec; g.beginPath(); g.arc(x - w + 12, y - h - 10, 3.2, 0, 7); g.fill(); } g.restore(); }
+    function snpPh(g, o, i, x, y, s, r, wf) { /* a photo at (x, y), its size s, turned by r; wf: still white from the flash */ var c = snpPhoto(o, i), W = SNP.CW + 16, H = SNP.CH + 34; g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s);
+      g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14 * s; g.shadowOffsetY = 5 * s; g.drawImage(c, -W / 2, -H / 2 + 9, W, H); g.shadowColor = "transparent";
+      if (wf > 0) { g.globalAlpha = Math.min(1, wf); g.fillStyle = "#fff"; snpRR(g, -W / 2, -H / 2 + 9, W, H, 5); g.fill(); } g.restore(); }
+    function snpFly(o, i, p, jx, rot) { /* where a photo is on its way: p 0..1 the flight, then 1..2 the slide into the folder */ var q = bnIO(Math.min(1, Math.max(0, p))), mx = SNP.CX + jx, cx0 = SNP.CX + jx * 2.2 + (jx < 0 ? -30 : 30), cy0 = SNP.CY - 20, u = 1 - q;
+      var x = u * u * SNP.CX + 2 * u * q * cx0 + q * q * mx, y = u * u * SNP.CY + 2 * u * q * cy0 + q * q * SNP.MY, s = 1 - 0.5 * q, r = rot * Math.sin(q * Math.PI * 0.9) + rot * 0.35 * q;
+      if (p > 1) { var k = Math.min(1, p - 1), e = k * k * (3 - 2 * k); y = SNP.MY + (SNP.FT + 62 - SNP.MY) * e; x = mx + (SNP.CX + jx * 0.4 - mx) * e; r = rot * 0.35 * (1 - e); } return { x: x, y: y, s: s, r: r }; }
+    function snpFolder(g, o, part, open, fat, now, glow) { /* the folder: back (with its tab and the photos in it), then the front flap */ var x0 = SNP.FX, x1 = SNP.FX + SNP.FW, T = SNP.FT, B = SNP.FB, cu = bnCu();
+      if (part === "back") { var bt = T - 18 - 10 * fat; g.fillStyle = "#2b2925"; snpRR(g, x0, bt, SNP.FW, B - bt, 7); g.fill();
+          g.beginPath(); g.moveTo(x0 + 1, bt + 4); g.lineTo(x0 + 1, bt - 7); g.quadraticCurveTo(x0 + 1, bt - 13, x0 + 7, bt - 13); g.lineTo(x0 + 70, bt - 13); g.quadraticCurveTo(x0 + 75, bt - 13, x0 + 78, bt - 8); g.lineTo(x0 + 86, bt + 4); g.closePath(); g.fill(); /* the tab, top left */
+          g.fillStyle = "rgba(232,226,218,.55)"; g.font = "700 9.5px " + o.ff; g.textAlign = "left"; g.fillText("SNAPSHOTS", x0 + 10, bt - 2.5);
+          g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x0 + 6, bt + 4, SNP.FW - 12, B - bt - 8); /* its inside, in the shadow */
+          var pk = [[-36, -7, 0.06], [2, -12, -0.04], [38, -5, 0.08]], N = o.sets.length; pk.forEach(function (q, k) { var py = T + 50 + q[1] - fat * (12 + k * 4); snpPh(g, o, (o.ds0 + N - 1 - k) % N, SNP.CX + q[0], py, 0.5, q[2], 0); }); return; } /* three photos already in it peek out */
+      var lo = 30 * open, wx = 11 * open, ft = T + lo; g.save(); var gr = g.createLinearGradient(0, ft, 0, B); gr.addColorStop(0, open > 0.05 ? "#4a453d" : "#3b3832"); gr.addColorStop(1, "#2f2c27"); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(x0, B); g.lineTo(x0 - wx, ft + 6); g.quadraticCurveTo(x0 - wx, ft, x0 - wx + 6, ft); g.lineTo(x1 + wx - 6, ft); g.quadraticCurveTo(x1 + wx, ft, x1 + wx, ft + 6); g.lineTo(x1, B); g.closePath(); g.fill();
+      g.strokeStyle = cu; g.globalAlpha = 0.85; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0 - wx + 6, ft + 0.8); g.lineTo(x1 + wx - 6, ft + 0.8); g.stroke(); g.globalAlpha = 1; /* the copper edge of the flap */
+      g.fillStyle = "rgba(232,226,218,.12)"; g.beginPath(); g.arc(SNP.CX, ft + (B - ft) * 0.52, 15, 0, 7); g.fill(); g.strokeStyle = "rgba(232,226,218,.38)"; g.lineWidth = 1.6; g.beginPath(); g.arc(SNP.CX, ft + (B - ft) * 0.52, 15, 0, 7); g.stroke(); /* a lens on the flap */
+      g.beginPath(); g.arc(SNP.CX, ft + (B - ft) * 0.52, 7, 0, 7); g.stroke();
+      if (glow > 0) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(255,255,255," + (0.85 * glow).toFixed(3) + ")"; g.fillRect(x0 - 20, ft - 4, SNP.FW + 40, B - ft + 8); g.globalCompositeOperation = "source-over"; } g.restore(); }
+    function snpBoom(g, x, y, a, R) { if (a <= 0) return; var gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, "rgba(255,255,255," + a.toFixed(3) + ")"); gr.addColorStop(0.35, "rgba(255,255,255," + (a * 0.55).toFixed(3) + ")"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+    function snpAnim(now, el) { var o = snpScene(el); if (!o || !o.sets.length) return; var v = o.gim ? 2 : tpVis(o, el, now), dt = o.last ? Math.min(60, Math.max(0, now - o.last)) : 0; o.last = now;
+      if (o.gim && !el._cap) { var r0 = el.getBoundingClientRect(); if (Math.abs(r0.left) > 3 || (hs && hs.lock === "x")) snpGimEnd(o); else o.seen = now; }
+      if (!v) o.m = 500; else if (v === 3) o.m = 500; else if (!o.gim) o.m += dt; /* away: the card at rest, framed; arriving: it starts there */
+      var g = o.cv.getContext("2d"), D = o.D, P = SNP.P, n = Math.floor(o.m / P), u = o.m - n * P, i = snpIdx(o, n), s = now / 1000, gm = o.gim; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, SNP.W, SNP.H); g.translate(SNP.OX + tilt.y * 4, SNP.OY + tilt.x * 3);
+      var open = 0, fat = 0, bump = 0, glow = 0, fly = [], card = null, fr = { al: 0, pad: 30, rec: 0 }, flash = null;
+      if (gm) { var tau = now - gm.t0, B = 3000;
+        while (tau < B && tau >= gm.next) { var k = gm.shots.length; gm.shots.push({ t: gm.t0 + gm.next, ds: (gm.ds + k) % o.sets.length, jx: (snpJit(k + gm.seed) - 0.5) * 70, rot: (snpJit(k * 3 + gm.seed) - 0.5) * 0.5 }); gm.next += 560 - 470 * Math.pow(Math.min(1, gm.next / B), 0.55); if (!gm.quiet && navigator.vibrate) navigator.vibrate(6); } /* faster and faster */
+        var last = gm.shots[gm.shots.length - 1], C = Math.max(B, last ? last.t - gm.t0 + 760 : B);
+        gm.shots.forEach(function (q) { var a = now - q.t, p = a < 120 ? -1 : a < 640 ? (a - 120) / 520 : 1 + (a - 640) / 220; if (p < 2) fly.push([q.ds, snpFly(o, q.ds, Math.max(0, p), q.jx, q.rot), a < 90 ? 0.7 * (1 - a / 90) : 0]); });
+        fat = Math.min(1, gm.shots.length / 16) * (tau < C + 1100 ? 1 : 0); open = tau < C ? Math.min(1, tau / 220) : Math.max(0, 1 - (tau - C) / 250);
+        if (tau < B) { var cur = gm.shots.length ? gm.shots[gm.shots.length - 1] : null, ca = cur ? now - cur.t : 999; card = { i: cur ? (cur.ds + 1) % o.sets.length : gm.ds, a: 1, s: 1 }; fr = { al: 1, pad: 4 + 6 * Math.min(1, ca / 120), rec: 0.5 + 0.5 * Math.sin(now / 90) }; if (ca < 110) flash = { a: 0.35 * (1 - ca / 110), x: SNP.CX, y: SNP.CY, R: 190 }; }
+        else if (tau < B + 300) fr = { al: 1 - (tau - B) / 300, pad: 10, rec: 0 };
+        if (tau > C + 250 && tau < C + 1100) { var sh = (tau - C - 250) / 850; glow = sh * sh; bump = Math.sin(tau / 22) * 2.2 * sh; } /* shut, it shakes and whitens */
+        if (tau >= C + 1100 && !gm.boom) { gm.boom = now; if (!gm.quiet && navigator.vibrate) navigator.vibrate([20, 30, 50]); }
+        if (gm.boom) { var bq = (now - gm.boom) / 750; flash = { a: Math.max(0, 1 - bq), x: SNP.CX, y: (SNP.FT + SNP.FB) / 2, R: 330 }; glow = Math.max(0, 1 - bq * 2.2); fat = 0; bump = -Math.sin(Math.min(1, bq * 1.6) * Math.PI) * 4 * (1 - bq); if (bq >= 1) snpGimEnd(o); } }
+      else { if (u < SNP.CLK) card = { i: i, a: bnIO(Math.min(1, u / SNP.IN)), s: 0.96 + 0.04 * bnIO(Math.min(1, u / SNP.IN)) };
+        if (u >= SNP.BR && u < SNP.CLK) { var kk = bnIO(Math.min(1, (u - SNP.BR) / (SNP.CLK - SNP.BR - 260))); fr = { al: kk, pad: 34 - 24 * kk, rec: kk * (0.5 + 0.5 * Math.sin(u / 160)) }; }
+        else if (u >= SNP.CLK) { var c2 = u - SNP.CLK; fr = { al: Math.max(0, 1 - Math.max(0, c2 - 140) / 280), pad: c2 < 110 ? 10 - 7 * (c2 / 110) : 3, rec: 0 }; }
+        if (u >= SNP.CLK) { var t = u - SNP.CLK; flash = { a: Math.max(0, 0.9 * (1 - t / 520)), x: SNP.CX, y: SNP.CY, R: 60 + 220 * Math.min(1, t / 300) }; /* click: the white boom */
+          var p = u < SNP.FLY0 ? 0 : u < SNP.FLY0 + SNP.FLY ? (u - SNP.FLY0) / SNP.FLY : 1 + (u - SNP.FLY0 - SNP.FLY) / SNP.SINK, jx = (snpJit(n) - 0.5) * 60, rot = (snpJit(n + 7.3) - 0.5) * 0.42;
+          if (p < 2) { var ps = snpFly(o, i, p, jx, rot); if (p === 0) ps.y -= 6 * Math.sin(Math.min(1, t / (SNP.FLY0 - SNP.CLK)) * Math.PI / 2); fly.push([i, ps, Math.max(0, 1 - t / 260)]); }
+          var fe = SNP.FLY0 + SNP.FLY + SNP.SINK; open = u < SNP.FLY0 + SNP.FLY - 380 ? 0 : u < SNP.FLY0 + SNP.FLY ? bnIO((u - SNP.FLY0 - SNP.FLY + 380) / 380) : u < fe ? 1 : Math.max(0, 1 - bnIO(Math.min(1, (u - fe) / 260)));
+          if (u > fe + 200) { var bt2 = (u - fe - 200) / 420; if (bt2 < 1) bump = -Math.sin(bt2 * Math.PI) * 3.5 * (1 - bt2); } } } /* the flap shuts: a small bump */
+      var fl = Math.sin(s * 1.1) * 3; /* the folder floats a little */
+      g.save(); g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(SNP.CX, SNP.FB + 14, 118 - fl * 2, 10, 0, 0, 7); g.fill(); g.restore();
+      g.save(); g.translate(0, fl * 0.6 + bump); var fs = 1 + 0.05 * fat; g.translate(SNP.CX, SNP.FB); g.scale(1 + 0.04 * fat, fs); g.translate(-SNP.CX, -SNP.FB);
+      snpFolder(g, o, "back", open, fat, now, glow);
+      fly.forEach(function (f) { if (f[1].y > SNP.MY + 2) snpPh(g, o, f[0], f[1].x, f[1].y, f[1].s, f[1].r, f[2]); }); /* the photos going in: between the back and the flap */
+      snpFolder(g, o, "front", open, fat, now, glow); g.restore();
+      if (card) { var cy = SNP.CY + Math.sin(s * 0.9) * 3; g.save(); g.globalAlpha = card.a; g.translate(SNP.CX, cy); g.scale(card.s, card.s); g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.drawImage(snpCard(o, card.i), -SNP.CW / 2, -SNP.CH / 2, SNP.CW, SNP.CH); g.restore(); }
+      fly.forEach(function (f) { if (f[1].y <= SNP.MY + 2) snpPh(g, o, f[0], f[1].x, f[1].y, f[1].s, f[1].r, f[2]); }); /* the photos in the air: over everything */
+      snpFrame(g, o, fr); if (flash) snpBoom(g, flash.x, flash.y, flash.a, flash.R); }
+    function snpHold(q) { var o = snpS; if (!o || o.gim) return; var P = SNP.P, n = Math.floor(o.m / P); o.gim = { t0: performance.now(), next: 0, shots: [], ds: snpIdx(o, n), seed: Math.random() * 100, quiet: q && q.quiet }; }
+    function snpGimEnd(o) { if (!o.gim) return; var P = SNP.P; o.gim = null; o.m = (Math.floor(o.m / P) + 1) * P; } /* back as it was: the next dataset fades in */
     var t2Hold = null; /* held on the TOTAL 200 page: the coin is flipped, the tab does not open */
-    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp), bn = tp && $(".mb-bn", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk && !bn) || H.classList.contains("mb-land")) return;
-      var h = t2Hold = { x: e.clientX, y: e.clientY, bn: !!bn, t: performance.now(), tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else if (bn) bnHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
+    document.addEventListener("pointerdown", function (e) { var tp = e.target.closest && e.target.closest(".mb-tp"), t2 = tp && $(".mb-t2", tp), ch = tp && $(".mb-chcard", tp), fg = tp && $(".mb-fgs", tp), cal = tp && $(".mb-cal", tp), dx = tp && $(".mb-dxs", tp), dom = tp && $(".mb-dom", tp), stk = tp && $(".mb-stk", tp), bn = tp && $(".mb-bn", tp), snp = tp && $(".mb-snp", tp); if ((!t2 && !ch && !fg && !cal && !dx && !dom && !stk && !bn && !snp) || H.classList.contains("mb-land")) return;
+      var h = t2Hold = { x: e.clientX, y: e.clientY, bn: !!bn, t: performance.now(), tm: setTimeout(function () { if (t2Hold !== h) return; h.done = 1; if (t2) t2Flip(); else if (fg) fgFlip(); else if (cal) calTear(); else if (dx) dxHold(); else if (dom) domGo(performance.now()); else if (stk) stkHold(); else if (bn) bnHold(); else if (snp) snpHold(); else chSweep(); }, 480) }; }); /* Dami 12-12: held on Dominance, a coin blows up at once (as short a hold as the others) */ /* held on Data Export: the coin falls on its back, coins shoot out, the Coin Of The Day */ /* held on Fear and Greed: the arrow runs round, Saturn */ /* held on TOTAL 200: a coinflip; held on Charts: a liquidation sweep */
     document.addEventListener("pointermove", function (e) { if (t2Hold && Math.hypot(e.clientX - t2Hold.x, e.clientY - t2Hold.y) > 10) { clearTimeout(t2Hold.tm); t2Hold = null; } });
     ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (!t2Hold) return; clearTimeout(t2Hold.tm); if (t2Hold.done) t2Eat = Date.now(); t2Hold = null; }, true); });
     var t2Eat = 0;
@@ -16522,7 +16629,7 @@ function nyOffset(d) { var t = d || new Date();
       svg.innerHTML = g + chC.L.map(function (k, i) { var x = XA(i); if (x < -12) return ""; var up = k.c >= k.o, c = up ? "var(--up)" : "var(--down)", t = Y(Math.max(k.o, k.c)), h = Math.max(2, Math.abs(Y(k.o) - Y(k.c)));
         return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(k.h).toFixed(1) + '" y2="' + Y(k.l).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><rect x="' + (x - cw / 2).toFixed(1) + '" y="' + t.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + c + '" rx="1"/>'; }).join("") + vl; } /* the break line lies over the candles, so the wick never hides it */
     function sway(now) { var jm = now < jumpTo; $$(".mb-tp").forEach(function (el, i) { if (el._cap) return; if (Math.abs(posOf(i) - page) > 1) { if (!jm) return; var r = el.getBoundingClientRect(); if (r.right <= 0 || r.left >= innerWidth) return; } tpDraw(el, i, now); }); } /* during a long glide the cards passing by are alive too */
-    function tpDraw(el, i, now) { var s = now / 1000; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else if ($(".mb-cal", el)) calAnim(now, el); else if ($(".mb-dxs", el)) dxAnim(now, el); else if ($(".mb-stk", el)) stkAnim(now, el); else if ($(".mb-bn", el)) bnAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
+    function tpDraw(el, i, now) { var s = now / 1000; if (!$(".mb-board", el)) { if ($(".mb-t2", el)) t2Anim(now, el); else if ($(".mb-fgs", el)) fgAnim(now, el); else if ($(".mb-cal", el)) calAnim(now, el); else if ($(".mb-dxs", el)) dxAnim(now, el); else if ($(".mb-stk", el)) stkAnim(now, el); else if ($(".mb-bn", el)) bnAnim(now, el); else if ($(".mb-snp", el)) snpAnim(now, el); else domAnim(now, el); return; } if ($(".mb-chcard", el)) chTick(now, el); var ry = -16 + Math.sin(s * 0.9 + i) * 9 + tilt.y * 18, rx = 10 + Math.sin(s * 1.3 + i) * 4 - tilt.x * 14, b = $(".mb-board", el);
       b.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(" + (Math.sin(s * 1.1 + i) * 5).toFixed(1) + "px)"; $(".mb-gl", el).style.backgroundPosition = (50 + ry * 3) + "% 0"; $(".mb-floor", el).style.transform = "translateX(" + (-ry * 0.8).toFixed(1) + "px) scaleX(" + (1 - Math.abs(ry) / 90).toFixed(3) + ")"; }
     function homeOk(e) { var cs = document.getElementById("chart-screen"); return !H.classList.contains("mb-land") && !$(".mb-sheet.on") && !BS.on() && (!cs || cs.hidden) && !e.target.closest("#mb-bar, input, .mb-search, #chart-screen, #mb-bs, #mb-bsbg, #mb-favm, .pf-sh, .mb-pfw"); } /* a swipe inside Charts, a sheet or a window never moves the pages behind it */
     document.addEventListener("pointerdown", function (e) { if (!homeOk(e)) return; hs = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, id: e.pointerId, tgt: e.target }; });
@@ -16574,7 +16681,7 @@ function nyOffset(d) { var t = d || new Date();
        so the small preview on X shows them too. Calendar: the first frame is today's sheet, drawn when you export (always the right day), then it goes back to a random day in
        history and today drops back onto the pad: the GIF loops without a cut ---- */
     var TP_FPS = 12.5, TPW = 360, TPH = 640, gifE0 = txGifEncode; txGifEncode = function (f, w, h, d, secs) { return gifE0(f, w, h, d, tkC && tkC.tpOnce ? 0.01 : secs); }; /* a card GIF is one run of its gimmick, no repeats inside the file */
-    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-stk", el) ? "stk" : $(".mb-bn", el) ? "bn" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
+    function tpKind(el) { return $(".mb-cal", el) ? "cal" : $(".mb-t2", el) ? "t2" : $(".mb-fgs", el) ? "fg" : $(".mb-dxs", el) ? "dx" : $(".mb-stk", el) ? "stk" : $(".mb-bn", el) ? "bn" : $(".mb-snp", el) ? "snp" : $(".mb-dom", el) ? "dom" : $(".mb-chcard", el) ? "ch" : "soon"; }
     function vAt(v, fn) { var P = window.performance, own = Object.prototype.hasOwnProperty.call(P, "now"), old = P.now, tx = tilt.x, ty = tilt.y; /* the card's code runs on the export's clock, the phone held still */
       try { Object.defineProperty(P, "now", { value: function () { return v; }, configurable: true, writable: true }); } catch (e) {}
       tilt.x = tilt.y = 0; try { return fn(); } finally { try { if (own) P.now = old; else delete P.now; } catch (e) {} tilt.x = tx; tilt.y = ty; } }
@@ -16604,6 +16711,7 @@ function nyOffset(d) { var t = d || new Date();
         else if (kind === "dom" && (o = domS)) { domReset(V0); o.next = V0 + 1e9; o.last = V0; }
         else if (kind === "stk" && (o = stkS)) { if (o.gim) stkGimEnd(o); stkStart(o, V0); }
         else if (kind === "bn" && (o = bnS)) { if (o.gim) bnGimEnd(o); o.m = 0; o.last = V0; o.L = 2; o.parts = []; o.shk = null; o.flash = 0; o.spec = null; o.hit = -1; o.seen = V0; } /* two rounds, two blocks that repeat: the GIF loops */
+        else if (kind === "snp" && (o = snpS)) { if (o.gim) snpGimEnd(o); o.m = 500; o.L = 2; o.last = V0; o.seen = V0; } /* two datasets, then the first again: the GIF loops */
         else if (kind === "ch") { var lq = liqEl(); if (lq) { clearTimeout(lq._tm); lq.classList.remove("on"); } } });
       function step(v) { var r = v - V0; vAt(v, function () {
           if (!trig && !still && r >= (kind === "ch" ? 900 : 650)) { trig = v; /* the gimmick, a random variant of it */
@@ -16612,7 +16720,8 @@ function nyOffset(d) { var t = d || new Date();
             else if (kind === "fg") { fgFlip(); end = v + 3400 + 1900; }
             else if (kind === "dx") { dxHold({ quiet: 1 }); end = v + 16000; }
             else if (kind === "stk") { end = V0 + STK.CYC - DT * 0.5; }
-            else if (kind === "bn") { end = V0 + 2 * BN.P - DT * 0.5; } /* one whole round: the last frame leads into the first */
+            else if (kind === "bn") { end = V0 + 2 * BN.P - DT * 0.5; }
+            else if (kind === "snp") { end = V0 + 2 * SNP.P - DT * 0.5; } /* one whole round: the last frame leads into the first */
             else if (kind === "dom") { var NF = Math.ceil((v - V0 + DOMT.end + 450) / DT); end = V0 + (NF - 0.5) * DT; domGo(v, null, NF * DT / 1000); } /* a random coin blows up; the frames are a whole loop: the last leads into the first */
             else if (kind === "ch") { chSweep(); var L = chC && chC.L, c = L && L[L.length - 1]; sw = c && c.sw ? c.sw : null; end = v + (sw ? 9000 : 3000); } }
           if (kind === "t2" && o && !o.flip) o.ts = o.ts0; /* it keeps its size */
@@ -16657,6 +16766,7 @@ function nyOffset(d) { var t = d || new Date();
       else if (kind === "dom" && domS) { domReset(n); domS.last = n; }
       else if (kind === "stk" && stkS) stkStart(stkS, n);
       else if (kind === "bn" && bnS) { bnS.L = 1e9; bnS.m = 0; bnS.last = n; bnS.parts = []; bnS.spec = null; bnS.hit = -1; }
+      else if (kind === "snp" && snpS) { snpS.L = 1e9; snpS.m = 500; snpS.last = n; snpS.gim = null; }
       else if (kind === "ch" && chC) { chC.t0 = n; if (chC.old) chC.old.end = n; var lq = $(".mb-liq"); if (lq) setTimeout(function () { lq.classList.remove("on"); }, 600); } } catch (e) {} }
     $("#mb-dxb").onclick = exportHere;
     if (window.CoinAtlasMobile) window.CoinAtlasMobile.screen = screenName;
