@@ -2007,6 +2007,8 @@
     /* ---- the slab cards (Dami 12-10): a small, still version of their tab with the Top 5 of 9 Dec 2026, frozen into the file (logos and Today charts), never live ---- */
     var PREV5 = /*PREV5*/null, PVLOGO = {};
     PREV5 = (PREV5 || []).filter(function (c) { if (c.p) return true; PVLOGO[c.s] = c.logo; return false; }); PREV5.forEach(function (c) { PVLOGO[c.s] = c.logo; });
+    /* Dami 12-20: chart list pairs (BTCETH, Bitcoin Currency Pairs) load data/logos/BTC.png relative to the page; mobile.html stands alone, so use the logos inside the file */
+    if (typeof chnFlag === "function") { var cfl0 = chnFlag; chnFlag = function (c) { var L = (c === "btc" || c === "eth") && PVLOGO[c.toUpperCase()]; return L ? '<img class="csn-fl" src="' + L + '" alt="">' : cfl0.apply(this, arguments); }; }
     /* ---- no data source reachable (an app's file viewer): the example coins are the frozen Top 5 of 9 Dec 2026 with their logos and day charts, not made-up numbers ---- */
     var sample0 = sample; sample = function () { var day = nyDay(Date.now()), now = Math.max(day.start + 36e5, Date.now()), ord = ["BTC", "ETH", "USDT", "BNB", "SOL", "XRP"], caps = { BTC: 19.96e6, ETH: 120.7e6, USDT: 186e9, BNB: 137.7e6, SOL: 560e6, XRP: 60.4e9 };
       var out = ord.map(function (S, i) { var c = PREV5.filter(function (x) { return x.s === S; })[0], p = c ? c.p : [1, 1], n = p.length, ts = p.map(function (v, k) { return Math.round(day.start + (now - day.start) * k / (n - 1)); }), last = p[n - 1];
