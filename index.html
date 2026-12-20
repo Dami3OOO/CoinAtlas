@@ -4801,7 +4801,7 @@ function nyOffset(d) { var t = d || new Date();
   var btBtn = document.createElement("button"), btCtl = document.createElement("div"), btLine = document.createElement("div"), btCover = document.createElement("div"), btMenu = document.createElement("div"), btEnd = document.createElement("div");
   btBtn.type = "button"; btBtn.id = "cs-bt"; btBtn.className = "cs-bt"; btBtn.title = "Backtest: your stats, and BTCUSDT.P at a random place in its history"; btBtn.textContent = "Backtest";
   btCtl.className = "cs-btctl"; btCtl.hidden = true;
-  btCtl.innerHTML = '<span class="cs-bthint"></span><button type="button" data-bt="next" title="One more candle, for extra context (3 per round)">Next Candle <i></i></button><button type="button" data-bt="auto">Autoplay</button>';
+  btCtl.innerHTML = '<span class="cs-bthint"></span><button type="button" data-bt="next" title="One more day of context, in every timeframe (3 per round)">Next Candle <i></i></button><button type="button" data-bt="auto">Autoplay</button>';
   btLine.className = "cs-btl"; btLine.hidden = true; btLine.innerHTML = '<div class="cs-btl-ln"></div>';
   btCover.className = "cs-btcov"; btCover.hidden = true; btCover.innerHTML = '<div class="cs-btcov-in"><i></i><i></i><i></i><b>Backtest</b><span>Jumping to a random place…</span></div>';
   btMenu.className = "cs-btm"; btMenu.hidden = true; btEnd.className = "cs-btend"; btEnd.hidden = true;
@@ -4945,7 +4945,12 @@ function nyOffset(d) { var t = d || new Date();
     else if (k === "reset") { if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Click again to reset"; return; } btTrades = []; try { localStorage.removeItem(BT_SKEY); } catch (x) {} btMenuShow(); } });
   btEnd.addEventListener("click", function (e) { var b = e.target.closest("[data-be]"); if (!b) return; if (b.dataset.be === "new") btStart(); else btMenuShow(); });
   btCtl.addEventListener("click", function (e) { var b = e.target.closest("[data-bt]"); if (!b || !bt || b.disabled) return;
-    if (b.dataset.bt === "auto") btAuto(); else if (!bt.trade && bt.extra > 0) { bt.extra--; btStep(); btUi(); } });
+    if (b.dataset.bt === "auto") btAuto(); else btNextDay(); });
+  function btNextDay() { /* Next Candle: always one more day of context, in every timeframe (Dami): on 1m that is 1,440 new candles, on 1D one */
+    if (!btOn() || bt.trade || bt.done || bt.extra <= 0 || bt.ready !== chSeq) return;
+    var t1 = Math.min(bt.t0 + 864e5, Date.now() - 864e5); if (t1 <= bt.t0) return;
+    bt.extra--; bt.t0 = t1; chShown = null; btUi(); chShow();
+  }
   document.addEventListener("keydown", function (e) {
     if (chScreen.hidden) return;
     if (e.key === "Escape" && !btMenu.hidden) { btMenu.hidden = true; e.stopImmediatePropagation(); return; }
