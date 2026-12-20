@@ -988,3 +988,10 @@ html.mob #cs-pick .csn-h, html.mob #cs-pick .csn-bar, html.mob #cs-pick .csn-bar
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { position: absolute; right: 0; top: 8px; bottom: 8px; height: auto; width: 40px; margin: 0; opacity: calc(1 - var(--mbcp) * 1.5); transform: scale(calc(1 - var(--mbcp) * .5)); }
 /* Dami 12-20: the list never scrolls sideways (the full-width cover behind the search bar reached past the right edge and let a thumb drag the list left) */
 html.mob #chart-screen #cs-pick { overflow-x: hidden; overscroll-behavior-x: none; }
+/* Dami 12-20: Staking's search bar stays put under the tab title while the list scrolls; its card-coloured edge hides the rows passing behind it */
+html.mob #stake-container .stk-search { position: sticky; top: calc(var(--sat) + 91px); z-index: 4; box-shadow: -16px 0 0 0 #1e1e1c, 16px 0 0 0 #1e1e1c, 0 -16px 0 0 #1e1e1c; } /* sides and above, inside the card only */
+html.mob #stake-container .stk-search.mb-stuck { box-shadow: -16px 0 0 0 #1e1e1c, 16px 0 0 0 #1e1e1c, 0 -50px 0 0 #1e1e1c, -16px -34px 0 0 #1e1e1c, 16px -34px 0 0 #1e1e1c; }
+/* Dami 12-20: Portfolio Staking Potential: All Assets left, the timeframe right, the title on its own line below, centred */
+html.mob #stake-container .stk-bar:has(.stk-tfw) { flex-wrap: wrap; row-gap: 14px; }
+html.mob #stake-container .stk-bar:has(.stk-tfw) .stk-tfw { margin-left: auto; }
+html.mob #stake-container .stk-bar:has(.stk-tfw) .stk-asset { order: 3; flex: 1 0 100%; justify-content: center; text-align: center; white-space: nowrap; font-size: 16px; }

@@ -3072,4 +3072,8 @@
         else if (key) { key = ""; chBadgeBg = ""; } }; /* another chart: the original paints its own colour again */
     })();
 
-  })();
+      /* Dami 12-20: Staking's search bar stays under the tab title; once it sits there, its card-coloured edge reaches up to the title, so no row shows above it */
+    (function () { var f = function () { var q = document.getElementById("stk-q"); if (!q) return; var c = q.parentElement.getBoundingClientRect().top; q.classList.toggle("mb-stuck", c < parseFloat(getComputedStyle(q).top) - 20); }; /* the card has scrolled up past the bar */
+      document.addEventListener("scroll", f, { capture: true, passive: true }); document.addEventListener("input", function () { setTimeout(f, 0); }, true); })(); /* typing draws the list anew */
+
+})();
