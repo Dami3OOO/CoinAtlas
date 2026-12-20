@@ -3044,4 +3044,13 @@
         var w = im.querySelector(".mb-wov"); if (!ok && !w) { im.insertAdjacentHTML("beforeend", '<div class="pf-sh-wait dx-wait mb-wov"><i class="dx-spin"></i>Loading…</div>'); } else if (ok && w) w.remove(); im.classList.toggle("mb-wait", !ok); }
       return cv; }; }
 
+    /* Dami 12-20: the last price label on the right takes the colour of the last candle. Green or red as before; on the BTC|ETH Ratio the Reading's colour of that day:
+       grey = Neutral, orange = ETH overvalued, blue = BTC overvalued, the same shade as the line there (it was the black of a graph). */
+    (function () { if (typeof chBadgeTick !== "function") return; var t0 = chBadgeTick, key = "";
+      chBadgeTick = function () { t0.apply(this, arguments);
+        var c = null; if (chAsset && chAsset.src === "ratio" && chChart && !chBadge.hidden) { try { var ind = chChart.getIndicatorByPaneId("candle_pane", "caRatio"), R = ind && ind.result; c = R && R.length && R[R.length - 1] && R[R.length - 1].c; } catch (er) { c = null; } }
+        if (c) { var k = chBadgeBg + "|" + c; if (k !== key) { key = k; chBadge.style.background = c; } } /* chBadgeBg keeps the old value, so the original does not paint over it every frame */
+        else if (key) { key = ""; chBadgeBg = ""; } }; /* another chart: the original paints its own colour again */
+    })();
+
   })();

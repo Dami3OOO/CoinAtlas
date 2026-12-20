@@ -6248,10 +6248,10 @@ function nyOffset(d) { var t = d || new Date();
      Binance Futures and Bitget Futures (perpetuals, .P), Binance Spot (USDT pairs), CoinAtlas Charts (built from our own 5-minute recordings) and the CoinAtlas indexes.
      A watchlist (star a tile) sits on the right. Same chart, same drawings and settings as Legacy. ---------- */
   var CHN_MKEY = "coinatlas-chart-mode", CHN_WKEY = "coinatlas-watchlist", CHN_SKEY = "coinatlas-chart-section", CHN_SIDE = "coinatlas-watchlist-open";
-  var chnModeNow = "new", chnWatch = ["BINANCE:BTCUSDT.P", "BINANCE:ETHUSDT.P", "BINANCE:SOLUSDT.P", "BTCUSDT.P", "TOTAL200", "STABLECOINS.D"], chnSec = "fut", chnFutEx = "bperp", chnQ = "", chnSideOn = true, chnCache = {}, chnSideW = 236;
-  try { chnModeNow = localStorage.getItem(CHN_MKEY) || "new"; var w0 = JSON.parse(localStorage.getItem(CHN_WKEY) || "null"); if (Array.isArray(w0)) chnWatch = w0; chnSec = localStorage.getItem(CHN_SKEY) || "fut"; chnFutEx = localStorage.getItem(CHN_SKEY + "-ex") || "bperp"; chnSideW = +localStorage.getItem(CHN_SIDE + "-w") || 236;
-    if (chnSec === "bperp" || chnSec === "perp") { chnFutEx = chnSec; chnSec = "fut"; } else if (chnSec === "binance" || chnSec === "atlas") chnSec = "spot"; chnSideOn = localStorage.getItem(CHN_SIDE) !== "0"; } catch (e) {}
-  var CHN_SECS = [["spot", "Spot"], ["fut", "Futures"], ["stocks", "Tokenized Stocks"], ["comm", "Commodities"], ["fx", "Forex"], ["eco", "Financial Data"], ["index", "CoinAtlas"]], CHN_FUT = [["bperp", "Binance"], ["perp", "Bitget"]]; /* the watchlist in the middle, between the asset classes */
+  var chnModeNow = "new", chnWatch = ["BINANCE:BTCUSDT.P", "BINANCE:ETHUSDT.P", "BINANCE:SOLUSDT.P", "BTCUSDT.P", "TOTAL200", "STABLECOINS.D"], chnSec = "fut", chnFutEx = "perp", chnQ = "", chnSideOn = true, chnCache = {}, chnSideW = 236;
+  try { chnModeNow = localStorage.getItem(CHN_MKEY) || "new"; var w0 = JSON.parse(localStorage.getItem(CHN_WKEY) || "null"); if (Array.isArray(w0)) chnWatch = w0; chnSec = localStorage.getItem(CHN_SKEY) || "fut"; chnFutEx = localStorage.getItem(CHN_SKEY + "-fex") || "perp"; /* Dami 12-20: Bitget is the default; a new key, so the Binance saved by the old default does not stick */ chnSideW = +localStorage.getItem(CHN_SIDE + "-w") || 236;
+    if (chnSec === "bperp" || chnSec === "perp") { chnSec = "fut"; } else if (chnSec === "binance" || chnSec === "atlas") chnSec = "spot"; chnSideOn = localStorage.getItem(CHN_SIDE) !== "0"; } catch (e) {}
+  var CHN_SECS = [["spot", "Spot"], ["fut", "Futures"], ["stocks", "Tokenized Stocks"], ["comm", "Commodities"], ["fx", "Forex"], ["eco", "Financial Data"], ["index", "CoinAtlas"]], CHN_FUT = [["perp", "Bitget"], ["bperp", "Binance"]]; /* the watchlist in the middle, between the asset classes */
   var CHN_ATLAS_TF = ["5m", "15m", "1h", "4h", "1D", "1W", "1M"];
   /* Filter chips under each section (Dami 12-19): one sub-section at a time, "" = all; no third level */
   var CHN_CKEY = "coinatlas-chart-chips", chnChip = {}; try { chnChip = JSON.parse(localStorage.getItem(CHN_CKEY) || "{}") || {}; } catch (e) {}
@@ -6261,7 +6261,7 @@ function nyOffset(d) { var t = d || new Date();
   function chnShown(a) { return !a.lic && !(a.src === "fred" && chnBlocked[a.series]); } /* lic: the licence of the source is still being checked */
   var CH_FRED_NOTE = "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.", CH_FRED_TOU = "https://fred.stlouisfed.org/docs/api/terms_of_use.html";
   var chnListed = { bperp: null, perp: null, binance: null, bs: null, cb: null }; /* the symbols each exchange really lists, once it answered */
-  function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SKEY + "-ex", chnFutEx); localStorage.setItem(CHN_SIDE + "-w", String(chnSideW)); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
+  function chnSave() { try { localStorage.setItem(CHN_MKEY, chnModeNow); localStorage.setItem(CHN_WKEY, JSON.stringify(chnWatch)); localStorage.setItem(CHN_SKEY, chnSec); localStorage.setItem(CHN_SKEY + "-fex", chnFutEx); localStorage.setItem(CHN_SIDE + "-w", String(chnSideW)); localStorage.setItem(CHN_SIDE, chnSideOn ? "1" : "0"); } catch (e) {} }
   function chnCoins() { /* the top 200 of the main list without stablecoins; the newest snapshot until the list has loaded */
     var src = coins && coins.length ? coins.map(function (c, i) { return { s: String(c.symbol).toUpperCase(), n: c.name, r: c.market_cap_rank || i + 1, im: c.image }; }) : (chnSnapCoins || []);
     var seen = {}; return src.filter(function (c) { if (!c.s || seen[c.s] || STABLECOINS.indexOf(c.s) > -1) return false; seen[c.s] = 1; return c.r <= 200; }); /* only the top 200 by rank: the stablecoins left out do not pull in coins from below 200 */
@@ -6876,7 +6876,7 @@ function nyOffset(d) { var t = d || new Date();
     var t = document.getElementById("logo-charts-toggle"), on = !t || t.getAttribute("aria-checked") === "true";
     chSet.innerHTML = '<div class="cs-set-in"><div class="cs-set-h"><b>Chart list settings</b><button type="button" data-cs-close="1" aria-label="Close">✕</button></div>' +
       '<label><input type="checkbox" data-lst="logo"' + (on ? ' checked' : '') + '><span>Show Asset Logo</span></label>' +
-      '<div class="cs-set-t">Futures Exchange</div><div class="cs-scope cs-fex">' + CHN_FUT.map(function (f) { return '<button type="button" data-fex="' + f[0] + '"' + (chnFutEx === f[0] ? ' class="on"' : '') + '>' + f[1] + (f[0] === "bperp" ? " (Default)" : "") + '</button>'; }).join("") + '</div>' +
+      '<div class="cs-set-t">Futures Exchange</div><div class="cs-scope cs-fex">' + CHN_FUT.map(function (f) { return '<button type="button" data-fex="' + f[0] + '"' + (chnFutEx === f[0] ? ' class="on"' : '') + '>' + f[1] + (f[0] === "perp" ? " (Default)" : "") + '</button>'; }).join("") + '</div>' +
       '<div class="cs-set-n">Perpetual futures of the top 100 from this exchange. A coin it does not list comes from the other one.</div>' +
       '</div>';
     chSet.hidden = false;
@@ -13638,7 +13638,7 @@ function nyOffset(d) { var t = d || new Date();
     /* ---- Mobile Settings ---- */
     var SET_KEY = "coinatlas-mobile-set", SET = {}; try { SET = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {} if (SET.names == null) SET.names = true; if (SET.slide == null) SET.slide = true; if (SET.hold == null) SET.hold = false; H.classList.toggle("mb-nohold", !SET.hold);
     function setApply() { H.classList.toggle("mb-noname", !SET.names); H.classList.toggle("mb-nohold", !SET.hold); if (idx >= 0) { setWords(false); try { if (pinnedCoins.length) renderPinned(); } catch (er) {} cardFix(); } }
-    var MB_BUILD = "20 Dec 2026 16:22 UTC \u00b7 1cfc445"; /* which mobile.html is open: date and commit, stamped by build.py */
+    var MB_BUILD = "20 Dec 2026 16:24 UTC \u00b7 2de7387"; /* which mobile.html is open: date and commit, stamped by build.py */
     /* Dami 12-13: the settings come up as the Bottom Popup Window, so a toggle shows its effect live behind it. On top the timezone (New York by default),
        then the New York / London session lines of the Today chart */
     var setEl = document.createElement("div"); setEl.id = "mb-set-in"; setEl.className = "mb-setw";
@@ -16647,6 +16647,15 @@ function nyOffset(d) { var t = d || new Date();
       var im = document.querySelector(".pf-sh:not([hidden]) .pf-sh-img"); if (im) { if (!im._mbT0 || !im.isConnected) im._mbT0 = Date.now(); if (!ok && Date.now() - im._mbT0 > 15000) ok = true; /* never stuck: after 15 s it shows what it has */
         var w = im.querySelector(".mb-wov"); if (!ok && !w) { im.insertAdjacentHTML("beforeend", '<div class="pf-sh-wait dx-wait mb-wov"><i class="dx-spin"></i>Loading…</div>'); } else if (ok && w) w.remove(); im.classList.toggle("mb-wait", !ok); }
       return cv; }; }
+
+    /* Dami 12-20: the last price label on the right takes the colour of the last candle. Green or red as before; on the BTC|ETH Ratio the Reading's colour of that day:
+       grey = Neutral, orange = ETH overvalued, blue = BTC overvalued, the same shade as the line there (it was the black of a graph). */
+    (function () { if (typeof chBadgeTick !== "function") return; var t0 = chBadgeTick, key = "";
+      chBadgeTick = function () { t0.apply(this, arguments);
+        var c = null; if (chAsset && chAsset.src === "ratio" && chChart && !chBadge.hidden) { try { var ind = chChart.getIndicatorByPaneId("candle_pane", "caRatio"), R = ind && ind.result; c = R && R.length && R[R.length - 1] && R[R.length - 1].c; } catch (er) { c = null; } }
+        if (c) { var k = chBadgeBg + "|" + c; if (k !== key) { key = k; chBadge.style.background = c; } } /* chBadgeBg keeps the old value, so the original does not paint over it every frame */
+        else if (key) { key = ""; chBadgeBg = ""; } }; /* another chart: the original paints its own colour again */
+    })();
 
   })();
 })();
