@@ -458,18 +458,9 @@ html.mob .tt-card { display: flex !important; flex-direction: column; } html.mob
   body.mb-tt-leave #pinned-col > :not(#mb-top), body.mb-tt-leave .mb-face { transition: filter 2.8s cubic-bezier(.37,0,.63,1); }
 /* Calendar: "Look for Individual Events" joined to the bottom of the calendar card (as Details in the coin view); the list opens below it, inside the card (Dami 12-11) */
 html.mob .mb-cev-b, #mb-cev { display: none; } html.mob.mb-tab .mb-cev-b.gear { display: flex; width: calc(100% + 32px) !important; max-width: none !important; box-sizing: border-box; height: 44px; margin: 14px -16px -16px; justify-content: center !important; align-items: center; gap: 8px; font-size: 14px; color: var(--fg); border-radius: 0 0 10px 10px; border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
-.mb-cev-b svg { width: 13px; height: 13px; transition: transform .3s; } .mb-cev-on .mb-cev-b svg { transform: rotate(180deg); }
-html.mob.mb-tab .mb-cev-on .mb-cev-b.gear { margin-bottom: 0; border-radius: 0; border-bottom: 1px solid var(--line); } html.mob.mb-tab .mb-cev-on #mb-cev { display: block; padding-top: 12px; }
-#mb-cev .mb-cev-top { padding: 0 0 4px; }
-#mb-cev-q { width: 100%; box-sizing: border-box; height: 40px; padding: 0 34px 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; outline: none; }
-#mb-cev-q:focus { border-color: var(--muted); }
-.mb-cev-sec { margin: 10px 2px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.mb-cev-row { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 0 0 5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
-.mb-cev-row:active { background: var(--hover); } .mb-cev-row .logo { width: 18px; height: 18px; flex: none; } .mb-cev-row .cal-dot { flex: none; }
-.mb-cev-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .mb-cev-n b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mb-cev-n small { font-size: 11px; color: var(--muted); }
-.mb-cev-cd { flex: none; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; }
-.mb-cev-dt { flex: none; font-size: 12.5px; font-weight: 600; color: var(--fg); opacity: .85; }
-.mb-cev-none { padding: 24px 0; text-align: center; font-size: 12px; color: var(--muted); }
+.mb-cev-b svg { width: 13px; height: 13px; }
+.mb-cev-cd { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #93c5fd; white-space: nowrap; }
+.mb-cev-dt { font-size: 12px; font-weight: 600; color: var(--fg); opacity: .85; white-space: nowrap; }
 
 /* Dami 12-11: Sentiment Squares, the green / red count in the middle of the free room between TOP and the timeframe */
 html.mob #sq-container .sqm-ctrl { display: flex !important; align-items: center; gap: 8px; } html.mob #sq-container .sqm-ctrl > .sqm-cnt { flex: 1 1 auto; min-width: 0; text-align: center; margin: 0 !important; position: static !important; transform: none !important; left: auto !important; top: auto !important; }
@@ -758,7 +749,7 @@ html.mob:not(.mb-csc) #chart-screen .mb-csur { display: none !important; }
 .mb-lgo.mb-hl { background: rgba(255,255,255,.1) !important; color: var(--fg); }
 html.mob .fg-timeframes.mb-pyf { position: relative; touch-action: none; } html.mob .fg-timeframes.mb-pyf button.active { background: transparent !important; color: var(--fg) !important; border-color: transparent !important; }
 html.mob .fg-timeframes.mb-pyf .mb-lg { z-index: 0; } html.mob .fg-timeframes.mb-pyf button { position: relative; z-index: 1; }
-.mb-ghost { pointer-events: none; } .mb-ghost #mb-cev, .mb-ghost .mb-cev-gh, .mb-cev-gh { display: block !important; }
+.mb-ghost { pointer-events: none; }
 
 
 /* ---- Charts, round 4 (Dami 12-13) ---- */
@@ -988,6 +979,17 @@ html.mob #cs-pick .csn-h, html.mob #cs-pick .csn-bar, html.mob #cs-pick .csn-bar
 html.mob #cs-pick .csn-bar > .csn-fbtn[data-fbtn] { position: absolute; right: 0; top: 8px; bottom: 8px; height: auto; width: 40px; margin: 0; opacity: calc(1 - var(--mbcp) * 1.5); transform: scale(calc(1 - var(--mbcp) * .5)); }
 /* Dami 12-20: the list never scrolls sideways (the full-width cover behind the search bar reached past the right edge and let a thumb drag the list left) */
 html.mob #chart-screen #cs-pick { overflow-x: hidden; overscroll-behavior-x: none; }
+
+/* ==== Dami 12-20: one look for every picker of single things (Export a Coin, Export Staking, Export a Transaction, Share Individual Coins, Look for Individual Events) ==== */
+.mb-cpk-hr { display: flex; align-items: center; gap: 10px; min-height: 18px; } .mb-cpk-hr .mb-cpk-h { margin: 0 2px; }
+.mb-cpk-bk.gear { height: 30px; padding: 0 12px; font-size: 13px; flex: none; }
+.mb-cpk-sec { margin: 12px 4px 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .mb-cpk-sec:first-child { margin-top: 0; }
+.mb-cpk-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .mb-cpk-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mb-cpk-t i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-cpk-pv .al-row, .mb-cpk-ev .al-row { grid-template-columns: minmax(0, 1fr) auto; } .mb-cpk-pv .al-n, .mb-cpk-pv .al-m, .mb-cpk-ev .al-n, .mb-cpk-ev .al-m { display: none; }
+.mb-cpk-ev .al-c .cal-dot { flex: none; margin: 0 6px; }
+.mb-cpk-tx .al-list .al-row { grid-template-columns: 26px minmax(0, 1fr) auto 18px; } .mb-cpk-tx .al-m { display: none; } .mb-cpk-tx .al-p { font-size: 12px; color: var(--muted); }
+.mb-cpk .al-row.off { opacity: .4; }
+.mb-cpk-f.mb-cpk-f1 { grid-template-columns: 1fr; }
 /* Dami 12-20: Staking's search bar stays put under the tab title while the list scrolls; its card-coloured edge hides the rows passing behind it */
 html.mob #stake-container .stk-search { position: sticky; top: calc(var(--sat) + 91px); z-index: 4; box-shadow: -16px 0 0 0 #1e1e1c, 16px 0 0 0 #1e1e1c, 0 -16px 0 0 #1e1e1c; } /* sides and above, inside the card only */
 html.mob #stake-container .stk-search.mb-stuck { box-shadow: -16px 0 0 0 #1e1e1c, 16px 0 0 0 #1e1e1c, 0 -50px 0 0 #1e1e1c, -16px -34px 0 0 #1e1e1c, 16px -34px 0 0 #1e1e1c; }
