@@ -842,26 +842,24 @@
   html:not(.mob) .cs-ur button { width: 32px; height: 30px; display: grid; place-items: center; border-radius: 9px; border: 1px solid rgba(255,255,255,.12); background: rgba(30,28,25,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #d8d0c6; cursor: pointer; transition: opacity .2s, border-color .2s; }
   html:not(.mob) .cs-ur button:hover:not(:disabled) { border-color: rgba(201,164,92,.6); color: #e3c486; } html:not(.mob) .cs-ur button:disabled { opacity: .3; cursor: default; }
   html:not(.mob) #chart-screen.picking :is(.cs-ur, .cs-tfplus) { display: none; }
-  /* Dami 12-21: Copper Glass on the desktop Chart Viewer as on the phone: X, gear, + and undo / redo are glass, the timeframes sit in a glass rail with a copper pill that slides, undo / redo float inside the chart */
-  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus), html:not(.mob) #chart-screen .cs-ur button { position: relative; display: grid; place-items: center; padding: 0; width: 34px; height: 32px; border: 0; border-radius: 11px; color: #c9a45c; font-size: 0; cursor: pointer;
-    background: rgba(28,24,18,.58); -webkit-backdrop-filter: blur(12px) saturate(1.7); backdrop-filter: blur(12px) saturate(1.7);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.4), inset 0 -1px 1px rgba(255,255,255,.12), inset 2px 0 3px -1px rgba(110,180,255,.28), inset -2px 0 3px -1px rgba(255,120,100,.26), 0 0 0 .5px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.3);
-    transition: transform .25s cubic-bezier(.3,1.6,.5,1), color .2s, background-color .2s, opacity .2s; }
-  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus)::after, html:not(.mob) #chart-screen .cs-ur button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 90% at 28% 6%, rgba(255,255,255,.18), rgba(255,255,255,0) 55%); }
-  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus) svg, html:not(.mob) #chart-screen .cs-ur button svg { width: 17px; height: 17px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus):hover, html:not(.mob) #chart-screen .cs-ur button:hover:not(:disabled) { color: #e3c486; background: rgba(201,164,92,.2); transform: scale(1.06); }
-  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus):active, html:not(.mob) #chart-screen .cs-ur button:active:not(:disabled) { transform: scale(.93); transition-duration: .08s; }
-  html:not(.mob) #chart-screen #cs-tfplus { width: 30px; height: 30px; margin-left: 8px; border-radius: 10px; flex: none; } html:not(.mob) #chart-screen #cs-tfplus.on { color: #e3c486; background: rgba(201,164,92,.22); } html:not(.mob) #chart-screen #cs-tfplus svg { transition: transform .3s cubic-bezier(.3,1.6,.5,1); } html:not(.mob) #chart-screen #cs-tfplus.on svg { transform: rotate(45deg); }
-  html:not(.mob) .cs-ur { left: 58px; bottom: 46px; gap: 8px; } html:not(.mob) #chart-screen .cs-ur button:disabled { opacity: 1; color: rgba(201,164,92,.38); cursor: default; }
-  html:not(.mob) .cs-tfan { -moz-appearance: textfield; outline: none; } html:not(.mob) .cs-tfan:focus { border-color: #c9a45c; box-shadow: 0 0 0 3px rgba(201,164,92,.18); } html:not(.mob) .cs-tfan::-webkit-inner-spin-button, html:not(.mob) .cs-tfan::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  html:not(.mob) #chart-screen .cs-tfs { position: relative; flex-wrap: nowrap; gap: 0; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.035); box-shadow: inset 0 1px 2px rgba(0,0,0,.35), inset 0 0 0 1px rgba(201,164,92,.16); }
-  html:not(.mob) #chart-screen .cs-tfs button { position: relative; z-index: 1; min-width: 34px; padding: 5px 9px; border-radius: 9px; color: #a8987a; background: transparent !important; transition: color .25s; touch-action: none; -webkit-user-select: none; user-select: none; }
+  /* Dami 12-21 (round 2): the glass of the phone does not suit the desktop; here the buttons are plain copper outlines, undo / redo are small dark chips inside the chart */
+  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus) { display: grid; place-items: center; padding: 0; width: 32px; height: 30px; border: 1px solid rgba(201,164,92,.3); border-radius: 9px; background: rgba(201,164,92,.05); color: #c9a45c; font-size: 0; cursor: pointer; box-shadow: none; transition: background-color .2s, border-color .2s, color .2s; }
+  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus) svg, html:not(.mob) #chart-screen .cs-ur button svg { width: 16px; height: 16px; }
+  html:not(.mob) #chart-screen :is(#cs-close, #cs-gear, #cs-tfplus):hover { color: #e3c486; background: rgba(201,164,92,.15); border-color: rgba(201,164,92,.6); }
+  html:not(.mob) #chart-screen #cs-tfplus { width: 28px; height: 28px; margin-left: 8px; border-radius: 8px; flex: none; } html:not(.mob) #chart-screen #cs-tfplus.on { color: #e3c486; background: rgba(201,164,92,.2); border-color: #c9a45c; }
+  html:not(.mob) #chart-screen #cs-tfplus svg { transition: transform .25s ease; } html:not(.mob) #chart-screen #cs-tfplus.on svg { transform: rotate(45deg); }
+  html:not(.mob) .cs-ur { left: 58px; bottom: 46px; gap: 6px; }
+  html:not(.mob) #chart-screen .cs-ur button { width: 32px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid rgba(201,164,92,.4); background: #1d1b18; color: #e3c486; box-shadow: 0 2px 6px rgba(0,0,0,.22); -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+  html:not(.mob) #chart-screen .cs-ur button:hover:not(:disabled) { background: #2a251d; border-color: #c9a45c; } html:not(.mob) #chart-screen .cs-ur button:disabled { opacity: 1; color: rgba(201,164,92,.35); border-color: rgba(201,164,92,.18); box-shadow: none; cursor: default; }
+  html:not(.mob) #chart-screen .cs-tfs { position: relative; flex-wrap: nowrap; gap: 0; padding: 2px; border-radius: 10px; border: 1px solid rgba(201,164,92,.18); background: rgba(255,255,255,.02); transition: border-color .2s, background-color .2s; }
+  html:not(.mob) #chart-screen .cs-tfs button { position: relative; z-index: 1; min-width: 34px; padding: 5px 9px; border-radius: 7px; color: #a8987a; background: transparent !important; transition: color .2s; -webkit-user-select: none; user-select: none; }
   html:not(.mob) #chart-screen .cs-tfs button:hover:not(:disabled) { color: #e9dfc8; } html:not(.mob) #chart-screen .cs-tfs button.active { color: #e8c987; }
-  html:not(.mob) #chart-screen .cs-tfs .cs-tfi { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 9px; pointer-events: none; opacity: 0;
-    background: rgba(201,164,92,.2); box-shadow: inset 0 1px 1px rgba(255,255,255,.35), inset 0 -1px 1px rgba(255,255,255,.1), inset 2px 0 3px -1px rgba(110,180,255,.25), inset -2px 0 3px -1px rgba(255,120,100,.22), 0 0 0 .5px rgba(201,164,92,.55), 0 2px 10px rgba(201,164,92,.22); }
-  html:not(.mob) #chart-screen .cs-tfs .cs-tfi.on { opacity: 1; } html:not(.mob) #chart-screen .cs-tfs .cs-tfi.go { transition: left .34s cubic-bezier(.3,1.35,.5,1), width .34s cubic-bezier(.3,1.35,.5,1), opacity .2s; }
-  html:not(.mob) #chart-screen .cs-tfs.dragging button:not(.cs-tfdrag) { transition: transform .22s cubic-bezier(.22,1,.36,1), color .25s; } html:not(.mob) #chart-screen .cs-tfs.dragging .cs-tfi { opacity: 0; }
-  html:not(.mob) #chart-screen .cs-tfs button.cs-tfdrag { z-index: 3; cursor: grabbing; color: #e8c987; background: rgba(201,164,92,.22) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 0 0 .5px rgba(201,164,92,.6), 0 6px 16px rgba(0,0,0,.45); scale: 1.08; transition: scale .2s cubic-bezier(.3,1.6,.5,1); }
+  html:not(.mob) #chart-screen .cs-tfs .cs-tfi { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 7px; pointer-events: none; opacity: 0; background: rgba(201,164,92,.16); box-shadow: inset 0 0 0 1px rgba(201,164,92,.6); }
+  html:not(.mob) #chart-screen .cs-tfs .cs-tfi.on { opacity: 1; } html:not(.mob) #chart-screen .cs-tfs .cs-tfi.go { transition: left .28s cubic-bezier(.22,1,.36,1), width .28s cubic-bezier(.22,1,.36,1), opacity .2s; }
+  /* edit mode (the + is open): only now can the timeframes be dragged into another order */
+  html:not(.mob) #chart-screen .cs-tfs.editing { border: 1px dashed rgba(201,164,92,.65); background: rgba(201,164,92,.05); } html:not(.mob) #chart-screen .cs-tfs.editing button:not(:disabled) { cursor: grab; touch-action: none; }
+  html:not(.mob) #chart-screen .cs-tfs.dragging button:not(.cs-tfdrag) { transition: transform .2s cubic-bezier(.22,1,.36,1), color .2s; } html:not(.mob) #chart-screen .cs-tfs.dragging .cs-tfi { opacity: 0; }
+  html:not(.mob) #chart-screen .cs-tfs button.cs-tfdrag { z-index: 3; cursor: grabbing; color: #e8c987; background: #2a251d !important; box-shadow: inset 0 0 0 1px #c9a45c, 0 4px 12px rgba(0,0,0,.45); }
   html:not(.mob) #chart-screen .cs-tfs button.cs-tfout { animation: csTfOut .26s ease-in forwards; } @keyframes csTfOut { to { opacity: 0; transform: scale(.4); } }
   html:not(.mob) .cs-pop .cs-pop-r { display: block; margin: 8px auto 0; padding: 4px 10px; border: 0; background: none; color: #a8987a; font: 11px inherit; cursor: pointer; text-decoration: underline dotted; } html:not(.mob) .cs-pop .cs-pop-r:hover { color: #e3c486; }
   html:not(.mob) .cs-pop:has(.mb-vis) { width: 360px; max-width: 360px; }
@@ -4773,7 +4771,9 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chShow() { /* (re)draws the chosen asset in the chosen timeframe */
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
-    var anchor = chChart && chShown ? chAnchor() : null; chShown = a.id; /* the date on screen stays when the timeframe or the asset changes */
+    var anchor = chChart && chShown ? chAnchor() : null;
+    var keepOff = null; try { if (chChart && chShown && anchor == null && a.src !== "bt" && !bt) keepOff = chChart.getOffsetRightDistance(); } catch (e) {} /* Dami 12-21: the newest candle moved into the middle stays there on another timeframe */
+    chShown = a.id; /* the date on screen stays when the timeframe or the asset changes */
     if (a.tf.indexOf(tf) < 0) tf = chTf = a.tf[0];
     chTfs(); chEl.asset.querySelector(".cs-al").textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
     chEl.info.textContent = "Loading…";
@@ -4803,7 +4803,7 @@ function nyOffset(d) { var t = d || new Date();
         /* the library sizes the price axis by the raw number; with 2.142T or 59.09% it is set here to what the labels need */
         if (a.unit) { var hi = Math.max.apply(null, list.map(function (x) { return Math.abs(x.high); })), tw = Math.max(chMeasure(chVal(hi * 1.5), 12), chMeasure(chVal(-hi * 1.5), 12)); chChart.setStyles({ yAxis: { size: Math.ceil(tw + 26) } }); }
         else chChart.setStyles({ yAxis: { size: "auto" } });
-        chChart.applyNewData(list, !line, function () { chFree(true); if (anchor) chChart.scrollToTimestamp(anchor); chDrawLoad(); if (a.src === "bt") btReady(seq); });
+        chChart.applyNewData(list, !line, function () { chFree(true); if (anchor) chChart.scrollToTimestamp(anchor); else if (keepOff != null && !line) { try { chChart.setOffsetRightDistance(keepOff); } catch (e) {} } chDrawLoad(); if (a.src === "bt") btReady(seq); });
       };
       if (!anchor || line || l[0].timestamp <= anchor) go(l);
       else (function back(list, n) { /* the place on screen lies further back: fetch older candles until it is covered */
@@ -12364,7 +12364,7 @@ function nyOffset(d) { var t = d || new Date();
       if (g) g.innerHTML = SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 1.6); })();
     var body = document.querySelector("#chart-screen .cs-body"), pop = document.createElement("div"); pop.className = "cs-pop"; pop.hidden = true; body.appendChild(pop);
     function popAt(el, html) { pop.innerHTML = html; pop.hidden = false; var b = body.getBoundingClientRect(), r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.width - pop.offsetWidth - 8, r.left - b.left + r.width / 2 - pop.offsetWidth / 2)) + "px"; pop.style.top = (r.bottom - b.top + 8) + "px"; }
-    document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest("[data-zm], #cs-tfplus")) pop.hidden = true; }, true);
+    document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest("[data-zm], #cs-tfplus") && !(pop.dataset.k === "tf" && e.target.closest("#cs-tfs"))) pop.hidden = true; }, true);
     /* Ctrl and Shift are read again from every mouse move over the chart, so a key pressed while the page had no focus (or let go outside it) never leaves the magnet, the box selection or straight lines stuck or dead */
     document.addEventListener("pointermove", function (e) { if (chScreen.hidden || !chChart || e.pointerType !== "mouse") return; var c = !!(e.ctrlKey || e.metaKey), s = !!e.shiftKey;
       if (c !== chCtrl) { chCtrl = c; chModeAll(); if (chTool === "cursor" && !chMarq.on) chCursor(c ? "cell" : ""); } if (s !== chShift) { chShift = s; chToolsHtml(); } }, true);
@@ -12389,16 +12389,16 @@ function nyOffset(d) { var t = d || new Date();
         var P2 = q.n * UM[q.u]; return t - t % P2; };
       var lr0 = chLoadRaw; chLoadRaw = function (a, tf, end) { if (!cust(tf)) return lr0.apply(this, arguments); return lr0.call(this, a, base(tf), end).then(function (l) { return chMerge(l, tf, false); }); };
       apply();
-      var tfPlus = function () { if (!$("#cs-tfplus")) chEl.tfs.insertAdjacentHTML("afterend", '<button type="button" id="cs-tfplus" class="cs-tfplus" title="Add a timeframe · drag a timeframe to move it · right-click one to remove it" aria-label="Add a timeframe">' + SV('<path d="M12 6v12M6 12h12"/>', 2) + '</button>'); };
+      var tfPlus = function () { if (!$("#cs-tfplus")) chEl.tfs.insertAdjacentHTML("afterend", '<button type="button" id="cs-tfplus" class="cs-tfplus" title="Edit the timeframes: add one, change the order · right-click a timeframe to remove it" aria-label="Add a timeframe">' + SV('<path d="M12 6v12M6 12h12"/>', 2) + '</button>'); };
       /* the copper pill under the active timeframe slides from the old one to the new one */
       var tfi = document.createElement("span"); tfi.className = "cs-tfi";
       function tfPill(go) { if (!tfi.isConnected) chEl.tfs.insertBefore(tfi, chEl.tfs.firstChild); var a = $("button.active", chEl.tfs); if (!a || !a.offsetWidth) { tfi.classList.remove("on"); return; }
         tfi.classList.toggle("go", !!go && tfi.classList.contains("on")); tfi.style.left = a.offsetLeft + "px"; tfi.style.width = a.offsetWidth + "px"; tfi.classList.add("on"); }
       var th0 = chTfs; chTfs = function () { var r = th0.apply(this, arguments); tfPlus(); tfPill(true); return r; }; tfPlus(); tfPill(false);
       new MutationObserver(function () { if (!chScreen.hidden) requestAnimationFrame(function () { tfPill(false); }); }).observe(chScreen, { attributes: true, attributeFilter: ["hidden", "class"] });
-      /* Dami 12-21: drag a timeframe along the bar to put it somewhere else; the others make room */
+      /* Dami 12-21: in edit mode (while the + is open) a timeframe can be dragged along the bar to another place; the others make room. Outside it they stay where they are */
       var drg = null;
-      chEl.tfs.addEventListener("pointerdown", function (e) { var b = e.target.closest("[data-tf]"); if (!b || e.button !== 0) return; drg = { b: b, x0: e.clientX, on: false, id: e.pointerId }; });
+      chEl.tfs.addEventListener("pointerdown", function (e) { var b = e.target.closest("[data-tf]"); if (!b || e.button !== 0 || !chEl.tfs.classList.contains("editing")) return; drg = { b: b, x0: e.clientX, on: false, id: e.pointerId }; });
       addEventListener("pointermove", function (e) { if (!drg || e.pointerId !== drg.id) return; var dx = e.clientX - drg.x0;
         if (!drg.on) { if (Math.abs(dx) < 6) return; drg.on = true; drg.bs = $$("[data-tf]", chEl.tfs); drg.i = drg.bs.indexOf(drg.b); drg.w = drg.b.offsetWidth; drg.cs = drg.bs.map(function (x) { return x.offsetLeft + x.offsetWidth / 2; });
           chEl.tfs.classList.add("dragging"); drg.b.classList.add("cs-tfdrag"); }
@@ -12416,11 +12416,11 @@ function nyOffset(d) { var t = d || new Date();
       var UN = [["m", "Minutes"], ["h", "Hours"], ["D", "Days"], ["W", "Weeks"], ["M", "Months"], ["Y", "Years"]], unit = "h";
       chEl.tfs.addEventListener("contextmenu", function (e) { var b = e.target.closest("[data-tf]"); if (!b) return; e.preventDefault(); if (CH_TF.length < 2) return; var t = b.dataset.tf; if (t === chTf) return;
         b.classList.add("cs-tfout"); setTimeout(function () { if (STD.indexOf(t) > -1) { if (W.hide.indexOf(t) < 0) W.hide.push(t); } else W.add = W.add.filter(function (x) { return x !== t; }); apply(); }, 240); });
-      new MutationObserver(function () { var p = $("#cs-tfplus"); if (p) p.classList.toggle("on", !pop.hidden && pop.dataset.k === "tf"); }).observe(pop, { attributes: true, attributeFilter: ["hidden", "data-k"] });
+      new MutationObserver(function () { var p = $("#cs-tfplus"); var ed = !pop.hidden && pop.dataset.k === "tf"; if (p) p.classList.toggle("on", ed); chEl.tfs.classList.toggle("editing", ed); }).observe(pop, { attributes: true, attributeFilter: ["hidden", "data-k"] });
       document.addEventListener("click", function (e) { var p = e.target.closest("#cs-tfplus"); if (p) { if (!pop.hidden && pop.dataset.k === "tf") { pop.hidden = true; return; } pop.dataset.k = "tf";
           popAt(p, '<div class="cs-pop-h">Add Timeframe</div><div class="cs-tfa"><input type="number" min="1" max="999" step="1" value="2" class="cs-tfan"><div class="cs-tfau">' + UN.map(function (u) { return '<button type="button" data-tfu="' + u[0] + '"' + (u[0] === unit ? ' class="on"' : '') + '>' + u[1] + '</button>'; }).join("") + '</div></div>' +
             (W.hide.length ? '<div class="cs-pop-s">Taken off</div><div class="cs-tfhid">' + W.hide.map(function (t) { return '<button type="button" data-tfback="' + t + '">' + t + '</button>'; }).join("") + '</div>' : '') +
-            '<button type="button" class="cs-pop-ok" data-tfok="1">Add</button><div class="cs-pop-n">Drag a timeframe to move it · right-click it to take it off the bar</div>' +
+            '<button type="button" class="cs-pop-ok" data-tfok="1">Add</button><div class="cs-pop-n">While this is open, drag the timeframes on the bar into your order · right-click one to take it off</div>' +
             (W.ord ? '<button type="button" class="cs-pop-r" data-tford="1">Sort by length again</button>' : '')); $(".cs-tfan", pop).focus(); return; }
         var ro = e.target.closest("[data-tford]"); if (ro) { W.ord = null; apply(); pop.hidden = true; return; }
         if (!e.target.closest(".cs-pop")) return; var u = e.target.closest("[data-tfu]"); if (u) { unit = u.dataset.tfu; $$("[data-tfu]", pop).forEach(function (b) { b.classList.toggle("on", b === u); }); return; }
