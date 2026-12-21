@@ -729,6 +729,7 @@
   .cs-set-t { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #9b8f83; margin: 12px 0 6px; }
   .cs-set label { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; } .cs-set label span { flex: 1; } .cs-set label i { width: 16px; }
   .cs-set input[type=checkbox] { width: 16px; height: 16px; accent-color: #e8e2da; } .cs-set input[type=color] { width: 34px; height: 30px; padding: 2px; background: #1f1915; border: 1px solid #4a3d33; border-radius: 6px; cursor: pointer; }
+  .cs-set textarea.cs-txt { width: 100%; box-sizing: border-box; margin: 4px 0 2px; font: inherit; font-size: 13px; color: #e8e2da; background: #1f1915; border: 1px solid #4a3d33; border-radius: 6px; padding: 7px 8px; resize: vertical; }
   .cs-set select { font: inherit; font-size: 12px; color: #e8e2da; background: #1f1915; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px; }
   .cs-set-n { margin-top: 10px; font-size: 11px; line-height: 1.5; color: #9b8f83; }
   .cs-badge { position: absolute; z-index: 2; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; padding: 2px 6px; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif; font-size: 12px; line-height: 1.3; pointer-events: none; box-sizing: border-box; } .cs-badge[hidden] { display: none; } .cs-badge b { font-weight: normal; }
@@ -830,6 +831,9 @@
   html:not(.mob) .cs-pop-n { font-size: 11px; color: #8a8178; margin-top: 10px; text-align: center; }
   html:not(.mob) .cs-pop-row { display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 0 0 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); color: #e8e2da; cursor: pointer; font: inherit; }
   html:not(.mob) .cs-pop-row:hover { background: rgba(201,164,92,.12); border-color: rgba(201,164,92,.4); } html:not(.mob) .cs-pop-row.on { box-shadow: inset 0 0 0 1px rgba(201,164,92,.7); background: rgba(201,164,92,.14); }
+  html:not(.mob) .cs-pre { display: flex; gap: 6px; align-items: stretch; } html:not(.mob) .cs-pre .cs-pop-row { flex: 1; } html:not(.mob) .cs-pre-x { flex: none; width: 34px; margin: 0 0 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); color: #9b8f83; cursor: pointer; } html:not(.mob) .cs-pre-x:hover { color: #fff; background: #b8323f; }
+  html:not(.mob) .cs-pre-n { font-size: 12px; color: #9b8f83; text-align: center; margin: 2px 0 10px; } html:not(.mob) .cs-pre-add { display: flex; gap: 6px; margin-top: 4px; } html:not(.mob) .cs-pre-add input { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: #e8e2da; background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.35); border-radius: 8px; padding: 7px 9px; }
+  html:not(.mob) .cs-pre-add button { font: inherit; font-size: 12px; font-weight: 600; color: #1b1813; background: #c9a45c; border: 0; border-radius: 8px; padding: 0 12px; cursor: pointer; }
   html:not(.mob) .cs-pop-row b { display: block; font-size: 13px; font-weight: 600; } html:not(.mob) .cs-pop-row span { display: block; font-size: 11px; color: #9b8f83; margin-top: 2px; }
   html:not(.mob) .cs-pop-ok { display: block; width: 100%; margin-top: 12px; min-height: 34px; border-radius: 10px; border: 1px solid #c9a45c; background: rgba(201,164,92,.2); color: #e3c486; font: 600 13px inherit; cursor: pointer; } html:not(.mob) .cs-pop-ok:hover { background: rgba(201,164,92,.32); }
   html:not(.mob) .cs-tfa { display: flex; gap: 10px; align-items: flex-start; } html:not(.mob) .cs-tfan { width: 64px; height: 34px; border-radius: 9px; border: 1px solid rgba(201,164,92,.5); background: #141210; color: #e8e2da; font: 600 15px inherit; text-align: center; }
@@ -4245,10 +4249,10 @@ function nyOffset(d) { var t = d || new Date();
   var CH_FIBL = [[1, 0, "#787B86"], [1, 0.236, "#F23645"], [1, 0.382, "#FF9800"], [1, 0.5, "#4CAF50"], [1, 0.618, "#089981"], [1, 0.786, "#00BCD4"], [1, 1, "#787B86"], [1, 1.618, "#2962FF"], [1, 2.618, "#F23645"], [1, 3.618, "#9C27B0"], [1, 4.236, "#E91E63"],
     [0, 1.272, "#FF9800"], [0, 1.414, "#F23645"], [0, 2, "#089981"], [0, 2.272, "#FF9800"], [0, 2.414, "#4CAF50"], [0, 3, "#00BCD4"], [0, 3.272, "#787B86"], [0, 3.414, "#2962FF"], [0, 4, "#F23645"], [0, 4.272, "#9C27B0"], [0, 4.618, "#E91E63"], [0, 4.764, "#00BCD4"]];
   var CH_TDEF = {
-    caTrend: { color: "#2962FF", width: 2, style: "solid", extend: "none", leftEnd: "normal", rightEnd: "normal", labels: false, stats: false },
-    caHLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true },
-    caVLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true },
-    caRect: { color: "#9C27B0", width: 1, style: "solid", fillOn: true, fill: "#9C27B0", fillOp: 20, extendL: false, extendR: false, middle: false },
+    caTrend: { color: "#2962FF", width: 2, style: "solid", extend: "none", leftEnd: "normal", rightEnd: "normal", labels: false, stats: false, text: "", textColor: "#2962FF", textSize: 14, textH: "center", textV: "top" },
+    caHLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true, text: "", textColor: "#2962FF", textSize: 14, textH: "right", textV: "top" },
+    caVLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true, text: "", textColor: "#2962FF", textSize: 14, textH: "right", textV: "top" },
+    caRect: { color: "#9C27B0", width: 1, style: "solid", fillOn: true, fill: "#9C27B0", fillOp: 20, extendL: false, extendR: false, middle: false, text: "", textColor: "#9C27B0", textSize: 14, textH: "right", textV: "middle" },
     caFib: { trendOn: true, color: "#787B86", trendStyle: "dashed", width: 1, style: "solid", extendL: false, extendR: false, reverse: false, prices: true, levels: true, percent: false, pos: "left", fillOn: true, fillOp: 15, lv: CH_FIBL },
     caPrice: { color: "#2962FF", border: "#2962FF", text: "#FFFFFF", size: 14 },
     caRange: { color: "#2962FF", down: "#F23645", fillOn: true, fillOp: 20, label: true, size: 13 } };
@@ -4291,12 +4295,25 @@ function nyOffset(d) { var t = d || new Date();
       } });
   })();
   function chDur(ms) { var m = Math.round(Math.abs(ms) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? d + "d" + (h ? " " + h + "h" : "") : h ? h + "h" + (mi ? " " + mi + "m" : "") : mi + "m"; }
+  /* text on a box or line, like TradingView's Text tab (Dami 12-21): typed in the drawing's settings, with colour, size and where it sits */
+  function chTextFigs(n, e) {
+    var o = e.overlay.extendData || {}, t = String(o.text || "").trim(), c = e.coordinates; if (!t || !c.length) return [];
+    var L = t.split("\n"), sz = +o.textSize || 14, lh = sz * 1.25, st = chTxt(o.textColor || o.color || "#2962FF", sz), W = e.bounding.width, H = e.bounding.height, h = o.textH || "center", v = o.textV || "top", x, y, al, base = "middle", top;
+    if (n === "caRect") { if (c.length < 2) return []; var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = o.extendL ? 0 : Math.min.apply(null, xs), x1 = o.extendR ? W : Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pd = 8;
+      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pd : v === "bottom" ? y1 - pd - L.length * lh : (y0 + y1) / 2 - L.length * lh / 2; }
+    else if (n === "caVLine") { x = c[0].x + (h === "left" ? -6 : 6); al = h === "left" ? "right" : "left"; top = v === "top" ? 8 : v === "bottom" ? H - 8 - L.length * lh : H / 2 - L.length * lh / 2; }
+    else { var a, b; if (n === "caHLine") { a = { x: o.extend === "right" ? c[0].x : 0, y: c[0].y }; b = { x: o.extend === "left" ? c[0].x : W, y: c[0].y }; } else { if (c.length < 2) return []; a = c[0].x <= c[1].x ? c[0] : c[1]; b = a === c[0] ? c[1] : c[0]; }
+      var k = h === "left" ? 0 : h === "right" ? 1 : 0.5, pd2 = n === "caHLine" ? 8 : 0; x = a.x + (b.x - a.x) * k + (h === "left" ? pd2 : h === "right" ? -pd2 : 0); y = a.y + (b.y - a.y) * k; al = n === "caHLine" ? h : "center";
+      if (n !== "caHLine" && h !== "center") al = h === "left" ? "left" : "right"; top = v === "bottom" ? y + 6 : y - 6 - L.length * lh; }
+    return L.map(function (s, i) { return { type: "text", ignoreEvent: true, attrs: { x: x, y: top + lh * i + lh / 2, text: s, align: al, baseline: base }, styles: st }; });
+  }
   /* the light band on the price scale (and the date scale) between the two prices a drawing shows there, like TradingView (Dami 12-18) */
   function chBandY(e, a, b, col) { return { type: "rect", ignoreEvent: true, attrs: { x: 0, y: Math.min(a, b), width: e.bounding.width, height: Math.abs(b - a) }, styles: { style: "fill", color: chRgba(col || "#2962FF", 0.25) } }; }
   function chBandX(e, a, b, col) { return { type: "rect", ignoreEvent: true, attrs: { x: Math.min(a, b), y: 0, width: Math.abs(b - a), height: e.bounding.height }, styles: { style: "fill", color: chRgba(col || "#2962FF", 0.25) } }; }
   if (window.klinecharts) (function () {
     var reg = function (o) { o.needDefaultPointFigure = o.needDefaultPointFigure !== false; var pm = o.performEventPressedMove;
-      var st = ["caTrend", "caFib", "caRange"].indexOf(o.name) >= 0; /* straight lines (chStraight) for the two-point tools */
+      var st = ["caTrend", "caFib", "caRange"].indexOf(o.name) >= 0, cp = o.createPointFigures;
+      if (cp && ["caTrend", "caHLine", "caVLine", "caRect"].indexOf(o.name) >= 0) o.createPointFigures = function (e) { var f = cp.apply(this, arguments) || []; try { return f.concat(chTextFigs(o.name, e)); } catch (er) { return f; } }; /* straight lines (chStraight) for the two-point tools */
       o.performEventPressedMove = function (e) { chSnapPt(e.performPoint); if (st) chStraight(e); if (pm) pm(e); }; o.performEventMoveForDrawing = function (e) { chSnapPt(e.performPoint); if (st) chStraight(e); };
       klinecharts.registerOverlay(o); };
     /* Date and price range: a box from the first to the second point with the move in price and %, the bars and the time between them */
@@ -4304,7 +4321,8 @@ function nyOffset(d) { var t = d || new Date();
       createPointFigures: function (e) {
         var c = e.coordinates, P = e.overlay.points, o = e.overlay.extendData || CH_TDEF.caRange; if (c.length < 2) return [];
         var d = P[1].value - P[0].value, col = d >= 0 ? o.color : o.down, x0 = Math.min(c[0].x, c[1].x), x1 = Math.max(c[0].x, c[1].x), y0 = Math.min(c[0].y, c[1].y), y1 = Math.max(c[0].y, c[1].y), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-        var ln = chLn(col, 1, "solid"), f = [{ type: "polygon", attrs: { coordinates: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }] }, styles: { style: "fill", color: chRgba(col, o.fillOn ? o.fillOp / 100 : 0) } },
+        var ln = chLn(col, 1, "solid"), f = [{ type: "polygon", ignoreEvent: true, attrs: { coordinates: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }] }, styles: { style: "fill", color: chRgba(col, o.fillOn ? o.fillOp / 100 : 0) } },
+          { type: "line", attrs: { coordinates: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }, { x: x0, y: y0 }] }, styles: { style: "solid", size: 1, color: "rgba(0,0,0,0)" } },
           { type: "line", attrs: { coordinates: [{ x: mx, y: c[0].y }, { x: mx, y: c[1].y }] }, styles: ln }, { type: "line", attrs: { coordinates: [{ x: c[0].x, y: my }, { x: c[1].x, y: my }] }, styles: ln }];
         if (Math.abs(c[1].y - c[0].y) > 8) f.push(chHead({ x: mx, y: c[0].y }, { x: mx, y: c[1].y }, 7, ln)); if (Math.abs(c[1].x - c[0].x) > 8) f.push(chHead({ x: c[0].x, y: my }, { x: c[1].x, y: my }, 7, ln));
         if (o.label) {
@@ -4503,7 +4521,7 @@ function nyOffset(d) { var t = d || new Date();
   function chPatchHit() {
     if (document.documentElement.classList.contains("mob") || !chChart || chChart._caHit) return; /* mob.js does this on the phone */
     try { var v = chChart.getDrawPaneById("candle_pane").getMainWidget()._overlayView; if (!v || !v.dispatchEvent) return; chChart._caHit = 1; var d0 = v.dispatchEvent;
-      v.dispatchEvent = function (n, e, o) { var ch = this._children || []; try { for (var k = 0; k < 2; k++) { chHitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (ch[i].dispatchEvent(n, e, o)) return true; } } finally { chHitMax = Infinity; } return d0.apply(this, arguments); }; } catch (er) {}
+      v.dispatchEvent = function (n, e, o) { if (this.getWidget().getPane().getChart().getChartStore().getOverlayStore().isDrawing()) return this.onEvent(n, e, o); /* a drawing being placed comes first: a click on an older drawing places the new one there (Dami 12-21) */ var ch = this._children || []; try { for (var k = 0; k < 2; k++) { chHitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (ch[i].dispatchEvent(n, e, o)) return true; } } finally { chHitMax = Infinity; } return d0.apply(this, arguments); }; } catch (er) {}
     var tol = function () { return Math.min(chHitMax, 6); };
     var seg = function (p, a, b) { var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0, x = a.x + k * dx - p.x, y = a.y + k * dy - p.y; return Math.sqrt(x * x + y * y); };
     var wrap = function (name, near) { var C = window.klinecharts && klinecharts.getFigureClass(name), P = C && C.prototype; if (!P || !P.checkEventOnImp || P._mbTol) return; P._mbTol = 1; var f0 = P.checkEventOnImp;
@@ -4566,10 +4584,10 @@ function nyOffset(d) { var t = d || new Date();
   var CH_EXT = [["none", "Don't extend"], ["left", "Extend left"], ["right", "Extend right"], ["both", "Extend both"]];
   var CH_FORM = {
     caTrend: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", CH_EXT], ["sel", "leftEnd", "Left end", [["normal", "Normal"], ["arrow", "Arrow"]]], ["sel", "rightEnd", "Right end", [["normal", "Normal"], ["arrow", "Arrow"]]],
-      ["sec", "Info"], ["chk", "labels", "Price labels on the scale"], ["chk", "stats", "Stats (change, %, bars)"]],
-    caHLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["left", "Extend left"], ["right", "Extend right"]]], ["chk", "label", "Price label on the scale"], ["sec", "Coordinates"], ["pc", 0, "Price"]],
-    caVLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["up", "Extend up"], ["down", "Extend down"]]], ["chk", "label", "Time label on the scale"]],
-    caRect: [["sec", "Border"], ["line"], ["sec", "Background"], ["fill", true], ["sec", "Extend"], ["chk", "extendL", "Extend left"], ["chk", "extendR", "Extend right"], ["chk", "middle", "Middle line"], ["sec", "Coordinates"], ["pc", "top", "Top"], ["pc", "bottom", "Bottom"]],
+      ["sec", "Info"], ["chk", "labels", "Price labels on the scale"], ["chk", "stats", "Stats (change, %, bars)"], ["sec", "Text"], ["txt"], ["sel", "textH", "Position", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Side", [["top", "Above the line"], ["bottom", "Below the line"]]]],
+    caHLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["left", "Extend left"], ["right", "Extend right"]]], ["chk", "label", "Price label on the scale"], ["sec", "Text"], ["txt"], ["sel", "textH", "Position", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Side", [["top", "Above the line"], ["bottom", "Below the line"]]], ["sec", "Coordinates"], ["pc", 0, "Price"]],
+    caVLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["up", "Extend up"], ["down", "Extend down"]]], ["chk", "label", "Time label on the scale"], ["sec", "Text"], ["txt"], ["sel", "textV", "Position", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sel", "textH", "Side", [["right", "Right of the line"], ["left", "Left of the line"]]]],
+    caRect: [["sec", "Border"], ["line"], ["sec", "Background"], ["fill", true], ["sec", "Extend"], ["chk", "extendL", "Extend left"], ["chk", "extendR", "Extend right"], ["chk", "middle", "Middle line"], ["sec", "Text"], ["txt"], ["sel", "textH", "Horizontal", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Vertical", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sec", "Coordinates"], ["pc", "top", "Top"], ["pc", "bottom", "Bottom"]],
     caFib: [["sec", "Trend line"], ["trend"], ["sec", "Levels line"], ["lvline"], ["sec", "Style"], ["chk", "extendL", "Extend lines left"], ["chk", "extendR", "Extend lines right"], ["chk", "reverse", "Reverse"],
       ["chk", "prices", "Prices"], ["chk", "levels", "Levels"], ["chk", "percent", "Levels in percent"], ["sel", "pos", "Labels", [["left", "Left"], ["right", "Right"]]], ["fill", false], ["sec", "Levels"], ["fib"]],
     caRange: [["sec", "Colours"], ["col", "color", "Rising"], ["col", "down", "Falling"], ["fill", false], ["sec", "Label"], ["chk", "label", "Show the label"], ["sel", "size", "Font size", [11, 12, 13, 14, 16, 18]]],
@@ -4577,6 +4595,7 @@ function nyOffset(d) { var t = d || new Date();
   var CH_TNAME = { caTrend: "Trend line", caHLine: "Horizontal line", caVLine: "Vertical line", caRect: "Rectangle", caFib: "Fib retracement", caPrice: "Price label", caRange: "Date and price range" };
   function chDsetShow() {
     var r = chDrawRec[chSel]; if (!r || !r.o) { chDset.hidden = true; return; } var o = r.o;
+    Object.keys(CH_TDEF[r.n] || {}).forEach(function (k) { if (!(k in o)) o[k] = k === "textColor" ? (o.color || CH_TDEF[r.n][k]) : chCopy(CH_TDEF[r.n][k]); }); /* drawings from before a new setting (text) get its default */
     var col = function (k) { return '<input type="color" data-o="' + k + '" value="' + o[k] + '">'; }, chk = function (k) { return '<input type="checkbox" data-o="' + k + '"' + (o[k] ? ' checked' : '') + '>'; };
     var sel = function (k, l) { return '<select data-o="' + k + '">' + chOpts(l, o[k]) + '</select>'; }, wid = function (k) { return sel(k, [[1, "1px"], [2, "2px"], [3, "3px"], [4, "4px"]]); };
     var pc = function (k) { var b = r.n === "caRect" ? { top: Math.max(r.p[0][1], r.p[1][1]), bottom: Math.min(r.p[0][1], r.p[1][1]) } : { 0: r.p[0][1] }; return '<input type="number" step="any" data-pc="' + k + '" value="' + (+b[k]).toFixed(chPrecNow) + '">'; };
@@ -4591,6 +4610,7 @@ function nyOffset(d) { var t = d || new Date();
       if (t === "sel") return '<label><i></i><span>' + f[2] + '</span>' + sel(f[1], f[3]) + '</label>';
       if (t === "col") return '<label><i></i><span>' + f[2] + '</span>' + col(f[1]) + '</label>';
       if (t === "pc") return '<label><i></i><span>' + f[2] + '</span>' + pc(f[1]) + '</label>';
+      if (t === "txt") return '<textarea class="cs-txt" data-o="text" rows="2" placeholder="Add text">' + String(o.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</textarea><label><i></i><span>Colour and size</span>' + col("textColor") + sel("textSize", [[10, "10"], [12, "12"], [14, "14"], [16, "16"], [20, "20"], [24, "24"], [28, "28"], [36, "36"]]) + '</label>';
       if (t === "fib") return '<div class="cs-fib">' + o.lv.map(function (l, i) { return '<label><input type="checkbox" data-lv="' + i + ':0"' + (l[0] ? ' checked' : '') + '><input type="number" step="any" data-lv="' + i + ':1" value="' + l[1] + '"><input type="color" data-lv="' + i + ':2" value="' + l[2] + '"></label>'; }).join("") + '</div>';
       return "";
     }).join("");
@@ -4600,7 +4620,7 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chOptIn(e) { /* a change in the bar or the dialog */
     var r = chDrawRec[chSel], t = e.target; if (!r || !r.o) return;
-    if (t.dataset.o) { var k = t.dataset.o, v = t.type === "checkbox" ? t.checked : t.value; if (k === "width" || k === "size" || k === "fillOp") v = +v; r.o[k] = v; if (k === "fillOp" && t.nextElementSibling) t.nextElementSibling.textContent = v + "%"; }
+    if (t.dataset.o) { var k = t.dataset.o, v = t.type === "checkbox" ? t.checked : t.value; if (k === "width" || k === "size" || k === "fillOp" || k === "textSize") v = +v; r.o[k] = v; if (k === "fillOp" && t.nextElementSibling) t.nextElementSibling.textContent = v + "%"; }
     else if (t.dataset.lv) { var q = t.dataset.lv.split(":"), i = +q[0], j = +q[1]; r.o.lv = chCopy(r.o.lv); r.o.lv[i][j] = j === 0 ? (t.checked ? 1 : 0) : j === 1 ? +t.value : t.value; }
     else if (t.dataset.pc != null && t.value !== "" && isFinite(+t.value)) {
       var v2 = +t.value, k2 = t.dataset.pc;
@@ -12236,8 +12256,9 @@ function nyOffset(d) { var t = d || new Date();
           var c = e.coordinates, P = e.overlay.points, o = e.overlay.extendData || CH_TDEF[n]; if (c.length < 4) return [];
           chSquares[e.overlay.id] = [c[0]]; /* the left entry point is a square: it only makes the box wider or narrower */
           var x0 = Math.min(c[0].x, c[3].x), x1 = Math.max(c[0].x, c[3].x), mx = (x0 + x1) / 2, yE = c[0].y, yT = c[1].y, yS = c[2].y, op = o.fillOn ? o.fillOp / 100 : 0;
-          var box = function (y, col) { return { type: "polygon", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }, { x: x1, y: y }, { x: x0, y: y }] }, styles: { style: "fill", color: chRgba(col, op) } }; };
-          var f = [box(yT, o.color), box(yS, o.down), { type: "line", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }] }, styles: chLn(GREY, 1, "solid") }];
+          var box = function (y, col) { return { type: "polygon", ignoreEvent: true, attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }, { x: x1, y: y }, { x: x0, y: y }] }, styles: { style: "fill", color: chRgba(col, op) } }; };
+          var edge = function (y) { return { type: "line", attrs: { coordinates: [{ x: x0, y: yE }, { x: x0, y: y }, { x: x1, y: y }, { x: x1, y: yE }] }, styles: { style: "solid", size: 1, color: "rgba(0,0,0,0)" } }; }; /* Dami 12-21: only the lines catch the mouse, inside the chart moves */
+          var f = [box(yT, o.color), box(yS, o.down), edge(yT), edge(yS), { type: "line", attrs: { coordinates: [{ x: x0, y: yE }, { x: x1, y: yE }] }, styles: chLn(GREY, 1, "solid") }];
           if (o.label) { var sz = +o.size || 12, W = e.bounding.width, up = function (y) { return y <= yE; };
             f.push(tag(mx, yT + (up(yT) ? -4 : 4), "Take Profit " + chFmtP(P[1].value) + " (" + pct(P[1].value, P[0].value) + ")", o.color, up(yT) ? "bottom" : "top", sz, W),
               tag(mx, yS + (up(yS) ? -4 : 4), "Stop Loss " + chFmtP(P[2].value) + " (" + pct(P[2].value, P[0].value) + ")", o.down, up(yS) ? "bottom" : "top", sz, W),
@@ -12251,12 +12272,12 @@ function nyOffset(d) { var t = d || new Date();
         createYAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; var o = e.overlay.extendData || {};
           return [chBandY(e, c[0].y, c[1].y, o.color), chBandY(e, c[0].y, c[2].y, o.down), chYTag(e, c[1].y, P[1].value, o.color), chYTag(e, c[0].y, P[0].value, GREY), chYTag(e, c[2].y, P[2].value, o.down)]; },
         createXAxisFigures: function (e) { var c = e.coordinates, P = e.overlay.points; if (c.length < 4 || !chIsSel(e)) return []; return [chBandX(e, c[0].x, c[3].x, GREY), chXTag(e, c[0].x, P[0].timestamp, GREY), chXTag(e, c[3].x, P[3].timestamp, GREY)]; } }); });
-    /* one click places it: the entry where the pointer is, the stop a bit away, the target twice as far (RR 2), about half the chart wide */
+    /* one click places it: the entry where the pointer is, the stop a bit away, the target twice as far (RR 2), small (about 15 % of the chart wide) */
     function expand(ov) { var P0 = ov.points[0]; if (!P0 || ov.points.length >= 4 || !chChart) return;
       try { var ts = chChart.getChartStore().getTimeScaleStore(), ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), m = chChart.getSize("candle_pane", "main"), E = P0.value;
         var i0 = P0.dataIndex != null ? P0.dataIndex : ts.timestampToDataIndex(P0.timestamp), t0 = P0.timestamp != null ? P0.timestamp : ts.dataIndexToTimestamp(i0);
-        var d = Math.abs(E - ax.convertFromPixel(ax.convertToPixel(E) - m.height * 0.08)) || Math.abs(E) * 0.02 || 1, s = ov.name === "caShort" ? -1 : 1;
-        var i1 = i0 + Math.max(5, Math.round(m.width * 0.5 / ts.getBarSpace().bar));
+        var d = Math.abs(E - ax.convertFromPixel(ax.convertToPixel(E) - m.height * 0.04)) || Math.abs(E) * 0.01 || 1, s = ov.name === "caShort" ? -1 : 1; /* Dami 12-21: smaller to start */
+        var i1 = i0 + Math.max(5, Math.round(Math.min(160, m.width * 0.15) / ts.getBarSpace().bar));
         ov.points = [{ timestamp: t0, dataIndex: i0, value: E }, { timestamp: t0, dataIndex: i0, value: E + s * 2 * d }, { timestamp: t0, dataIndex: i0, value: E - s * d }, { timestamp: ts.dataIndexToTimestamp(i1), dataIndex: i1, value: E }]; } catch (er) {} }
     var ov0 = chOv; chOv = function (r) { var id = ov0(r); if (!r && id && LS.test(chTool)) { var ov = chChart.getOverlayById(id); if (ov) { var de = ov.onDrawEnd; ov.onDrawEnd = function (e) { expand(e.overlay); return de ? de.call(this, e) : false; }; } } return id; };
     var ip0 = chInPts; chInPts = function (r, c) { var p = ip0(r, c); if (LS.test(r.n) && p.length >= 4) { p[1].timestamp = p[2].timestamp = p[0].timestamp; p[3].value = p[0].value; } return p; };
@@ -12464,8 +12485,21 @@ function nyOffset(d) { var t = d || new Date();
         if (a > b) { if (document.activeElement === hi) a = b; else b = a; lo.value = a; hi.value = b; } var bs = row.querySelectorAll("b"); bs[0].textContent = a; bs[1].textContent = b;
         v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); r.vis = v; }
     chDbar.addEventListener("click", function (e) { var b = e.target.closest("[data-zm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[chSel]; if (!r) return; if (!pop.hidden && pop.dataset.k === "zm") { pop.hidden = true; return; } zm._id = chSel; pop.dataset.k = "zm";
-      popAt(b, '<div class="cs-pop-h">' + esc(CH_TNAME[r.n] || "Drawing") + '</div><button type="button" class="cs-pop-row" data-mbzm="layer"><b>Change Layer</b><span>In front of or behind the candles</span></button><button type="button" class="cs-pop-row" data-mbzm="vis"><b>Timeframe Visibility</b><span>On which timeframes this drawing shows</span></button>'); }, true);
-    pop.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[zm._id]; if (!r) return; if (b.dataset.mbzm === "layer") zmLayer(r); else zmVis(r); $$(".mb-pt", pop).forEach(function (t) { t.className = "cs-pop-h"; }); $$("[data-mbzo]", pop).forEach(function (t) { t.classList.add("cs-pop-row"); }); }, true);
+      popAt(b, '<div class="cs-pop-h">' + esc(CH_TNAME[r.n] || "Drawing") + '</div>' + (r.o ? '<button type="button" class="cs-pop-row" data-mbzm="pre"><b>Presets</b><span>Save how this drawing looks and use it again</span></button>' : '') +
+        '<button type="button" class="cs-pop-row" data-mbzm="vis"><b>Timeframe Visibility</b><span>On which timeframes this drawing shows</span></button><button type="button" class="cs-pop-row" data-mbzm="layer"><b>Change Layer</b><span>In front of or behind the candles</span></button>'); }, true);
+    /* -- Presets (Dami 12-21): per drawing tool, saved looks with a name: apply, add, delete. The text of a drawing stays its own -- */
+    var PK = "coinatlas-draw-presets", PR = {}; try { PR = JSON.parse(localStorage.getItem(PK)) || {}; } catch (er) {}
+    function prSave() { try { localStorage.setItem(PK, JSON.stringify(PR)); } catch (er) {} }
+    function prLook(o) { var c = chCopy(o); delete c.text; return c; }
+    function zmPre(r) { var l = PR[r.n] || [];
+      zm.innerHTML = '<div class="cs-pop-h">Presets · ' + esc(CH_TNAME[r.n] || "Drawing") + '</div>' + (l.length ? l.map(function (q, i) { return '<div class="cs-pre"><button type="button" class="cs-pop-row" data-pra="' + i + '"><b>' + esc(q.name) + '</b></button><button type="button" class="cs-pre-x" data-prd="' + i + '" title="Delete" aria-label="Delete">✕</button></div>'; }).join("") : '<div class="cs-pre-n">No presets yet</div>') +
+        '<div class="cs-pre-add"><input type="text" maxlength="40" placeholder="Name" data-prn="1"><button type="button" data-prs="1">Save current</button></div>';
+      var inp = zm.querySelector("[data-prn]"); if (inp) { inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") zm.querySelector("[data-prs]").click(); }); setTimeout(function () { inp.focus(); }, 30); } }
+    pop.addEventListener("click", function (e) { if (pop.dataset.k !== "zm") return; var r = chDrawRec[zm._id]; if (!r || !r.o) return; var a = e.target.closest("[data-pra]"), d = e.target.closest("[data-prd]"), sv = e.target.closest("[data-prs]"); if (!a && !d && !sv) return; e.stopPropagation();
+      if (sv) { var nm = (zm.querySelector("[data-prn]").value || "").trim() || ("Preset " + ((PR[r.n] || []).length + 1)); (PR[r.n] = PR[r.n] || []).push({ name: nm, o: prLook(r.o) }); prSave(); zmPre(r); return; }
+      if (d) { (PR[r.n] || []).splice(+d.dataset.prd, 1); prSave(); zmPre(r); return; }
+      var q = (PR[r.n] || [])[+a.dataset.pra]; if (!q) return; var keep = r.o.text; r.o = chCopy(q.o); if (keep) r.o.text = keep; chOvUpdate(zm._id); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; }, true);
+    pop.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[zm._id]; if (!r) return; if (b.dataset.mbzm === "pre") { zmPre(r); return; } if (b.dataset.mbzm === "layer") zmLayer(r); else zmVis(r); $$(".mb-pt", pop).forEach(function (t) { t.className = "cs-pop-h"; }); $$("[data-mbzo]", pop).forEach(function (t) { t.classList.add("cs-pop-row"); }); }, true);
     zm.addEventListener("input", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
     zm.addEventListener("change", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
     zm.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzo]"); if (!b) return; var id = zm._id, r = chDrawRec[id]; setTimeout(function () { zm.hidden = true; }, 150); if (!r || !chChart) return;
