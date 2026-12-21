@@ -859,6 +859,12 @@
   .cs-box.in { animation: csBoxIn .18s cubic-bezier(.2,.8,.2,1); } @keyframes csBoxIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
   .cs-box button { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; font: inherit; font-size: 13px; color: #e5e5e5; background: transparent; border: 0; border-radius: 6px; cursor: pointer; text-align: left; white-space: nowrap; }
   .cs-box button:hover { background: #2c2c2c; } .cs-box button.on { color: #111; background: #e5e5e5; }
+  .cs-trash { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.35); } .cs-trash[hidden] { display: none; }
+  .cs-trash-in { display: flex; flex-direction: column; gap: 8px; width: 300px; padding: 18px; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.55); color: #e8e2da; animation: csBoxIn .18s cubic-bezier(.2,.8,.2,1); }
+  .cs-trash-in b { font-size: 14px; margin-bottom: 4px; text-align: center; } .cs-trash-n { font-size: 11px; opacity: .6; text-align: center; margin-top: -4px; }
+  .cs-trash-in button { font: inherit; font-size: 13px; padding: 9px 12px; color: #e8e2da; background: #2a2622; border: 1px solid #3a352f; border-radius: 8px; cursor: pointer; } .cs-trash-in button:hover { background: #35302a; }
+  .cs-trash-in button.dang { color: #fff; background: #b8323f; border-color: #b8323f; } .cs-trash-in button.dang:hover { background: #cc3a48; } .cs-trash-in button.ghost { background: transparent; }
+  .cs-box .cs-kb { margin-left: auto; padding-left: 14px; font: 600 11px/1 inherit; font-family: inherit; color: inherit; opacity: .6; background: none; border: 0; } .cs-box .cs-kb.sym { font-size: 15px; }
   .cs-box svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .cs-tools button { position: relative; } .cs-tools button.fav::after { content: ""; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: #c9a45c; } /* a favorite tool */
   .cs-favbar { position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(27,24,19,.92); border: 1px solid rgba(201,164,92,.45); box-shadow: 0 6px 18px rgba(0,0,0,.35); } .cs-favbar[hidden] { display: none; }
@@ -4279,8 +4285,10 @@ function nyOffset(d) { var t = d || new Date();
       createPointFigures: function (e) {
         var c = e.coordinates, o = e.overlay.extendData || CH_TDEF.caRect; if (c.length < 2) return [];
         var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = o.extendL ? 0 : Math.min.apply(null, xs), x1 = o.extendR ? e.bounding.width : Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-        var ln = chLn(o.color, o.width, o.style), f = [{ type: "polygon", attrs: { coordinates: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }] },
-          styles: { style: o.fillOn ? "stroke_fill" : "stroke", color: chRgba(o.fill, o.fillOp / 100), borderColor: o.color, borderSize: o.width, borderStyle: ln.style, borderDashedValue: ln.dashedValue } }];
+        var ln = chLn(o.color, o.width, o.style), f = [{ type: "polygon", ignoreEvent: true, attrs: { coordinates: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }] },
+          styles: { style: o.fillOn ? "stroke_fill" : "stroke", color: chRgba(o.fill, o.fillOp / 100), borderColor: o.color, borderSize: o.width, borderStyle: ln.style, borderDashedValue: ln.dashedValue } },
+          /* only the border catches a click (Dami 12-21): inside the box you can place or pick other drawings */
+          { type: "line", attrs: { coordinates: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }, { x: x0, y: y0 }] }, styles: { style: "solid", size: Math.max(1, o.width), color: "rgba(0,0,0,0)" } }];
         if (o.middle) f.push({ type: "line", ignoreEvent: true, attrs: { coordinates: [{ x: x0, y: (y0 + y1) / 2 }, { x: x1, y: (y0 + y1) / 2 }] }, styles: chLn(o.color, 1, "dashed") });
         if (c.length === 8) chSquares[e.overlay.id] = c.slice(4);
         return f;
@@ -4303,7 +4311,7 @@ function nyOffset(d) { var t = d || new Date();
         var L = o.lv.filter(function (l) { return l[0]; }).map(function (l) { var v = vb + (va - vb) * l[1]; return { lv: l[1], col: l[2], v: v, y: e.yAxis.convertToPixel(v) }; }).sort(function (p, q) { return p.lv - q.lv; });
         var f = [], lab = function (l) { return (o.levels ? (o.percent ? (l.lv * 100).toFixed(1).replace(/\.0$/, "") + "%" : String(l.lv)) : "") + (o.prices ? (o.levels ? " (" : "") + chFmtP(l.v) + (o.levels ? ")" : "") : ""); };
         var tw = Math.max.apply(null, L.map(function (l) { return chMeasure(lab(l), 12); }).concat([0])) + 8, left = o.pos !== "right", inside = left ? (o.extendL || X0 - tw < 0) : (o.extendR || X1 + tw > e.bounding.width); /* all labels inside the levels when there is no room next to them */
-        if (o.fillOn) for (var k = 1; k < L.length; k++) f.push({ type: "polygon", attrs: { coordinates: [{ x: X0, y: L[k - 1].y }, { x: X1, y: L[k - 1].y }, { x: X1, y: L[k].y }, { x: X0, y: L[k].y }] }, styles: { style: "fill", color: chRgba(L[k].col, o.fillOp / 100) } });
+        if (o.fillOn) for (var k = 1; k < L.length; k++) f.push({ type: "polygon", ignoreEvent: true, attrs: { coordinates: [{ x: X0, y: L[k - 1].y }, { x: X1, y: L[k - 1].y }, { x: X1, y: L[k].y }, { x: X0, y: L[k].y }] }, styles: { style: "fill", color: chRgba(L[k].col, o.fillOp / 100) } });
         L.forEach(function (l) {
           f.push({ type: "line", attrs: { coordinates: [{ x: X0, y: l.y }, { x: X1, y: l.y }] }, styles: chLn(l.col, o.width, o.style) });
           var t = lab(l); if (!t) return;
@@ -4404,14 +4412,14 @@ function nyOffset(d) { var t = d || new Date();
   function chMode() { return "normal"; } /* the magnet is done here (chSnap), with a pull like a real magnet */
   /* magnet, like TradingView's: the crosshair and the drawing point only ever sit on the open, high, low or close of the candle under the mouse, whichever is nearest; they never leave the candles */
   var chSnapState = null;
-  function chMagOn() { return !!(chS.mag || (chCtrl && chTool !== "cursor")); } /* Ctrl is the magnet only while drawing; with the cursor it selects several drawings (Ctrl + drag) */
+  function chMagOn() { return !!(chS.mag || chCtrl); } /* Ctrl is always the magnet (Dami 12-21, like TradingView); with the cursor, Ctrl + drag on empty chart still selects several drawings */
   function chSnap(idx, y) {
     var dl = chChart.getDataList(), k = dl[idx]; if (!k) { chSnapState = null; return null; }
     var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
     var best = null; [k.open, k.high, k.low, k.close].forEach(function (v) { var yy = py(v), d = Math.abs(yy - y); if (!best || d < best.d) best = { v: v, y: yy, d: d }; });
     chSnapState = best ? { idx: idx, v: best.v } : null; return best;
   }
-  function chSnapPt(p) { if (!chMagOn() || !chChart || p == null || p.dataIndex == null || p.value == null) return; var s = chSnap(p.dataIndex, chChart.convertToPixel({ value: p.value }, { paneId: "candle_pane" }).y); if (s) p.value = s.v; }
+  function chSnapPt(p) { if (!chMagOn() || !chChart || p == null || p.dataIndex == null || p.value == null || p.dataIndex < 0 || p.dataIndex >= chChart.getDataList().length) return; var s = chSnap(p.dataIndex, chChart.convertToPixel({ value: p.value }, { paneId: "candle_pane" }).y); if (s) p.value = s.v; }
   /* straight lines (Toolbox, or hold Shift): the moved point of a trend line, Fib or range sits on the same price as the other point, so the line is level (Dami: only level; straight up is the vertical line tool) */
   function chStraightOn() { return !!(chS.straight || chShift); }
   function chStraight(e) {
@@ -4421,8 +4429,9 @@ function nyOffset(d) { var t = d || new Date();
   /* the Toolbox in the left bar (desktop): a small window from below with Magnet and Straight lines, a mini icon and the name */
   var chBox = document.createElement("div"); chBox.className = "cs-box"; chBox.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chBox);
   function chBoxHtml() { if (!chBox || chBox.hidden) return;
-    chBox.innerHTML = [["mag", "Magnet", chMagOn(), "Ctrl"], ["straight", "Straight lines", chStraightOn(), "Shift"]].map(function (r) {
-      return '<button type="button" data-bx="' + r[0] + '" title="Hold ' + r[3] + ' while drawing"' + (r[2] ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CH_ICON[r[0]] + '</svg><span>' + r[1] + '</span></button>'; }).join(""); }
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), K = { ctrl: mac ? "⌘" : "Ctrl", shift: "⇧" };
+    chBox.innerHTML = [["mag", "Magnet", chMagOn(), "ctrl", mac ? "Cmd" : "Ctrl"], ["straight", "Straight lines", chStraightOn(), "shift", "Shift"]].map(function (r) {
+      return '<button type="button" data-bx="' + r[0] + '" title="Hold ' + r[4] + '"' + (r[2] ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CH_ICON[r[0]] + '</svg><span>' + r[1] + '</span><kbd class="cs-kb' + (r[3] === "shift" ? " sym" : "") + '">' + K[r[3]] + '</kbd></button>'; }).join(""); }
   function chBoxOpen(on) {
     var b = chTools.querySelector('[data-dt="box"]'); if (!b) return; chBox.hidden = !on; if (!on) return;
     var body = chBox.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect(); chBox.style.left = (r.right - body.left + 6) + "px"; chBoxHtml();
@@ -4445,14 +4454,25 @@ function nyOffset(d) { var t = d || new Date();
     wrap("line", function (p, x, t) { var c = x.coordinates || []; for (var i = 1; i < c.length; i++) if (seg(p, c[i - 1], c[i]) <= t) return true; return false; });
     wrap("circle", function (p, x, t) { return x.r != null && Math.hypot(p.x - x.x, p.y - x.y) <= x.r + t; });
   }
+  function chPatchAxis() { /* Dami 12-21: the price scale a bit wider (+15 %, it grows to the left) with the prices in its middle */
+    if (document.documentElement.classList.contains("mob")) return;
+    try { var pane = chChart.getDrawPaneById("candle_pane"), ax = pane.getAxisComponent(), g0 = ax.getAutoSize;
+      ax.getAutoSize = function () { var r = g0.apply(this, arguments); return typeof r === "number" ? Math.round(r * 1.15) : r; };
+      var v = pane.getYAxisWidget()._yAxisView; v.createTickTexts = function (t, b, st) { var a = st.axisLine.show ? st.axisLine.size : 0; return t.map(function (k) { return { x: a + (b.width - a) / 2, y: k.coord, text: k.text, align: "center", baseline: "middle" }; }); };
+      chChart.resize(); } catch (e) {}
+  }
   function chPatchSnap() {
     try { var tt = chChart.getChartStore().getTooltipStore(), og = tt.setCrosshair;
       tt.setCrosshair = function (t, o) {
-        if (t && t.paneId === "candle_pane" && t.x != null && t.y != null && chMagOn()) { var n = chChart.getDataList().length, i = chChart.getChartStore().getTimeScaleStore().coordinateToDataIndex(t.x); i = Math.max(0, Math.min(n - 1, i)); var s = chSnap(i, t.y); if (s) t = Object.assign({}, t, { y: s.y }); }
+        if (t && t.paneId === "candle_pane" && t.x != null && t.y != null) chSnapRaw = { t: Object.assign({}, t), o: o };
+        if (t && t.paneId === "candle_pane" && t.x != null && t.y != null && chMagOn()) { var n = chChart.getDataList().length, i = chChart.getChartStore().getTimeScaleStore().coordinateToDataIndex(t.x); var s = i >= 0 && i < n ? chSnap(i, t.y) : null; if (s) t = Object.assign({}, t, { y: s.y }); } /* always the nearest open, high, low or close in the column under the mouse, however far away; right of the last candle nothing */
         return og.call(this, t, o);
-      }; } catch (e) {}
+      }; chSnapTT = tt; } catch (e) {}
   }
-  function chModeAll() { if (!chChart) return; Object.keys(chDrawRec).concat(chPending ? [chPending] : []).forEach(function (id) { chChart.overrideOverlay({ id: id, mode: chMode() }); }); chToolsHtml(); }
+  var chSnapRaw = null, chSnapTT = null;
+  function chResnap() { /* Ctrl pressed or let go without moving the mouse: the crosshair jumps at once */
+    if (!chSnapTT || !chSnapRaw || chScreen.hidden) return; try { chSnapTT.setCrosshair(Object.assign({}, chSnapRaw.t)); } catch (e) {} }
+  function chModeAll() { if (!chChart) return; Object.keys(chDrawRec).concat(chPending ? [chPending] : []).forEach(function (id) { chChart.overrideOverlay({ id: id, mode: chMode() }); }); chToolsHtml(); chResnap(); }
   function chCursor(c) { var m = chEl.chart.querySelector(":scope > div > div > div"); if (m) m.style.cursor = c || "crosshair"; }
   function chDrawClear() { if (!chChart) return; chSquares = {}; chDrawBusy = true; try { chChart.removeOverlay({ groupId: "ca" }); } catch (e) {} chDrawBusy = false; chDrawRec = {}; chPending = null; chSel = null; chMulti = []; chDbar.hidden = true; chDset.hidden = true; }
   function chDrawLoad() {
@@ -4549,11 +4569,26 @@ function nyOffset(d) { var t = d || new Date();
     if (t === "box") { chBoxOpen(chBox.hidden); return; }
     if (t === "lock") { chLockAll = !chLockAll; ids.forEach(function (id) { chChart.overrideOverlay({ id: id, lock: chLockAll || !!chDrawRec[id].l }); }); chToolsHtml(); return; }
     if (t === "hide") { chHideAll = !chHideAll; ids.forEach(function (id) { chChart.overrideOverlay({ id: id, visible: !chHideAll }); }); chToolsHtml(); return; }
-    if (t === "trash") { if (ids.length && window.confirm("Remove all " + ids.length + " drawings on " + chAsset.id + "?")) { chDrawClear(); chDrawSave(); } return; }
+    if (t === "trash") { if (!ids.length) return; if (!document.documentElement.classList.contains("mob")) { chTrashAsk(ids); return; } if (window.confirm("Remove all " + ids.length + " drawings on " + chAsset.id + "?")) { chDrawClear(); chDrawSave(); } return; }
     chSetTool(t === chTool ? "cursor" : t);
   });
+  /* the bin in the left bar (desktop, Dami 12-21): a window in the middle asks Delete all drawings or Delete unlocked drawings; the locked ones stay with the second */
+  var chTrash = document.createElement("div"); chTrash.className = "cs-trash"; chTrash.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chTrash);
+  function chTrashAsk(ids) {
+    var lk = ids.filter(function (id) { return chDrawRec[id] && chDrawRec[id].l; }).length, un = ids.length - lk;
+    chTrash.innerHTML = '<div class="cs-trash-in"><b>Delete drawings on ' + chAsset.id + '</b>' +
+      '<button type="button" data-tr="all" class="dang">Delete all drawings (' + ids.length + ')</button>' +
+      (lk && un ? '<button type="button" data-tr="un">Delete unlocked drawings (' + un + ')</button><span class="cs-trash-n">' + lk + ' locked ' + (lk === 1 ? 'drawing stays' : 'drawings stay') + '</span>' : '') +
+      '<button type="button" data-tr="no" class="ghost">Cancel</button></div>';
+    chTrash.hidden = false;
+  }
+  chTrash.addEventListener("click", function (e) { var b = e.target.closest("[data-tr]"); if (!b && e.target !== chTrash) return; var a = b ? b.dataset.tr : "no"; chTrash.hidden = true;
+    if (a === "all") { chDrawClear(); chDrawSave(); }
+    if (a === "un") { chDrawBusy = true; Object.keys(chDrawRec).forEach(function (id) { if (!chDrawRec[id].l) { try { chChart.removeOverlay(id); } catch (x) {} delete chDrawRec[id]; delete chSquares[id]; } }); chDrawBusy = false;
+      chSel = null; chMulti = []; chDbar.hidden = true; chDset.hidden = true; chDrawSave(); } });
   document.addEventListener("keydown", function (e) {
     if (chScreen.hidden || !chChart) return;
+    if (e.key === "Escape" && !chTrash.hidden) { e.stopImmediatePropagation(); chTrash.hidden = true; return; }
     if (e.key === "Shift" && !chShift) { chShift = true; chToolsHtml(); return; } /* hold Shift: straight lines */
     if ((e.key === "Control" || e.key === "Meta") && !chCtrl) { chCtrl = true; chModeAll(); if (chTool === "cursor") chCursor("cell"); return; } /* hold Ctrl: the magnet while drawing, otherwise drag a box to select several drawings */
     if (/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
@@ -4642,8 +4677,10 @@ function nyOffset(d) { var t = d || new Date();
   chEl.chart.addEventListener("mousedown", function (e) {
     if (!chChart || !chAsset || e.button !== 0) return;
     if (!(e.ctrlKey || e.metaKey) || chTool !== "cursor" || chHideAll) { if (chMulti.length) chMultiSet([]); return; }
-    e.stopPropagation(); e.preventDefault();
     var cr = chEl.chart.getBoundingClientRect(), br = chEl.chart.parentNode.getBoundingClientRect();
+    if (!chMulti.length) { var pb0 = chPaneBox(), hx = e.clientX - cr.left - pb0.left, hy = e.clientY - cr.top - pb0.top, HB = { l: hx - 6, r: hx + 6, t: hy - 6, b: hy + 6 };
+      if (Object.keys(chDrawRec).some(function (id) { return !chDrawRec[id].l && chInBox(chDrawRec[id], HB, pb0.width, pb0.height); })) return; } /* Ctrl + drag on a drawing moves it, with the magnet */
+    e.stopPropagation(); e.preventDefault();
     if (chSel) { var old = chSel; chSel = null; chDbar.hidden = true; chDset.hidden = true; }
     chMarq = { on: true, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY };
     var draw = function () { var l = Math.min(chMarq.x0, chMarq.x1), t = Math.min(chMarq.y0, chMarq.y1);
@@ -4685,7 +4722,7 @@ function nyOffset(d) { var t = d || new Date();
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (chSoonShow(a)) return;
-    if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); chPatchHit(); }
+    if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); chPatchHit(); chPatchAxis(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
     var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a)); chRatioSet(a);
     chChart.setLoadDataCallback(function (p) {
