@@ -781,7 +781,7 @@
   .cs-btrisk { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink2, #a8987a); margin-left: 4px; } .cs-btrisk input { width: 46px; height: 26px; font: inherit; text-align: center; color: var(--ink, #e9dfc8); background: var(--paper2, #231f18); border: 1px solid var(--rule, #3b3326); border-radius: 6px; } .cs-btrisk.lock { opacity: .55; }
   .cs-btsep { width: 1px; height: 20px; background: var(--rule, #3b3326); margin: 0 2px; } .cs-bthint:empty { display: none; } .cs-bthint { margin: 0 4px 0 2px; }
   .cs-btend-c { margin-top: 12px; font-size: 13px; color: var(--ink2, #a8987a); } .cs-btend-c b { display: inline-block; min-width: 14px; color: var(--brass, #c9a45c); font-size: 16px; }
-  .cs-btg.g4 { grid-template-columns: repeat(4, 1fr); } .cs-btg.g3 { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
+  .cs-btg.g4 { grid-template-columns: repeat(4, 1fr); } .cs-btg + .cs-btg { margin-top: 10px; } .cs-btg.g3 { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
   .cs-btm-ch { display: flex; align-items: baseline; gap: 10px; } .cs-btm-ch span { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2, #a8987a); } .cs-btm-ch b { font-size: 18px; } .cs-btm-ch b.up { color: #7fd389; } .cs-btm-ch b.dn { color: #f38a8a; } .cs-btm-ch i { font-style: normal; font-size: 12px; color: var(--ink2, #a8987a); }
   .cs-btm-c svg { height: 110px; } .cs-btm-c .cs-btm-e { margin: 10px 0 6px; text-align: left; }
   .cs-btm-f button.pri { flex: 1; height: 40px; font-size: 13px; }
@@ -4984,7 +4984,7 @@ function nyOffset(d) { var t = d || new Date();
     var take = B.l.filter(function (x) { return x.timestamp >= bt.t0 && x.timestamp < nt; }), S = B.S; B.l = B.l.filter(function (x) { return x.timestamp >= nt; });
     var fin = bt.done; bt.t0 = nt; for (var i = 0; i < take.length && bt.done === fin; i++) { btShowSrc(take[i], S); if (!fin) btCheck(take[i], S); }
     if (B.end - nt < 48 * 36e5) btFill(B);
-    if ((bt.done && !fin) || (R.until && bt.t0 >= R.until)) btRunEnd(); else btUi();
+    if ((bt.done && !fin) || (R.until && bt.t0 >= R.until)) btRunEnd(); else { btUi(); if (!fin) btMenuLive(); }
   }
   function btAuto() { /* Autoplay: only with a position; it is locked, and the hours run until it is decided */
     if (!btOn() || bt.done) return;
@@ -4997,19 +4997,24 @@ function nyOffset(d) { var t = d || new Date();
     var t = bt.trade; if (!t) return;
     if (!t.filled) { if (x.low <= t.e && x.high >= t.e) { t.filled = true; t.ft = x.timestamp; } else return; }
     var sl = t.long ? x.low <= t.sl : x.high >= t.sl, tp = t.long ? x.high >= t.tp : x.low <= t.tp;
-    if (sl || tp) btFinish(!sl, chNext(S, x.timestamp) - t.ft);
+    if (sl || tp) btFinish(!sl, chNext(S, x.timestamp) - t.ft); else (t.path = t.path || []).push(btUr(t, x.close));
+  }
+  function btUr(t, px) { return Math.max(-1, Math.min(t.rr, (px - t.e) / (t.e - t.sl))); } /* the open position in R at this price */
+  function btThin(a) { if (!a || !a.length) return undefined; var n = 40, o = []; for (var i = 0; i < Math.min(n, a.length); i++) o.push(+a[Math.floor(i * a.length / Math.min(n, a.length))].toFixed(3)); return o; }
+  function btMenuLive() { /* the menu is open while time runs: the portfolio moves with it */
+    if (btMenu.hidden) return; var c = btMenu.querySelector(".cs-btm-c"); if (c) c.outerHTML = btChartHtml();
   }
   function btFinish(win, dur) { /* the position is decided: into the stats, the result over the chart, then the next round after a countdown */
     btRunEnd(); var t = bt.trade, r = win ? t.rr : -1, me = bt; bt.done = true;
-    btTrades.push({ d: t.long ? "L" : "S", rr: +t.rr.toFixed(3), w: win ? 1 : 0, r: +r.toFixed(3), tf: chTf, dur: dur, usd: t.usd, ctx: t.ctx, at: Date.now(), t: bt.start });
+    btTrades.push({ d: t.long ? "L" : "S", rr: +t.rr.toFixed(3), w: win ? 1 : 0, r: +r.toFixed(3), tf: chTf, dur: dur, usd: t.usd, ctx: t.ctx, p: btThin(t.path), at: Date.now(), t: bt.start });
     try { localStorage.setItem(BT_SKEY, JSON.stringify(btTrades)); } catch (e) {}
-    var pf = btFolio(), usd = pf[pf.length - 1] - pf[pf.length - 2], k = 5;
+    var pf = btFolio(), usd = t.usd * r, k = 5;
     btEnd.className = "cs-btend " + (win ? "win" : "loss");
     var paint = function () { btEnd.innerHTML = '<div class="cs-btend-h">' + (win ? "Take Profit hit" : "Stop Loss hit") + '</div><div class="cs-btend-r">' + (r >= 0 ? "+" : "") + r.toFixed(2) + ' R</div>' +
       '<div class="cs-btend-s">' + (t.long ? "Long" : "Short") + " · RR " + t.rr.toFixed(2) + " · " + btDur(dur) + " in the trade · " + btFmt(bt.start) + '</div>' +
       '<div class="cs-btend-s">Risk $' + t.usd + " · " + (usd >= 0 ? "+" : "−") + "$" + Math.abs(usd).toFixed(2) + " · Portfolio $" + pf[pf.length - 1].toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' +
       '<div class="cs-btend-c">Next round in <b>' + k + '</b></div><div class="cs-btend-b"><button type="button" data-be="future">See into the Future</button><button type="button" data-be="next">Next Round</button></div>'; };
-    paint(); btEnd.hidden = false; btUi();
+    paint(); btEnd.hidden = false; btUi(); if (!btMenu.hidden && btMenu.querySelector(".cs-btm-key").hidden) btMenuShow();
     var iv = bt.cd = setInterval(function () { if (bt !== me || !btOn() || bt.future) { clearInterval(iv); return; } if (!btMenu.hidden) return; /* waits while the menu is open */
       if (--k <= 0) { clearInterval(iv); btStart(); } else paint(); }, 1000);
   }
@@ -5078,7 +5083,14 @@ function nyOffset(d) { var t = d || new Date();
   }
   function btExit() { var p = bt && bt.prev; if (bt) btRunEnd(); bt = null; chShown = null; btMenu.hidden = true; btUi(); try { chChart.setOffsetRightDistance(80); } catch (e) {} chAsset = p || chAssetById("BTCUSDT.P") || chAsset; if (chAsset && chAsset !== btA) chShow(); else chPick(true); }
   /* the stats in R, the chart in dollars: a $1,000 portfolio, every trade with the risk it was placed with */
-  function btFolio() { var v = [1000]; btTrades.forEach(function (t) { var a = v[v.length - 1], u = t.usd != null ? t.usd : a * (t.risk || 1) / 100; v.push(a + u * t.r); }); return v; } /* the dollars risked; older trades kept a % */
+  function btFolio(live) { /* the dollars risked (older trades kept a %), with the path while each trade was open, and the open one now */
+    var v = [1000]; btTrades.forEach(function (t) { var a = v[v.length - 1], u = t.usd != null ? t.usd : a * (t.risk || 1) / 100; (t.p || []).forEach(function (q) { v.push(a + u * q); }); v.push(a + u * t.r); });
+    var o = live && bt && bt.trade, dl = o && o.filled && !bt.done && chChart.getDataList(); if (dl && dl.length) { var a = v[v.length - 1]; (o.path || []).slice(-60).forEach(function (q) { v.push(a + o.usd * q); }); v.push(a + o.usd * btUr(o, dl[dl.length - 1].close)); }
+    return v; }
+  function btChartHtml() {
+    var pf = btFolio(true), now = pf[pf.length - 1], ch = (now / 1000 - 1) * 100, open = !!(bt && bt.trade && bt.trade.filled && !bt.done), $ = function (v) { return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    return '<div class="cs-btm-c"><div class="cs-btm-ch"><span>Portfolio Value</span><b class="' + (now >= 1000 ? "up" : "dn") + '">' + $(now) + '</b><i>' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '% from $1,000' + (open ? ' · live, trade open' : '') + '</i></div>' +
+      (pf.length > 1 ? btCurve(pf) : '<div class="cs-btm-e">No trades yet. The portfolio starts at $1,000; every trade risks the dollars set in the bar over the chart.</div>') + '</div>'; }
   function btStats() {
     var T = btTrades, n = T.length, W = T.filter(function (t) { return t.w; }), sum = function (a, k) { return a.reduce(function (s, t) { return s + (t[k] || 0); }, 0); }, D = T.filter(function (t) { return t.dur; });
     var arr = n ? sum(T, "rr") / n : 0;
@@ -5092,15 +5104,14 @@ function nyOffset(d) { var t = d || new Date();
   }
   function btMenuShow() {
     var s = btStats(), has = s.n > 0, live = btOn(), tile = function (lab, val, cls, sub) { return '<div class="cs-btt ' + (has ? cls : "") + '"><span>' + lab + '</span><b>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
-    var g = function (ok) { return ok ? "good" : "bad"; }, pf = btFolio(), now = pf[pf.length - 1], ch = (now / 1000 - 1) * 100, $ = function (v) { return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var g = function (ok) { return ok ? "good" : "bad"; };
     btMenu.innerHTML = '<div class="cs-btm-in"><button type="button" class="cs-btm-x" data-bm="close" aria-label="Close">✕</button><div class="cs-btm-k"><button type="button" data-bm="export">Export Key</button><button type="button" data-bm="import">Import Key</button></div><div class="cs-btm-h">Backtest</div><div class="cs-btm-key" hidden></div>' +
       '<div class="cs-btm-sub">BTCUSDT.P at a random place, 10 days of context, the date hidden. Place a Long or Short position, then Autoplay runs until stop loss or take profit.</div>' +
       '<div class="cs-btg g4">' + tile("Total Trades", s.n, "") + tile("Wins", has ? s.w : "–", s.w ? "good" : "") + tile("Losses", has ? s.l : "–", s.l ? "bad" : "") +
         tile("Win Rate", has ? s.wr.toFixed(0) + "%" : "–", g(s.wr >= s.be), has ? "needs " + s.be.toFixed(0) + "% at your RR" : "") + '</div>' +
       '<div class="cs-btg g4">' + tile("Avg Risk : Reward", has ? "1 : " + s.rr.toFixed(2) : "–", g(s.rr >= 1)) + tile("Net Result", has ? (s.net >= 0 ? "+" : "") + s.net.toFixed(2) + " R" : "–", g(s.net >= 0)) +
         tile("Avg Trade Duration", s.dur ? btDur(s.dur) : "–", "") + tile("Avg Context Needed", s.ctx ? btDur(s.ctx) : "–", "", "before the trade") + '</div>' +
-      '<div class="cs-btm-c"><div class="cs-btm-ch"><span>Portfolio Value</span><b class="' + (now >= 1000 ? "up" : "dn") + '">' + $(now) + '</b><i>' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '% from $1,000</i></div>' +
-        (has ? btCurve(pf) : '<div class="cs-btm-e">No trades yet. The portfolio starts at $1,000; every trade risks the dollars set in the bar over the chart.</div>') + '</div>' +
+      btChartHtml() +
       '<div class="cs-btm-f"><button type="button" class="pri" data-bm="' + (live ? "end" : "start") + '">' + (live ? "Exit Backtest" : "Start Backtest") + '</button></div></div>';
     btMenu.hidden = false;
   }
