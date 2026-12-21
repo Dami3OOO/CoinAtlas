@@ -785,6 +785,29 @@
   .cs-btm-ch { display: flex; align-items: baseline; gap: 10px; } .cs-btm-ch span { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2, #a8987a); } .cs-btm-ch b { font-size: 18px; } .cs-btm-ch b.up { color: #7fd389; } .cs-btm-ch b.dn { color: #f38a8a; } .cs-btm-ch i { font-style: normal; font-size: 12px; color: var(--ink2, #a8987a); }
   .cs-btm-c svg { height: 110px; } .cs-btm-c .cs-btm-e { margin: 10px 0 6px; text-align: left; }
   .cs-btm-f button.pri { flex: 1; height: 40px; font-size: 13px; }
+  .cs-btctl .ls.act, .cs-btctl button.act { border-color: var(--brass, #c9a45c); color: var(--brass, #c9a45c); }
+  .cs-btrisk input { width: 56px; margin-left: 4px; }
+  .cs-btpop { position: absolute; left: 50%; top: 90px; transform: translateX(-50%); z-index: 12; padding: 14px 16px; border-radius: 12px; background: #1b1813; border: 1px solid var(--rule, #3b3326); box-shadow: 0 14px 40px rgba(0,0,0,.35); color: var(--ink, #e9dfc8); animation: btPopIn .2s ease both; } .cs-btpop[hidden] { display: none; }
+  @keyframes btPopIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .cs-btctl.pop [data-tip]:hover::after { display: none; }
+  .cs-btpop.ctx { width: 300px; } .cs-btpop.cal { width: min(760px, calc(100% - 40px)); }
+  .cs-btpop-h { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 17px; font-weight: 600; letter-spacing: .04em; color: var(--brass, #c9a45c); text-align: center; margin-bottom: 10px; }
+  .cs-btpop-in { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink2, #a8987a); } .cs-btpop-in input { width: 90px; height: 32px; font: inherit; font-size: 15px; font-weight: 700; text-align: center; color: var(--ink, #e9dfc8); background: var(--paper2, #231f18); border: 1px solid var(--rule, #3b3326); border-radius: 8px; }
+  .cs-btpop-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .cs-btpop-b button { font: inherit; font-size: 12px; font-weight: 700; height: 34px; border-radius: 8px; cursor: pointer; color: #1b1813; background: var(--brass, #c9a45c); border: 1px solid var(--brass, #c9a45c); } .cs-btpop-b button:hover { filter: brightness(1.08); }
+  .cs-btpop-n { margin-top: 8px; font-size: 11px; color: var(--ink2, #a8987a); text-align: center; }
+  .cs-btpop .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .cs-btpop .cal-wd { text-align: center; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2, #a8987a); padding-bottom: 2px; }
+  .cs-btpop .cal-day.bt { min-height: 62px; display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 8px; background: var(--paper2, #231f18); border: 1px solid var(--rule, #3b3326); cursor: default; overflow: hidden; }
+  .cs-btpop .cal-day.bt.past { opacity: .55; } .cs-btpop .cal-day.bt.today { border-color: var(--brass, #c9a45c); box-shadow: inset 0 0 0 1px var(--brass, #c9a45c); }
+  .cs-btpop .cal-day.bt .cal-e { display: flex; align-items: center; gap: 4px; font-size: 10px; line-height: 1.25; color: var(--ink, #e9dfc8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-btpop .cal-day.bt .cal-more { font-size: 10px; color: var(--ink2, #a8987a); }
+  .cs-btpop .cal-key { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 11px; color: var(--ink2, #a8987a); } .cs-btpop .cal-key span { display: inline-flex; align-items: center; gap: 5px; }
+  .cs-btpop-td { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--brass, #c9a45c); }
+  .cs-btend.fut { top: auto; bottom: 46px; padding: 8px 10px; min-width: 0; } .cs-btend.fut .cs-btend-b { margin: 0; align-items: center; } .cs-btend-l { font-size: 12px; color: var(--ink2, #a8987a); margin: 0 6px; }
+  .cs-btend-b button[data-be="future"] { color: var(--brass, #c9a45c); background: transparent; border-color: var(--brass, #c9a45c); } .cs-btend-b button[data-be="next"], .cs-btend.fut button[data-be="next"] { color: #1b1813; background: var(--brass, #c9a45c); border-color: var(--brass, #c9a45c); }
+  .cs-btend.fut button[data-be="more"] { color: var(--brass, #c9a45c); background: transparent; border-color: var(--brass, #c9a45c); }
+  .cs-btm-k { position: absolute; top: 12px; left: 14px; display: flex; gap: 6px; } .cs-btm-k button, .cs-btm-kb button { font: inherit; font-size: 11px; font-weight: 600; height: 26px; padding: 0 10px; border-radius: 7px; cursor: pointer; color: var(--ink2, #a8987a); background: transparent; border: 1px solid var(--rule, #3b3326); } .cs-btm-k button:hover, .cs-btm-kb button:hover { color: var(--ink, #e9dfc8); }
+  .cs-btm-key { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--paper2, #231f18); border: 1px solid var(--rule, #3b3326); } .cs-btm-key[hidden] { display: none; }
+  .cs-btm-kh { font-size: 12px; color: var(--ink2, #a8987a); margin-bottom: 6px; } .cs-btm-key textarea { width: 100%; box-sizing: border-box; height: 70px; resize: vertical; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink, #e9dfc8); background: var(--paper, #1b1813); border: 1px solid var(--rule, #3b3326); border-radius: 7px; padding: 6px 8px; }
+  .cs-btm-kb { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; } .cs-btm-km { font-size: 12px; color: #f38a8a; margin-right: auto; }
   .cs-set-f { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; } .cs-set-f button { font: inherit; font-size: 12px; color: #e8e2da; background: transparent; border: 1px solid #4a3d33; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
   /* Dami 12-18: the Chart Viewer's settings look as on the phone: gold serif titles, headings between fading double lines, copper boxes and buttons that light up */
   html:not(.mob) #chart-screen .cs-set-h b { font: 600 19px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; color: #c9a45c; }
@@ -4871,23 +4894,25 @@ function nyOffset(d) { var t = d || new Date();
      Extra Context: one more day, forward up to the next midnight in New York or back to the one before, as often as wanted; the chart stays where it is and the candles come one after another.
      Autoplay starts only with a Long or Short position on the chart: the position is then locked and time runs on in 1h candles, four a second, until its stop loss or take profit is hit.
      The bigger candles are built from those hours, so a day candle grows with its wicks; below 1h the candles of the timeframe itself come.
-     A decided trade shows its result, and after a five second countdown the next round starts. The trades are kept in this browser and add up to the stats; the chart in the menu is a $1,000 portfolio. */
-  var BT_SKEY = "coinatlas-bt-trades", BT_RKEY = "coinatlas-bt-risk", btTrades = [], btRisk = 1;
-  try { btTrades = JSON.parse(localStorage.getItem(BT_SKEY) || "[]") || []; btRisk = +localStorage.getItem(BT_RKEY) || 1; } catch (e) {}
-  var btBtn = document.createElement("button"), btCtl = document.createElement("div"), btLine = document.createElement("div"), btCover = document.createElement("div"), btMenu = document.createElement("div"), btEnd = document.createElement("div");
+     A decided trade shows its result, and after a five second countdown the next round starts. The trades are kept in this browser and add up to the stats; the chart in the menu is a $1,000 portfolio, every trade risking the dollars set in the bar.
+     Extra Context opens a window: how many hours, to the left (the past) or to the right. The calendar shows the month of the round without its name and day numbers, with the US events that really came. */
+  var BT_SKEY = "coinatlas-bt-trades", BT_RKEY = "coinatlas-bt-risk-usd", BT_HKEY = "coinatlas-bt-hours", btTrades = [], btRisk = 10, btHours = 24;
+  try { btTrades = JSON.parse(localStorage.getItem(BT_SKEY) || "[]") || []; btRisk = +localStorage.getItem(BT_RKEY) || 10; btHours = +localStorage.getItem(BT_HKEY) || 24; } catch (e) {}
+  var btBtn = document.createElement("button"), btCtl = document.createElement("div"), btLine = document.createElement("div"), btCover = document.createElement("div"), btMenu = document.createElement("div"), btEnd = document.createElement("div"), btPop = document.createElement("div");
   btBtn.type = "button"; btBtn.id = "cs-bt"; btBtn.className = "cs-bt"; btBtn.title = "Backtest: your stats, and BTCUSDT.P at a random place in its history"; btBtn.textContent = "Backtest";
   var btIc = function (k) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ((typeof CH_ICON !== "undefined" && CH_ICON[k]) || "") + '</svg>'; };
+  var BT_CALI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   btCtl.className = "cs-btctl"; btCtl.hidden = true;
   btCtl.innerHTML = '<button type="button" class="ls up" data-bt="caLong" data-tip="Long position">' + btIc("caLong") + '</button><button type="button" class="ls dn" data-bt="caShort" data-tip="Short position">' + btIc("caShort") + '</button>' +
-    '<label class="cs-btrisk" data-tip="Risk per trade, in % of the portfolio">Risk <input type="number" min="0.1" max="100" step="0.1" data-bt="risk"> %</label><span class="cs-btsep"></span>' +
-    '<button type="button" data-bt="past" data-tip="One more day of the past">‹ Extra Context</button><button type="button" data-bt="next" data-tip="One more day, up to midnight in New York">Extra Context ›</button><span class="cs-btsep"></span>' +
+    '<label class="cs-btrisk" data-tip="What you lose if the stop loss is hit">Risk $<input type="number" min="1" step="1" data-bt="risk"></label><span class="cs-btsep"></span>' +
+    '<button type="button" data-bt="ctx" data-tip="More candles, to the left or to the right">Extra Context</button><button type="button" class="ls" data-bt="cal" data-tip="Calendar of this month">' + BT_CALI + '</button><span class="cs-btsep"></span>' +
     '<button type="button" class="auto" data-bt="auto">Autoplay</button><span class="cs-bthint"></span>';
   btLine.className = "cs-btl"; btLine.hidden = true; btLine.innerHTML = '<div class="cs-btl-ln"></div>';
   btCover.className = "cs-btcov"; btCover.hidden = true; btCover.innerHTML = '<div class="cs-btcov-in"><i></i><i></i><i></i><b>Backtest</b><span>Jumping to a random place…</span></div>';
-  btMenu.className = "cs-btm"; btMenu.hidden = true; btEnd.className = "cs-btend"; btEnd.hidden = true;
+  btMenu.className = "cs-btm"; btMenu.hidden = true; btEnd.className = "cs-btend"; btEnd.hidden = true; btPop.className = "cs-btpop"; btPop.hidden = true;
   if (!document.documentElement.classList.contains("mob")) {
     chScreen.querySelector(".cs-br").insertBefore(btBtn, document.getElementById("cs-gear"));
-    chEl.chart.appendChild(btLine); chEl.chart.appendChild(btCtl); chEl.chart.appendChild(btCover); chEl.chart.appendChild(btEnd); chScreen.appendChild(btMenu);
+    chEl.chart.appendChild(btLine); chEl.chart.appendChild(btCtl); chEl.chart.appendChild(btCover); chEl.chart.appendChild(btEnd); chEl.chart.appendChild(btPop); chScreen.appendChild(btMenu);
   }
   btCtl.querySelector('[data-bt="risk"]').value = btRisk;
   function btNyDay(y, m, d) { /* 00:00 in New York on that day (Date.UTC takes days past the month's end) */
@@ -4906,10 +4931,10 @@ function nyOffset(d) { var t = d || new Date();
   }
   function btUi() {
     var on = btOn(); btBtn.classList.toggle("on", on); chEl.info.hidden = on; chScreen.classList.toggle("bt", on);
-    if (!on) { btCtl.hidden = true; btLine.hidden = true; btCover.hidden = true; btEnd.hidden = true; return; }
-    btCtl.hidden = !!bt.done; if (bt.done) return;
+    if (!on) { btCtl.hidden = true; btLine.hidden = true; btCover.hidden = true; btEnd.hidden = true; btPop.hidden = true; return; }
+    btCtl.hidden = !!bt.done; btCtl.classList.toggle("pop", !btPop.hidden); if (bt.done) return;
     var p = bt.trade ? null : btPos(), q = function (k) { return btCtl.querySelector('[data-bt="' + k + '"]'); }, au = q("auto"), h = btCtl.querySelector(".cs-bthint"), busy = !!bt.run;
-    ["caLong", "caShort", "past", "next"].forEach(function (k) { q(k).hidden = !!bt.trade; q(k).classList.toggle("off", busy); }); q("risk").disabled = !!bt.trade; btCtl.querySelector(".cs-btrisk").classList.toggle("lock", !!bt.trade);
+    ["caLong", "caShort", "ctx"].forEach(function (k) { q(k).hidden = !!bt.trade; q(k).classList.toggle("off", busy); }); q("ctx").classList.toggle("act", !btPop.hidden && btPop.dataset.k === "ctx"); q("cal").classList.toggle("act", !btPop.hidden && btPop.dataset.k === "cal"); q("risk").disabled = !!bt.trade; btCtl.querySelector(".cs-btrisk").classList.toggle("lock", !!bt.trade);
     ["caLong", "caShort"].forEach(function (k) { var b = q(k); b.classList.toggle("act", chTool === k); if (!b.firstChild || !b.firstChild.innerHTML) b.innerHTML = btIc(k); }); /* the icons are known once the drawing tools are set up */
     if (bt.trade) { au.textContent = bt.trade.filled ? "Running…" : "Cancel Order"; au.classList.toggle("off", !!bt.trade.filled); au.classList.add("on"); au.removeAttribute("data-tip");
       h.innerHTML = (bt.trade.long ? '<b class="up">Long</b>' : '<b class="dn">Short</b>') + " · RR " + bt.trade.rr.toFixed(2) + " · " + (bt.trade.filled ? "in the trade" : "waiting for the entry"); return; }
@@ -4950,23 +4975,23 @@ function nyOffset(d) { var t = d || new Date();
   function btRun(until, ms) { if (!btOn() || bt.run) return; bt.run = { until: until, ms: ms }; btUi(); btTick(); }
   function btRunEnd() { if (bt && bt.run) { clearTimeout(bt.run.to); bt.run = null; btUi(); } }
   function btTick() {
-    if (!btOn() || !bt.run || bt.done) return; var R = bt.run; clearTimeout(R.to); R.to = setTimeout(btTick, R.ms);
+    if (!btOn() || !bt.run || (bt.done && !bt.future)) return; var R = bt.run; clearTimeout(R.to); R.to = setTimeout(btTick, R.ms);
     if (bt.ready !== chSeq) return; /* the chart is loading another timeframe */
     if (bt.trade && !chDrawRec[bt.trade.id]) { bt.trade = null; btRunEnd(); return; } /* the position was removed */
     var B = btBuf(), nt = bt.t0 - bt.t0 % 36e5 + 36e5; if (R.until && nt > R.until) nt = R.until;
     if (nt <= bt.t0 || nt > Date.now() - 36e5) { btRunEnd(); return; } /* the target or the present is reached */
     if (B.end < nt) { btFill(B); return; } /* waiting for candles */
     var take = B.l.filter(function (x) { return x.timestamp >= bt.t0 && x.timestamp < nt; }), S = B.S; B.l = B.l.filter(function (x) { return x.timestamp >= nt; });
-    bt.t0 = nt; for (var i = 0; i < take.length && !bt.done; i++) { btShowSrc(take[i], S); btCheck(take[i], S); }
+    var fin = bt.done; bt.t0 = nt; for (var i = 0; i < take.length && bt.done === fin; i++) { btShowSrc(take[i], S); if (!fin) btCheck(take[i], S); }
     if (B.end - nt < 48 * 36e5) btFill(B);
-    if (bt.done || (R.until && bt.t0 >= R.until)) btRunEnd(); else btUi();
+    if ((bt.done && !fin) || (R.until && bt.t0 >= R.until)) btRunEnd(); else btUi();
   }
   function btAuto() { /* Autoplay: only with a position; it is locked, and the hours run until it is decided */
     if (!btOn() || bt.done) return;
     if (bt.trade) { if (!bt.trade.filled) { btRunEnd(); var r = chDrawRec[bt.trade.id]; if (r) { r.l = 0; try { chChart.overrideOverlay({ id: bt.trade.id, lock: false }); } catch (e) {} chDrawSave(); } bt.trade = null; btUi(); } return; } /* Cancel Order */
     var p = btPos(); if (!p || !p.ok || bt.run) return;
     var dl = chChart.getDataList(), last = dl[dl.length - 1]; p.filled = !!last && Math.abs(last.close - p.e) <= Math.abs(p.e) * 0.0015; /* at the price now: filled at once; else when a candle reaches the entry */
-    p.ft = p.filled ? bt.t0 : 0; p.risk = btRisk; bt.trade = p; btLock(p.id); btRun(null, 250);
+    p.ft = p.filled ? bt.t0 : 0; p.usd = btRisk; p.ctx = bt.t0 - bt.from; bt.trade = p; btPop.hidden = true; btLock(p.id); btRun(null, 250);
   }
   function btCheck(x, S) { /* one source candle against the position: the entry, then stop loss before take profit */
     var t = bt.trade; if (!t) return;
@@ -4976,39 +5001,76 @@ function nyOffset(d) { var t = d || new Date();
   }
   function btFinish(win, dur) { /* the position is decided: into the stats, the result over the chart, then the next round after a countdown */
     btRunEnd(); var t = bt.trade, r = win ? t.rr : -1, me = bt; bt.done = true;
-    btTrades.push({ d: t.long ? "L" : "S", rr: +t.rr.toFixed(3), w: win ? 1 : 0, r: +r.toFixed(3), tf: chTf, dur: dur, risk: t.risk, at: Date.now(), t: bt.start });
+    btTrades.push({ d: t.long ? "L" : "S", rr: +t.rr.toFixed(3), w: win ? 1 : 0, r: +r.toFixed(3), tf: chTf, dur: dur, usd: t.usd, ctx: t.ctx, at: Date.now(), t: bt.start });
     try { localStorage.setItem(BT_SKEY, JSON.stringify(btTrades)); } catch (e) {}
     var pf = btFolio(), usd = pf[pf.length - 1] - pf[pf.length - 2], k = 5;
     btEnd.className = "cs-btend " + (win ? "win" : "loss");
     var paint = function () { btEnd.innerHTML = '<div class="cs-btend-h">' + (win ? "Take Profit hit" : "Stop Loss hit") + '</div><div class="cs-btend-r">' + (r >= 0 ? "+" : "") + r.toFixed(2) + ' R</div>' +
       '<div class="cs-btend-s">' + (t.long ? "Long" : "Short") + " · RR " + t.rr.toFixed(2) + " · " + btDur(dur) + " in the trade · " + btFmt(bt.start) + '</div>' +
-      '<div class="cs-btend-s">Risk ' + t.risk + "% · " + (usd >= 0 ? "+" : "−") + "$" + Math.abs(usd).toFixed(2) + " · Portfolio $" + pf[pf.length - 1].toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' +
-      '<div class="cs-btend-c">Next round in <b>' + k + '</b></div>'; };
+      '<div class="cs-btend-s">Risk $' + t.usd + " · " + (usd >= 0 ? "+" : "−") + "$" + Math.abs(usd).toFixed(2) + " · Portfolio $" + pf[pf.length - 1].toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' +
+      '<div class="cs-btend-c">Next round in <b>' + k + '</b></div><div class="cs-btend-b"><button type="button" data-be="future">See into the Future</button><button type="button" data-be="next">Next Round</button></div>'; };
     paint(); btEnd.hidden = false; btUi();
-    var iv = setInterval(function () { if (bt !== me || !btOn()) { clearInterval(iv); return; } if (!btMenu.hidden) return; /* waits while the menu is open */
+    var iv = bt.cd = setInterval(function () { if (bt !== me || !btOn() || bt.future) { clearInterval(iv); return; } if (!btMenu.hidden) return; /* waits while the menu is open */
       if (--k <= 0) { clearInterval(iv); btStart(); } else paint(); }, 1000);
   }
   function btDur(ms) { var h = Math.round((ms || 0) / 36e5); if (!ms) return "–"; if (ms < 36e5) return Math.max(1, Math.round(ms / 6e4)) + "m"; var d = Math.floor(h / 24); return d ? d + "d " + (h % 24) + "h" : h + "h"; }
   function btFmt(t) { var d = new Date(t); return CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
-  /* Extra Context: one more day; forward up to the next midnight in New York (the candles come one after another), back to the one before */
-  function btNext() { if (!btOn() || bt.trade || bt.done || bt.run || bt.ready !== chSeq) return; var t1 = btNy(bt.t0, 1); if (t1 > Date.now() - 864e5) return; btRun(t1, 45); }
-  function btPast() {
+  /* Extra Context: a number of hours, to the right (time runs on, the candles come one after another) or to the left (older candles, added from right to left) */
+  function btNext(h) { if (!btOn() || bt.trade || bt.done || bt.run || bt.ready !== chSeq) return; var t1 = Math.min(bt.t0 + h * 36e5, Date.now() - 864e5); if (t1 <= bt.t0) return; btRun(t1, Math.max(15, Math.min(60, 1400 / h))); }
+  function btPast(h) {
     if (!btOn() || bt.trade || bt.done || bt.run || bt.ready !== chSeq) return;
-    var tf = chTf, seq = chSeq, dl = chChart.getDataList(), first = dl[0], old = bt.from, nf = btNy(old, 0); if (old - nf < 432e5) nf = btNy(nf, 0); /* about one day more, back to a midnight in New York */ if (nf <= BT_DATA) return;
-    bt.from = nf; if (!first || first.timestamp - btStepOf(tf) > old) return; /* the chart has not reached the old start yet: scrolling back loads the new day */
+    var tf = chTf, seq = chSeq, dl = chChart.getDataList(), first = dl[0], old = bt.from, nf = Math.max(BT_DATA, old - h * 36e5); if (nf >= old) return;
+    bt.from = nf; if (!first || first.timestamp - btStepOf(tf) > old) return; /* the chart has not reached the old start yet: scrolling back loads the new hours */
     bt.run = { until: 0, ms: 0 }; bt.hold = true; btUi(); var acc = [], done = function () { if (!bt) return; bt.hold = false; bt.run = null; try { chChart.applyMoreData([], true); } catch (e) {} btUi(); };
     (function page(endT, k) { btPage(tf, endT).then(function (l) { if (seq !== chSeq || !bt) return; l = l.filter(function (x) { return chNext(tf, x.timestamp) > nf && x.timestamp < first.timestamp; }); acc = l.concat(acc);
-      if (l.length && l[0].timestamp > nf && k < 10) return page(l[0].timestamp, k + 1);
-      var n = Math.min(acc.length, 12), size = Math.ceil(acc.length / Math.max(1, n)), i = acc.length;
+      if (l.length && l[0].timestamp > nf && k < 15) return page(l[0].timestamp, k + 1);
+      var n = Math.min(acc.length, 14), size = Math.ceil(acc.length / Math.max(1, n)), i = acc.length;
       (function step() { if (seq !== chSeq || !bt) return; if (i <= 0) return done(); var j = Math.max(0, i - size); chChart.applyMoreData(btPct(acc.slice(j, i)), true); i = j; setTimeout(step, 45); })();
     }, done); })(first.timestamp, 0);
   }
+  function btFuture() { /* after the result: what came next, three days at a time; the position stays on the chart */
+    if (!btOn() || !bt.done) return; clearInterval(bt.cd); bt.future = true; btEnd.classList.add("fut");
+    btEnd.innerHTML = '<div class="cs-btend-b"><span class="cs-btend-l">After the trade</span><button type="button" data-be="more">See 3 more days</button><button type="button" data-be="next">Next Round</button></div>';
+    if (bt.run) return; btRun(Math.min(bt.t0 + 72 * 36e5, Date.now() - 864e5), 40);
+  }
+  /* the windows under the bar: Extra Context (hours, left or right) and the calendar of the month, without its name and day numbers */
+  var BT_CAL = { /* US release days since Bitget's BTCUSDT.P began (ALFRED, St. Louis Fed); the days after 2025 come from the Calendar tab */
+    cpi: "2019-01-11 2019-02-13 2019-03-12 2019-04-10 2019-05-10 2019-06-12 2019-07-11 2019-08-13 2019-09-12 2019-10-10 2019-11-13 2019-12-11 2020-01-14 2020-02-13 2020-03-11 2020-04-10 2020-05-12 2020-06-10 2020-07-14 2020-08-12 2020-09-11 2020-10-13 2020-11-12 2020-12-10 2021-01-13 2021-02-10 2021-03-10 2021-04-13 2021-05-12 2021-06-10 2021-07-13 2021-08-11 2021-09-14 2021-10-13 2021-11-10 2021-12-10 2022-01-12 2022-02-10 2022-03-10 2022-04-12 2022-05-11 2022-06-10 2022-07-13 2022-08-10 2022-09-13 2022-10-13 2022-11-10 2022-12-13 2023-01-12 2023-02-14 2023-03-14 2023-04-12 2023-05-10 2023-06-13 2023-07-12 2023-08-10 2023-09-13 2023-10-12 2023-11-14 2023-12-12 2024-01-11 2024-02-13 2024-03-12 2024-04-10 2024-05-15 2024-06-12 2024-07-11 2024-08-14 2024-09-11 2024-10-10 2024-11-13 2024-12-11 2025-01-15 2025-02-12 2025-03-12 2025-04-10 2025-05-13 2025-06-11 2025-07-15 2025-08-12 2025-09-11 2025-10-24 2025-12-18",
+    nfp: "2019-01-04 2019-02-01 2019-03-08 2019-04-05 2019-05-03 2019-06-07 2019-07-05 2019-08-02 2019-09-06 2019-10-04 2019-11-01 2019-12-06 2020-01-10 2020-02-07 2020-03-06 2020-04-03 2020-05-08 2020-06-05 2020-07-02 2020-08-07 2020-09-04 2020-10-02 2020-11-06 2020-12-04 2021-01-08 2021-02-05 2021-03-05 2021-04-02 2021-05-07 2021-06-04 2021-07-02 2021-08-06 2021-09-03 2021-10-08 2021-11-05 2021-12-03 2022-01-07 2022-02-04 2022-03-04 2022-04-01 2022-05-06 2022-06-03 2022-07-08 2022-08-05 2022-09-02 2022-10-07 2022-11-04 2022-12-02 2023-01-06 2023-02-03 2023-03-10 2023-04-07 2023-05-05 2023-06-02 2023-07-07 2023-08-04 2023-09-01 2023-10-06 2023-11-03 2023-12-08 2024-01-05 2024-02-02 2024-03-08 2024-04-05 2024-05-03 2024-06-07 2024-07-05 2024-08-02 2024-09-06 2024-10-04 2024-11-01 2024-12-06 2025-01-10 2025-02-07 2025-03-07 2025-04-04 2025-05-02 2025-06-06 2025-07-03 2025-08-01 2025-09-05 2025-11-20 2025-12-16",
+    ppi: "2019-01-15 2019-02-14 2019-03-13 2019-04-11 2019-05-09 2019-06-11 2019-07-12 2019-08-09 2019-09-11 2019-10-08 2019-11-14 2019-12-12 2020-01-15 2020-02-19 2020-03-12 2020-04-09 2020-05-13 2020-06-11 2020-07-10 2020-08-11 2020-09-10 2020-10-14 2020-11-13 2020-12-11 2021-01-15 2021-02-17 2021-03-12 2021-04-09 2021-05-13 2021-06-15 2021-07-14 2021-08-12 2021-09-10 2021-10-14 2021-11-09 2021-12-14 2022-01-13 2022-02-15 2022-03-15 2022-04-13 2022-05-12 2022-06-14 2022-07-14 2022-08-11 2022-09-14 2022-10-12 2022-11-15 2022-12-09 2023-01-18 2023-02-16 2023-03-15 2023-04-13 2023-05-11 2023-06-14 2023-07-13 2023-08-11 2023-09-14 2023-10-11 2023-11-15 2023-12-13 2024-01-12 2024-02-16 2024-03-14 2024-04-11 2024-05-14 2024-06-13 2024-07-12 2024-08-13 2024-09-12 2024-10-11 2024-11-14 2024-12-12 2025-01-14 2025-02-13 2025-03-13 2025-04-11 2025-05-15 2025-06-12 2025-07-16 2025-08-14 2025-09-10 2025-11-25",
+    pce: "2019-03-01 2019-03-29 2019-04-29 2019-05-31 2019-06-28 2019-07-30 2019-08-30 2019-09-27 2019-10-31 2019-11-27 2019-12-20 2020-01-31 2020-02-28 2020-03-27 2020-04-30 2020-05-29 2020-06-26 2020-07-31 2020-08-28 2020-10-01 2020-10-30 2020-11-25 2020-12-23 2021-01-29 2021-02-26 2021-03-26 2021-04-30 2021-05-28 2021-06-25 2021-07-30 2021-08-27 2021-10-01 2021-10-29 2021-11-24 2021-12-23 2022-01-28 2022-02-25 2022-03-31 2022-04-29 2022-05-27 2022-06-30 2022-07-29 2022-08-26 2022-09-30 2022-10-28 2022-12-01 2022-12-23 2023-01-27 2023-02-24 2023-03-31 2023-04-28 2023-05-26 2023-06-30 2023-07-28 2023-08-31 2023-09-29 2023-10-27 2023-11-30 2023-12-22 2024-01-26 2024-02-29 2024-03-29 2024-04-26 2024-05-31 2024-06-28 2024-07-26 2024-08-30 2024-09-27 2024-10-31 2024-11-27 2024-12-20 2025-01-31 2025-02-28 2025-03-28 2025-04-30 2025-05-30 2025-06-27 2025-07-31 2025-08-29 2025-09-26 2025-12-05",
+    gdp: "2019-02-28 2019-03-28 2019-04-26 2019-05-30 2019-06-27 2019-07-26 2019-08-29 2019-09-26 2019-10-30 2019-11-27 2019-12-20 2020-01-30 2020-02-27 2020-03-26 2020-04-29 2020-05-28 2020-06-25 2020-07-30 2020-08-27 2020-09-30 2020-10-29 2020-11-25 2020-12-22 2021-01-28 2021-02-25 2021-03-25 2021-04-29 2021-05-27 2021-06-24 2021-07-29 2021-08-26 2021-09-30 2021-10-28 2021-11-24 2021-12-22 2022-01-27 2022-02-24 2022-03-30 2022-04-28 2022-05-26 2022-06-29 2022-07-28 2022-08-25 2022-09-29 2022-10-27 2022-11-30 2022-12-22 2023-01-26 2023-02-23 2023-03-30 2023-04-27 2023-05-25 2023-06-29 2023-07-27 2023-08-30 2023-09-28 2023-10-26 2023-11-29 2023-12-21 2024-01-25 2024-02-28 2024-03-28 2024-04-25 2024-05-30 2024-06-27 2024-07-25 2024-08-29 2024-09-26 2024-10-30 2024-11-27 2024-12-19 2025-01-30 2025-02-27 2025-03-27 2025-04-30 2025-05-29 2025-06-26 2025-07-30 2025-08-28 2025-09-25 2025-12-23" };
+  function btEvents(y, mo) { /* the events of one month: { day: [[name, level], ...] }, the most important first */
+    var m = {}, add = function (d, k) { if (+d.slice(0, 4) !== y || +d.slice(5, 7) !== mo + 1) return; var n = +d.slice(8); (m[n] = m[n] || []).push([CAL_D[k][0], CAL_D[k][1]]); }, cm = y >= 2026 && typeof calEv === "function" ? calEv() : {};
+    if (y >= 2026) Object.keys(cm).forEach(function (d) { cm[d].forEach(function (e) { if (CAL_D[e[0]]) add(d, e[0]); }); });
+    else {
+      Object.keys(BT_CAL).forEach(function (k) { BT_CAL[k].split(" ").forEach(function (d) { add(d, k); }); });
+      BT_FOMC.forEach(function (d) { add(d, "fomc"); add(new Date(Date.parse(d + "T12:00:00Z") + 21 * 864e5).toISOString().slice(0, 10), "min"); });
+      var last = new Date(Date.UTC(y, mo + 1, 0, 12)); while (last.getUTCDay() !== 5) last = new Date(last - 864e5); add(last.toISOString().slice(0, 10), "roll"); if (mo % 3 === 2) add(last.toISOString().slice(0, 10), "opx");
+      for (var d = 1; d <= 31; d++) { var t = new Date(Date.UTC(y, mo, d, 12)); if (t.getUTCMonth() === mo && t.getUTCDay() === 4) add(t.toISOString().slice(0, 10), "jc"); }
+    }
+    Object.keys(m).forEach(function (d) { m[d].sort(function (a, b) { return b[1] - a[1]; }); }); return m;
+  }
+  function btPopShow(k) {
+    if (!btOn()) return; if (!btPop.hidden && btPop.dataset.k === k) { btPop.hidden = true; btUi(); return; } btPop.dataset.k = k;
+    if (k === "ctx") btPop.innerHTML = '<div class="cs-btpop-h">Extra Context</div><label class="cs-btpop-in">How many hours?<input type="number" min="1" step="1" value="' + btHours + '" data-bp="h"></label>' +
+      '<div class="cs-btpop-b"><button type="button" data-bp="left">‹ To the left</button><button type="button" data-bp="right">To the right ›</button></div><div class="cs-btpop-n">Left adds the past, right lets time run on.</div>';
+    else { var e = chEt(bt.t0 - 1), y = e.getUTCFullYear(), mo = e.getUTCMonth(), today = e.getUTCDate(), ev = btEvents(y, mo), lead = (new Date(Date.UTC(y, mo, 1, 12)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, mo + 1, 0, 12)).getUTCDate(), h = "";
+      for (var q = 0; q < lead; q++) h += '<span></span>';
+      for (var d = 1; d <= days; d++) { var x = ev[d] || []; h += '<div class="cal-day bt' + (d < today ? ' past' : '') + (d === today ? ' today' : '') + (x[0] ? ' l' + x[0][1] : '') + '">' + x.slice(0, 3).map(function (z) { return '<span class="cal-e"><i class="cal-dot l' + z[1] + '"></i>' + esc(z[0]) + '</span>'; }).join("") + (x.length > 3 ? '<span class="cal-more">+' + (x.length - 3) + '</span>' : '') + '</div>'; }
+      btPop.innerHTML = '<div class="cs-btpop-h">Calendar</div><div class="cal-grid">' + ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(function (w) { return '<span class="cal-wd">' + w + '</span>'; }).join("") + h + '</div>' +
+        '<div class="cal-key"><span><i class="cal-dot l2"></i>Important</span><span><i class="cal-dot l1"></i>Medium</span><span><i class="cs-btpop-td"></i>Now</span></div>'; }
+    btPop.className = "cs-btpop " + k; btPop.hidden = false; btUi(); var inp = btPop.querySelector("input"); if (inp) { inp.focus(); inp.select(); }
+  }
+  btPop.addEventListener("click", function (e) { var b = e.target.closest("button[data-bp]"); if (!b) return; var inp = btPop.querySelector('[data-bp="h"]'), h = Math.max(1, Math.min(24 * 90, Math.round(+inp.value || 24)));
+    btHours = h; try { localStorage.setItem(BT_HKEY, h); } catch (x) {} btPop.hidden = true; if (b.dataset.bp === "left") btPast(h); else btNext(h); btUi(); });
+  btPop.addEventListener("keydown", function (e) { if (e.key === "Enter") { var b = btPop.querySelector('[data-bp="right"]'); if (b) b.click(); } e.stopPropagation(); });
   function btStart() { /* a new round at a random place */
     var prev = bt && bt.prev, ctx = 10 * 864e5 /* always 10 days (Dami) */, lo = BT_DATA + ctx, hi = Date.now() - 365 * 864e5;
     var t0 = lo + Math.random() * (hi - lo); t0 -= t0 % 36e5;
     if (bt) btRunEnd(); bt = { start: t0, t0: t0, from: t0 - ctx, base: 0, trade: null, done: false, revealed: false, run: null, prev: prev || (chAsset !== btA ? chAsset : null), ready: -1 };
     var me = bt; delete chDraw[btA.id]; try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {}
-    btEnd.hidden = true; btMenu.hidden = true; btA.unit = null; btA.prec = 0; chAsset = btA; chShown = null; chPick(false); btCoverOn(); ++chSeq; try { chDrawClear(); chChart && chChart.clearData(); } catch (e) {} btUi();
+    btEnd.hidden = true; btEnd.classList.remove("fut"); btPop.hidden = true; btMenu.hidden = true; btA.unit = null; btA.prec = 0; chAsset = btA; chShown = null; chPick(false); btCoverOn(); ++chSeq; try { chDrawClear(); chChart && chChart.clearData(); } catch (e) {} btUi();
     btPage("1m", t0, 5).catch(function () { return btPage("1h", t0, 5); }).then(function (l) {
       if (bt !== me) return; if (!l.length) return btStart(); /* no candles there: another place */
       bt.base = l[l.length - 1].close; chShow();
@@ -5016,11 +5078,11 @@ function nyOffset(d) { var t = d || new Date();
   }
   function btExit() { var p = bt && bt.prev; if (bt) btRunEnd(); bt = null; chShown = null; btMenu.hidden = true; btUi(); try { chChart.setOffsetRightDistance(80); } catch (e) {} chAsset = p || chAssetById("BTCUSDT.P") || chAsset; if (chAsset && chAsset !== btA) chShow(); else chPick(true); }
   /* the stats in R, the chart in dollars: a $1,000 portfolio, every trade with the risk it was placed with */
-  function btFolio() { var v = [1000]; btTrades.forEach(function (t) { v.push(v[v.length - 1] * (1 + (t.risk || 1) / 100 * t.r)); }); return v; }
+  function btFolio() { var v = [1000]; btTrades.forEach(function (t) { var a = v[v.length - 1], u = t.usd != null ? t.usd : a * (t.risk || 1) / 100; v.push(a + u * t.r); }); return v; } /* the dollars risked; older trades kept a % */
   function btStats() {
     var T = btTrades, n = T.length, W = T.filter(function (t) { return t.w; }), sum = function (a, k) { return a.reduce(function (s, t) { return s + (t[k] || 0); }, 0); }, D = T.filter(function (t) { return t.dur; });
     var arr = n ? sum(T, "rr") / n : 0;
-    return { n: n, w: W.length, l: n - W.length, wr: n ? W.length / n * 100 : 0, rr: arr, net: sum(T, "r"), be: arr ? 100 / (1 + arr) : 0, dur: D.length ? sum(D, "dur") / D.length : 0 };
+    return { n: n, w: W.length, l: n - W.length, wr: n ? W.length / n * 100 : 0, rr: arr, net: sum(T, "r"), be: arr ? 100 / (1 + arr) : 0, dur: D.length ? sum(D, "dur") / D.length : 0, ctx: (function () { var C = T.filter(function (t) { return t.ctx; }); return C.length ? sum(C, "ctx") / C.length : 0; })() };
   }
   function btCurve(v) {
     if (v.length < 2) return "";
@@ -5031,27 +5093,45 @@ function nyOffset(d) { var t = d || new Date();
   function btMenuShow() {
     var s = btStats(), has = s.n > 0, live = btOn(), tile = function (lab, val, cls, sub) { return '<div class="cs-btt ' + (has ? cls : "") + '"><span>' + lab + '</span><b>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
     var g = function (ok) { return ok ? "good" : "bad"; }, pf = btFolio(), now = pf[pf.length - 1], ch = (now / 1000 - 1) * 100, $ = function (v) { return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-    btMenu.innerHTML = '<div class="cs-btm-in"><button type="button" class="cs-btm-x" data-bm="close" aria-label="Close">✕</button><div class="cs-btm-h">Backtest</div>' +
+    btMenu.innerHTML = '<div class="cs-btm-in"><button type="button" class="cs-btm-x" data-bm="close" aria-label="Close">✕</button><div class="cs-btm-k"><button type="button" data-bm="export">Export Key</button><button type="button" data-bm="import">Import Key</button></div><div class="cs-btm-h">Backtest</div><div class="cs-btm-key" hidden></div>' +
       '<div class="cs-btm-sub">BTCUSDT.P at a random place, 10 days of context, the date hidden. Place a Long or Short position, then Autoplay runs until stop loss or take profit.</div>' +
       '<div class="cs-btg g4">' + tile("Total Trades", s.n, "") + tile("Wins", has ? s.w : "–", s.w ? "good" : "") + tile("Losses", has ? s.l : "–", s.l ? "bad" : "") +
         tile("Win Rate", has ? s.wr.toFixed(0) + "%" : "–", g(s.wr >= s.be), has ? "needs " + s.be.toFixed(0) + "% at your RR" : "") + '</div>' +
-      '<div class="cs-btg g3">' + tile("Avg Risk : Reward", has ? "1 : " + s.rr.toFixed(2) : "–", g(s.rr >= 1)) + tile("Net Result", has ? (s.net >= 0 ? "+" : "") + s.net.toFixed(2) + " R" : "–", g(s.net >= 0)) +
-        tile("Avg Trade Duration", s.dur ? btDur(s.dur) : "–", "") + '</div>' +
+      '<div class="cs-btg g4">' + tile("Avg Risk : Reward", has ? "1 : " + s.rr.toFixed(2) : "–", g(s.rr >= 1)) + tile("Net Result", has ? (s.net >= 0 ? "+" : "") + s.net.toFixed(2) + " R" : "–", g(s.net >= 0)) +
+        tile("Avg Trade Duration", s.dur ? btDur(s.dur) : "–", "") + tile("Avg Context Needed", s.ctx ? btDur(s.ctx) : "–", "", "before the trade") + '</div>' +
       '<div class="cs-btm-c"><div class="cs-btm-ch"><span>Portfolio Value</span><b class="' + (now >= 1000 ? "up" : "dn") + '">' + $(now) + '</b><i>' + (ch >= 0 ? "+" : "") + ch.toFixed(2) + '% from $1,000</i></div>' +
-        (has ? btCurve(pf) : '<div class="cs-btm-e">No trades yet. The portfolio starts at $1,000; every trade risks the % set in the bar over the chart.</div>') + '</div>' +
+        (has ? btCurve(pf) : '<div class="cs-btm-e">No trades yet. The portfolio starts at $1,000; every trade risks the dollars set in the bar over the chart.</div>') + '</div>' +
       '<div class="cs-btm-f"><button type="button" class="pri" data-bm="' + (live ? "end" : "start") + '">' + (live ? "Exit Backtest" : "Start Backtest") + '</button></div></div>';
     btMenu.hidden = false;
   }
   btBtn.addEventListener("click", function () { if (!btMenu.hidden) { btMenu.hidden = true; return; } btMenuShow(); });
   btMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-bm]"); if (!b) { if (e.target === btMenu) btMenu.hidden = true; return; } var k = b.dataset.bm;
-    if (k === "close") btMenu.hidden = true; else if (k === "start") btStart(); else if (k === "end") btExit(); });
+    if (k === "close") btMenu.hidden = true; else if (k === "start") btStart(); else if (k === "end") btExit();
+    else if (k === "export" || k === "import") btKey(k); else if (k === "copy") { var ta = btMenu.querySelector(".cs-btm-key textarea"); ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (x) { document.execCommand("copy"); } b.textContent = "Copied"; }
+    else if (k === "load") btKeyLoad(); });
+  /* no accounts yet: the stats and the settings go into a key to keep, and come back from it */
+  function btKeyMake() { var o = { v: 1, trades: btTrades, risk: btRisk, hours: btHours, chart: chS }; return "CABT1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+  function btKey(k) { var box = btMenu.querySelector(".cs-btm-key"); if (!box.hidden && box.dataset.k === k) { box.hidden = true; return; } box.dataset.k = k; box.hidden = false;
+    box.innerHTML = k === "export" ? '<div class="cs-btm-kh">Your key: stats, trades and settings. Keep it somewhere safe; Import Key brings it back.</div><textarea readonly spellcheck="false"></textarea><div class="cs-btm-kb"><button type="button" data-bm="copy">Copy</button></div>'
+      : '<div class="cs-btm-kh">Paste a key from Export Key. It replaces the stats and settings in this browser.</div><textarea spellcheck="false" placeholder="CABT1…"></textarea><div class="cs-btm-kb"><span class="cs-btm-km"></span><button type="button" data-bm="load">Import</button></div>';
+    var ta = box.querySelector("textarea"); if (k === "export") { ta.value = btKeyMake(); ta.select(); } else ta.focus(); }
+  function btKeyLoad() { var box = btMenu.querySelector(".cs-btm-key"), v = box.querySelector("textarea").value.trim(), msg = box.querySelector(".cs-btm-km");
+    try { if (v.indexOf("CABT1.") !== 0) throw 0; var o = JSON.parse(decodeURIComponent(escape(atob(v.slice(6))))); if (!o || !Array.isArray(o.trades)) throw 0;
+      btTrades = o.trades; btRisk = +o.risk || 10; btHours = +o.hours || 24; localStorage.setItem(BT_SKEY, JSON.stringify(btTrades)); localStorage.setItem(BT_RKEY, btRisk); localStorage.setItem(BT_HKEY, btHours);
+      if (o.chart && typeof o.chart === "object") { Object.keys(CH_DEF).forEach(function (k) { if (k in o.chart) chS[k] = o.chart[k]; }); chSave(); if (typeof chApply === "function") chApply(); }
+      btCtl.querySelector('[data-bt="risk"]').value = btRisk; btMenuShow(); var nb = btMenu.querySelector(".cs-btm-sub"); if (nb) nb.textContent = "Key imported: " + btTrades.length + (btTrades.length === 1 ? " trade" : " trades") + " and your settings are back.";
+    } catch (x) { msg.textContent = "This is not a CoinAtlas backtest key."; } }
+
+  btEnd.addEventListener("click", function (e) { var b = e.target.closest("[data-be]"); if (!b) return; var k = b.dataset.be;
+    if (k === "next") btStart(); else if (k === "future") btFuture(); else if (k === "more" && bt && !bt.run) btRun(Math.min(bt.t0 + 72 * 36e5, Date.now() - 864e5), 40); });
   btCtl.addEventListener("click", function (e) { var b = e.target.closest("button[data-bt]"); if (!b || !bt || b.classList.contains("off")) return; var k = b.dataset.bt;
-    if (k === "auto") btAuto(); else if (k === "next") btNext(); else if (k === "past") btPast();
+    if (k === "auto") btAuto(); else if (k === "ctx" || k === "cal") btPopShow(k);
     else { var t = chTools.querySelector('[data-dt="' + k + '"]'); if (t) t.click(); btUi(); } });
-  btCtl.querySelector('[data-bt="risk"]').addEventListener("change", function () { var v = Math.max(0.1, Math.min(100, +this.value || 1)); btRisk = v; this.value = v; try { localStorage.setItem(BT_RKEY, v); } catch (x) {} });
+  btCtl.querySelector('[data-bt="risk"]').addEventListener("change", function () { var v = Math.max(1, Math.round(+this.value || 10)); btRisk = v; this.value = v; try { localStorage.setItem(BT_RKEY, v); } catch (x) {} });
   document.addEventListener("keydown", function (e) {
     if (chScreen.hidden) return;
     if (e.key === "Escape" && !btMenu.hidden) { btMenu.hidden = true; e.stopImmediatePropagation(); return; }
+    if (e.key === "Escape" && !btPop.hidden) { btPop.hidden = true; btUi(); e.stopImmediatePropagation(); return; }
     if (e.key !== " " || !btOn() || bt.trade || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable], button")) return;
     e.preventDefault(); btAuto(); }, true); /* Space: Autoplay */
   setInterval(function () { if (bt && chAsset !== btA) { btRunEnd(); bt = null; btUi(); } }, 500); /* another chart was chosen: the round ends */
