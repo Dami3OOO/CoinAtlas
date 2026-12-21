@@ -1172,22 +1172,22 @@
           var sq = Math.min(0.16, Math.abs(vel) * 0.09); lens.style.transform = "scale(" + (1 + sq * 0.5).toFixed(3) + "," + (1 - sq * 0.35 + sq).toFixed(3) + ")"; }
         function up(e) { if (!st || (e && e.pointerId !== st.id)) return; var s = st; st = null; drum.classList.remove("press"); lens.style.transform = "";
           if (s.moved) { pick(near(off - vel * 60)); return; } if (s.inDrum && s.it) { pick(near(+s.it.dataset.i * IH)); return; } if (!s.inDrum) { hide(); if (performance.now() - s.t0 < 600 && !BS.on()) tiles(); } } /* Dami 12-18: a tap on the wheel = the timeframes as tiles from below (a hold opens the editor) */
-        function tiles() { var l = L(); if (!l.length) return; mbTiles(l.map(function (b) { return { t: b.dataset.tf, on: b.classList.contains("active"), off: b.disabled }; }), { cols: 4, cls: "mb-bs-cs", bg: getComputedStyle(cs).backgroundColor, pick: function (i) { var b = L()[i]; if (b && !b.disabled && !b.classList.contains("active")) b.click(); } }); }
+        function tiles() { if (tfSheet) return tfSheet(false); var l = L(); if (!l.length) return; mbTiles(l.map(function (b) { return { t: b.dataset.tf, on: b.classList.contains("active"), off: b.disabled }; }), { cols: 4, cls: "mb-bs-cs", bg: getComputedStyle(cs).backgroundColor, pick: function (i) { var b = L()[i]; if (b && !b.disabled && !b.classList.contains("active")) b.click(); } }); }
         tw.addEventListener("pointerdown", function (e) { var was = open; down(e, false); if (st) st.wasOpen = was; }); drum.addEventListener("pointerdown", function (e) { down(e, true); });
         [tw, drum].forEach(function (el) { el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
         drum.addEventListener("wheel", function (e) { e.preventDefault(); var n = near(off + (e.deltaY > 0 ? IH : -IH)); pos(n * IH, true); clearTimeout(drum._wt); drum._wt = setTimeout(function () { pick(n); }, 450); }, { passive: false });
         document.addEventListener("pointerdown", function (e) { if (open && !e.target.closest("#mb-tfd, #mb-tfw")) hide(); }, true);
         if (tfs) new MutationObserver(function () { mini(); if (open && !st) fill(), pos(off, false); }).observe(tfs, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled"] });
         new MutationObserver(function () { if (cs.hidden || !H.classList.contains("mb-csc")) hide(); }).observe(H, { attributes: true, attributeFilter: ["class"] }); mini(); })();
-      /* ==== Edit Timeframe Wheel (Dami 12-13): hold the wheel; hold a timeframe to take it off; + adds own timeframes (5h, 2W, 3M, 2Y ...) built from smaller candles ==== */
+      var tfSheet = null; /* ==== Edit Timeframe Wheel (Dami 12-13): hold the wheel; hold a timeframe to take it off; + adds own timeframes (5h, 2W, 3M, 2Y ...) built from smaller candles ==== */
       (function () { var STD = ["1m", "3m", "5m", "15m", "1h", "4h", "1D", "1W", "1M"], K = "coinatlas-mobile-tfw", W = { hide: [], add: [] };
-        try { var w0 = JSON.parse(localStorage.getItem(K)); if (w0) W = { hide: w0.hide || [], add: w0.add || [] }; } catch (er) {}
+        try { var w0 = JSON.parse(localStorage.getItem(K)); if (w0) W = { hide: w0.hide || [], add: w0.add || [], order: w0.order || null }; } catch (er) {}
         var UM = { m: 6e4, h: 36e5, D: 864e5, W: 6048e5, M: 2629746e3, Y: 31556952e3 };
         function prs(t) { var m = /^(\d+)([mhDWMY])$/.exec(t); return m ? { n: +m[1], u: m[2] } : null; }
         function dur(t) { var q = prs(t); return q ? q.n * UM[q.u] : 0; }
         function cust(t) { return STD.indexOf(t) < 0 && !!prs(t); }
         function base(t) { var q = prs(t); if (q.u === "m") return q.n % 15 ? q.n % 5 ? q.n % 3 ? "1m" : "3m" : "5m" : "15m"; if (q.u === "h") return q.n % 4 ? "1h" : "4h"; if (q.u === "D") return "1D"; if (q.u === "W") return "1W"; return "1M"; }
-        function apply() { var l = STD.filter(function (t) { return W.hide.indexOf(t) < 0; }).concat(W.add.filter(cust)); l.sort(function (a, b) { return dur(a) - dur(b); });
+        function apply() { var l = STD.filter(function (t) { return W.hide.indexOf(t) < 0; }).concat(W.add.filter(cust)); l.sort(function (a, b) { return dur(a) - dur(b); }); if (W.order && W.order.length) { var o = W.order.filter(function (t) { return l.indexOf(t) > -1; }); l.forEach(function (t) { if (o.indexOf(t) > -1) return; var k = 0; while (k < o.length && dur(o[k]) <= dur(t)) k++; o.splice(k, 0, t); }); l = o; } /* Dami 12-21: own order, a new timeframe slides in by its length */
           CH_TF.length = 0; l.forEach(function (t) { CH_TF.push(t); }); W.add.filter(cust).forEach(function (t) { var q = prs(t), d = dur(t); CH_STEP[t] = d; if (q.u !== "M" && q.u !== "Y") CH_MS[t] = d;
             if ("DWMY".indexOf(q.u) > -1 && CH_DAY.indexOf(t) < 0) CH_DAY.push(t); });
           try { localStorage.setItem(K, JSON.stringify(W)); } catch (er) {} try { chTfs(); } catch (er) {} }
@@ -1197,26 +1197,64 @@
           var P2 = q.n * UM[q.u]; return t - t % P2; };
         var lr0 = chLoadRaw; chLoadRaw = function (a, tf, end) { if (!cust(tf)) return lr0.apply(this, arguments); return lr0.call(this, a, base(tf), end).then(function (l) { return chMerge(l, tf, false); }); };
         apply();
-        var te = document.createElement("div"); te.id = "mb-tfe"; park.appendChild(te); var ta = document.createElement("div"); ta.id = "mb-tfa"; park.appendChild(ta);
-        var UN = [["m", "Minutes"], ["h", "Hours"], ["D", "Days"], ["W", "Weeks"], ["M", "Months"], ["Y", "Years"]], unit = "h";
+        /* Dami 12-21: ONE timeframe sheet. A tap on the wheel = the timeframes as tiles (tap or slide picks) with a wide "Edit Timeframes" button under them.
+           Edit mode: every tile gets a small minus top right (tap = gone), the last tile is a dashed + (own timeframes), hold a tile and move it to sort them. The wheel follows that order. */
+        var tp = document.createElement("div"); tp.className = "mb-lgp mb-wtl mb-tfp"; park.appendChild(tp);
+        var UN = [["m", "Minutes"], ["h", "Hours"], ["D", "Days"], ["W", "Weeks"], ["M", "Months"], ["Y", "Years"]], unit = "h", ed = false, view = "grid", fresh = null;
         function bg() { return getComputedStyle(cs).backgroundColor; }
-        function edit() { te.innerHTML = '<div class="mb-tfeh">Edit Timeframe Wheel</div><div class="mb-tfeg">' + CH_TF.map(function (t) { return '<button type="button" data-tfe="' + t + '"' + (t === chTf ? ' class="on"' : '') + '>' + t + '</button>'; }).join("") +
-          '</div><button type="button" class="mb-tfeplus" data-tfadd="1" aria-label="Add a timeframe">+</button><div class="mb-tfen">Hold a timeframe to remove it</div>'; BS.open(te, { home: park, bg: bg(), cls: "mb-bs-cs mb-bs-tfe" }); }
-        function addSheet() { ta.innerHTML = '<div class="mb-tfeh">Add Timeframe</div><div class="mb-tfar"><input type="number" min="1" max="999" step="1" inputmode="numeric" value="2" class="mb-tfan"><div class="mb-tfau">' +
-          UN.map(function (u) { return '<button type="button" data-tfu="' + u[0] + '"' + (u[0] === unit ? ' class="on"' : '') + '>' + u[1] + '</button>'; }).join("") + '</div></div><button type="button" class="mb-tfaok" data-tfok="1">Add</button>';
-          BS.close(); setTimeout(function () { BS.open(ta, { home: park, bg: bg(), cls: "mb-bs-cs mb-bs-tfe" }); }, 380); }
-        ta.addEventListener("click", function (e) { var u = e.target.closest("[data-tfu]"); if (u) { unit = u.dataset.tfu; Array.prototype.forEach.call(ta.querySelectorAll("[data-tfu]"), function (b) { b.classList.toggle("on", b === u); }); return; }
-          if (!e.target.closest("[data-tfok]")) return; var n = Math.round(+$(".mb-tfan", ta).value); if (!(n >= 1 && n <= 999)) return; var t = n + unit;
-          if (t === "60m") t = "1h"; if (t === "24h") t = "1D"; if (t === "7D") t = "1W"; if (t === "12M") t = "1Y";
-          var hi = W.hide.indexOf(t); if (hi > -1) W.hide.splice(hi, 1); else if (CH_TF.indexOf(t) < 0 && STD.indexOf(t) < 0) W.add.push(t); apply(); BS.close(); setTimeout(edit, 380); });
-        /* hold a timeframe: it shakes, fades and leaves the wheel (one always stays) */
-        var hT = null; te.addEventListener("pointerdown", function (e) { var b = e.target.closest("[data-tfe]"); if (!b) return; clearTimeout(hT); b.classList.add("hold");
-          hT = setTimeout(function () { b.classList.remove("hold"); if (CH_TF.length < 2) return; var t = b.dataset.tfe; b.classList.add("gone"); if (navigator.vibrate) navigator.vibrate(12);
-            setTimeout(function () { if (STD.indexOf(t) > -1) { if (W.hide.indexOf(t) < 0) W.hide.push(t); } else W.add = W.add.filter(function (x) { return x !== t; }); apply(); b.remove(); }, 260); }, 560); });
-        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { te.addEventListener(ev, function () { clearTimeout(hT); Array.prototype.forEach.call(te.querySelectorAll(".hold"), function (b) { b.classList.remove("hold"); }); }); });
-        te.addEventListener("click", function (e) { if (e.target.closest("[data-tfadd]")) addSheet(); });
+        function dis(t) { var b = tfs && tfs.querySelector('button[data-tf="' + t + '"]'); return !!(b && b.disabled); }
+        function grid() { return tp.querySelector(".mb-lgy"); } function tl() { return Array.prototype.slice.call(tp.querySelectorAll("[data-tfp]")); }
+        function render() { tp.classList.toggle("ed", ed);
+          if (view === "add") { tp.innerHTML = '<div class="mb-pt">Add Timeframe</div><div class="mb-tfar"><input type="number" min="1" max="999" step="1" inputmode="numeric" value="2" class="mb-tfan"><div class="mb-tfau">' +
+            UN.map(function (u) { return '<button type="button" data-tfu="' + u[0] + '"' + (u[0] === unit ? ' class="on"' : '') + '>' + u[1] + '</button>'; }).join("") + '</div></div><div class="mb-tfpr"><button type="button" class="mb-tfpe mb-tfpk" data-tfback="1">Back</button><button type="button" class="mb-tfpe" data-tfok="1">Add</button></div>'; return; }
+          tp.innerHTML = '<div class="mb-lgy">' + CH_TF.map(function (t) { var off = dis(t); return '<button type="button" class="mb-lgo mb-lgch' + (t === chTf ? " active" : "") + (off ? " mb-tfoff" : "") + (t === fresh ? " mb-tfnew" : "") + '" data-tfp="' + t + '"' + (off && !ed ? " disabled" : "") + '><span>' + t + '</span><em class="mb-tfx" aria-label="Remove ' + t + '"></em></button>'; }).join("") +
+            '<button type="button" class="mb-lgo mb-lgch mb-tfplus" data-tfadd="1" aria-label="Add a timeframe"><span>+</span></button></div><button type="button" class="mb-tfpe" data-tfed="1">' + (ed ? "Done" : "Edit Timeframes") + '</button>'; fresh = null; }
+        function sheet(e) { ed = !!e; view = "grid"; render(); if (!BS.is(tp)) BS.open(tp, { home: park, bg: bg(), cls: "mb-bs-lgp mb-bs-cs mb-bs-tfp", max: 0.88, onClose: function () { clearTimeout(hT); dr = null; } }); }
+        tfSheet = sheet;
+        /* the other tiles slide to their new places (FLIP) */
+        function flip(fn, skip) { var l = tl().concat(tp.querySelector(".mb-tfplus") || []), p0 = l.map(function (b) { return [b.offsetLeft, b.offsetTop]; }); fn();
+          l.forEach(function (b, i) { if (b === skip || !b.isConnected) return; var dx = p0[i][0] - b.offsetLeft, dy = p0[i][1] - b.offsetTop; if (!dx && !dy) return;
+            b.style.transition = "none"; b.style.transform = "translate(" + dx + "px," + dy + "px)"; void b.offsetWidth; b.style.transition = "transform .32s cubic-bezier(.22,1,.36,1)"; b.style.transform = ""; }); }
+        function order() { W.order = tl().map(function (b) { return b.dataset.tfp; }); apply(); }
+        function remove(b) { if (CH_TF.length < 2) { b.classList.add("mb-tfno"); setTimeout(function () { b.classList.remove("mb-tfno"); }, 400); return; } var t = b.dataset.tfp; b.classList.add("gone"); if (navigator.vibrate) navigator.vibrate(10);
+          setTimeout(function () { if (STD.indexOf(t) > -1) { if (W.hide.indexOf(t) < 0) W.hide.push(t); } else W.add = W.add.filter(function (x) { return x !== t; });
+            if (W.order) W.order = W.order.filter(function (x) { return x !== t; }); var was = t === chTf; apply(); flip(function () { b.remove(); });
+            if (was) { var l = L2().filter(function (x) { return !x.disabled; }); if (l.length) { l.sort(function (a, c) { return Math.abs(Math.log(dur(a.dataset.tf) / dur(t))) - Math.abs(Math.log(dur(c.dataset.tf) / dur(t))); }); l[0].click(); tl().forEach(function (x) { x.classList.toggle("active", x.dataset.tfp === chTf); }); } } }, 230); }
+        function L2() { return tfs ? Array.prototype.slice.call(tfs.querySelectorAll("button[data-tf]")) : []; }
+        /* pointer: outside edit mode a tap or a thumb slid over the tiles picks (like every tile sheet); in edit mode a hold lifts a tile and it follows the finger */
+        var sw = null, dr = null, hT = 0;
+        function under(x, y) { var el = document.elementFromPoint(x, y), t = el && el.closest && el.closest("[data-tfp]"); return t && tp.contains(t) && !t.disabled ? t : null; }
+        function lit(t) { if (sw.t === t) return; if (sw.t) sw.t.classList.remove("mb-hl"); sw.t = t; if (t && sw.moved && navigator.vibrate) try { navigator.vibrate(4); } catch (er) {} if (t) t.classList.add("mb-hl"); }
+        tp.addEventListener("pointerdown", function (e) { if (e.button > 0 || view !== "grid") return; var b = e.target.closest("[data-tfp]");
+          if (!ed) { if (!b) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: null, moved: false }; try { tp.setPointerCapture(e.pointerId); } catch (er) {} lit(under(e.clientX, e.clientY)); return; }
+          if (!b || e.target.closest(".mb-tfx")) return; clearTimeout(hT); var s = { id: e.pointerId, b: b, x: e.clientX, y: e.clientY, on: false }; dr = s; b.classList.add("mb-tfpr0");
+          hT = setTimeout(function () { if (dr !== s) return; s.on = true; b.classList.remove("mb-tfpr0"); b.classList.add("lift"); var r = b.getBoundingClientRect(); s.gx = s.x - r.left; s.gy = s.y - r.top; try { tp.setPointerCapture(s.id); } catch (er) {} if (navigator.vibrate) navigator.vibrate(12); }, 320); });
+        tp.addEventListener("pointermove", function (e) {
+          if (sw && e.pointerId === sw.id) { if (Math.abs(e.clientX - sw.x) + Math.abs(e.clientY - sw.y) > 6) sw.moved = true; lit(under(e.clientX, e.clientY)); return; }
+          if (!dr || e.pointerId !== dr.id) return; var b = dr.b; if (!dr.on) { if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > 8) { clearTimeout(hT); b.classList.remove("mb-tfpr0"); dr = null; } return; } e.preventDefault();
+          var g = grid(), gr = g.getBoundingClientRect(), px = e.clientX - gr.left, py = e.clientY - gr.top;
+          var hit = tl().filter(function (t) { return t !== b && px >= t.offsetLeft && px <= t.offsetLeft + t.offsetWidth && py >= t.offsetTop && py <= t.offsetTop + t.offsetHeight; })[0];
+          if (hit) { var l = tl(), after = l.indexOf(hit) > l.indexOf(b); flip(function () { if (after) hit.after(b); else hit.before(b); }, b); if (navigator.vibrate) navigator.vibrate(4); }
+          b.style.transition = "none"; b.style.transform = "translate(" + (e.clientX - dr.gx - gr.left - b.offsetLeft) + "px," + (e.clientY - dr.gy - gr.top - b.offsetTop) + "px) scale(1.08)"; });
+        function up(e) { if (sw && (!e || e.pointerId === sw.id)) { var t = sw.t, s0 = sw; sw = null; if (e && e.type === "pointercancel") { if (t) t.classList.remove("mb-hl"); return; }
+            if (t) { tl().forEach(function (x) { x.classList.toggle("active", x === t); x.classList.remove("mb-hl"); }); t.classList.add("mb-tap"); if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {}
+              setTimeout(function () { BS.close(); var b = tfs && tfs.querySelector('button[data-tf="' + t.dataset.tfp + '"]'); if (b && !b.disabled && !b.classList.contains("active")) b.click(); }, SHUT); } return; }
+          if (!dr || (e && e.pointerId !== dr.id)) return; clearTimeout(hT); var d = dr; dr = null; d.b.classList.remove("mb-tfpr0"); if (!d.on) return;
+          d.b.classList.remove("lift"); d.b.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; d.b.style.transform = ""; d.b._moved = Date.now(); order(); }
+        tp.addEventListener("pointerup", up); tp.addEventListener("pointercancel", up);
+        tp.addEventListener("contextmenu", function (e) { if (ed) e.preventDefault(); });
+        tp.addEventListener("click", function (e) { e.preventDefault(); var t = e.target;
+          if (t.closest("[data-tfed]")) { ed = !ed; render(); return; }
+          if (ed && t.closest(".mb-tfx")) { var b = t.closest("[data-tfp]"); if (b && Date.now() - (b._moved || 0) > 300) remove(b); return; }
+          if (t.closest("[data-tfadd]")) { ed = true; view = "add"; render(); var n = tp.querySelector(".mb-tfan"); if (n) setTimeout(function () { n.focus(); n.select(); }, 60); return; }
+          if (t.closest("[data-tfback]")) { view = "grid"; render(); return; }
+          var u = t.closest("[data-tfu]"); if (u) { unit = u.dataset.tfu; Array.prototype.forEach.call(tp.querySelectorAll("[data-tfu]"), function (x) { x.classList.toggle("on", x === u); }); return; }
+          if (!t.closest("[data-tfok]")) return; var n2 = Math.round(+tp.querySelector(".mb-tfan").value); if (!(n2 >= 1 && n2 <= 999)) { tp.querySelector(".mb-tfan").classList.add("bad"); return; } var tf = n2 + unit;
+          if (tf === "60m") tf = "1h"; if (tf === "24h") tf = "1D"; if (tf === "7D") tf = "1W"; if (tf === "12M") tf = "1Y";
+          var hi = W.hide.indexOf(tf); if (hi > -1) W.hide.splice(hi, 1); else if (CH_TF.indexOf(tf) < 0 && STD.indexOf(tf) < 0) W.add.push(tf); apply(); fresh = tf; view = "grid"; render(); });
+        tp.addEventListener("keydown", function (e) { if (e.key === "Enter" && view === "add") { var ok = tp.querySelector("[data-tfok]"); if (ok) ok.click(); } });
         /* hold the wheel itself: the editor opens */
-        var tw = $("#mb-tfw"), lT = null, p0 = null; if (tw) { tw.addEventListener("pointerdown", function (e) { p0 = [e.clientX, e.clientY]; clearTimeout(lT); lT = setTimeout(function () { lT = null; p0 = null; document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); if (navigator.vibrate) navigator.vibrate(12); edit(); }, 650); }, true);
+        var tw = $("#mb-tfw"), lT = null, p0 = null; if (tw) { tw.addEventListener("pointerdown", function (e) { p0 = [e.clientX, e.clientY]; clearTimeout(lT); lT = setTimeout(function () { lT = null; p0 = null; document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); if (navigator.vibrate) navigator.vibrate(12); sheet(true); }, 650); }, true);
           addEventListener("pointermove", function (e) { if (lT && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) { clearTimeout(lT); lT = null; } }, true);
           addEventListener("pointerup", function () { clearTimeout(lT); lT = null; }, true); addEventListener("pointercancel", function () { clearTimeout(lT); lT = null; }, true); }
       })();
