@@ -1,26 +1,16 @@
 {
- "updated": "2026-12-22",
- "snapshots": 41,
+ "updated": "2026-12-23",
+ "snapshots": 42,
  "window": 14,
  "ready": true,
  "coins": {
-  "SKYAI": 5,
-  "XPL": 13,
-  "PREDICT": 11,
-  "ICNT": 13,
-  "KMNO": 13,
-  "FLUID": 13,
-  "ULTIMA": 13,
-  "WEMIX": 8,
-  "EGLD": 13,
-  "ZK": 13,
-  "2Z": 13,
-  "SNX": 13,
-  "SKR": 13,
-  "COW": 5,
-  "ESP": 13,
-  "CHEEMS": 1,
-  "ATH": 8,
-  "YFI": 4
+  "PREDICT": 12,
+  "SKYAI": 6,
+  "WEMIX": 9,
+  "WIN": 12,
+  "COW": 6,
+  "ATH": 9,
+  "CHEEMS": 2,
+  "AB": 3
  }
 }
