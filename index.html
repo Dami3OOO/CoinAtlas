@@ -1031,6 +1031,23 @@
   @media (max-width: 900px) { #chart-screen .cs-bar { grid-template-columns: 1fr; } .cs-br { justify-content: flex-start; flex-wrap: wrap; } #chart-screen .cs-asset.search { width: 100%; max-width: none; } }
   .cs-mode[hidden] { display: none !important; }
   body.no-chart-logos .csn-lg { display: none; } .csn-stg { font-style: normal; font-weight: 600; margin-left: 6px; } .cs-soon { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; text-align: center; gap: 10px; color: #2b2118; font-family: "Iowan Old Style", Palatino, Georgia, serif; } .cs-soon[hidden] { display: none; } .cs-soon b { font-size: 46px; letter-spacing: .02em; } .cs-soon span { font-size: 14px; opacity: .75; } .csn-bd { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 8px/1 system-ui, sans-serif; letter-spacing: -.03em; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg { position: relative; } .csn-fl { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-lg.pair .csn-fl { position: absolute; width: 15px; height: 15px; } .csn-lg.pair .csn-fl:first-child { left: 0; top: 0; z-index: 1; } .csn-lg.pair .csn-fl:last-child { right: 0; bottom: 0; } .csn-lg.pair .csn-fl:only-child { position: static; } .csn-ca { width: 22px; height: 22px; border-radius: 50%; background: #2a2a28; box-shadow: 0 0 0 1px rgba(255,255,255,.12); } .csn-ca { --fg: #fff; --bg: #2a2a28; display: grid !important; place-items: center; } .csn-ca svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .csn-lg .logo[src*="image-stock"] { background: #fff; object-fit: contain; } body.no-list-logos #rows .logo, body.no-list-logos #pinned-container .logo { display: none; }
+  /* Edit Watchlist (Dami 12-24) */
+  html:not(.mob) .ed-gn { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: transparent; border: 1px dashed transparent; border-radius: 5px; padding: 2px 5px; margin: -3px -6px; width: calc(100% - 20px); min-width: 0; outline: none; cursor: text; }
+  html:not(.mob) .ed-gn:hover { border-color: var(--rule); } html:not(.mob) .ed-gn:focus { border-color: #c9a45c; background: rgba(0,0,0,.18); color: var(--ink); }
+  html:not(.mob) .ed-gn.big { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; font-size: 15px; letter-spacing: .07em; color: #c9a45c; text-align: center; width: auto; min-width: 4ch; max-width: 420px; field-sizing: content; margin: 0; }
+  html:not(.mob) .ed-gh { display: flex; align-items: center; gap: 6px; } html:not(.mob) .ed-gdel { flex: none; font: inherit; font-size: 11px; line-height: 1; color: var(--ink2); background: transparent; border: 0; border-radius: 4px; padding: 3px 4px; cursor: pointer; } html:not(.mob) .ed-gdel:hover { color: #e5534b; }
+  html:not(.mob) .ed-zone { min-height: 30px; border-radius: 6px; } html:not(.mob) .ed-zone.ed-over, html:not(.mob) .ed-gh.ed-over { outline: 1px dashed #c9a45c; outline-offset: 2px; }
+  html:not(.mob) .ed-empty { font-size: 11px; font-style: italic; color: var(--ink2); padding: 8px; text-align: center; }
+  html:not(.mob) .ed-it { position: relative; overflow: hidden; cursor: grab; user-select: none; } html:not(.mob) .ed-it.ed-drag { opacity: .35; }
+  html:not(.mob) .csn-row.ed-it > :not(.ed-rm) { transition: transform .18s ease; } html:not(.mob) .csn-row.ed-it.open > :not(.ed-rm) { transform: translateX(-46px); }
+  html:not(.mob) .ed-grip { flex: none; color: var(--ink2); font-size: 13px; opacity: .6; } html:not(.mob) .cs-side.slim .ed-grip { display: none; }
+  html:not(.mob) .ed-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; z-index: 2; }
+  html:not(.mob) .ed-rm:hover { background: #ef5a4e; } html:not(.mob) .ed-it.open .ed-rm { transform: none; } html:not(.mob) .csn-tile.ed-it .ed-rm { border-radius: 0 7px 7px 0; }
+  html:not(.mob) .csn-tile.ed-it .csn-star { display: none; } html:not(.mob) .csn-tile.ed-it:hover { transform: none; }
+  html:not(.mob) .csn-row.ed-before { box-shadow: inset 0 2px 0 #c9a45c; } html:not(.mob) .csn-row.ed-after { box-shadow: inset 0 -2px 0 #c9a45c; }
+  html:not(.mob) .csn-tile.ed-before { box-shadow: -3px 0 0 #c9a45c; } html:not(.mob) .csn-tile.ed-after { box-shadow: 3px 0 0 #c9a45c; }
+  html:not(.mob) .csn-edit { margin-top: 14px; } html:not(.mob) .ed-new { margin-top: 14px; } html:not(.mob) .ed-new + .csn-edit { margin-top: 6px; } html:not(.mob) .editing .csn-edit { color: var(--brass); border-color: var(--brass); }
+  html:not(.mob) .cs-side.slim .csn-edit::before { content: "✎"; }
   .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
   body.no-chart-logos .cs-side.slim .csn-rn { display: block; } body.no-chart-logos .cs-side.slim .csn-rn small { display: none; }
   .csn-lg .csn-ic { font-size: 7px !important; letter-spacing: -.02em !important; overflow: hidden; }
@@ -12401,6 +12418,85 @@ function nyOffset(d) { var t = d || new Date();
     function put() { var sw = chEl.pick && chEl.pick.querySelector(".csn-sw"), b = chEl.pick && chEl.pick.querySelector(".csn-bar > .csn-wlb"); if (sw && b) sw.appendChild(b);
       var w = chEl.pick && chEl.pick.querySelector(".csn-sw .csn-wlb"); if (w && !w.querySelector(".wl-kbd")) { w.insertAdjacentHTML("beforeend", WL_KBD); w.title = "Watchlist (W)"; w.setAttribute("aria-label", "Watchlist (W)"); } }
     put(); if (chEl.pick && window.MutationObserver) new MutationObserver(put).observe(chEl.pick, { childList: true, subtree: true });
+  })();
+  /* ==== Edit Watchlist (Dami 12-24): no Add assets, New section or Rename any more; one Edit Watchlist button at the bottom of the watchlist beside the chart and of the big watchlist.
+     In edit mode the section names are typed in place, sections come and go, assets are dragged to another place or section, and a click on an asset slides out a red minus that removes it.
+     Adding still happens only with the + on a tile of the list. Desktop only: the phone keeps its own watchlist sheet ==== */
+  if (!document.documentElement.classList.contains("mob")) (function () {
+    var edOn = false, edOpen = null, edDrag = null, edLater = false, S = chnSideEl;
+    var btn = function () { return '<button type="button" class="csn-add csn-edit" data-wedit="1">' + (edOn ? "Done" : "Edit Watchlist") + '</button>'; };
+    var rmb = function (id) { return '<button type="button" class="ed-rm" data-edrm="' + esc(id) + '" aria-label="Remove from the watchlist" title="Remove from the watchlist">−</button>'; };
+    var gname = function (gi, cls) { return '<input class="ed-gn' + (cls || '') + '" data-edgn="' + gi + '" value="' + esc(chnGroups[gi].n) + '" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name of the section" title="Click to rename">' +
+      (chnGroups.length > 1 ? '<button type="button" class="ed-gdel" data-edgdel="' + gi + '" aria-label="Delete this section" title="Delete this section">✕</button>' : ''); };
+    var busy = function () { var a = document.activeElement; return !!edDrag || !!(edOn && a && a.classList && a.classList.contains("ed-gn")); }; /* never rebuilt under the mouse or while a name is typed */
+    var side0 = chnSide; chnSide = function () {
+      if (busy()) { edLater = true; return; }
+      side0.apply(this, arguments); if (S.hidden) return;
+      var old = S.querySelector("[data-addwl]"); if (old) old.remove();
+      if (edOn) {
+        var sh = S.querySelector(".csn-sh"); while (sh && sh.nextSibling) sh.nextSibling.remove();
+        sh.insertAdjacentHTML("afterend", chnGroups.map(function (g, gi) {
+          var L = g.ids.map(chAssetById).filter(Boolean);
+          return '<div class="csn-sg ed-gh" data-edgi="' + gi + '">' + gname(gi) + '</div><div class="ed-zone" data-edgi="' + gi + '">' + (L.length ? L.map(function (x) {
+            return '<div class="csn-row ed-it' + (edOpen === x.id ? ' open' : '') + '" draggable="true" data-edid="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><span class="ed-grip" aria-hidden="true">⠿</span>' + rmb(x.id) + '</div>'; }).join("") : '<div class="ed-empty">Drag assets here</div>') + '</div>';
+        }).join("") + '<button type="button" class="csn-add ed-new" data-ednew="1">+ New section</button>');
+      }
+      S.classList.toggle("editing", edOn); S.insertAdjacentHTML("beforeend", btn());
+    };
+    var render0 = chnRender; chnRender = function () {
+      if (busy()) { edLater = true; return; }
+      render0.apply(this, arguments); var res = chEl.pick && chEl.pick.querySelector(".csn-res"); if (!res) return;
+      chEl.pick.classList.toggle("editing", edOn && !!chnF.watch);
+      if (!chnF.watch) return;
+      res.querySelectorAll(".csn-gnew").forEach(function (b) { b.remove(); });
+      res.querySelectorAll(".csn-gh").forEach(function (h) {
+        var r = h.querySelector("[data-gren]"), gi = r ? +r.dataset.gren : -1, t = h.querySelector(".csn-gt"); if (t) t.remove(); if (gi < 0 || !edOn) return;
+        var sp = h.querySelector("span"); if (sp) sp.outerHTML = gname(gi, " big"); h.classList.add("ed-gh"); h.dataset.edgi = gi; var dx = h.querySelector(".ed-gdel"), ct = h.querySelector("i"); if (dx && ct) h.appendChild(dx); /* name, count, then the ✕ */
+        var grid = h.nextElementSibling; if (!grid || !grid.classList.contains("csn-grid")) return; grid.classList.add("ed-zone"); grid.dataset.edgi = gi;
+        grid.querySelectorAll(".csn-tile[data-ch]").forEach(function (el) { el.draggable = true; el.dataset.edid = el.dataset.ch; el.classList.add("ed-it"); if (edOpen === el.dataset.ch) el.classList.add("open"); el.insertAdjacentHTML("beforeend", rmb(el.dataset.ch)); });
+      });
+      res.insertAdjacentHTML("beforeend", (edOn ? '<button type="button" class="csn-add ed-new" data-ednew="1">+ New section</button>' : '') + btn());
+    };
+    function again() { edLater = false; chnRender(); chnSide(); }
+    function mark(el) { edOpen = el ? el.dataset.edid : null; chScreen.querySelectorAll(".ed-it").forEach(function (x) { x.classList.toggle("open", !!el && x.dataset.edid === edOpen); }); }
+    chScreen.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.closest("[data-wedit]")) { e.stopImmediatePropagation(); edOn = !edOn; edOpen = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); again(); return; }
+      if (!edOn || !t.closest(".cs-side, #cs-pick .csn-res")) return;
+      var rm = t.closest("[data-edrm]"), nw = t.closest("[data-ednew]"), gd = t.closest("[data-edgdel]"), it = t.closest("[data-edid]");
+      if (t.closest(".ed-gn")) { e.stopImmediatePropagation(); return; }
+      if (rm) { e.stopImmediatePropagation(); var id = rm.dataset.edrm; edOpen = null; chnGroups.forEach(function (g) { var i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); }); chnGSave(); again(); return; }
+      if (nw) { e.stopImmediatePropagation(); var inSide = !!nw.closest(".cs-side"); chnGroups.push({ n: "New section", ids: [] }); chnGSave(); again();
+        var f = (inSide ? S : chEl.pick).querySelectorAll(".ed-gn"); f = f[f.length - 1]; if (f) { f.focus(); f.select(); } return; }
+      if (gd) { e.stopImmediatePropagation(); var g = chnGroups[+gd.dataset.edgdel]; if (g && chnGroups.length > 1 && window.confirm('Delete the section "' + g.n + '"' + (g.ids.length ? " and its " + g.ids.length + " assets" : "") + "?")) { chnGroups.splice(+gd.dataset.edgdel, 1); chnGSave(); again(); } return; }
+      if (it) { e.stopImmediatePropagation(); e.preventDefault(); mark(edOpen === it.dataset.edid ? null : it); return; } /* a click never opens the chart while editing */
+      if (edOpen) mark(null);
+    }, true);
+    /* names: typed in place, saved as typed; Enter or a click elsewhere ends it */
+    chScreen.addEventListener("input", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g) { g.n = n.value.slice(0, 40); twin(n, n.value); try { localStorage.setItem(CHN_GKEY, JSON.stringify(chnGroups)); } catch (x) {} } });
+    chScreen.addEventListener("keydown", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); n.blur(); } }, true); /* T, W and the chart's keys stay out of the name */
+    chScreen.addEventListener("focusout", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g && !g.n.trim()) g.n = "Section " + (+n.dataset.edgn + 1); if (g) { g.n = g.n.trim(); chnGSave(); twin(n, g.n); n.value = g.n; }
+      if (edLater) setTimeout(function () { if (!busy()) again(); }, 400); }); /* no rebuild under a click that ends the typing (Done, + New section) */
+    function twin(n, v) { chScreen.querySelectorAll('.ed-gn[data-edgn="' + n.dataset.edgn + '"]').forEach(function (o) { if (o !== n) o.value = v; }); } /* the same name in the watchlist beside the chart and in the big one */
+    /* dragging: onto another asset (before or after it) or onto a section (its name puts it first, its empty space last) */
+    function unmark() { chScreen.querySelectorAll(".ed-before, .ed-after, .ed-over").forEach(function (x) { x.classList.remove("ed-before", "ed-after", "ed-over"); }); }
+    function spot(e) {
+      var z = e.target.closest && e.target.closest("[data-edgi]"); if (!z) return null;
+      var it = e.target.closest("[data-edid]"); if (it && it.dataset.edid === edDrag) return { z: z, self: true };
+      if (it && z.contains(it)) { var r = it.getBoundingClientRect(), tile = it.classList.contains("csn-tile"); return { z: z, it: it, after: tile ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2 }; }
+      return { z: z, head: z.classList.contains("ed-gh") };
+    }
+    chScreen.addEventListener("dragstart", function (e) { var it = edOn && e.target.closest && e.target.closest("[data-edid]"); if (!it) return; edDrag = it.dataset.edid; mark(null); it.classList.add("ed-drag");
+      try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", edDrag); } catch (x) {} });
+    chScreen.addEventListener("dragover", function (e) { if (!edDrag) return; var s = spot(e); unmark(); if (!s) return; e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (x) {} if (s.self) return;
+      if (s.it) s.it.classList.add(s.after ? "ed-after" : "ed-before"); else s.z.classList.add("ed-over"); });
+    chScreen.addEventListener("drop", function (e) { if (!edDrag) return; var s = spot(e); unmark(); if (!s || s.self) return; e.preventDefault();
+      var gi = +s.z.dataset.edgi, g = chnGroups[gi]; if (!g) return; var id = edDrag;
+      chnGroups.forEach(function (o) { var i = o.ids.indexOf(id); if (i > -1) o.ids.splice(i, 1); }); /* one section per asset */
+      var at = s.it ? g.ids.indexOf(s.it.dataset.edid) + (s.after ? 1 : 0) : s.head ? 0 : g.ids.length; if (at < 0) at = g.ids.length;
+      g.ids.splice(at, 0, id); chnGSave(); });
+    chScreen.addEventListener("dragend", function () { if (!edDrag) return; edDrag = null; unmark(); again(); });
+    document.getElementById("cs-close").addEventListener("click", function () { edOn = false; edOpen = null; });
   })();
   /* ==== Charts: what the phone's Chart Viewer can do, built for the desktop (Dami 12-20: the same content, an own desktop UI) ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chDrawSave === "function") (function () { var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
