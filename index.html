@@ -937,6 +937,12 @@
   .cs-trash-in button.dang { color: #fff; background: #b8323f; border-color: #b8323f; } .cs-trash-in button.dang:hover { background: #cc3a48; } .cs-trash-in button.ghost { background: transparent; }
   .cs-trash-in .cs-imgz { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border: 1.5px dashed rgba(201,164,92,.6); background: transparent; } .cs-imgz svg { width: 34px; height: 34px; fill: none; stroke: #c9a45c; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; } .cs-imgz small { font-size: 11px; opacity: .6; }
   .imgdrop .cs-imgz { background: rgba(201,164,92,.16) !important; border-style: solid !important; } .imgdrop .cs-chart::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 2px dashed #c9a45c; } .cs-imge { font-size: 12px; text-align: center; color: #e88; } .cs-imge:empty { display: none; }
+  /* export and import of the setup: the button sits at the very bottom of the left bar */
+  .cs-tools button[data-dt="setup"] { margin-top: auto; } .cs-setup .cs-trash-in { width: min(440px, 90%); box-sizing: border-box; } .cs-su-t { font-size: 12.5px; line-height: 1.45; opacity: .75; text-align: center; }
+  .cs-setup textarea { box-sizing: border-box; width: 100%; height: 110px; resize: none; word-break: break-all; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #e8e2da; background: #141210; border: 1px solid #3a352f; border-radius: 8px; padding: 8px 10px; } .cs-setup textarea:focus { outline: none; border-color: #c9a45c; }
+  .cs-su-m { font-size: 12px; line-height: 1.4; text-align: center; color: #f38a8a; } .cs-su-m.ok { color: #c9a45c; } .cs-su-m:empty { display: none; } .cs-su-b { display: flex; gap: 8px; } .cs-su-b button { flex: 1; }
+  .cs-trash-in button.main { color: #1b1813; background: #c9a45c; border-color: #c9a45c; font-weight: 600; } .cs-trash-in button.main:hover { background: #dcbc82; } .cs-trash-in button:disabled { opacity: .45; cursor: default; }
+  .cs-su-ok { position: absolute; z-index: 41; left: 50%; bottom: 48px; transform: translateX(-50%); padding: 9px 16px; font-size: 13px; color: #e8e2da; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: csBoxIn .18s; }
   .cs-box .cs-kb { margin-left: auto; padding-left: 14px; font: 600 11px/1 inherit; font-family: inherit; color: inherit; opacity: .6; background: none; border: 0; } .cs-box .cs-kb.sym { font-size: 15px; }
   .cs-box svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .cs-tools button { position: relative; } .cs-tools button.fav::after { content: ""; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: #c9a45c; } /* a favorite tool */
@@ -1051,7 +1057,13 @@
   html:not(.mob) .ed-zone { min-height: 30px; border-radius: 6px; } html:not(.mob) .ed-zone.ed-over, html:not(.mob) .ed-gh.ed-over { outline: 1px dashed #c9a45c; outline-offset: 2px; }
   html:not(.mob) .ed-empty { font-size: 11px; font-style: italic; color: var(--ink2); padding: 8px; text-align: center; }
   html:not(.mob) .ed-it { position: relative; overflow: hidden; cursor: grab; user-select: none; } html:not(.mob) .ed-it.ed-drag { opacity: .25; outline: 1px dashed #c9a45c; outline-offset: -1px; } html:not(.mob) .ed-zone:has(.ed-it) > :is(.ed-empty, .csn-empty) { display: none; }
-  html:not(.mob) .csn-row.ed-it > :not(.ed-rm) { transition: transform .18s ease; } html:not(.mob) .csn-row.ed-it.open > :not(.ed-rm) { transform: translateX(-46px); }
+  html:not(.mob) .csn-row.ed-it > :not(.ed-rm, .ed-cl) { transition: transform .18s ease; } html:not(.mob) .csn-row.ed-it.open > :not(.ed-rm, .ed-cl) { transform: translateX(-92px); }
+  html:not(.mob) .ed-cl { position: absolute; top: 0; right: 46px; bottom: 0; width: 46px; display: grid; place-items: center; color: #fff; background: #2e9e5b; border: 0; cursor: pointer; transform: translateX(202%); transition: transform .18s ease; z-index: 2; padding: 0; }
+  html:not(.mob) .ed-cl span { display: none; } html:not(.mob) .ed-cl:hover { background: #38b56a; } html:not(.mob) .ed-it.open .ed-cl { transform: none; }
+  html:not(.mob) .ed-cn { display: block; width: 100%; font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 1px dashed transparent; border-radius: 5px; padding: 1px 4px; margin: -2px -5px; outline: none; cursor: text; text-overflow: ellipsis; }
+  html:not(.mob) .ed-cn::placeholder { color: var(--ink); opacity: 1; } html:not(.mob) .ed-cn:hover { border-color: var(--rule); } html:not(.mob) .ed-cn:focus { border-color: #c9a45c; background: rgba(0,0,0,.18); } html:not(.mob) .ed-cn:focus::placeholder { opacity: .4; }
+  html:not(.mob) .csn-tt .ed-cn { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; width: auto; flex: 1; min-width: 0; margin: -2px 0; }
+  .csn-orig { display: block; font-size: 10px; font-weight: 500; font-style: normal; color: var(--ink2); opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .csn-tile .csn-orig { margin: -1px 0 1px 30px; }
   html:not(.mob) .ed-grip { flex: none; color: var(--ink2); font-size: 13px; opacity: .6; } html:not(.mob) .cs-side.slim .ed-grip { display: none; }
   html:not(.mob) .ed-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; z-index: 2; }
   html:not(.mob) .ed-rm:hover { background: #ef5a4e; } html:not(.mob) .ed-it.open .ed-rm { transform: none; } html:not(.mob) .csn-tile.ed-it .ed-rm { border-radius: 0 7px 7px 0; }
@@ -3911,6 +3923,7 @@ function nyOffset(d) { var t = d || new Date();
     chRatioOn = on;
   }
   function chLoadRaw(a, tf, end) { /* resolves to the candles of an asset, the newest last. end: candles before this time, for scrolling back */
+    if (a && a.base) { var ab = chAssetById(a.base); if (ab) a = ab; } /* a cloned chart loads the candles of its asset */
     if (a.src === "bt") return btLoad(tf, end); /* Backtest */
     if (a.fb) return chLoadFb(a, tf, end);
     if (a.src === "gate") return chGate(a.sym, tf, end);
@@ -5301,7 +5314,11 @@ function nyOffset(d) { var t = d || new Date();
       : { id: "ATLAS:" + c.s, label: c.s + "USD", ex: "CoinAtlas", name: c.n + " · CoinAtlas", d: "House-made: " + c.n + " from the CoinAtlas 5-minute recordings of the top 200 (since 12 Nov 2026). Built from closes, so the wicks are smaller than on an exchange.", src: "atlas", coin: c.s, tf: CHN_ATLAS_TF };
     x.coin = c.s; x.rank = c.r; x.im = c.im; return (chnCache[key] = x);
   }
+  /* Dami 12-25: cloned charts (same candles, own drawings and settings) and own names of watchlist charts. Clone id "CLONE:<asset id>#<n>" -> asset id; names by id */
+  var CHN_CLKEY = "coinatlas-watchlist-clones", CHN_NMKEY = "coinatlas-watchlist-names", chnClones = {}, chnNames = {}, chnCloneObj = {};
+  try { chnClones = JSON.parse(localStorage.getItem(CHN_CLKEY) || "{}") || {}; chnNames = JSON.parse(localStorage.getItem(CHN_NMKEY) || "{}") || {}; } catch (e) {}
   function chAssetById(id) { /* every asset of Legacy and New by its id, also the ones of a coin that is not in the list right now */
+    var cb = chnClones && chnClones[id]; if (cb) { if (chnCloneObj[id]) return chnCloneObj[id]; var b0 = chAssetById(cb); return b0 ? (chnCloneObj[id] = Object.assign({}, b0, { id: id, base: b0.id })) : null; } /* a clone: the asset itself under its own id */
     id = { USDJPY: "FX:USDJPY", USDCNY: "CNYUSD", JPYUSD: "FX:USDJPY", EURUSD: "FX:EURUSD", GBPUSD: "FX:GBPUSD", BRLUSD: "FX:USDBRL", "DX1!": "FX:DXY", "6E1!": "FX:EURUSD", "6B1!": "FX:GBPUSD", "6J1!": "FX:USDJPY", "6S1!": "CHFUSD", "6A1!": "AUDUSD", "6C1!": "CADUSD",
       "GC1!": "XAUUSD", "SI1!": "XAGUSD", "HG1!": "XCUUSD", "PL1!": "XPTUSD", "PA1!": "XPDUSD", "CL1!": "USOIL", OIL: "USOIL", "BZ1!": "UKOIL", BRENT: "UKOIL", "NG1!": "XNGUSD", NATGAS: "XNGUSD", "RB1!": "GASOLINE", "HO1!": "HEATOIL",
       "ZC1!": "CORN", "ZW1!": "WHEAT", "ZS1!": "SOYBEANS", "ZM1!": "SOYMEAL", "ZL1!": "SOYOIL", "ZR1!": "RICE", "KC1!": "COFFEE", "CC1!": "COCOA", "SB1!": "SUGAR", "CT1!": "COTTON", "OJ1!": "ORANGES", "LE1!": "BEEF", "HE1!": "PORK",
@@ -12485,17 +12502,36 @@ function nyOffset(d) { var t = d || new Date();
     var rmb = function (id) { return '<button type="button" class="ed-rm" data-edrm="' + esc(id) + '" aria-label="Remove from the watchlist" title="Remove from the watchlist">−</button>'; };
     var gname = function (gi, cls) { return '<input class="ed-gn' + (cls || '') + '" data-edgn="' + gi + '" value="' + esc(chnGroups[gi].n) + '" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name of the section" title="Click to rename">' +
       (chnGroups.length > 1 ? '<button type="button" class="ed-gdel" data-edgdel="' + gi + '" aria-label="Delete this section" title="Delete this section">✕</button>' : ''); };
-    var busy = function () { var a = document.activeElement; return !!edDrag || !!(edOn && a && a.classList && a.classList.contains("ed-gn")); }; /* never rebuilt under the mouse or while a name is typed */
+    var busy = function () { var a = document.activeElement; return !!edDrag || !!(edOn && a && a.classList && (a.classList.contains("ed-gn") || a.classList.contains("ed-cn"))); };
+    var CPY = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var clb = function (id) { return '<button type="button" class="ed-cl" data-edcl="' + esc(id) + '" aria-label="Clone Chart" title="Clone Chart">' + CPY + '<span>Clone Chart</span></button>'; };
+    var dflt = function (x) { return x.label || x.id; };
+    var cname = function (x) { return '<input class="ed-cn" data-edcn="' + esc(x.id) + '" value="' + esc(chnNames[x.id] || "") + '" placeholder="' + esc(dflt(x)) + '" maxlength="40" spellcheck="false" autocomplete="off" draggable="false" aria-label="Name of this chart" title="Click to name this chart">'; };
+    var orig = function (x) { return chnNames[x.id] ? '<small class="csn-orig">' + esc(dflt(x)) + '</small>' : ''; };
+    function nmSave() { try { localStorage.setItem(CHN_NMKEY, JSON.stringify(chnNames)); localStorage.setItem(CHN_CLKEY, JSON.stringify(chnClones)); } catch (x) {} }
+    function names(root) { /* an own name in white, the asset's name small and grey under it; without one, only the asset's name */
+      root.querySelectorAll(".csn-row[data-wl], .csn-tile[data-ch]").forEach(function (el) { var id = el.dataset.wl || el.dataset.ch, n = chnNames[id], x = n && chAssetById(id); if (!x) return;
+        var b = el.querySelector(".csn-rn b, .csn-tt b"); if (!b) return; b.textContent = n; var tt = b.closest(".csn-tt"); (tt || b).insertAdjacentHTML("afterend", orig(x)); el.title = n + " · " + (x.name || dflt(x)); });
+    }
+    function cloneChart(id) { /* the same chart once more: same candles, a copy of its drawings and settings, from then on on its own */
+      var x = chAssetById(id); if (!x) return; var base = x.base || x.id, k = 2, nid;
+      while (chnClones["CLONE:" + base + "#" + k]) k++; nid = "CLONE:" + base + "#" + k;
+      chnClones[nid] = base; chnNames[nid] = (chnNames[id] || dflt(x)).replace(/ \(\d+\)$/, "") + " (" + k + ")";
+      if (chDraw[id] && chDraw[id].length) { chDraw[nid] = JSON.parse(JSON.stringify(chDraw[id])); try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {} }
+      if (chS.per && chS.per[id]) { chS.per[nid] = JSON.parse(JSON.stringify(chS.per[id])); chSave(); }
+      var g = chnGroups.filter(function (o) { return o.ids.indexOf(id) > -1; })[0] || chnGroups[0]; g.ids.splice(g.ids.indexOf(id) + 1, 0, nid);
+      nmSave(); chnGSave(); edOpen = null; again();
+    } /* never rebuilt under the mouse or while a name is typed */
     var side0 = chnSide; chnSide = function () {
       if (busy()) { edLater = true; return; }
-      side0.apply(this, arguments); if (S.hidden) return;
+      side0.apply(this, arguments); var al = chEl.asset.querySelector(".cs-al"); if (al && chAsset) al.textContent = chnNames[chAsset.id] || dflt(chAsset); if (S.hidden) return; names(S);
       var old = S.querySelector("[data-addwl]"); if (old) old.remove();
       if (edOn) {
         var sh = S.querySelector(".csn-sh"); while (sh && sh.nextSibling) sh.nextSibling.remove();
         sh.insertAdjacentHTML("afterend", chnGroups.map(function (g, gi) {
           var L = g.ids.map(chAssetById).filter(Boolean);
           return '<div class="csn-sg ed-gh" data-edgi="' + gi + '">' + gname(gi) + '</div><div class="ed-zone" data-edgi="' + gi + '">' + (L.length ? L.map(function (x) {
-            return '<div class="csn-row ed-it' + (edOpen === x.id ? ' open' : '') + '" draggable="true" data-edid="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><span class="ed-grip" aria-hidden="true">⠿</span>' + rmb(x.id) + '</div>'; }).join("") : '<div class="ed-empty">Drag assets here</div>') + '</div>';
+            return '<div class="csn-row ed-it' + (edOpen === x.id ? ' open' : '') + '" draggable="true" data-edid="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn">' + cname(x) + orig(x) + '<small>' + esc(x.ex || x.g || "") + '</small></div><span class="ed-grip" aria-hidden="true">⠿</span>' + clb(x.id) + rmb(x.id) + '</div>'; }).join("") : '<div class="ed-empty">Drag assets here</div>') + '</div>';
         }).join("") + '<button type="button" class="csn-add ed-new" data-ednew="1">+ New section</button>');
       }
       S.classList.toggle("editing", edOn); S.insertAdjacentHTML("beforeend", btn());
@@ -12504,13 +12540,14 @@ function nyOffset(d) { var t = d || new Date();
       if (busy()) { edLater = true; return; }
       render0.apply(this, arguments); var res = chEl.pick && chEl.pick.querySelector(".csn-res"); if (!res) return;
       chEl.pick.classList.toggle("editing", edOn && !!chnF.watch);
-      if (!chnF.watch) return;
+      if (!chnF.watch) return; if (!edOn) names(res);
       res.querySelectorAll(".csn-gnew").forEach(function (b) { b.remove(); });
       res.querySelectorAll(".csn-gh").forEach(function (h) {
         var r = h.querySelector("[data-gren]"), gi = r ? +r.dataset.gren : -1, t = h.querySelector(".csn-gt"); if (t) t.remove(); if (gi < 0 || !edOn) return;
         var sp = h.querySelector("span"); if (sp) sp.outerHTML = gname(gi, " big"); h.classList.add("ed-gh"); h.dataset.edgi = gi; var dx = h.querySelector(".ed-gdel"), ct = h.querySelector("i"); if (dx && ct) h.appendChild(dx); /* name, count, then the ✕ */
         var grid = h.nextElementSibling; if (!grid || !grid.classList.contains("csn-grid")) return; grid.classList.add("ed-zone"); grid.dataset.edgi = gi;
-        grid.querySelectorAll(".csn-tile[data-ch]").forEach(function (el) { el.draggable = true; el.dataset.edid = el.dataset.ch; el.classList.add("ed-it"); if (edOpen === el.dataset.ch) el.classList.add("open"); el.insertAdjacentHTML("beforeend", rmb(el.dataset.ch)); });
+        grid.querySelectorAll(".csn-tile[data-ch]").forEach(function (el) { el.draggable = true; el.dataset.edid = el.dataset.ch; el.classList.add("ed-it"); if (edOpen === el.dataset.ch) el.classList.add("open"); el.insertAdjacentHTML("beforeend", clb(el.dataset.ch) + rmb(el.dataset.ch));
+          var x = chAssetById(el.dataset.ch), b = el.querySelector(".csn-tt b"); if (x && b) { b.outerHTML = cname(x); el.querySelector(".csn-tt").insertAdjacentHTML("afterend", orig(x)); } });
       });
       res.insertAdjacentHTML("beforeend", (edOn ? '<button type="button" class="csn-add ed-new" data-ednew="1">+ New section</button>' : '') + btn());
     };
@@ -12521,7 +12558,8 @@ function nyOffset(d) { var t = d || new Date();
       if (t.closest("[data-wedit]")) { e.stopImmediatePropagation(); edOn = !edOn; edOpen = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); again(); return; }
       if (!edOn || !t.closest(".cs-side, #cs-pick .csn-res")) return;
       var rm = t.closest("[data-edrm]"), nw = t.closest("[data-ednew]"), gd = t.closest("[data-edgdel]"), it = t.closest("[data-edid]");
-      if (t.closest(".ed-gn")) { e.stopImmediatePropagation(); return; }
+      if (t.closest(".ed-gn, .ed-cn")) { e.stopImmediatePropagation(); return; }
+      var cl = t.closest("[data-edcl]"); if (cl) { e.stopImmediatePropagation(); cloneChart(cl.dataset.edcl); return; }
       if (rm) { e.stopImmediatePropagation(); var id = rm.dataset.edrm; edOpen = null; chnGroups.forEach(function (g) { var i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); }); chnGSave(); again(); return; }
       if (nw) { e.stopImmediatePropagation(); var inSide = !!nw.closest(".cs-side"); chnGroups.push({ n: "New section", ids: [] }); chnGSave(); again();
         var f = (inSide ? S : chEl.pick).querySelectorAll(".ed-gn"); f = f[f.length - 1]; if (f) { f.focus(); f.select(); } return; }
@@ -12531,7 +12569,10 @@ function nyOffset(d) { var t = d || new Date();
     }, true);
     /* names: typed in place, saved as typed; Enter or a click elsewhere ends it */
     chScreen.addEventListener("input", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g) { g.n = n.value.slice(0, 40); twin(n, n.value); try { localStorage.setItem(CHN_GKEY, JSON.stringify(chnGroups)); } catch (x) {} } });
-    chScreen.addEventListener("keydown", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); n.blur(); } }, true); /* T, W and the chart's keys stay out of the name */
+    chScreen.addEventListener("input", function (e) { var n = e.target.closest && e.target.closest(".ed-cn"); if (!n) return; var v = n.value.slice(0, 40); if (v.trim()) chnNames[n.dataset.edcn] = v; else delete chnNames[n.dataset.edcn]; nmSave(); });
+    chScreen.addEventListener("focusout", function (e) { var n = e.target.closest && e.target.closest(".ed-cn"); if (!n) return; var id = n.dataset.edcn, x = chAssetById(id), v = (chnNames[id] || "").trim();
+      if (!v || (x && v === dflt(x))) delete chnNames[id]; else chnNames[id] = v; nmSave(); setTimeout(function () { if (!busy()) again(); }, 400); }); /* the grey asset name comes or goes once the typing ends */
+    chScreen.addEventListener("keydown", function (e) { var n = e.target.closest && e.target.closest(".ed-gn, .ed-cn"); if (!n) return; e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); n.blur(); } }, true); /* T, W and the chart's keys stay out of the name */
     chScreen.addEventListener("focusout", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g && !g.n.trim()) g.n = "Section " + (+n.dataset.edgn + 1); if (g) { g.n = g.n.trim(); chnGSave(); twin(n, g.n); n.value = g.n; }
       if (edLater) setTimeout(function () { if (!busy()) again(); }, 400); }); /* no rebuild under a click that ends the typing (Done, + New section) */
     function twin(n, v) { chScreen.querySelectorAll('.ed-gn[data-edgn="' + n.dataset.edgn + '"]').forEach(function (o) { if (o !== n) o.value = v; }); } /* the same name in the watchlist beside the chart and in the big one */
@@ -12868,6 +12909,94 @@ function nyOffset(d) { var t = d || new Date();
     chScreen.addEventListener("dragleave", function (e) { if (!e.relatedTarget || !chScreen.contains(e.relatedTarget)) lit(false); });
     chScreen.addEventListener("drop", function (e) { lit(false); if (!files(e)) return; e.preventDefault(); take([].slice.call(e.dataTransfer.files), win.hidden && chEl.chart.contains(e.target) ? paneAt(e) : null); });
     try { chToolsHtml(); } catch (er) {}
+  })();
+  /* ==== Export / Import of the whole chart setup (Dami 12-25), until there are accounts: the button at the bottom of the left bar gives one code with the watchlist, drawings, presets, timeframes, chart settings
+     and the backtest stats, and brings them back from it. Every key that starts with one of SETUP_KEYS travels along, so new features only need a name that fits.
+     Data outside localStorage adds itself: (window.caSetupMore = window.caSetupMore || []).push({ k: "name", get: () => Promise of JSON, set: value => Promise }) ==== */
+  if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
+    var SETUP_KEYS = /^coinatlas-(chart-|watchlist|draw|tfw|fav-tools|colors|bt-|logos-charts$|ui$)/, BACK = "coinatlas-setup-back", LONG = 60000, full = "", ready = null;
+    var body = chTools.parentNode, menu = document.createElement("div"), win = document.createElement("div");
+    menu.className = "cs-box"; win.className = "cs-trash cs-setup"; menu.hidden = win.hidden = true; body.appendChild(menu); body.appendChild(win);
+    CH_ICON.setup = '<path d="M4 15.5V19a1 1 0 001 1h14a1 1 0 001-1v-3.5"/><path d="M8.5 13V4M5.5 7l3-3 3 3M15.5 4v9M12.5 10l3 3 3-3"/>';
+    CH_ICON.setupOut = '<path d="M4 15.5V19a1 1 0 001 1h14a1 1 0 001-1v-3.5M12 14V4M8 8l4-4 4 4"/>'; CH_ICON.setupIn = '<path d="M4 15.5V19a1 1 0 001 1h14a1 1 0 001-1v-3.5M12 4v10M8 10l4 4 4-4"/>';
+    CH_TOOLS.push(["setup", "Export or import your setup"]); chToolsHtml();
+    menu.innerHTML = '<button type="button" data-su="export"><svg viewBox="0 0 24 24">' + CH_ICON.setupOut + '</svg><span>Export</span></button><button type="button" data-su="import"><svg viewBox="0 0 24 24">' + CH_ICON.setupIn + '</svg><span>Import</span></button>';
+
+    function keys() { var l = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (SETUP_KEYS.test(k)) l.push(k); } return l.sort(); }
+    function more() { return window.caSetupMore || []; }
+    function collect() { /* everything there is now, as one object */
+      var o = { v: 1, at: Date.now(), ls: {}, more: {} }; keys().forEach(function (k) { o.ls[k] = localStorage.getItem(k); });
+      return Promise.all(more().map(function (m) { return Promise.resolve(m.get()).then(function (v) { o.more[m.k] = v; }); })).then(function () { return o; }); }
+    function apply(o) { /* replaces the setup: what the code does not have goes away */
+      return Promise.all(more().map(function (m) { return o.more && m.k in o.more ? m.set(o.more[m.k]) : null; })).then(function () {
+        keys().forEach(function (k) { localStorage.removeItem(k); }); Object.keys(o.ls).forEach(function (k) { localStorage.setItem(k, o.ls[k]); }); }); }
+    /* the code: JSON, gzipped, as base64 */
+    function pipe(bytes, T) { return new Response(new Blob([bytes]).stream().pipeThrough(new T("gzip"))).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+    function b64(u) { var s = "", i; for (i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
+    function encode(o) { return pipe(new TextEncoder().encode(JSON.stringify(o)), CompressionStream).then(function (u) { return "CASET1." + b64(u); }); }
+    function decode(s) { return Promise.resolve().then(function () {
+      s = String(s).replace(/\s+/g, ""); if (s.indexOf("CASET1.") !== 0) throw 0; var b = atob(s.slice(7)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return pipe(u, DecompressionStream);
+    }).then(function (u) { var o = JSON.parse(new TextDecoder().decode(u)); if (!o || o.v !== 1 || !o.ls || typeof o.ls !== "object") throw 0;
+      var ls = {}; Object.keys(o.ls).forEach(function (k) { if (SETUP_KEYS.test(k) && typeof o.ls[k] === "string") ls[k] = o.ls[k]; }); if (!Object.keys(ls).length) throw 0; o.ls = ls; return o; }); }
+    function about(o) { /* what is inside, in one line */
+      function j(k, d) { try { return JSON.parse(o.ls[k]) || d; } catch (e) { return d; } } function n(x, w) { return x + " " + w + (x === 1 ? "" : "s"); }
+      var dr = j(CH_DKEY, {}), pr = j("coinatlas-draw-presets", {}), tf = j("coinatlas-tfw", {}), wl = {}, d = 0, c = 0, p = 0;
+      Object.keys(dr).forEach(function (k) { if (Array.isArray(dr[k]) && dr[k].length) { d += dr[k].length; c++; } }); Object.keys(pr).forEach(function (k) { if (Array.isArray(pr[k])) p += pr[k].length; });
+      var g = j(CHN_GKEY, null); if (Array.isArray(g)) g.forEach(function (x) { (x && x.ids || []).forEach(function (id) { wl[id] = 1; }); }); else j(CHN_WKEY, chnWatch).forEach(function (id) { wl[id] = 1; });
+      var l = [n(Object.keys(wl).length, "watchlist asset"), n(d, "drawing") + (d ? " on " + n(c, "chart") : ""), n(p, "preset")], a = tf && Array.isArray(tf.add) ? tf.add.length : 0, t = j(BT_SKEY, []).length;
+      if (a) l.push(n(a, "own timeframe")); if (t) l.push(n(t, "backtest trade")); return l.join(" · "); }
+
+    function menuOpen(on) { var b = chTools.querySelector('[data-dt="setup"]'); menu.hidden = !on; if (!on || !b) return;
+      var bb = body.getBoundingClientRect(), r = b.getBoundingClientRect(); menu.style.left = (r.right - bb.left + 6) + "px"; menu.style.top = Math.max(4, Math.min(r.top - bb.top, bb.height - menu.offsetHeight - 6)) + "px";
+      menu.classList.remove("in"); void menu.offsetWidth; menu.classList.add("in"); }
+    function close() { win.hidden = true; win.innerHTML = ""; full = ""; ready = null; }
+    function short(s) { return s.length > LONG ? s.slice(0, 1500) + "…" : s; }
+    function size(s) { return s.length < 1e6 ? Math.max(1, Math.round(s.length / 1024)) + " KB" : (s.length / 1048576).toFixed(1) + " MB"; }
+    function say(t, ok) { var m = win.querySelector(".cs-su-m"); if (m) { m.textContent = t; m.classList.toggle("ok", !!ok); } }
+    function show(k) {
+      close(); win.hidden = false;
+      win.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="' + (k === "export" ? "Export" : "Import") + ' setup"><b>' + (k === "export" ? "Export setup" : "Import setup") + '</b><div class="cs-su-t">' +
+        (k === "export" ? "This code holds your watchlist, drawings, presets, timeframes and chart settings. Keep it somewhere safe." : "Paste a code from Export, or choose the saved file.") + '</div>' +
+        '<textarea spellcheck="false" aria-label="Setup code"' + (k === "export" ? " readonly" : ' placeholder="CASET1…"') + '></textarea><div class="cs-su-m" aria-live="polite"></div>' +
+        (k === "export" ? '<div class="cs-su-b"><button type="button" data-su="file" disabled>Save as file</button><button type="button" data-su="copy" class="main" disabled>Copy</button></div>'
+          : '<input type="file" accept=".txt,text/plain" hidden><div class="cs-su-b"><button type="button" data-su="pick">Choose file</button><button type="button" data-su="load" class="main" disabled>Import</button></div>') +
+        '<button type="button" data-su="close" class="ghost">Close</button></div>';
+      var ta = win.querySelector("textarea");
+      if (k === "import") { ta.focus(); return; }
+      collect().then(function (o) { return encode(o).then(function (c) { if (!win.contains(ta)) return; full = c; ta.value = short(c); say(about(o) + " · " + size(c), true); win.querySelectorAll("[disabled]").forEach(function (b) { b.disabled = false; }); ta.select(); }); })
+        .catch(function () { say("The export did not work. Reload the page and try again."); });
+    }
+    function check(s) { /* a pasted code is read at once: what is inside shows before anything is replaced */
+      var go = win.querySelector('[data-su="load"]'); full = s; ready = null; go.disabled = true; if (!s.trim()) { say(""); return; }
+      decode(s).then(function (o) { if (full !== s) return; ready = o; go.disabled = false; say(about(o) + (o.at ? " · saved " + new Date(o.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "") + ". Import replaces the setup in this browser.", true); })
+        .catch(function () { if (full === s) say("This is not a complete CoinAtlas setup code."); }); }
+    function load() { var o = ready, go = win.querySelector('[data-su="load"]'); if (!o) return; go.disabled = true; go.textContent = "Importing…";
+      collect().then(function (old) { return apply(o).catch(function (e) { return apply(old).then(function () { throw e; }); }); }).then(function () {
+        try { sessionStorage.setItem(BACK, chAsset && chAsset !== btA ? chAsset.id : ""); } catch (e) {} location.reload();
+      }).catch(function () { go.disabled = false; go.textContent = "Import"; say("The import did not work, the browser may be out of space. Your setup is unchanged."); }); }
+
+    chTools.addEventListener("click", function (e) { if (!e.target.closest('[data-dt="setup"]')) return; e.stopPropagation(); menuOpen(menu.hidden); }, true);
+    document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !menu.contains(e.target) && !e.target.closest('[data-dt="setup"]')) menuOpen(false); }, true);
+    menu.addEventListener("click", function (e) { var b = e.target.closest("[data-su]"); if (!b) return; menuOpen(false); show(b.dataset.su); });
+    win.addEventListener("click", function (e) { var b = e.target.closest("[data-su]"), k = b && b.dataset.su; if (e.target === win || k === "close") { close(); return; } if (!k) return;
+      if (k === "copy") { var ta = win.querySelector("textarea"), ok = function () { b.textContent = "Copied"; }, by = function () { ta.focus(); ta.select(); if (document.execCommand("copy")) ok(); else say("Copying is blocked here. Use Save as file."); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(ok, by); else by(); }
+      else if (k === "file") { var a = document.createElement("a"), d = new Date(); a.href = URL.createObjectURL(new Blob([full], { type: "text/plain" }));
+        a.download = "coinatlas-setup-" + d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + ".txt"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
+      else if (k === "pick") win.querySelector('input[type="file"]').click();
+      else if (k === "load") load(); });
+    /* a long code (with pictures) is only shown in part, a text field with megabytes in it would freeze; copy and paste still carry all of it */
+    win.addEventListener("copy", function (e) { if (full && e.target.readOnly) { e.preventDefault(); e.clipboardData.setData("text/plain", full); } });
+    win.addEventListener("paste", function (e) { var ta = e.target; if (ta.tagName !== "TEXTAREA" || ta.readOnly) return; e.stopPropagation(); var s = e.clipboardData.getData("text/plain"); if (s.length > LONG) { e.preventDefault(); ta.value = short(s.trim()); check(s); } });
+    win.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") check(e.target.value); });
+    win.addEventListener("change", function (e) { var f = e.target.type === "file" && e.target.files[0]; if (!f) return; f.text().then(function (s) { win.querySelector("textarea").value = short(s.trim()); check(s); }); e.target.value = ""; });
+    window.addEventListener("keydown", function (e) { if (win.hidden && menu.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); menuOpen(false); } else if (!win.hidden) e.stopPropagation(); }, true); /* no chart hotkeys behind the window */
+
+    /* after an import the page starts again with the new setup, back on the chart it came from */
+    var at = null; try { at = sessionStorage.getItem(BACK); sessionStorage.removeItem(BACK); } catch (e) {}
+    if (at !== null) setTimeout(function () { chOpen(); var x = at && chAssetById(at); if (x) { chAsset = x; chPick(false); chShow(); }
+      var t = document.createElement("div"); t.className = "cs-su-ok"; t.textContent = "Setup imported"; body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }, 0);
   })();
 })();
 </script>
