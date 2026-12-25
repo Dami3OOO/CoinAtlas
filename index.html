@@ -936,6 +936,12 @@
   .cs-trash-in button { font: inherit; font-size: 13px; padding: 9px 12px; color: #e8e2da; background: #2a2622; border: 1px solid #3a352f; border-radius: 8px; cursor: pointer; } .cs-trash-in button:hover { background: #35302a; }
   .cs-trash-in button.dang { color: #fff; background: #b8323f; border-color: #b8323f; } .cs-trash-in button.dang:hover { background: #cc3a48; } .cs-trash-in button.ghost { background: transparent; }
   .cs-trash-in .cs-imgz { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border: 1.5px dashed rgba(201,164,92,.6); background: transparent; } .cs-imgz svg { width: 34px; height: 34px; fill: none; stroke: #c9a45c; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; } .cs-imgz small { font-size: 11px; opacity: .6; }
+  .cs-ied .cs-trash-in { width: auto; min-width: 640px; padding: 14px; gap: 12px; } .ie-stage { position: relative; display: grid; place-items: center; overflow: hidden; } .ie-stage canvas { display: block; touch-action: none; border-radius: 4px; } .ie-hold { position: absolute; pointer-events: none; }
+  .ie-ta { position: absolute; pointer-events: auto; box-sizing: content-box; margin: 0; padding: 0; border: 0; outline: 1px dashed #2962FF; outline-offset: 5px; background: transparent; resize: none; overflow: hidden; white-space: pre; }
+  .ie-bar, .ie-tools, .ie-cols, .ie-go { display: flex; align-items: center; gap: 4px; } .ie-bar { justify-content: space-between; gap: 18px; } .ie-tools hr { width: 0; height: 20px; margin: 0 5px; border: 0; border-left: 1px solid #3a352f; } .ie-cols { gap: 7px; } .ie-go { gap: 8px; }
+  .cs-trash-in .ie-tools button { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; font-size: 12px; background: transparent; border-color: transparent; } .cs-trash-in .ie-tools button:hover { background: #35302a; } .cs-trash-in .ie-tools button.on { color: #1b1813; background: #c9a45c; } .cs-trash-in .ie-tools button:disabled { opacity: .3; cursor: default; background: transparent; }
+  .ie-tools svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .cs-trash-in .ie-cols button, .cs-trash-in .ie-cols input { box-sizing: border-box; flex: none; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: var(--c); cursor: pointer; font-size: 0; color: transparent; } .cs-trash-in .ie-cols input { border-radius: 6px; }
+  .cs-trash-in .ie-cols button.on, .cs-trash-in .ie-cols input.on { box-shadow: 0 0 0 2px #1d1b18, 0 0 0 4px #c9a45c; } .cs-trash-in .ie-ok { color: #1b1813; background: #c9a45c; border-color: #c9a45c; font-weight: 600; } .cs-trash-in .ie-ok:hover { background: #dcbc82; }
   .imgdrop .cs-imgz { background: rgba(201,164,92,.16) !important; border-style: solid !important; } .imgdrop .cs-chart::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 2px dashed #c9a45c; } .cs-imge { font-size: 12px; text-align: center; color: #e88; } .cs-imge:empty { display: none; }
   /* export and import of the setup: the button sits at the very bottom of the left bar */
   .cs-tools button[data-dt="setup"] { margin-top: auto; } .cs-setup .cs-trash-in { width: min(440px, 90%); box-sizing: border-box; } .cs-su-t { font-size: 12.5px; line-height: 1.45; opacity: .75; text-align: center; }
@@ -12780,7 +12786,7 @@ function nyOffset(d) { var t = d || new Date();
   })();
   /* ==== Images on the chart (Dami 12-25): the photo tool opens a window for a dropped or chosen image; Ctrl+V pastes one from the clipboard, also right onto the chart.
      An image keeps its size in pixels, its middle sits on a time and price. Circles on the corners resize it (always in proportion); from the diamonds on the edges a line is pulled to a candle.
-     A drawing of this kind is { n: "caImg", p: [[time, price]], o: line style, im: { id, ar, w, fx, ln } }: ln holds the lines by edge (0 top, 1 right, 2 bottom, 3 left) as [time, price].
+     A drawing of this kind is { n: "caImg", p: [[time, price]], o: line style, im: { id, ar, w, fx, ln, an } }: an the marks of the image editor, ln holds the lines by edge (0 top, 1 right, 2 bottom, 3 left) as [time, price].
      The pictures are too big for localStorage; they are in IndexedDB "coinatlas-images", as data URLs under im.id. Desktop only ==== */
   if (!document.documentElement.classList.contains("mob") && window.klinecharts && typeof chSetTool === "function") (function () {
     var N = "caImg", MAXPX = 1600, MINW = 40;
@@ -12820,7 +12826,7 @@ function nyOffset(d) { var t = d || new Date();
     klinecharts.registerFigure({ name: "caimg",
       checkEventOn: function (p, a) { return [].concat(a).some(function (b) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }); },
       draw: function (g, a) { [].concat(a).forEach(function (b) { var q = pic(b.pid); g.save();
-        if (q.el) { g.imageSmoothingQuality = "high"; g.drawImage(q.el, b.x, b.y, b.w, b.h); }
+        if (q.el) { g.imageSmoothingQuality = "high"; g.drawImage(marked(q, b.an), b.x, b.y, b.w, b.h); }
         else { g.fillStyle = "rgba(120,123,134,.25)"; g.fillRect(b.x, b.y, b.w, b.h); if (q.bad) { g.fillStyle = "#787B86"; g.font = "12px " + CH_FF; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Image not found", b.x + b.w / 2, b.y + b.h / 2, b.w); } }
         g.restore(); }); } });
     var recs = {}, cur = null, hov = null, drag = null;
@@ -12833,14 +12839,14 @@ function nyOffset(d) { var t = d || new Date();
           f.push({ type: "line", attrs: { coordinates: [m, t] }, styles: ln });
           if (o.end === "arrow") f.push(chHead(m, t, 8 + o.width * 2, ln)); else f.push({ type: "circle", ignoreEvent: true, attrs: { x: t.x, y: t.y, r: 2 + +o.width }, styles: { style: "fill", color: o.color } });
           if (show) f.push({ type: "circle", ignoreEvent: true, attrs: { x: t.x, y: t.y, r: 6 }, styles: { style: "stroke", color: o.color, borderColor: o.color, borderSize: 1.5 } }); });
-        f.push({ type: "caimg", key: "img", attrs: { x: b.x, y: b.y, w: b.w, h: b.h, pid: r.im.id }, styles: {} });
+        f.push({ type: "caimg", key: "img", attrs: { x: b.x, y: b.y, w: b.w, h: b.h, pid: r.im.id, an: r.im.an }, styles: {} });
         if (show) { var C = corners(b);
           f.push({ type: "polygon", ignoreEvent: true, attrs: { coordinates: C }, styles: { style: "stroke", color: "transparent", borderColor: o.color, borderSize: 1, borderStyle: "solid", borderDashedValue: [2, 2] } });
           C.forEach(function (p) { f.push({ type: "circle", ignoreEvent: true, attrs: { x: p.x, y: p.y, r: 5 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); });
           M.forEach(function (p) { var d = 7; f.push({ type: "polygon", ignoreEvent: true, attrs: { coordinates: [{ x: p.x, y: p.y - d }, { x: p.x + d, y: p.y }, { x: p.x, y: p.y + d }, { x: p.x - d, y: p.y }] }, styles: { style: "stroke_fill", color: o.color, borderColor: "#FFFFFF", borderSize: 1.5, borderStyle: "solid", borderDashedValue: [2, 2] } }); }); }
         return f; } });
     var ov0 = chOv; chOv = function (r) { if (!r || r.n !== N) return ov0.apply(this, arguments); cur = r; try { var id = ov0.apply(this, arguments); } finally { cur = null; } if (!id) return id; recs[id] = r;
-      var ov = chChart.getOverlayById(id); if (ov) { var en = ov.onMouseEnter, le = ov.onMouseLeave; ov.onMouseEnter = function (e) { hov = id; return en ? en.call(this, e) : false; }; ov.onMouseLeave = function (e) { if (hov === id) hov = null; return le ? le.call(this, e) : false; }; }
+      var ov = chChart.getOverlayById(id); if (ov) { var en = ov.onMouseEnter, le = ov.onMouseLeave; ov.onDoubleClick = function () { chSel = id; if (r.l || chLockAll) { chDsetShow(); return false; } reedit(id); return false; }; ov.onMouseEnter = function (e) { hov = id; return en ? en.call(this, e) : false; }; ov.onMouseLeave = function (e) { if (hov === id) hov = null; return le ? le.call(this, e) : false; }; }
       return id; };
     var rp0 = chRecPx; chRecPx = function (r) { if (r.n !== N) return rp0.apply(this, arguments); try { return corners(box(r)); } catch (e) { return []; } }; /* box selection and its handles */
 
@@ -12874,11 +12880,110 @@ function nyOffset(d) { var t = d || new Date();
         show(g); chDrawSave(); };
       window.addEventListener("mousemove", mv, true); window.addEventListener("mouseup", up, true); }, true);
 
+    /* -- the image editor (Dami 12-25): opens after an image is dropped or pasted, and again with the pencil in the bar or a double click on the image. What is drawn stays separate from the picture
+       (im.an in the drawing, in pixels of the picture), so it can be changed later. Kinds: pen {p}, arrow, rect, circle, tri, star {x0,y0,x1,y1}, h {y}, v {x}, text {x,y,t}; all with c colour and s size -- */
+    var ED = [["sel", "Select and move", '<path d="M5 3l14 8-6 1.8L10 19z"/>'], ["pen", "Pen", '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/>'], ["arrow", "Arrow", '<path d="M5 19L19 5M10 5h9v9"/>'], ["text", "Text", '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>'], 0,
+      ["rect", "Rectangle", '<rect x="4" y="6" width="16" height="12" rx="1"/>'], ["circle", "Circle", '<circle cx="12" cy="12" r="8"/>'], ["tri", "Triangle", '<path d="M12 4l9 16H3z"/>'], ["star", "Star", '<path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"/>'], 0,
+      ["h", "Horizontal line", '<path d="M2 12h20"/><circle cx="12" cy="12" r="2"/>'], ["v", "Vertical line", '<path d="M12 2v20"/><circle cx="12" cy="12" r="2"/>']];
+    var ECOL = ["#F23645", "#FF9800", "#FFEB3B", "#089981", "#2962FF", "#9C27B0", "#FFFFFF", "#000000"], ESZ = [["S", 3], ["M", 6], ["L", 10], ["XL", 16]];
+    function unit(W, H) { return Math.max(W, H) / 1000; } function tsz(a, u) { return (16 + a.s * 6) * u; } /* text size in picture pixels */
+    function tfont(px) { return "600 " + px + "px " + CH_FF; }
+    var mg = document.createElement("canvas").getContext("2d");
+    function tbox(a, u) { var z = tsz(a, u), L = a.t.split("\n"); mg.font = tfont(z); return { x: a.x, y: a.y, w: Math.max.apply(null, L.map(function (l) { return mg.measureText(l).width; })), h: L.length * z * 1.2 }; }
+    function shape(a) { var x = Math.min(a.x0, a.x1), y = Math.min(a.y0, a.y1), w = Math.abs(a.x1 - a.x0), h = Math.abs(a.y1 - a.y0); return { x: x, y: y, w: w, h: h }; }
+    function annDraw(g, L, W, H) { var u = unit(W, H); L.forEach(function (a) { var b, i; g.save(); g.strokeStyle = g.fillStyle = a.c; g.lineWidth = a.s * u; g.lineCap = g.lineJoin = "round"; g.beginPath();
+      if (a.k === "pen") { g.moveTo(a.p[0], a.p[1]); if (a.p.length < 3) g.lineTo(a.p[0] + 0.01, a.p[1]); for (i = 2; i + 3 < a.p.length; i += 2) g.quadraticCurveTo(a.p[i], a.p[i + 1], (a.p[i] + a.p[i + 2]) / 2, (a.p[i + 1] + a.p[i + 3]) / 2); if (a.p.length > 3) g.lineTo(a.p[a.p.length - 2], a.p[a.p.length - 1]); g.stroke(); }
+      else if (a.k === "h") { g.lineCap = "butt"; g.moveTo(0, a.y); g.lineTo(W, a.y); g.stroke(); } else if (a.k === "v") { g.lineCap = "butt"; g.moveTo(a.x, 0); g.lineTo(a.x, H); g.stroke(); }
+      else if (a.k === "arrow") { var t = Math.atan2(a.y1 - a.y0, a.x1 - a.x0), n = Math.min((14 + a.s * 3.2) * u, Math.hypot(a.x1 - a.x0, a.y1 - a.y0)), q = 0.5; /* a filled head, its tip on the spot */
+        g.moveTo(a.x0, a.y0); g.lineTo(a.x1 - n * 0.7 * Math.cos(t), a.y1 - n * 0.7 * Math.sin(t)); g.stroke(); g.beginPath(); g.moveTo(a.x1, a.y1); g.lineTo(a.x1 - n * Math.cos(t - q), a.y1 - n * Math.sin(t - q)); g.lineTo(a.x1 - n * Math.cos(t + q), a.y1 - n * Math.sin(t + q)); g.closePath(); g.fill(); }
+      else if (a.k === "text") { var z = tsz(a, u); g.font = tfont(z); g.textBaseline = "middle"; a.t.split("\n").forEach(function (l, j) { g.fillText(l, a.x, a.y + z * 1.2 * (j + 0.5)); }); }
+      else { b = shape(a); if (a.k === "rect") g.rect(b.x, b.y, b.w, b.h); if (a.k === "circle") g.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
+        if (a.k === "tri") { g.moveTo(b.x + b.w / 2, b.y); g.lineTo(b.x + b.w, b.y + b.h); g.lineTo(b.x, b.y + b.h); g.closePath(); }
+        if (a.k === "star") { for (i = 0; i < 10; i++) { var r = i % 2 ? 0.4 : 1, f = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(b.x + b.w / 2 + r * Math.cos(f) * b.w / 2, b.y + b.h / 2 + r * Math.sin(f) * b.h / 2); } g.closePath(); } g.stroke(); }
+      g.restore(); }); }
+    var flat = new WeakMap(); /* the picture with its marks, drawn once per state */
+    function marked(q, an) { if (!an || !an.length) return q.el; var c = flat.get(an); if (!c) { c = document.createElement("canvas"); c.width = q.el.naturalWidth; c.height = q.el.naturalHeight; var g = c.getContext("2d"); g.drawImage(q.el, 0, 0); annDraw(g, an, c.width, c.height); flat.set(an, c); } return c; }
+
+    var edw = document.createElement("div"); edw.className = "cs-trash cs-ied"; edw.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(edw);
+    edw.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Edit image"><div class="ie-bar"><div class="ie-tools">' + ED.map(function (t) { return t ? '<button type="button" data-ie="' + t[0] + '" title="' + t[1] + '" aria-label="' + t[1] + '"><svg viewBox="0 0 24 24">' + t[2] + '</svg></button>' : '<hr>'; }).join("") + '</div>' +
+      '<div class="ie-tools ie-r"><button type="button" data-iu="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" data-iu="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button type="button" data-iu="del" title="Remove (Delete)" aria-label="Remove"><svg viewBox="0 0 24 24">' + CH_ICON.trash + '</svg></button></div></div>' +
+      '<div class="ie-stage"><canvas></canvas></div><div class="ie-bar"><div class="ie-cols">' + ECOL.map(function (c) { return '<button type="button" data-ic="' + c + '" style="--c:' + c + '" title="' + c + '" aria-label="Colour ' + c + '"></button>'; }).join("") + '<input type="color" value="#C9A45C" title="Own colour" aria-label="Own colour"></div>' +
+      '<div class="ie-tools">' + ESZ.map(function (z) { return '<button type="button" data-iz="' + z[1] + '" title="Size of lines and text">' + z[0] + '</button>'; }).join("") + '</div><div class="ie-go"><button type="button" class="ghost" data-iu="no">Cancel</button><button type="button" class="ie-ok" data-iu="ok">Add to chart</button></div></div></div>';
+    var cv = edw.querySelector("canvas"), stage = edw.querySelector(".ie-stage"), own = edw.querySelector('.ie-cols input'), E = null, eTool = "arrow", eCol = ECOL[0], eSize = 6;
+    function edit(el, list, okText, done) { /* done(list) on OK, done(null) on Cancel */
+      E = { el: el, W: el.naturalWidth, H: el.naturalHeight, L: chCopy(list || []), sel: -1, U: [], R: [], done: done, ta: null }; edw.querySelector('[data-iu="ok"]').textContent = okText; edw.hidden = false; eFit(); }
+    function eFit() { if (!E) return; var b = edw.getBoundingClientRect(), k = Math.min((b.width - 90) / E.W, (b.height - 190) / E.H, 2.5), d = window.devicePixelRatio || 1; E.k = Math.max(k, 0.02); cv.style.width = E.W * E.k + "px"; cv.style.height = E.H * E.k + "px"; cv.width = Math.round(E.W * E.k * d); cv.height = Math.round(E.H * E.k * d); eDraw(); }
+    window.addEventListener("resize", function () { if (E) { eText(true); eFit(); } });
+    function eEnds(a) { var b; if (a.k === "arrow") return [{ x: a.x0, y: a.y0, i: "0", j: "0" }, { x: a.x1, y: a.y1, i: "1", j: "1" }]; if (a.k === "text") { b = tbox(a, unit(E.W, E.H)); return [{ x: b.x + b.w, y: b.y + b.h, t: 1 }]; }
+      return "x0" in a ? [{ x: a.x0, y: a.y0, i: "0", j: "0" }, { x: a.x1, y: a.y0, i: "1", j: "0" }, { x: a.x1, y: a.y1, i: "1", j: "1" }, { x: a.x0, y: a.y1, i: "0", j: "1" }] : []; }
+    function eBox(a) { if (a.k === "text") return tbox(a, unit(E.W, E.H)); if (a.k === "h") return { x: 0, y: a.y, w: E.W, h: 0 }; if (a.k === "v") return { x: a.x, y: 0, w: 0, h: E.H };
+      if (a.k === "pen") { var X = a.p.filter(function (_, i) { return !(i % 2); }), Y = a.p.filter(function (_, i) { return i % 2; }); return shape({ x0: Math.min.apply(null, X), x1: Math.max.apply(null, X), y0: Math.min.apply(null, Y), y1: Math.max.apply(null, Y) }); } return shape(a); }
+    function eDraw() { if (!E) return; var g = cv.getContext("2d"), s = cv.width / E.W, px1 = 1 / E.k; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, E.W, E.H); g.imageSmoothingQuality = "high"; g.drawImage(E.el, 0, 0, E.W, E.H);
+      annDraw(g, E.L.filter(function (a) { return !(E.ta && E.ta.a === a); }), E.W, E.H);
+      var a = E.L[E.sel]; if (a && !E.ta) { var b = eBox(a), p = 6 * px1; g.lineWidth = px1; g.strokeStyle = "#2962FF"; if (a.k !== "arrow") { g.setLineDash([4 * px1, 3 * px1]); g.strokeRect(b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p); g.setLineDash([]); }
+        eEnds(a).forEach(function (q) { g.beginPath(); g.arc(q.x, q.y, 5 * px1, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.5 * px1; g.stroke(); }); }
+      var on = function (q, f) { [].forEach.call(edw.querySelectorAll(q), function (x) { x.classList.toggle("on", f(x)); }); }, c = a ? a.c : eCol, z = a ? a.s : eSize;
+      on("[data-ie]", function (x) { return x.dataset.ie === eTool; }); on("[data-ic]", function (x) { return x.dataset.ic === c; }); on("[data-iz]", function (x) { return +x.dataset.iz === z; }); own.classList.toggle("on", ECOL.indexOf(c) < 0);
+      edw.querySelector('[data-iu="undo"]').disabled = !E.U.length; edw.querySelector('[data-iu="redo"]').disabled = !E.R.length; edw.querySelector('[data-iu="del"]').disabled = !a; cv.style.cursor = eTool === "sel" ? "default" : eTool === "text" ? "text" : "crosshair"; }
+    function eMark(prev) { E.U.push(prev || JSON.stringify(E.L)); E.R = []; } /* the state before a change */
+    function eStep(from, to) { eText(true); if (!from.length) return; to.push(JSON.stringify(E.L)); E.L = JSON.parse(from.pop()); E.sel = -1; eDraw(); }
+    function eSet(k, v) { if (k === "c") eCol = v; else eSize = v; if (E.ta) { E.ta.a[k] = v; eTaPos(); } else if (E.L[E.sel] && E.L[E.sel][k] !== v) { eMark(); E.L[E.sel][k] = v; } eDraw(); }
+    function eHit(m) { var t = 8 / E.k, u = unit(E.W, E.H); for (var i = E.L.length - 1; i >= 0; i--) { var a = E.L[i], b = eBox(a), w = t + a.s * u / 2;
+      if (a.k === "arrow" || a.k === "pen") { var P = a.k === "pen" ? a.p : [a.x0, a.y0, a.x1, a.y1], B = { l: m.x - w, r: m.x + w, t: m.y - w, b: m.y + w }; for (var j = 0; j < P.length; j += 2) { var n = j + 2 < P.length ? j + 2 : j; if (chSegHit({ x: P[j], y: P[j + 1] }, { x: P[n], y: P[n + 1] }, B)) return i; } }
+      else if (m.x >= b.x - w && m.x <= b.x + b.w + w && m.y >= b.y - w && m.y <= b.y + b.h + w) return i; } return -1; }
+    function eTaPos() { var a = E.ta.a, z = tsz(a, unit(E.W, E.H)), el = E.ta.el; el.style.left = a.x * E.k + "px"; el.style.top = a.y * E.k + "px"; el.style.font = tfont(z * E.k); el.style.lineHeight = z * 1.2 * E.k + "px"; el.style.color = a.c;
+      mg.font = tfont(z); var L = el.value.split("\n"); el.style.width = (Math.max.apply(null, L.map(function (l) { return mg.measureText(l).width; })) + z) * E.k + "px"; el.style.height = L.length * z * 1.2 * E.k + "px"; }
+    function eType(a, isNew) { var el = document.createElement("textarea"); el.className = "ie-ta"; el.spellcheck = false; el.value = a.t; var hold = document.createElement("div"); hold.className = "ie-hold"; hold.style.width = cv.style.width; hold.style.height = cv.style.height; hold.appendChild(el); stage.appendChild(hold);
+      E.ta = { a: a, el: el, hold: hold, isNew: isNew, prev: JSON.stringify(E.L), t0: a.t }; el.addEventListener("input", eTaPos); eTaPos(); eDraw(); setTimeout(function () { el.focus(); el.select(); }, 0); }
+    function eText(keep) { if (!E || !E.ta) return; var T = E.ta, v = T.el.value.replace(/\s+$/, ""); E.ta = null; T.hold.remove(); if (!keep) v = T.t0; T.a.t = v;
+      if (T.isNew) { if (v) { eMark(T.prev); E.L.push(T.a); E.sel = E.L.length - 1; } } else if (!v) { eMark(T.prev); E.L.splice(E.L.indexOf(T.a), 1); E.sel = -1; } else if (JSON.stringify(E.L) !== T.prev) eMark(T.prev);
+      if (T.isNew && v) eTool = "sel"; eDraw(); }
+    function ePos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / E.k, y: (e.clientY - r.top) / E.k }; }
+    cv.addEventListener("pointerdown", function (e) { if (!E || e.button !== 0) return; e.preventDefault(); if (E.ta) { eText(true); return; }
+      var m = ePos(e), prev = JSON.stringify(E.L), a = null, end = null, made = false, moved = false, o = null, R1 = function (v) { return Math.round(v * 10) / 10; };
+      var s = E.L[E.sel]; if (s) end = eEnds(s).filter(function (q) { return Math.hypot(q.x - m.x, q.y - m.y) <= 9 / E.k; })[0] || null;
+      if (end) a = s; /* a handle of the selected mark works with every tool */
+      else if (eTool === "sel") { E.sel = eHit(m); a = E.L[E.sel]; eDraw(); if (!a) return; }
+      else if (eTool === "text") { var h = eHit(m); if (h >= 0 && E.L[h].k === "text") { E.sel = h; eType(E.L[h], false); } else { E.sel = -1; eType({ k: "text", x: R1(m.x), y: R1(m.y - tsz({ s: eSize }, unit(E.W, E.H)) * 0.6), t: "", c: eCol, s: eSize }, true); } return; }
+      else { made = true; a = { k: eTool, c: eCol, s: eSize }; if (eTool === "pen") a.p = [R1(m.x), R1(m.y)]; else if (eTool === "h") a.y = m.y; else if (eTool === "v") a.x = m.x; else { a.x0 = a.x1 = m.x; a.y0 = a.y1 = m.y; } E.L.push(a); E.sel = -1; eDraw(); }
+      o = chCopy(a); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      var mv = function (ev) { if (!E) return; var q = ePos(ev), dx = q.x - m.x, dy = q.y - m.y; if (!moved && Math.hypot(dx, dy) * E.k < 3) return; moved = true;
+        if (made && a.k === "pen") { var l = a.p.length; if (Math.hypot(q.x - a.p[l - 2], q.y - a.p[l - 1]) * E.k > 2.5) a.p.push(R1(q.x), R1(q.y)); }
+        else if (made && (a.k === "h" || a.k === "v")) { if (a.k === "h") a.y = Math.max(0, Math.min(E.H, q.y)); else a.x = Math.max(0, Math.min(E.W, q.x)); }
+        else if (made || (end && !end.t)) { var i = made ? "1" : end.i, j = made ? "1" : end.j; a["x" + i] = q.x; a["y" + j] = q.y;
+          if (ev.shiftKey) { var ox = a["x" + (i === "1" ? 0 : 1)], oy = a["y" + (j === "1" ? 0 : 1)], ex = q.x - ox, ey = q.y - oy; if (a.k === "arrow") { if (Math.abs(ex) > Math.abs(ey)) a["y" + j] = oy; else a["x" + i] = ox; } else { var z = Math.max(Math.abs(ex), Math.abs(ey)); a["x" + i] = ox + (ex < 0 ? -z : z); a["y" + j] = oy + (ey < 0 ? -z : z); } } }
+        else if (end) { var b = tbox(o, unit(E.W, E.H)), f = Math.max(0.1, (q.x - b.x) / Math.max(1, b.w)); a.s = Math.round(Math.max(0, Math.min(80, ((16 + o.s * 6) * f - 16) / 6)) * 10) / 10; }
+        else { if (a.k === "pen") a.p = o.p.map(function (v, n) { return R1(v + (n % 2 ? dy : dx)); }); if (a.k === "h") a.y = Math.max(0, Math.min(E.H, o.y + dy)); if (a.k === "v") a.x = Math.max(0, Math.min(E.W, o.x + dx)); if (a.k === "text") { a.x = o.x + dx; a.y = o.y + dy; } if ("x0" in a) { a.x0 = o.x0 + dx; a.x1 = o.x1 + dx; a.y0 = o.y0 + dy; a.y1 = o.y1 + dy; } }
+        eDraw(); };
+      var up = function () { cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); if (!E) return;
+        if (made && !moved && "x0" in a) { var d = Math.min(E.W, E.H) * 0.12; if (a.k === "arrow") { a.x0 = m.x - d; a.y0 = m.y - d; } else { a.x0 = m.x - d; a.x1 = m.x + d; a.y0 = m.y - d; a.y1 = m.y + d; } } /* a plain click sets one of a handy size; an arrow points at the click */
+        ["x", "y", "x0", "x1", "y0", "y1"].forEach(function (k) { if (k in a) a[k] = R1(a[k]); });
+        if (made && a.k !== "pen") { E.sel = E.L.length - 1; eTool = "sel"; } if (JSON.stringify(E.L) !== prev) eMark(prev); eDraw(); };
+      cv.addEventListener("pointermove", mv); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); });
+    cv.addEventListener("dblclick", function (e) { if (!E || eTool !== "sel") return; var i = eHit(ePos(e)); if (i >= 0 && E.L[i].k === "text") { E.sel = i; eType(E.L[i], false); } });
+    function eEnd(ok) { if (!E) return; eText(ok); var x = E; E = null; edw.hidden = true; x.done(ok ? x.L : null); }
+    edw.addEventListener("pointerdown", function (e) { if (E && E.ta && e.target.closest("button, .cs-sw")) e.preventDefault(); }); /* a colour or size while typing keeps the cursor in the text */
+    edw.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !E) return; var d = b.dataset;
+      if (d.ie) { eText(true); eTool = d.ie; if (d.ie !== "sel") E.sel = -1; eDraw(); } else if (d.ic) eSet("c", d.ic); else if (d.iz) eSet("s", +d.iz);
+      else if (d.iu === "undo") eStep(E.U, E.R); else if (d.iu === "redo") eStep(E.R, E.U); else if (d.iu === "del") eDel(); else if (d.iu === "ok") eEnd(true); else if (d.iu === "no") eEnd(false); });
+    own.addEventListener("input", function () { if (E) eSet("c", own.value); }); own.addEventListener("click", function () { if (E) eSet("c", own.value); });
+    function eDel() { if (!E.L[E.sel]) return; eMark(); E.L.splice(E.sel, 1); E.sel = -1; eDraw(); }
+    window.addEventListener("keydown", function (e) { if (!E || !document.getElementById("cs-cp").hidden) return; e.stopImmediatePropagation(); var k = e.key, c = e.ctrlKey || e.metaKey; /* the chart's keys rest while the editor is open */
+      if (E.ta) { if (k === "Escape") { e.preventDefault(); eText(false); } else if (k === "Enter" && !e.shiftKey) { e.preventDefault(); eText(true); } return; }
+      if (c && k.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); eStep(E.U, E.R); } else if (c && (k.toLowerCase() === "y" || k.toLowerCase() === "z")) { e.preventDefault(); eStep(E.R, E.U); }
+      else if (k === "Delete" || k === "Backspace") { e.preventDefault(); eDel(); }
+      else if (k === "Escape") { e.preventDefault(); if (E.sel >= 0) { E.sel = -1; eDraw(); } else if (!E.U.length) eEnd(false); } /* never throws marks away */
+      else if (k === "Enter" && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); eEnd(true); } }, true);
+    function reedit(id) { var r = chDrawRec[id], q = r && pic(r.im.id); if (!q || !q.el || r.l || chLockAll) return; chDset.hidden = true;
+      edit(q.el, r.im.an, "Save", function (L) { if (!L || chDrawRec[id] !== r || JSON.stringify(L) === JSON.stringify(r.im.an || [])) return; if (L.length) r.im.an = L; else delete r.im.an; chChart.overrideOverlay({ id: id, extendData: chCopy(r.o) }); chDrawSave(); }); }
+    var dbs = chDbarShow; chDbarShow = function () { var x = dbs.apply(this, arguments), r = !chMulti.length && chDrawRec[chSel]; if (r && r.n === N && !chDbar.hidden && !r.l && !chDbar.querySelector("[data-imed]")) chDbar.insertAdjacentHTML("afterbegin", '<button type="button" data-imed="1" title="Edit image (double click)" aria-label="Edit image"><svg viewBox="0 0 24 24">' + ED[1][2] + '</svg></button>'); return x; };
+    chDbar.addEventListener("click", function (e) { if (e.target.closest("[data-imed]")) reedit(chSel); });
+
     /* -- a new image -- */
     var win = document.createElement("div"), body = document.querySelector("#chart-screen .cs-body"); win.className = "cs-trash cs-imgw"; win.hidden = true; body.appendChild(win);
     win.innerHTML = '<div class="cs-trash-in"><b>Add an image</b><button type="button" class="cs-imgz" data-im="pick"><svg viewBox="0 0 24 24">' + CH_ICON[N] + '</svg><span>Drag an image here to add it to the chart</span><small>or press ' + (/Mac/.test(navigator.platform || "") ? "⌘V" : "Ctrl+V") + ' to paste it, or click to choose a file</small></button><span class="cs-imge" role="alert"></span><button type="button" class="ghost" data-im="no">Cancel</button><input type="file" accept="image/*" multiple hidden></div>';
     var file = win.querySelector("input"), err = win.querySelector(".cs-imge");
-    function ready() { return !chScreen.hidden && chChart && chAsset && chEl.pick.hidden && chChart.getDataList().length > 0; }
+    function ready() { return !E && !chScreen.hidden && chChart && chAsset && chEl.pick.hidden && chChart.getDataList().length > 0; }
     function open(msg) { if (!ready()) return; err.textContent = msg || ""; win.hidden = false; }
     var st0 = chSetTool; chSetTool = function (t) { if (t !== N) return st0.apply(this, arguments); st0.call(this, "cursor"); open(); };
     win.addEventListener("click", function (e) { var b = e.target.closest("[data-im]"); if (b && b.dataset.im === "pick") file.click(); else if (b || e.target === win) win.hidden = true; });
@@ -12888,14 +12993,15 @@ function nyOffset(d) { var t = d || new Date();
       return new Promise(function (ok, no) { var u = URL.createObjectURL(f), i = new Image(); i.onerror = function () { URL.revokeObjectURL(u); no(); };
         i.onload = function () { try { var w = i.naturalWidth || 600, h = i.naturalHeight || 400, k = Math.min(1, MAXPX / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
           var d = c.toDataURL("image/webp", 0.88); if (!/^data:image\/webp/.test(d) && /jpe?g/.test(f.type)) d = c.toDataURL("image/jpeg", 0.88); if (!isPic(d)) throw 0; ok({ d: d, w: c.width, h: c.height }); } catch (x) { no(); } }; i.src = u; }); }
+    function retouch(q) { return new Promise(function (ok, no) { var i = new Image(); i.onerror = no; i.onload = function () { win.hidden = true; edit(i, [], "Add to chart", function (L) { if (L) q.an = L; ok(L ? q : null); }); }; i.src = q.d; }); } /* one image goes through the editor; Cancel drops it */
     function take(files, spot) { /* spot: pixel in the candle pane, where the middle goes */
       files = files.filter(function (f) { return f && /^image\//.test(f.type); }); if (!ready()) return; if (!files.length) { open("That is not an image."); return; }
       var aid = chAsset.id; err.textContent = "";
-      files.reduce(function (P, f, n) { return P.then(function () { return shrink(f); }).then(function (q) {
+      files.reduce(function (P, f, n) { return P.then(function () { return shrink(f); }).then(function (q) { return files.length > 1 ? q : retouch(q); }).then(function (q) { if (!q) return;
         var pid = "im" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         return put(pid, q.d).then(function () { if (!ready() || chAsset.id !== aid) return;
-          var pb = chPaneBox(), ar = q.w / q.h, w = Math.max(MINW, Math.min(q.w, 280, 200 * ar, pb.width * 0.6)), h = w / ar, s = spot || { x: pb.width / 2, y: pb.height * 0.25 }, cl = function (v, half, max) { return max < 2 * half ? max / 2 : Math.max(half, Math.min(max - half, v)); };
-          var r = { n: N, p: [[0, 0]], o: chDef(N), im: { id: pid, ar: ar, w: w, fx: 0, ln: {} } }; centre(r, cl(s.x + n * 24, w / 2 + 8, pb.width), cl(s.y + n * 24, h / 2 + 8, pb.height));
+          var pb = chPaneBox(), ar = q.w / q.h, w = Math.max(MINW, Math.min(q.w, 360, 260 * ar, pb.width * 0.6)), h = w / ar, s = spot || { x: pb.width / 2, y: pb.height * 0.25 }, cl = function (v, half, max) { return max < 2 * half ? max / 2 : Math.max(half, Math.min(max - half, v)); };
+          var r = { n: N, p: [[0, 0]], o: chDef(N), im: { id: pid, ar: ar, w: w, fx: 0, ln: {} } }; if (q.an && q.an.length) r.im.an = q.an; centre(r, cl(s.x + n * 24, w / 2 + 8, pb.width), cl(s.y + n * 24, h / 2 + 8, pb.height));
           if (chHideAll) { var hb = chTools.querySelector('[data-dt="hide"]'); if (hb) hb.click(); }
           if (chTool !== "cursor") chSetTool("cursor"); var id = chOv(r); if (!id) return; chDrawRec[id] = r; chDrawSave(); select(id); win.hidden = true; }); }); }, Promise.resolve())
         .catch(function () { open("This image could not be added."); }); }
