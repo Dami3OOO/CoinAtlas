@@ -1432,6 +1432,7 @@
   html:not(.mob) .fg-yr-btn { font-size: 11px; padding: 5px 12px; border-radius: 7px; white-space: nowrap; }
   html:not(.mob) .pf-title, html:not(.mob) .fg-header-left h3 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; font-size: 19px; letter-spacing: .02em; color: #e8e2da; } /* the tab titles in the serif of the phone's tab heads */
   html:not(.mob) .fg-header { padding-right: 0; flex-wrap: nowrap; } html:not(.mob) .fg-header .fg-hr { margin-left: auto; } html:not(.mob) .fg-header .fg-yr-btn { min-width: 0; } html:not(.mob) .fg-header h3, html:not(.mob) .fg-header .fg-current-val, html:not(.mob) #fg-timer { white-space: nowrap; } html:not(.mob) .fg-header-left h3 { font-size: 17px; } /* the timeframe always on the right, as in every other tab */
+  html:not(.mob) .fg-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; } html:not(.mob) .fg-header .fg-hr { grid-area: 1 / 2 / span 2; } html:not(.mob) #fg-timer { grid-area: 2 / 1; margin-left: 0; } html:not(.mob) #fg-timer:not(:empty) { margin-top: 4px; } /* the countdown sits under the title, so the timeframe never leaves the card */
   html:not(.mob) .fg-tf-menu, html:not(.mob) .fg-yr-menu { border-radius: 14px; padding: 8px; gap: 8px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
   html:not(.mob) .fg-yr-menu { gap: 4px; }
   html:not(.mob) .fg-tf-menu .fg-tf-col, html:not(.mob) .fg-yr-menu { gap: 4px; }
