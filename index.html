@@ -4854,6 +4854,19 @@ function nyOffset(d) { var t = d || new Date();
     if (a === "l") { var lock = !chMulti.every(function (id) { return chDrawRec[id] && chDrawRec[id].l; }); chMulti.forEach(function (id) { var r = chDrawRec[id]; if (!r) return; r.l = lock; chChart.overrideOverlay({ id: id, lock: chLockAll || lock }); }); chDrawSave(); chMultiBar(); }
   }
   chEl.chart.addEventListener("mousedown", function () { chSelAtDown = chSel; }, true);
+  /* Dami 12-25: with a drawing tool, a click while the mouse is still moving places the point instead of sliding the chart. The real press never reaches the chart;
+     on release the chart gets a still press and release at that spot, which it reads as a click */
+  var chPlaceSyn = false;
+  chEl.chart.addEventListener("mousedown", function (e) {
+    if (chPlaceSyn || !e.isTrusted || e.button !== 0 || chTool === "cursor" || !chPending || !chChart) return;
+    if (!e.target.closest || e.target.tagName !== "CANVAS" && !e.target.querySelector("canvas")) return;
+    var pb = chPaneBox(), cr = chEl.chart.getBoundingClientRect(), x = e.clientX - cr.left - pb.left, y = e.clientY - cr.top - pb.top; if (x < 0 || y < 0 || x > pb.width || y > pb.height) return; /* only over the candles, not the scales */
+    e.stopPropagation(); e.preventDefault();
+    var up = function (ev) { window.removeEventListener("mouseup", up, true); if (ev.button !== 0) return; var el = document.elementFromPoint(ev.clientX, ev.clientY); if (!el || !chEl.chart.contains(el)) return;
+      var o = { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY, button: 0, ctrlKey: ev.ctrlKey, shiftKey: ev.shiftKey, metaKey: ev.metaKey };
+      chPlaceSyn = true; try { el.dispatchEvent(new MouseEvent("mousedown", Object.assign({ buttons: 1 }, o))); el.dispatchEvent(new MouseEvent("mouseup", Object.assign({ buttons: 0 }, o))); } finally { chPlaceSyn = false; } };
+    window.addEventListener("mouseup", up, true);
+  }, true);
   /* the box is caught before the chart sees the mouse, so it neither scrolls nor moves a drawing */
   chEl.chart.addEventListener("mousedown", function (e) {
     if (!chChart || !chAsset || e.button !== 0) return;
