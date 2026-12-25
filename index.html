@@ -4612,6 +4612,15 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chPatchAxis() { /* Dami 12-21: the price scale a bit wider (+15 %, it grows to the left) with the prices in its middle */
     if (document.documentElement.classList.contains("mob")) return;
+    try { /* Dami 12-25: the dates at the bottom sit on the same days for every asset. The library counts candles from the first one loaded, so each chart had its own dates */
+      var xa = chChart.getDrawPaneById("x_axis_pane").getAxisComponent(), t0 = xa._calcTicks;
+      xa._calcTicks = function () {
+        var L = chChart.getDataList(), st = CH_STEP[chTf], R = this.getRange(), out = []; if (!L.length || bt || (!st && chTf !== "1M")) return t0.apply(this, arguments);
+        var iv = xa._calcTickInterval(chEl.chart.clientWidth / chTs().getBarSpace().bar)[0]; iv = Math.max(1, Math.round(iv));
+        for (var i = Math.max(0, R.from); i <= R.to && i < L.length; i++) { var t = L[i].timestamp, d = new Date(t), k = st ? Math.floor((t - d.getTimezoneOffset() * 6e4) / st) : d.getUTCFullYear() * 12 + d.getUTCMonth(); if (k % iv === 0) out.push({ text: String(i), coord: 0, value: i }); }
+        return out.length ? out : t0.apply(this, arguments);
+      };
+    } catch (e) {}
     try { var pane = chChart.getDrawPaneById("candle_pane"), ax = pane.getAxisComponent(), g0 = ax.getAutoSize;
       ax.getAutoSize = function () { var r = g0.apply(this, arguments); return typeof r === "number" ? Math.round(r * 1.15) : r; };
       var v = pane.getYAxisWidget()._yAxisView; v.createTickTexts = function (t, b, st) { var a = st.axisLine.show ? st.axisLine.size : 0; return t.map(function (k) { return { x: a + (b.width - a) / 2, y: k.coord, text: k.text, align: "center", baseline: "middle" }; }); };
@@ -4863,6 +4872,44 @@ function nyOffset(d) { var t = d || new Date();
   function chAnchor() { /* the time at the right edge of what is on screen, when the chart was moved away from the newest candle; null while it shows the newest */
     try { var dl = chChart.getDataList(), vr = chChart.getVisibleRange(); if (!dl.length || vr.realTo >= dl.length) return null; return dl[Math.max(0, Math.min(dl.length - 1, Math.floor(vr.realTo) - 1))].timestamp; } catch (e) { return null; }
   }
+  /* Dami 12-25: another asset keeps the screen as it is: the same candle width, the same date at the same place, and the candles as tall and as high up as before.
+     chView: what was on screen. chData: which asset and timeframe the candles in the chart belong to. chHold: the view to go back to after an asset that could not show it (its data starts later, or another timeframe) */
+  var chView = null, chViewSig = null, chData = null, chHold = null;
+  function chTs() { return chChart.getChartStore().getTimeScaleStore(); }
+  function chSig() { return chTs().getBarSpace().bar + "|" + chTs().getLastBarRightSideDiffBarCount().toFixed(3); }
+  function chPosTime(L, p, tf) { /* the time at a place between or beyond the candles; p counts candles, 0 is the middle of the first one */
+    var n = L.length, st = CH_STEP[tf] || 30.4375 * 864e5, i = Math.floor(p);
+    if (p <= 0) return L[0].timestamp + p * st; if (i >= n - 1) return L[n - 1].timestamp + (p - n + 1) * st;
+    return L[i].timestamp + (p - i) * (L[i + 1].timestamp - L[i].timestamp);
+  }
+  function chTimePos(L, t, tf) { /* the other way round */
+    var n = L.length, st = CH_STEP[tf] || 30.4375 * 864e5, lo = 0, hi = n - 1, m;
+    if (t <= L[0].timestamp) return (t - L[0].timestamp) / st; if (t >= L[hi].timestamp) return hi + (t - L[hi].timestamp) / st;
+    while (hi - lo > 1) { m = (lo + hi) >> 1; if (L[m].timestamp <= t) lo = m; else hi = m; }
+    return lo + (t - L[lo].timestamp) / (L[hi].timestamp - L[lo].timestamp);
+  }
+  function chViewGet(price) { /* reads the view off the chart. price: also the price scale, as a share of what fitting the candles would give */
+    try {
+      if (!chChart || !chData) return chView; var L = chChart.getDataList(); if (!L.length) return chView;
+      if (chHold && chHold.sig === chSig()) return chHold.v; chHold = null; /* nobody moved the chart since: still the old view */
+      var S = chTs(), m = chChart.getSize("candle_pane", "main"), bar = S.getBarSpace().bar, d = S.getLastBarRightSideDiffBarCount(), p = L.length + d - .5;
+      var v = { tf: chData.tf, bar: bar, x: m.left + m.width, t: chPosTime(L, p, chData.tf), t0: chPosTime(L, p - m.width / bar, chData.tf), d: d, off: Math.max(0, d * bar), anchor: chAnchor(), y: chView ? chView.y : null };
+      if (price) { v.y = null; var ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), R = ax.getRange(), A = ax.calcRange(); if (!chS.auto && R && A && A.range > 0) v.y = [(R.from - A.from) / A.range, (R.to - A.from) / A.range]; }
+      return v;
+    } catch (e) { return chView; }
+  }
+  function chViewPlace(v, tf) { /* puts the date back to its place; false when the chart has (almost) no candles there */
+    var L = chChart.getDataList(), m = chChart.getSize("candle_pane", "main"), n = L.length, d = chTimePos(L, v.t, tf) + .5 - n + (m.left + m.width - v.x) / v.bar, W = m.width / v.bar;
+    if (n + d < Math.min(5, n)) return false; /* its first candle is further right than the screen */
+    if (d > 0 && d > W * .75 && d > v.d + 2) return false; /* its last candle is much older, e.g. a market closed over the weekend on 1m */
+    if (chTs().getBarSpace().bar !== v.bar) chChart.setBarSpace(v.bar);
+    chChart.scrollToDataIndex(n - 1 + d); return true;
+  }
+  function chViewPrice(y) { /* the price scale as dragged by hand, on the prices of this asset */
+    if (!y || chS.auto) return; var ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), A = ax.calcRange(), f = A.from + y[0] * A.range, t = A.from + y[1] * A.range;
+    if (!(t > f) || Math.min(t, A.to) - Math.max(f, A.from) < .05 * Math.min(t - f, A.range)) return; /* no candle would be on screen */
+    var a = ax.convertToRealValue(f), b = ax.convertToRealValue(t); ax.setRange({ from: f, to: t, range: t - f, realFrom: a, realTo: b, realRange: b - a }); chChart.adjustPaneViewport(false, true, true, true);
+  }
   function chSoonTxt(t, short) { var ms = Math.max(0, t - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sec = Math.floor(ms % 6e4 / 1e3);
     return ms <= 0 ? "Started" : short ? "in " + d + "d " + h + "h" : d + "d " + h + "h " + m + "m " + sec + "s"; }
   var chSoonEl = null, chSoonIv = null;
@@ -4880,10 +4927,11 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chShow() { /* (re)draws the chosen asset in the chosen timeframe */
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
-    var anchor = chChart && chShown ? chAnchor() : null;
-    var keepOff = null; try { if (chChart && chShown && anchor == null && a.src !== "bt" && !bt) keepOff = chChart.getOffsetRightDistance(); } catch (e) {} /* Dami 12-21: the newest candle moved into the middle stays there on another timeframe */
-    chShown = a.id; /* the date on screen stays when the timeframe or the asset changes */
-    if (a.tf.indexOf(tf) < 0) tf = chTf = a.tf[0];
+    var plain = a.src !== "bt" && !bt, had = !!(chChart && chShown && plain), anchor = null, keepOff = null, keep = false;
+    if (!had) { chView = chHold = null; if (chChart && chShown) anchor = chAnchor(); } else if (chData && !(chView && chData.id !== chShown && chSig() === chViewSig)) { chView = chViewGet(chData.id === chShown); chViewSig = chSig(); } /* (switched again before the last one was loaded: the view is still the one from then) */
+    if (chHold && chHold.forced && chHold.v === chView && chShown !== a.id && a.tf.indexOf(chView.tf) >= 0) tf = chTf = chView.tf; /* the asset before only had its own timeframe: back to the chosen one */
+    chShown = a.id; var forced = a.tf.indexOf(tf) < 0;
+    if (forced) tf = chTf = a.tf[0];
     chTfs(); chEl.asset.querySelector(".cs-al").textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
@@ -4904,19 +4952,33 @@ function nyOffset(d) { var t = d || new Date();
       if (seq !== chSeq) return;
       if (a.daily) chTfs(); /* the timeframes below 1D are greyed out once the chart turned out to have daily candles only */
       if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" || a.src === "mkt" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
+      if (had && chData && chSig() !== chViewSig) { chView = chViewGet(false); chViewSig = chSig(); } /* the old candles were moved while the new ones were loading */
+      var V = had ? chView : null, from = null; keep = !!V && V.tf === tf;
+      if (V) { anchor = V.anchor; if (anchor == null) keepOff = V.off; } /* another timeframe: the date at the right edge stays, or the newest candle at its distance from it (Dami 12-21) */
+      from = keep ? V.t0 : anchor; if (keep && line) from = null;
       var last = l[l.length - 1]; chPrecNow = chPrec(Math.abs(last.close), a); chChart.setPriceVolumePrecision(chPrecNow, 2);
       var go = function (list) {
         chFree(false);
-        if (line) { var w = (chChart.getSize("candle_pane", "main") || {}).width || 800; chChart.setBarSpace(Math.max(8, Math.min(40, w * 0.75 / Math.max(1, list.length)))); chWide = true; }
-        else if (chWide) { chChart.setBarSpace(8); chWide = false; }
+        var fit = function () { var w = (chChart.getSize("candle_pane", "main") || {}).width || 800; chChart.setBarSpace(Math.max(8, Math.min(40, w * 0.75 / Math.max(1, list.length)))); chWide = true; };
+        if (keep) chWide = false;
+        else if (line) fit();
+        else if (chWide) { chChart.setBarSpace(V ? V.bar : 8); chWide = false; }
         /* the library sizes the price axis by the raw number; with 2.142T or 59.09% it is set here to what the labels need */
         if (a.unit) { var hi = Math.max.apply(null, list.map(function (x) { return Math.abs(x.high); })), tw = Math.max(chMeasure(chVal(hi * 1.5), 12), chMeasure(chVal(-hi * 1.5), 12)); chChart.setStyles({ yAxis: { size: Math.ceil(tw + 26) } }); }
         else chChart.setStyles({ yAxis: { size: "auto" } });
-        chChart.applyNewData(list, !line, function () { chFree(true); if (anchor) chChart.scrollToTimestamp(anchor); else if (keepOff != null && !line) { try { chChart.setOffsetRightDistance(keepOff); } catch (e) {} } chDrawLoad(); if (a.src === "bt") btReady(seq); });
+        chChart.applyNewData(list, !line, function () {
+          if (seq !== chSeq) return; chData = { id: a.id, tf: tf }; chHold = null; var ok = false;
+          try {
+            if (keep) { ok = chViewPlace(V, tf); if (ok) { chViewPlace(V, tf); chViewPrice(V.y); chViewPlace(V, tf); } /* again: the price scale may have become wider or narrower */
+              else { if (line) fit(); chChart.setOffsetRightDistance(keepOff != null ? keepOff : 80); } }
+            else if (anchor) chChart.scrollToTimestamp(anchor); else if (keepOff != null && !line) chChart.setOffsetRightDistance(keepOff);
+          } catch (e) {}
+          chFree(true); if (V && (forced || (!ok && (keep || line)))) chHold = { v: V, sig: chSig(), forced: forced };
+          chDrawLoad(); if (a.src === "bt") btReady(seq); });
       };
-      if (!anchor || line || l[0].timestamp <= anchor) go(l);
+      if (!from || line || l[0].timestamp <= from) go(l);
       else (function back(list, n) { /* the place on screen lies further back: fetch older candles until it is covered */
-        if (n >= 25 || list[0].timestamp <= anchor) return go(list);
+        if (n >= (keep ? 60 : 25) || list[0].timestamp <= from) return go(list);
         chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
       })(l, 0);
       chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (chPxSrc(a) || (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "okxidx" || a.src === "bgidx" ? a.ex + (tf === "1W" || tf === "1M" ? ", built from daily candles" : "") : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? (a.pairUsed ? "Price: " + a.pairUsed : "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × " + a.cur + " reference rate of the European Central Bank")) : a.src === "mktratio" ? "CoinAtlas · Bitget gold ÷ silver perpetual, " + l.length + " days" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED")) + (line ? "" : " · live");
