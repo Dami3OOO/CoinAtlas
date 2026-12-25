@@ -936,7 +936,9 @@
   .cs-trash-in button { font: inherit; font-size: 13px; padding: 9px 12px; color: #e8e2da; background: #2a2622; border: 1px solid #3a352f; border-radius: 8px; cursor: pointer; } .cs-trash-in button:hover { background: #35302a; }
   .cs-trash-in button.dang { color: #fff; background: #b8323f; border-color: #b8323f; } .cs-trash-in button.dang:hover { background: #cc3a48; } .cs-trash-in button.ghost { background: transparent; }
   .cs-trash-in .cs-imgz { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border: 1.5px dashed rgba(201,164,92,.6); background: transparent; } .cs-imgz svg { width: 34px; height: 34px; fill: none; stroke: #c9a45c; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; } .cs-imgz small { font-size: 11px; opacity: .6; }
+  .cs-imgbig { background: rgba(0,0,0,.72); cursor: zoom-out; } .cs-imgbig canvas { border-radius: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.55); } .cs-imgbig button { position: absolute; right: 14px; top: 14px; width: 34px; height: 34px; color: #e8e2da; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 8px; cursor: pointer; }
   .cs-ied .cs-trash-in { width: auto; min-width: 640px; padding: 14px; gap: 12px; } .ie-stage { position: relative; display: grid; place-items: center; overflow: hidden; } .ie-stage canvas { display: block; touch-action: none; border-radius: 4px; } .ie-hold { position: absolute; pointer-events: none; }
+  .ie-size { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; } .ie-size span { min-width: 62px; text-align: right; opacity: .7; } .ie-size select { min-width: 64px; font: inherit; font-size: 13px; color: #e8e2da; background: #2a2622; border: 1px solid #3a352f; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
   .ie-ta { position: absolute; pointer-events: auto; box-sizing: content-box; margin: 0; padding: 0; border: 0; outline: 1px dashed #2962FF; outline-offset: 5px; background: transparent; resize: none; overflow: hidden; white-space: pre; }
   .ie-bar, .ie-tools, .ie-cols, .ie-go { display: flex; align-items: center; gap: 4px; } .ie-bar { justify-content: space-between; gap: 18px; } .ie-tools hr { width: 0; height: 20px; margin: 0 5px; border: 0; border-left: 1px solid #3a352f; } .ie-cols { gap: 7px; } .ie-go { gap: 8px; }
   .cs-trash-in .ie-tools button { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; font-size: 12px; background: transparent; border-color: transparent; } .cs-trash-in .ie-tools button:hover { background: #35302a; } .cs-trash-in .ie-tools button.on { color: #1b1813; background: #c9a45c; } .cs-trash-in .ie-tools button:disabled { opacity: .3; cursor: default; background: transparent; }
@@ -12847,14 +12849,14 @@ function nyOffset(d) { var t = d || new Date();
     chSet.addEventListener("click", function (e) { var b = e.target.closest("[data-ui]"); if (!b) return; $$("[data-ui]", chSet).forEach(function (x) { x.classList.toggle("on", x === b); }); document.documentElement.classList.add("ui-fade"); uiSet(b.dataset.ui); setTimeout(function () { document.documentElement.classList.remove("ui-fade"); }, 500); });
   })();
   /* ==== Images on the chart (Dami 12-25): the photo tool opens a window for a dropped or chosen image; Ctrl+V pastes one from the clipboard, also right onto the chart.
-     An image keeps its size in pixels, its middle sits on a time and price. Circles on the corners resize it (always in proportion); from the diamonds on the edges a line is pulled to a candle.
-     A drawing of this kind is { n: "caImg", p: [[time, price]], o: line style, im: { id, ar, w, fx, ln, an } }: an the marks of the image editor, ln holds the lines by edge (0 top, 1 right, 2 bottom, 3 left) as [time, price].
+     An image keeps its size in pixels, its middle sits on a time and price. Circles on the corners resize it (always in proportion); from the squares on the edges a line is pulled to a candle, free or with the magnet when it is on.
+     A drawing of this kind is { n: "caImg", p: [[time, price]], o: line style, im: { id, ar, w, fx, ln, an } }: an the marks of the image editor, ln holds the lines by edge (0 top, 1 right, 2 bottom, 3 left) as [time, price, part of a candle beside it].
      The pictures are too big for localStorage; they are in IndexedDB "coinatlas-images", as data URLs under im.id. Desktop only ==== */
   if (!document.documentElement.classList.contains("mob") && window.klinecharts && typeof chSetTool === "function") (function () {
     var N = "caImg", MAXPX = 1600, MINW = 40;
     var at = 0; CH_TOOLS.forEach(function (t, k) { if (t && /^ca/.test(t[0])) at = k + 1; }); CH_TOOLS.splice(at, 0, [N, "Image: drop, choose or paste (Ctrl+V)"]);
     CH_ICON[N] = '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="16" cy="9" r="1.7"/><path d="M3 17l5.5-6 4.5 5 2.5-2.5L21 18"/>';
-    CH_TDEF[N] = { color: "#2962FF", width: 2, style: "solid", end: "dot" }; CH_TNAME[N] = "Image";
+    CH_TDEF[N] = { color: "#787B86", width: 2, style: "solid", end: "dot" }; CH_TNAME[N] = "Image";
     CH_FORM[N] = [["sec", "Line to a candle"], ["line"], ["sel", "end", "End", [["dot", "Dot"], ["arrow", "Arrow"]]]];
 
     /* -- the store -- */
@@ -12878,6 +12880,7 @@ function nyOffset(d) { var t = d || new Date();
     /* -- where it is: everything in pixels of the candle pane -- */
     function TS() { return chChart.getChartStore().getTimeScaleStore(); } function AX() { return chChart.getDrawPaneById("candle_pane").getAxisComponent(); }
     function px(t, v) { var s = TS(); return { x: s.dataIndexToCoordinate(s.timestampToDataIndex(t)), y: AX().convertToPixel(v) }; }
+    function lp(l) { var q = px(l[0], l[1]); q.x += (l[2] || 0) * TS().getBarSpace().bar; return q; } /* the end of a line */
     function box(r) { var c = px(r.p[0][0], r.p[0][1]), x = c.x + (r.im.fx || 0) * TS().getBarSpace().bar; return boxAt(x, c.y, r.im); }
     function boxAt(x, y, im) { var w = im.w, h = im.w / im.ar; return { x: x - w / 2, y: y - h / 2, w: w, h: h }; }
     function mids(b) { return [{ x: b.x + b.w / 2, y: b.y }, { x: b.x + b.w, y: b.y + b.h / 2 }, { x: b.x + b.w / 2, y: b.y + b.h }, { x: b.x, y: b.y + b.h / 2 }]; }
@@ -12897,7 +12900,7 @@ function nyOffset(d) { var t = d || new Date();
         var r = recs[e.overlay.id] || cur, c = e.coordinates[0], o = e.overlay.extendData || CH_TDEF[N]; if (!r || !r.im || !c) return [];
         var b = boxAt(c.x + (r.im.fx || 0) * e.barSpace.bar, c.y, r.im), M = mids(b), f = [], ln = chLn(o.color, o.width, o.style), show = chIsSel(e) || hov === e.overlay.id;
         var L = Object.assign({}, r.im.ln); if (drag && drag.r === r && drag.k === "line") { if (drag.to) L[drag.i] = drag.to; else delete L[drag.i]; }
-        Object.keys(L).forEach(function (i) { var t = px(L[i][0], L[i][1]), m = M[i]; if (!m || t.x == null) return;
+        Object.keys(L).forEach(function (i) { var t = lp(L[i]), m = M[i]; if (!m || t.x == null) return;
           f.push({ type: "line", attrs: { coordinates: [m, t] }, styles: ln });
           if (o.end === "arrow") f.push(chHead(m, t, 8 + o.width * 2, ln)); else f.push({ type: "circle", ignoreEvent: true, attrs: { x: t.x, y: t.y, r: 2 + +o.width }, styles: { style: "fill", color: o.color } });
           if (show) f.push({ type: "circle", ignoreEvent: true, attrs: { x: t.x, y: t.y, r: 6 }, styles: { style: "stroke", color: o.color, borderColor: o.color, borderSize: 1.5 } }); });
@@ -12905,10 +12908,10 @@ function nyOffset(d) { var t = d || new Date();
         if (show) { var C = corners(b);
           f.push({ type: "polygon", ignoreEvent: true, attrs: { coordinates: C }, styles: { style: "stroke", color: "transparent", borderColor: o.color, borderSize: 1, borderStyle: "solid", borderDashedValue: [2, 2] } });
           C.forEach(function (p) { f.push({ type: "circle", ignoreEvent: true, attrs: { x: p.x, y: p.y, r: 5 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); });
-          M.forEach(function (p) { var d = 7; f.push({ type: "polygon", ignoreEvent: true, attrs: { coordinates: [{ x: p.x, y: p.y - d }, { x: p.x + d, y: p.y }, { x: p.x, y: p.y + d }, { x: p.x - d, y: p.y }] }, styles: { style: "stroke_fill", color: o.color, borderColor: "#FFFFFF", borderSize: 1.5, borderStyle: "solid", borderDashedValue: [2, 2] } }); }); }
+          M.forEach(function (p) { f.push({ type: "rect", ignoreEvent: true, attrs: { x: p.x - 5.85, y: p.y - 5.85, width: 11.7, height: 11.7 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); }); }
         return f; } });
-    var ov0 = chOv; chOv = function (r) { if (!r || r.n !== N) return ov0.apply(this, arguments); cur = r; try { var id = ov0.apply(this, arguments); } finally { cur = null; } if (!id) return id; recs[id] = r;
-      var ov = chChart.getOverlayById(id); if (ov) { var en = ov.onMouseEnter, le = ov.onMouseLeave; ov.onDoubleClick = function () { chSel = id; if (r.l || chLockAll) { chDsetShow(); return false; } reedit(id); return false; }; ov.onMouseEnter = function (e) { hov = id; return en ? en.call(this, e) : false; }; ov.onMouseLeave = function (e) { if (hov === id) hov = null; return le ? le.call(this, e) : false; }; }
+    var ov0 = chOv; chOv = function (r) { if (!r || r.n !== N) return ov0.apply(this, arguments); if (!r.im.g) { r.im.g = 1; if (r.o.color === "#2962FF") r.o.color = CH_TDEF[N].color; } /* the first images had a blue line */ cur = r; try { var id = ov0.apply(this, arguments); } finally { cur = null; } if (!id) return id; recs[id] = r;
+      var ov = chChart.getOverlayById(id); if (ov) { var en = ov.onMouseEnter, le = ov.onMouseLeave; ov.onDoubleClick = function () { view(id); return false; }; ov.onMouseEnter = function (e) { hov = id; return en ? en.call(this, e) : false; }; ov.onMouseLeave = function (e) { if (hov === id) hov = null; return le ? le.call(this, e) : false; }; }
       return id; };
     var rp0 = chRecPx; chRecPx = function (r) { if (r.n !== N) return rp0.apply(this, arguments); try { return corners(box(r)); } catch (e) { return []; } }; /* box selection and its handles */
 
@@ -12918,7 +12921,7 @@ function nyOffset(d) { var t = d || new Date();
       for (var j = 0; j < ids.length; j++) { var r = chDrawRec[ids[j]], b = box(r), i, C = corners(b), M = mids(b), L = r.im.ln || {}; if (r.l || chLockAll) continue;
         for (i = 0; i < 4; i++) if (near(C[i], 9)) return { id: ids[j], r: r, k: "size", i: i };
         for (i = 0; i < 4; i++) if (near(M[i], 11)) return { id: ids[j], r: r, k: "line", i: i };
-        for (i in L) if (near(px(L[i][0], L[i][1]), 9)) return { id: ids[j], r: r, k: "line", i: +i, had: true }; }
+        for (i in L) if (near(lp(L[i]), 9)) return { id: ids[j], r: r, k: "line", i: +i, had: true }; }
       return null; }
     function idle() { return chChart && chAsset && chTool === "cursor" && !chHideAll && !chMarq.on; }
     function curs(g) { return g.k === "line" ? "crosshair" : g.i % 2 ? "nesw-resize" : "nwse-resize"; }
@@ -12929,12 +12932,12 @@ function nyOffset(d) { var t = d || new Date();
       if (e.button !== 0 || !idle()) return; var m0 = paneAt(e), g = grab(m0); if (!g) return;
       e.stopPropagation(); e.preventDefault(); if (chTextEd) chTextEd.done(true); if (chSel !== g.id) select(g.id);
       var b0 = box(g.r), op = corners(b0)[(g.i + 2) % 4], moved = false; drag = g; drag.to = g.r.im.ln && g.r.im.ln[g.i];
-      var mv = function (ev) { ev.stopPropagation(); if (!chChart || chDrawRec[g.id] !== g.r) { end(); return; } var m = paneAt(ev); if (!moved && Math.hypot(m.x - m0.x, m.y - m0.y) < 4) return; moved = true; chCursor(curs(g));
+      var mv = function (ev) { ev.stopPropagation(); if (!chChart || chDrawRec[g.id] !== g.r) { end(); return; } var m = paneAt(ev); if (!chReplaying) chLastMv = { x: ev.clientX, y: ev.clientY, down: true }; if (!moved && Math.hypot(m.x - m0.x, m.y - m0.y) < 4) return; moved = true; chCursor(curs(g));
         if (g.k === "size") { /* the opposite corner stays; the longer way of the mouse decides, so the proportions never change */
           var sx = g.i === 1 || g.i === 2 ? 1 : -1, sy = g.i > 1 ? 1 : -1, ar = g.r.im.ar, w = Math.max((m.x - op.x) * sx, (m.y - op.y) * sy * ar, MINW, MINW * ar); g.r.im.w = Math.min(w, 4000); centre(g.r, op.x + sx * g.r.im.w / 2, op.y + sy * g.r.im.w / ar / 2); }
         else { var x = Math.max(0, Math.min(m.w - 1, m.x)), y = Math.max(0, Math.min(m.h - 1, m.y)), b = box(g.r);
           if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) g.to = null; /* let go on the image: no line */
-          else { var s = TS(), i = s.coordinateToDataIndex(x), q = chSnap(i, y); g.to = [s.dataIndexToTimestamp(i), q ? q.v : AX().convertFromPixel(y)]; } } /* on a candle it takes its nearest open, high, low or close */
+          else { var s = TS(), i = s.coordinateToDataIndex(x), q = chMagOn() ? chSnap(i, y) : null; g.to = q ? [s.dataIndexToTimestamp(i), q.v] : [s.dataIndexToTimestamp(i), AX().convertFromPixel(y), (x - s.dataIndexToCoordinate(i)) / s.getBarSpace().bar]; } } /* free; only the magnet (Toolbox or Ctrl) pulls it to a candle's open, high, low or close (Dami 12-25) */
         show(g); };
       var end = function () { window.removeEventListener("mousemove", mv, true); window.removeEventListener("mouseup", up, true); drag = null; chCursor(""); };
       var up = function (ev) { ev.stopPropagation(); end(); if (!moved || !chChart || chDrawRec[g.id] !== g.r) return;
@@ -12942,13 +12945,13 @@ function nyOffset(d) { var t = d || new Date();
         show(g); chDrawSave(); };
       window.addEventListener("mousemove", mv, true); window.addEventListener("mouseup", up, true); }, true);
 
-    /* -- the image editor (Dami 12-25): opens after an image is dropped or pasted, and again with the pencil in the bar or a double click on the image. What is drawn stays separate from the picture
-       (im.an in the drawing, in pixels of the picture), so it can be changed later. Kinds: pen {p}, arrow, rect, circle, tri, star {x0,y0,x1,y1}, h {y}, v {x}, text {x,y,t}; all with c colour and s size -- */
+    /* -- the image editor (Dami 12-25): opens once, after an image is dropped or pasted; Save is final. What is drawn is kept in the drawing
+       (im.an, in pixels of the picture). Kinds: pen {p}, arrow, rect, circle, tri, star {x0,y0,x1,y1}, h {y}, v {x}, text {x,y,t}; all with c colour and s line width, text with f text size -- */
     var ED = [["sel", "Select and move", '<path d="M5 3l14 8-6 1.8L10 19z"/>'], ["pen", "Pen", '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/>'], ["arrow", "Arrow", '<path d="M5 19L19 5M10 5h9v9"/>'], ["text", "Text", '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>'], 0,
       ["rect", "Rectangle", '<rect x="4" y="6" width="16" height="12" rx="1"/>'], ["circle", "Circle", '<circle cx="12" cy="12" r="8"/>'], ["tri", "Triangle", '<path d="M12 4l9 16H3z"/>'], ["star", "Star", '<path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"/>'], 0,
       ["h", "Horizontal line", '<path d="M2 12h20"/><circle cx="12" cy="12" r="2"/>'], ["v", "Vertical line", '<path d="M12 2v20"/><circle cx="12" cy="12" r="2"/>']];
-    var ECOL = ["#F23645", "#FF9800", "#FFEB3B", "#089981", "#2962FF", "#9C27B0", "#FFFFFF", "#000000"], ESZ = [["S", 3], ["M", 6], ["L", 10], ["XL", 16]];
-    function unit(W, H) { return Math.max(W, H) / 1000; } function tsz(a, u) { return (16 + a.s * 6) * u; } /* text size in picture pixels */
+    var ECOL = ["#F23645", "#FF9800", "#FFEB3B", "#089981", "#2962FF", "#9C27B0", "#FFFFFF", "#000000"], EWD = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24], EFS = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 96, 120, 160]; /* line widths and text sizes, for a picture 1000 wide */
+    function unit(W, H) { return Math.max(W, H) / 1000; } function tfs(a) { return a.f || 16 + a.s * 6; } function tsz(a, u) { return tfs(a) * u; } /* text size in picture pixels */
     function tfont(px) { return "600 " + px + "px " + CH_FF; }
     var mg = document.createElement("canvas").getContext("2d");
     function tbox(a, u) { var z = tsz(a, u), L = a.t.split("\n"); mg.font = tfont(z); return { x: a.x, y: a.y, w: Math.max.apply(null, L.map(function (l) { return mg.measureText(l).width; })), h: L.length * z * 1.2 }; }
@@ -12970,10 +12973,10 @@ function nyOffset(d) { var t = d || new Date();
     edw.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Edit image"><div class="ie-bar"><div class="ie-tools">' + ED.map(function (t) { return t ? '<button type="button" data-ie="' + t[0] + '" title="' + t[1] + '" aria-label="' + t[1] + '"><svg viewBox="0 0 24 24">' + t[2] + '</svg></button>' : '<hr>'; }).join("") + '</div>' +
       '<div class="ie-tools ie-r"><button type="button" data-iu="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" data-iu="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button type="button" data-iu="del" title="Remove (Delete)" aria-label="Remove"><svg viewBox="0 0 24 24">' + CH_ICON.trash + '</svg></button></div></div>' +
       '<div class="ie-stage"><canvas></canvas></div><div class="ie-bar"><div class="ie-cols">' + ECOL.map(function (c) { return '<button type="button" data-ic="' + c + '" style="--c:' + c + '" title="' + c + '" aria-label="Colour ' + c + '"></button>'; }).join("") + '<input type="color" value="#C9A45C" title="Own colour" aria-label="Own colour"></div>' +
-      '<div class="ie-tools">' + ESZ.map(function (z) { return '<button type="button" data-iz="' + z[1] + '" title="Size of lines and text">' + z[0] + '</button>'; }).join("") + '</div><div class="ie-go"><button type="button" class="ghost" data-iu="no">Cancel</button><button type="button" class="ie-ok" data-iu="ok">Add to chart</button></div></div></div>';
-    var cv = edw.querySelector("canvas"), stage = edw.querySelector(".ie-stage"), own = edw.querySelector('.ie-cols input'), E = null, eTool = "arrow", eCol = ECOL[0], eSize = 6;
-    function edit(el, list, okText, done) { /* done(list) on OK, done(null) on Cancel */
-      E = { el: el, W: el.naturalWidth, H: el.naturalHeight, L: chCopy(list || []), sel: -1, U: [], R: [], done: done, ta: null }; edw.querySelector('[data-iu="ok"]').textContent = okText; edw.hidden = false; eFit(); }
+      '<label class="ie-size"><span></span><select></select></label><div class="ie-go"><button type="button" class="ghost" data-iu="no">Cancel</button><button type="button" class="ie-ok" data-iu="ok">Save</button></div></div></div>';
+    var cv = edw.querySelector("canvas"), stage = edw.querySelector(".ie-stage"), own = edw.querySelector('.ie-cols input'), E = null, eTool = "arrow", eCol = ECOL[0], eSize = 6, eFs = 48, siz = edw.querySelector(".ie-size select"), sizK = "";
+    function edit(el, done) { /* done(list) on Save, done(null) on Cancel */
+      E = { el: el, W: el.naturalWidth, H: el.naturalHeight, L: [], sel: -1, U: [], R: [], done: done, ta: null }; edw.hidden = false; eFit(); }
     function eFit() { if (!E) return; var b = edw.getBoundingClientRect(), k = Math.min((b.width - 90) / E.W, (b.height - 190) / E.H, 2.5), d = window.devicePixelRatio || 1; E.k = Math.max(k, 0.02); cv.style.width = E.W * E.k + "px"; cv.style.height = E.H * E.k + "px"; cv.width = Math.round(E.W * E.k * d); cv.height = Math.round(E.H * E.k * d); eDraw(); }
     window.addEventListener("resize", function () { if (E) { eText(true); eFit(); } });
     function eEnds(a) { var b; if (a.k === "arrow") return [{ x: a.x0, y: a.y0, i: "0", j: "0" }, { x: a.x1, y: a.y1, i: "1", j: "1" }]; if (a.k === "text") { b = tbox(a, unit(E.W, E.H)); return [{ x: b.x + b.w, y: b.y + b.h, t: 1 }]; }
@@ -12984,12 +12987,12 @@ function nyOffset(d) { var t = d || new Date();
       annDraw(g, E.L.filter(function (a) { return !(E.ta && E.ta.a === a); }), E.W, E.H);
       var a = E.L[E.sel]; if (a && !E.ta) { var b = eBox(a), p = 6 * px1; g.lineWidth = px1; g.strokeStyle = "#2962FF"; if (a.k !== "arrow") { g.setLineDash([4 * px1, 3 * px1]); g.strokeRect(b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p); g.setLineDash([]); }
         eEnds(a).forEach(function (q) { g.beginPath(); g.arc(q.x, q.y, 5 * px1, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.5 * px1; g.stroke(); }); }
-      var on = function (q, f) { [].forEach.call(edw.querySelectorAll(q), function (x) { x.classList.toggle("on", f(x)); }); }, c = a ? a.c : eCol, z = a ? a.s : eSize;
-      on("[data-ie]", function (x) { return x.dataset.ie === eTool; }); on("[data-ic]", function (x) { return x.dataset.ic === c; }); on("[data-iz]", function (x) { return +x.dataset.iz === z; }); own.classList.toggle("on", ECOL.indexOf(c) < 0);
+      var on = function (q, f) { [].forEach.call(edw.querySelectorAll(q), function (x) { x.classList.toggle("on", f(x)); }); }, A = E.ta ? E.ta.a : a, c = A ? A.c : eCol, txt = A ? A.k === "text" : eTool === "text", z = txt ? (A ? tfs(A) : eFs) : A ? A.s : eSize, zk = txt + "|" + z;
+      on("[data-ie]", function (x) { return x.dataset.ie === eTool; }); on("[data-ic]", function (x) { return x.dataset.ic === c; }); if (zk !== sizK) { sizK = zk; var zl = txt ? EFS : EWD; if (zl.indexOf(z) < 0) zl = zl.concat(z).sort(function (p, q) { return p - q; }); siz.innerHTML = chOpts(zl, z); siz.title = siz.parentNode.firstChild.textContent = txt ? "Text size" : "Line width"; } own.classList.toggle("on", ECOL.indexOf(c) < 0);
       edw.querySelector('[data-iu="undo"]').disabled = !E.U.length; edw.querySelector('[data-iu="redo"]').disabled = !E.R.length; edw.querySelector('[data-iu="del"]').disabled = !a; cv.style.cursor = eTool === "sel" ? "default" : eTool === "text" ? "text" : "crosshair"; }
     function eMark(prev) { E.U.push(prev || JSON.stringify(E.L)); E.R = []; } /* the state before a change */
     function eStep(from, to) { eText(true); if (!from.length) return; to.push(JSON.stringify(E.L)); E.L = JSON.parse(from.pop()); E.sel = -1; eDraw(); }
-    function eSet(k, v) { if (k === "c") eCol = v; else eSize = v; if (E.ta) { E.ta.a[k] = v; eTaPos(); } else if (E.L[E.sel] && E.L[E.sel][k] !== v) { eMark(); E.L[E.sel][k] = v; } eDraw(); }
+    function eSet(k, v) { var q = E.ta ? E.ta.a : E.L[E.sel]; if (k === "c") eCol = v; else if (q ? q.k === "text" : eTool === "text") { k = "f"; eFs = v; } else eSize = v; if (E.ta) { E.ta.a[k] = v; eTaPos(); } else if (E.L[E.sel] && E.L[E.sel][k] !== v) { eMark(); E.L[E.sel][k] = v; } eDraw(); }
     function eHit(m) { var t = 8 / E.k, u = unit(E.W, E.H); for (var i = E.L.length - 1; i >= 0; i--) { var a = E.L[i], b = eBox(a), w = t + a.s * u / 2;
       if (a.k === "arrow" || a.k === "pen") { var P = a.k === "pen" ? a.p : [a.x0, a.y0, a.x1, a.y1], B = { l: m.x - w, r: m.x + w, t: m.y - w, b: m.y + w }; for (var j = 0; j < P.length; j += 2) { var n = j + 2 < P.length ? j + 2 : j; if (chSegHit({ x: P[j], y: P[j + 1] }, { x: P[n], y: P[n + 1] }, B)) return i; } }
       else if (m.x >= b.x - w && m.x <= b.x + b.w + w && m.y >= b.y - w && m.y <= b.y + b.h + w) return i; } return -1; }
@@ -13002,22 +13005,24 @@ function nyOffset(d) { var t = d || new Date();
       if (T.isNew && v) eTool = "sel"; eDraw(); }
     function ePos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / E.k, y: (e.clientY - r.top) / E.k }; }
     cv.addEventListener("pointerdown", function (e) { if (!E || e.button !== 0) return; e.preventDefault(); if (E.ta) { eText(true); return; }
-      var m = ePos(e), prev = JSON.stringify(E.L), a = null, end = null, made = false, moved = false, o = null, R1 = function (v) { return Math.round(v * 10) / 10; };
+      var m = ePos(e), prev = JSON.stringify(E.L), a = null, end = null, made = false, moved = false, o = null, pos = null, R1 = function (v) { return Math.round(v * 10) / 10; };
       var s = E.L[E.sel]; if (s) end = eEnds(s).filter(function (q) { return Math.hypot(q.x - m.x, q.y - m.y) <= 9 / E.k; })[0] || null;
       if (end) a = s; /* a handle of the selected mark works with every tool */
       else if (eTool === "sel") { E.sel = eHit(m); a = E.L[E.sel]; eDraw(); if (!a) return; }
-      else if (eTool === "text") { var h = eHit(m); if (h >= 0 && E.L[h].k === "text") { E.sel = h; eType(E.L[h], false); } else { E.sel = -1; eType({ k: "text", x: R1(m.x), y: R1(m.y - tsz({ s: eSize }, unit(E.W, E.H)) * 0.6), t: "", c: eCol, s: eSize }, true); } return; }
+      else if (eTool === "text") { var h = eHit(m); if (h >= 0 && E.L[h].k === "text") { E.sel = h; eType(E.L[h], false); } else { E.sel = -1; eType({ k: "text", x: R1(m.x), y: R1(m.y - tsz({ f: eFs }, unit(E.W, E.H)) * 0.6), t: "", c: eCol, s: eSize, f: eFs }, true); } return; }
       else { made = true; a = { k: eTool, c: eCol, s: eSize }; if (eTool === "pen") a.p = [R1(m.x), R1(m.y)]; else if (eTool === "h") a.y = m.y; else if (eTool === "v") a.x = m.x; else { a.x0 = a.x1 = m.x; a.y0 = a.y1 = m.y; } E.L.push(a); E.sel = -1; eDraw(); }
       o = chCopy(a); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-      var mv = function (ev) { if (!E) return; var q = ePos(ev), dx = q.x - m.x, dy = q.y - m.y; if (!moved && Math.hypot(dx, dy) * E.k < 3) return; moved = true;
+      var mv = function (ev) { if (!E) return; pos = ev; var q = ePos(ev), dx = q.x - m.x, dy = q.y - m.y; if (!moved && Math.hypot(dx, dy) * E.k < 3) return; moved = true;
         if (made && a.k === "pen") { var l = a.p.length; if (Math.hypot(q.x - a.p[l - 2], q.y - a.p[l - 1]) * E.k > 2.5) a.p.push(R1(q.x), R1(q.y)); }
         else if (made && (a.k === "h" || a.k === "v")) { if (a.k === "h") a.y = Math.max(0, Math.min(E.H, q.y)); else a.x = Math.max(0, Math.min(E.W, q.x)); }
         else if (made || (end && !end.t)) { var i = made ? "1" : end.i, j = made ? "1" : end.j; a["x" + i] = q.x; a["y" + j] = q.y;
-          if (ev.shiftKey) { var ox = a["x" + (i === "1" ? 0 : 1)], oy = a["y" + (j === "1" ? 0 : 1)], ex = q.x - ox, ey = q.y - oy; if (a.k === "arrow") { if (Math.abs(ex) > Math.abs(ey)) a["y" + j] = oy; else a["x" + i] = ox; } else { var z = Math.max(Math.abs(ex), Math.abs(ey)); a["x" + i] = ox + (ex < 0 ? -z : z); a["y" + j] = oy + (ey < 0 ? -z : z); } } }
-        else if (end) { var b = tbox(o, unit(E.W, E.H)), f = Math.max(0.1, (q.x - b.x) / Math.max(1, b.w)); a.s = Math.round(Math.max(0, Math.min(80, ((16 + o.s * 6) * f - 16) / 6)) * 10) / 10; }
+          if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { /* Ctrl (Dami 12-25) or Shift: a true circle, square and so on; an arrow goes level or upright */ var ox = a["x" + (i === "1" ? 0 : 1)], oy = a["y" + (j === "1" ? 0 : 1)], ex = q.x - ox, ey = q.y - oy; if (a.k === "arrow") { if (Math.abs(ex) > Math.abs(ey)) a["y" + j] = oy; else a["x" + i] = ox; } else { var z = Math.max(Math.abs(ex), Math.abs(ey)); a["x" + i] = ox + (ex < 0 ? -z : z); a["y" + j] = oy + (ey < 0 ? -z : z); } } }
+        else if (end) { var b = tbox(o, unit(E.W, E.H)), f = Math.max(0.1, (q.x - b.x) / Math.max(1, b.w)); a.f = eFs = Math.round(Math.max(2, Math.min(500, tfs(o) * f))); }
         else { if (a.k === "pen") a.p = o.p.map(function (v, n) { return R1(v + (n % 2 ? dy : dx)); }); if (a.k === "h") a.y = Math.max(0, Math.min(E.H, o.y + dy)); if (a.k === "v") a.x = Math.max(0, Math.min(E.W, o.x + dx)); if (a.k === "text") { a.x = o.x + dx; a.y = o.y + dy; } if ("x0" in a) { a.x0 = o.x0 + dx; a.x1 = o.x1 + dx; a.y0 = o.y0 + dy; a.y1 = o.y1 + dy; } }
         eDraw(); };
-      var up = function () { cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); if (!E) return;
+      var key = function (ev) { if (/^(Control|Meta|Shift)$/.test(ev.key) && pos) mv({ clientX: pos.clientX, clientY: pos.clientY, ctrlKey: ev.ctrlKey, metaKey: ev.metaKey, shiftKey: ev.shiftKey }); }; /* pressed or let go without moving the mouse */
+      window.addEventListener("keyup", key, true); E.key = key;
+      var up = function () { window.removeEventListener("keyup", key, true); if (E) E.key = null; cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); if (!E) return;
         if (made && !moved && "x0" in a) { var d = Math.min(E.W, E.H) * 0.12; if (a.k === "arrow") { a.x0 = m.x - d; a.y0 = m.y - d; } else { a.x0 = m.x - d; a.x1 = m.x + d; a.y0 = m.y - d; a.y1 = m.y + d; } } /* a plain click sets one of a handy size; an arrow points at the click */
         ["x", "y", "x0", "x1", "y0", "y1"].forEach(function (k) { if (k in a) a[k] = R1(a[k]); });
         if (made && a.k !== "pen") { E.sel = E.L.length - 1; eTool = "sel"; } if (JSON.stringify(E.L) !== prev) eMark(prev); eDraw(); };
@@ -13026,26 +13031,29 @@ function nyOffset(d) { var t = d || new Date();
     function eEnd(ok) { if (!E) return; eText(ok); var x = E; E = null; edw.hidden = true; x.done(ok ? x.L : null); }
     edw.addEventListener("pointerdown", function (e) { if (E && E.ta && e.target.closest("button, .cs-sw")) e.preventDefault(); }); /* a colour or size while typing keeps the cursor in the text */
     edw.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !E) return; var d = b.dataset;
-      if (d.ie) { eText(true); eTool = d.ie; if (d.ie !== "sel") E.sel = -1; eDraw(); } else if (d.ic) eSet("c", d.ic); else if (d.iz) eSet("s", +d.iz);
+      if (d.ie) { eText(true); eTool = d.ie; if (d.ie !== "sel") E.sel = -1; eDraw(); } else if (d.ic) eSet("c", d.ic);
       else if (d.iu === "undo") eStep(E.U, E.R); else if (d.iu === "redo") eStep(E.R, E.U); else if (d.iu === "del") eDel(); else if (d.iu === "ok") eEnd(true); else if (d.iu === "no") eEnd(false); });
+    siz.addEventListener("change", function () { if (!E) return; eSet("s", +siz.value); siz.blur(); if (E.ta) E.ta.el.focus(); });
     own.addEventListener("input", function () { if (E) eSet("c", own.value); }); own.addEventListener("click", function () { if (E) eSet("c", own.value); });
     function eDel() { if (!E.L[E.sel]) return; eMark(); E.L.splice(E.sel, 1); E.sel = -1; eDraw(); }
-    window.addEventListener("keydown", function (e) { if (!E || !document.getElementById("cs-cp").hidden) return; e.stopImmediatePropagation(); var k = e.key, c = e.ctrlKey || e.metaKey; /* the chart's keys rest while the editor is open */
+    window.addEventListener("keydown", function (e) { if (!E || !document.getElementById("cs-cp").hidden) return; e.stopImmediatePropagation(); if (E.key) { E.key(e); if (/^(Control|Meta|Shift)$/.test(e.key)) return; } var k = e.key, c = e.ctrlKey || e.metaKey; /* the chart's keys rest while the editor is open */
       if (E.ta) { if (k === "Escape") { e.preventDefault(); eText(false); } else if (k === "Enter" && !e.shiftKey) { e.preventDefault(); eText(true); } return; }
       if (c && k.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); eStep(E.U, E.R); } else if (c && (k.toLowerCase() === "y" || k.toLowerCase() === "z")) { e.preventDefault(); eStep(E.R, E.U); }
       else if (k === "Delete" || k === "Backspace") { e.preventDefault(); eDel(); }
       else if (k === "Escape") { e.preventDefault(); if (E.sel >= 0) { E.sel = -1; eDraw(); } else if (!E.U.length) eEnd(false); } /* never throws marks away */
       else if (k === "Enter" && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); eEnd(true); } }, true);
-    function reedit(id) { var r = chDrawRec[id], q = r && pic(r.im.id); if (!q || !q.el || r.l || chLockAll) return; chDset.hidden = true;
-      edit(q.el, r.im.an, "Save", function (L) { if (!L || chDrawRec[id] !== r || JSON.stringify(L) === JSON.stringify(r.im.an || [])) return; if (L.length) r.im.an = L; else delete r.im.an; chChart.overrideOverlay({ id: id, extendData: chCopy(r.o) }); chDrawSave(); }); }
-    var dbs = chDbarShow; chDbarShow = function () { var x = dbs.apply(this, arguments), r = !chMulti.length && chDrawRec[chSel]; if (r && r.n === N && !chDbar.hidden && !r.l && !chDbar.querySelector("[data-imed]")) chDbar.insertAdjacentHTML("afterbegin", '<button type="button" data-imed="1" title="Edit image (double click)" aria-label="Edit image"><svg viewBox="0 0 24 24">' + ED[1][2] + '</svg></button>'); return x; };
-    chDbar.addEventListener("click", function (e) { if (e.target.closest("[data-imed]")) reedit(chSel); });
+    /* -- a double click shows the image large; a click or a key closes it -- */
+    var big = document.createElement("div"); big.className = "cs-trash cs-imgbig"; big.hidden = true; big.innerHTML = '<canvas></canvas><button type="button" aria-label="Close" title="Close (Esc)">✕</button>'; document.querySelector("#chart-screen .cs-body").appendChild(big);
+    function view(id) { var r = chDrawRec[id], q = r && pic(r.im.id); if (!q || !q.el) return; var m = marked(q, r.im.an), W = q.el.naturalWidth, H = q.el.naturalHeight, c = big.firstChild, d = window.devicePixelRatio || 1; big.hidden = false;
+      var b = big.getBoundingClientRect(), k = Math.min((b.width - 60) / W, (b.height - 60) / H, 3); c.style.width = W * k + "px"; c.style.height = H * k + "px"; c.width = Math.round(W * k * d); c.height = Math.round(H * k * d); var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(m, 0, 0, c.width, c.height); }
+    big.addEventListener("click", function () { big.hidden = true; });
+    window.addEventListener("keydown", function (e) { if (big.hidden || /^(Control|Meta|Shift|Alt)$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); big.hidden = true; }, true);
 
     /* -- a new image -- */
     var win = document.createElement("div"), body = document.querySelector("#chart-screen .cs-body"); win.className = "cs-trash cs-imgw"; win.hidden = true; body.appendChild(win);
     win.innerHTML = '<div class="cs-trash-in"><b>Add an image</b><button type="button" class="cs-imgz" data-im="pick"><svg viewBox="0 0 24 24">' + CH_ICON[N] + '</svg><span>Drag an image here to add it to the chart</span><small>or press ' + (/Mac/.test(navigator.platform || "") ? "⌘V" : "Ctrl+V") + ' to paste it, or click to choose a file</small></button><span class="cs-imge" role="alert"></span><button type="button" class="ghost" data-im="no">Cancel</button><input type="file" accept="image/*" multiple hidden></div>';
     var file = win.querySelector("input"), err = win.querySelector(".cs-imge");
-    function ready() { return !E && !chScreen.hidden && chChart && chAsset && chEl.pick.hidden && chChart.getDataList().length > 0; }
+    function ready() { return !E && big.hidden && !chScreen.hidden && chChart && chAsset && chEl.pick.hidden && chChart.getDataList().length > 0; }
     function open(msg) { if (!ready()) return; err.textContent = msg || ""; win.hidden = false; }
     var st0 = chSetTool; chSetTool = function (t) { if (t !== N) return st0.apply(this, arguments); st0.call(this, "cursor"); open(); };
     win.addEventListener("click", function (e) { var b = e.target.closest("[data-im]"); if (b && b.dataset.im === "pick") file.click(); else if (b || e.target === win) win.hidden = true; });
@@ -13055,7 +13063,7 @@ function nyOffset(d) { var t = d || new Date();
       return new Promise(function (ok, no) { var u = URL.createObjectURL(f), i = new Image(); i.onerror = function () { URL.revokeObjectURL(u); no(); };
         i.onload = function () { try { var w = i.naturalWidth || 600, h = i.naturalHeight || 400, k = Math.min(1, MAXPX / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
           var d = c.toDataURL("image/webp", 0.88); if (!/^data:image\/webp/.test(d) && /jpe?g/.test(f.type)) d = c.toDataURL("image/jpeg", 0.88); if (!isPic(d)) throw 0; ok({ d: d, w: c.width, h: c.height }); } catch (x) { no(); } }; i.src = u; }); }
-    function retouch(q) { return new Promise(function (ok, no) { var i = new Image(); i.onerror = no; i.onload = function () { win.hidden = true; edit(i, [], "Add to chart", function (L) { if (L) q.an = L; ok(L ? q : null); }); }; i.src = q.d; }); } /* one image goes through the editor; Cancel drops it */
+    function retouch(q) { return new Promise(function (ok, no) { var i = new Image(); i.onerror = no; i.onload = function () { win.hidden = true; edit(i, function (L) { if (L) q.an = L; ok(L ? q : null); }); }; i.src = q.d; }); } /* one image goes through the editor; Cancel drops it */
     function take(files, spot) { /* spot: pixel in the candle pane, where the middle goes */
       files = files.filter(function (f) { return f && /^image\//.test(f.type); }); if (!ready()) return; if (!files.length) { open("That is not an image."); return; }
       var aid = chAsset.id; err.textContent = "";
@@ -13063,7 +13071,7 @@ function nyOffset(d) { var t = d || new Date();
         var pid = "im" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         return put(pid, q.d).then(function () { if (!ready() || chAsset.id !== aid) return;
           var pb = chPaneBox(), ar = q.w / q.h, w = Math.max(MINW, Math.min(q.w, 360, 260 * ar, pb.width * 0.6)), h = w / ar, s = spot || { x: pb.width / 2, y: pb.height * 0.25 }, cl = function (v, half, max) { return max < 2 * half ? max / 2 : Math.max(half, Math.min(max - half, v)); };
-          var r = { n: N, p: [[0, 0]], o: chDef(N), im: { id: pid, ar: ar, w: w, fx: 0, ln: {} } }; if (q.an && q.an.length) r.im.an = q.an; centre(r, cl(s.x + n * 24, w / 2 + 8, pb.width), cl(s.y + n * 24, h / 2 + 8, pb.height));
+          var r = { n: N, p: [[0, 0]], o: chDef(N), im: { id: pid, ar: ar, w: w, fx: 0, ln: {}, g: 1 } }; if (q.an && q.an.length) r.im.an = q.an; centre(r, cl(s.x + n * 24, w / 2 + 8, pb.width), cl(s.y + n * 24, h / 2 + 8, pb.height));
           if (chHideAll) { var hb = chTools.querySelector('[data-dt="hide"]'); if (hb) hb.click(); }
           if (chTool !== "cursor") chSetTool("cursor"); var id = chOv(r); if (!id) return; chDrawRec[id] = r; chDrawSave(); select(id); win.hidden = true; }); }); }, Promise.resolve())
         .catch(function () { open("This image could not be added."); }); }
