@@ -1049,7 +1049,13 @@
   html:not(.mob) .ed-zone { min-height: 30px; border-radius: 6px; } html:not(.mob) .ed-zone.ed-over, html:not(.mob) .ed-gh.ed-over { outline: 1px dashed #c9a45c; outline-offset: 2px; }
   html:not(.mob) .ed-empty { font-size: 11px; font-style: italic; color: var(--ink2); padding: 8px; text-align: center; }
   html:not(.mob) .ed-it { position: relative; overflow: hidden; cursor: grab; user-select: none; } html:not(.mob) .ed-it.ed-drag { opacity: .25; outline: 1px dashed #c9a45c; outline-offset: -1px; } html:not(.mob) .ed-zone:has(.ed-it) > :is(.ed-empty, .csn-empty) { display: none; }
-  html:not(.mob) .csn-row.ed-it > :not(.ed-rm) { transition: transform .18s ease; } html:not(.mob) .csn-row.ed-it.open > :not(.ed-rm) { transform: translateX(-46px); }
+  html:not(.mob) .csn-row.ed-it > :not(.ed-rm, .ed-cl) { transition: transform .18s ease; } html:not(.mob) .csn-row.ed-it.open > :not(.ed-rm, .ed-cl) { transform: translateX(-92px); }
+  html:not(.mob) .ed-cl { position: absolute; top: 0; right: 46px; bottom: 0; width: 46px; display: grid; place-items: center; color: #fff; background: #2e9e5b; border: 0; cursor: pointer; transform: translateX(202%); transition: transform .18s ease; z-index: 2; padding: 0; }
+  html:not(.mob) .ed-cl span { display: none; } html:not(.mob) .ed-cl:hover { background: #38b56a; } html:not(.mob) .ed-it.open .ed-cl { transform: none; }
+  html:not(.mob) .ed-cn { display: block; width: 100%; font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 1px dashed transparent; border-radius: 5px; padding: 1px 4px; margin: -2px -5px; outline: none; cursor: text; text-overflow: ellipsis; }
+  html:not(.mob) .ed-cn::placeholder { color: var(--ink); opacity: 1; } html:not(.mob) .ed-cn:hover { border-color: var(--rule); } html:not(.mob) .ed-cn:focus { border-color: #c9a45c; background: rgba(0,0,0,.18); } html:not(.mob) .ed-cn:focus::placeholder { opacity: .4; }
+  html:not(.mob) .csn-tt .ed-cn { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 15px; width: auto; flex: 1; min-width: 0; margin: -2px 0; }
+  .csn-orig { display: block; font-size: 10px; font-weight: 500; font-style: normal; color: var(--ink2); opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .csn-tile .csn-orig { margin: -1px 0 1px 30px; }
   html:not(.mob) .ed-grip { flex: none; color: var(--ink2); font-size: 13px; opacity: .6; } html:not(.mob) .cs-side.slim .ed-grip { display: none; }
   html:not(.mob) .ed-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; z-index: 2; }
   html:not(.mob) .ed-rm:hover { background: #ef5a4e; } html:not(.mob) .ed-it.open .ed-rm { transform: none; } html:not(.mob) .csn-tile.ed-it .ed-rm { border-radius: 0 7px 7px 0; }
@@ -3909,6 +3915,7 @@ function nyOffset(d) { var t = d || new Date();
     chRatioOn = on;
   }
   function chLoadRaw(a, tf, end) { /* resolves to the candles of an asset, the newest last. end: candles before this time, for scrolling back */
+    if (a && a.base) { var ab = chAssetById(a.base); if (ab) a = ab; } /* a cloned chart loads the candles of its asset */
     if (a.src === "bt") return btLoad(tf, end); /* Backtest */
     if (a.fb) return chLoadFb(a, tf, end);
     if (a.src === "gate") return chGate(a.sym, tf, end);
@@ -5299,7 +5306,11 @@ function nyOffset(d) { var t = d || new Date();
       : { id: "ATLAS:" + c.s, label: c.s + "USD", ex: "CoinAtlas", name: c.n + " · CoinAtlas", d: "House-made: " + c.n + " from the CoinAtlas 5-minute recordings of the top 200 (since 12 Nov 2026). Built from closes, so the wicks are smaller than on an exchange.", src: "atlas", coin: c.s, tf: CHN_ATLAS_TF };
     x.coin = c.s; x.rank = c.r; x.im = c.im; return (chnCache[key] = x);
   }
+  /* Dami 12-25: cloned charts (same candles, own drawings and settings) and own names of watchlist charts. Clone id "CLONE:<asset id>#<n>" -> asset id; names by id */
+  var CHN_CLKEY = "coinatlas-watchlist-clones", CHN_NMKEY = "coinatlas-watchlist-names", chnClones = {}, chnNames = {}, chnCloneObj = {};
+  try { chnClones = JSON.parse(localStorage.getItem(CHN_CLKEY) || "{}") || {}; chnNames = JSON.parse(localStorage.getItem(CHN_NMKEY) || "{}") || {}; } catch (e) {}
   function chAssetById(id) { /* every asset of Legacy and New by its id, also the ones of a coin that is not in the list right now */
+    var cb = chnClones && chnClones[id]; if (cb) { if (chnCloneObj[id]) return chnCloneObj[id]; var b0 = chAssetById(cb); return b0 ? (chnCloneObj[id] = Object.assign({}, b0, { id: id, base: b0.id })) : null; } /* a clone: the asset itself under its own id */
     id = { USDJPY: "FX:USDJPY", USDCNY: "CNYUSD", JPYUSD: "FX:USDJPY", EURUSD: "FX:EURUSD", GBPUSD: "FX:GBPUSD", BRLUSD: "FX:USDBRL", "DX1!": "FX:DXY", "6E1!": "FX:EURUSD", "6B1!": "FX:GBPUSD", "6J1!": "FX:USDJPY", "6S1!": "CHFUSD", "6A1!": "AUDUSD", "6C1!": "CADUSD",
       "GC1!": "XAUUSD", "SI1!": "XAGUSD", "HG1!": "XCUUSD", "PL1!": "XPTUSD", "PA1!": "XPDUSD", "CL1!": "USOIL", OIL: "USOIL", "BZ1!": "UKOIL", BRENT: "UKOIL", "NG1!": "XNGUSD", NATGAS: "XNGUSD", "RB1!": "GASOLINE", "HO1!": "HEATOIL",
       "ZC1!": "CORN", "ZW1!": "WHEAT", "ZS1!": "SOYBEANS", "ZM1!": "SOYMEAL", "ZL1!": "SOYOIL", "ZR1!": "RICE", "KC1!": "COFFEE", "CC1!": "COCOA", "SB1!": "SUGAR", "CT1!": "COTTON", "OJ1!": "ORANGES", "LE1!": "BEEF", "HE1!": "PORK",
@@ -12483,17 +12494,36 @@ function nyOffset(d) { var t = d || new Date();
     var rmb = function (id) { return '<button type="button" class="ed-rm" data-edrm="' + esc(id) + '" aria-label="Remove from the watchlist" title="Remove from the watchlist">−</button>'; };
     var gname = function (gi, cls) { return '<input class="ed-gn' + (cls || '') + '" data-edgn="' + gi + '" value="' + esc(chnGroups[gi].n) + '" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name of the section" title="Click to rename">' +
       (chnGroups.length > 1 ? '<button type="button" class="ed-gdel" data-edgdel="' + gi + '" aria-label="Delete this section" title="Delete this section">✕</button>' : ''); };
-    var busy = function () { var a = document.activeElement; return !!edDrag || !!(edOn && a && a.classList && a.classList.contains("ed-gn")); }; /* never rebuilt under the mouse or while a name is typed */
+    var busy = function () { var a = document.activeElement; return !!edDrag || !!(edOn && a && a.classList && (a.classList.contains("ed-gn") || a.classList.contains("ed-cn"))); };
+    var CPY = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var clb = function (id) { return '<button type="button" class="ed-cl" data-edcl="' + esc(id) + '" aria-label="Clone Chart" title="Clone Chart">' + CPY + '<span>Clone Chart</span></button>'; };
+    var dflt = function (x) { return x.label || x.id; };
+    var cname = function (x) { return '<input class="ed-cn" data-edcn="' + esc(x.id) + '" value="' + esc(chnNames[x.id] || "") + '" placeholder="' + esc(dflt(x)) + '" maxlength="40" spellcheck="false" autocomplete="off" draggable="false" aria-label="Name of this chart" title="Click to name this chart">'; };
+    var orig = function (x) { return chnNames[x.id] ? '<small class="csn-orig">' + esc(dflt(x)) + '</small>' : ''; };
+    function nmSave() { try { localStorage.setItem(CHN_NMKEY, JSON.stringify(chnNames)); localStorage.setItem(CHN_CLKEY, JSON.stringify(chnClones)); } catch (x) {} }
+    function names(root) { /* an own name in white, the asset's name small and grey under it; without one, only the asset's name */
+      root.querySelectorAll(".csn-row[data-wl], .csn-tile[data-ch]").forEach(function (el) { var id = el.dataset.wl || el.dataset.ch, n = chnNames[id], x = n && chAssetById(id); if (!x) return;
+        var b = el.querySelector(".csn-rn b, .csn-tt b"); if (!b) return; b.textContent = n; var tt = b.closest(".csn-tt"); (tt || b).insertAdjacentHTML("afterend", orig(x)); el.title = n + " · " + (x.name || dflt(x)); });
+    }
+    function cloneChart(id) { /* the same chart once more: same candles, a copy of its drawings and settings, from then on on its own */
+      var x = chAssetById(id); if (!x) return; var base = x.base || x.id, k = 2, nid;
+      while (chnClones["CLONE:" + base + "#" + k]) k++; nid = "CLONE:" + base + "#" + k;
+      chnClones[nid] = base; chnNames[nid] = (chnNames[id] || dflt(x)).replace(/ \(\d+\)$/, "") + " (" + k + ")";
+      if (chDraw[id] && chDraw[id].length) { chDraw[nid] = JSON.parse(JSON.stringify(chDraw[id])); try { localStorage.setItem(CH_DKEY, JSON.stringify(chDraw)); } catch (e) {} }
+      if (chS.per && chS.per[id]) { chS.per[nid] = JSON.parse(JSON.stringify(chS.per[id])); chSave(); }
+      var g = chnGroups.filter(function (o) { return o.ids.indexOf(id) > -1; })[0] || chnGroups[0]; g.ids.splice(g.ids.indexOf(id) + 1, 0, nid);
+      nmSave(); chnGSave(); edOpen = null; again();
+    } /* never rebuilt under the mouse or while a name is typed */
     var side0 = chnSide; chnSide = function () {
       if (busy()) { edLater = true; return; }
-      side0.apply(this, arguments); if (S.hidden) return;
+      side0.apply(this, arguments); var al = chEl.asset.querySelector(".cs-al"); if (al && chAsset) al.textContent = chnNames[chAsset.id] || dflt(chAsset); if (S.hidden) return; names(S);
       var old = S.querySelector("[data-addwl]"); if (old) old.remove();
       if (edOn) {
         var sh = S.querySelector(".csn-sh"); while (sh && sh.nextSibling) sh.nextSibling.remove();
         sh.insertAdjacentHTML("afterend", chnGroups.map(function (g, gi) {
           var L = g.ids.map(chAssetById).filter(Boolean);
           return '<div class="csn-sg ed-gh" data-edgi="' + gi + '">' + gname(gi) + '</div><div class="ed-zone" data-edgi="' + gi + '">' + (L.length ? L.map(function (x) {
-            return '<div class="csn-row ed-it' + (edOpen === x.id ? ' open' : '') + '" draggable="true" data-edid="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn"><b>' + esc(x.label || x.id) + '</b><small>' + esc(x.ex || x.g || "") + '</small></div><span class="ed-grip" aria-hidden="true">⠿</span>' + rmb(x.id) + '</div>'; }).join("") : '<div class="ed-empty">Drag assets here</div>') + '</div>';
+            return '<div class="csn-row ed-it' + (edOpen === x.id ? ' open' : '') + '" draggable="true" data-edid="' + esc(x.id) + '">' + chnIcon(x) + '<div class="csn-rn">' + cname(x) + orig(x) + '<small>' + esc(x.ex || x.g || "") + '</small></div><span class="ed-grip" aria-hidden="true">⠿</span>' + clb(x.id) + rmb(x.id) + '</div>'; }).join("") : '<div class="ed-empty">Drag assets here</div>') + '</div>';
         }).join("") + '<button type="button" class="csn-add ed-new" data-ednew="1">+ New section</button>');
       }
       S.classList.toggle("editing", edOn); S.insertAdjacentHTML("beforeend", btn());
@@ -12502,13 +12532,14 @@ function nyOffset(d) { var t = d || new Date();
       if (busy()) { edLater = true; return; }
       render0.apply(this, arguments); var res = chEl.pick && chEl.pick.querySelector(".csn-res"); if (!res) return;
       chEl.pick.classList.toggle("editing", edOn && !!chnF.watch);
-      if (!chnF.watch) return;
+      if (!chnF.watch) return; if (!edOn) names(res);
       res.querySelectorAll(".csn-gnew").forEach(function (b) { b.remove(); });
       res.querySelectorAll(".csn-gh").forEach(function (h) {
         var r = h.querySelector("[data-gren]"), gi = r ? +r.dataset.gren : -1, t = h.querySelector(".csn-gt"); if (t) t.remove(); if (gi < 0 || !edOn) return;
         var sp = h.querySelector("span"); if (sp) sp.outerHTML = gname(gi, " big"); h.classList.add("ed-gh"); h.dataset.edgi = gi; var dx = h.querySelector(".ed-gdel"), ct = h.querySelector("i"); if (dx && ct) h.appendChild(dx); /* name, count, then the ✕ */
         var grid = h.nextElementSibling; if (!grid || !grid.classList.contains("csn-grid")) return; grid.classList.add("ed-zone"); grid.dataset.edgi = gi;
-        grid.querySelectorAll(".csn-tile[data-ch]").forEach(function (el) { el.draggable = true; el.dataset.edid = el.dataset.ch; el.classList.add("ed-it"); if (edOpen === el.dataset.ch) el.classList.add("open"); el.insertAdjacentHTML("beforeend", rmb(el.dataset.ch)); });
+        grid.querySelectorAll(".csn-tile[data-ch]").forEach(function (el) { el.draggable = true; el.dataset.edid = el.dataset.ch; el.classList.add("ed-it"); if (edOpen === el.dataset.ch) el.classList.add("open"); el.insertAdjacentHTML("beforeend", clb(el.dataset.ch) + rmb(el.dataset.ch));
+          var x = chAssetById(el.dataset.ch), b = el.querySelector(".csn-tt b"); if (x && b) { b.outerHTML = cname(x); el.querySelector(".csn-tt").insertAdjacentHTML("afterend", orig(x)); } });
       });
       res.insertAdjacentHTML("beforeend", (edOn ? '<button type="button" class="csn-add ed-new" data-ednew="1">+ New section</button>' : '') + btn());
     };
@@ -12519,7 +12550,8 @@ function nyOffset(d) { var t = d || new Date();
       if (t.closest("[data-wedit]")) { e.stopImmediatePropagation(); edOn = !edOn; edOpen = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); again(); return; }
       if (!edOn || !t.closest(".cs-side, #cs-pick .csn-res")) return;
       var rm = t.closest("[data-edrm]"), nw = t.closest("[data-ednew]"), gd = t.closest("[data-edgdel]"), it = t.closest("[data-edid]");
-      if (t.closest(".ed-gn")) { e.stopImmediatePropagation(); return; }
+      if (t.closest(".ed-gn, .ed-cn")) { e.stopImmediatePropagation(); return; }
+      var cl = t.closest("[data-edcl]"); if (cl) { e.stopImmediatePropagation(); cloneChart(cl.dataset.edcl); return; }
       if (rm) { e.stopImmediatePropagation(); var id = rm.dataset.edrm; edOpen = null; chnGroups.forEach(function (g) { var i = g.ids.indexOf(id); if (i > -1) g.ids.splice(i, 1); }); chnGSave(); again(); return; }
       if (nw) { e.stopImmediatePropagation(); var inSide = !!nw.closest(".cs-side"); chnGroups.push({ n: "New section", ids: [] }); chnGSave(); again();
         var f = (inSide ? S : chEl.pick).querySelectorAll(".ed-gn"); f = f[f.length - 1]; if (f) { f.focus(); f.select(); } return; }
@@ -12529,7 +12561,10 @@ function nyOffset(d) { var t = d || new Date();
     }, true);
     /* names: typed in place, saved as typed; Enter or a click elsewhere ends it */
     chScreen.addEventListener("input", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g) { g.n = n.value.slice(0, 40); twin(n, n.value); try { localStorage.setItem(CHN_GKEY, JSON.stringify(chnGroups)); } catch (x) {} } });
-    chScreen.addEventListener("keydown", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); n.blur(); } }, true); /* T, W and the chart's keys stay out of the name */
+    chScreen.addEventListener("input", function (e) { var n = e.target.closest && e.target.closest(".ed-cn"); if (!n) return; var v = n.value.slice(0, 40); if (v.trim()) chnNames[n.dataset.edcn] = v; else delete chnNames[n.dataset.edcn]; nmSave(); });
+    chScreen.addEventListener("focusout", function (e) { var n = e.target.closest && e.target.closest(".ed-cn"); if (!n) return; var id = n.dataset.edcn, x = chAssetById(id), v = (chnNames[id] || "").trim();
+      if (!v || (x && v === dflt(x))) delete chnNames[id]; else chnNames[id] = v; nmSave(); setTimeout(function () { if (!busy()) again(); }, 400); }); /* the grey asset name comes or goes once the typing ends */
+    chScreen.addEventListener("keydown", function (e) { var n = e.target.closest && e.target.closest(".ed-gn, .ed-cn"); if (!n) return; e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); n.blur(); } }, true); /* T, W and the chart's keys stay out of the name */
     chScreen.addEventListener("focusout", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g && !g.n.trim()) g.n = "Section " + (+n.dataset.edgn + 1); if (g) { g.n = g.n.trim(); chnGSave(); twin(n, g.n); n.value = g.n; }
       if (edLater) setTimeout(function () { if (!busy()) again(); }, 400); }); /* no rebuild under a click that ends the typing (Done, + New section) */
     function twin(n, v) { chScreen.querySelectorAll('.ed-gn[data-edgn="' + n.dataset.edgn + '"]').forEach(function (o) { if (o !== n) o.value = v; }); } /* the same name in the watchlist beside the chart and in the big one */
