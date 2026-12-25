@@ -12849,8 +12849,8 @@ function nyOffset(d) { var t = d || new Date();
     chSet.addEventListener("click", function (e) { var b = e.target.closest("[data-ui]"); if (!b) return; $$("[data-ui]", chSet).forEach(function (x) { x.classList.toggle("on", x === b); }); document.documentElement.classList.add("ui-fade"); uiSet(b.dataset.ui); setTimeout(function () { document.documentElement.classList.remove("ui-fade"); }, 500); });
   })();
   /* ==== Images on the chart (Dami 12-25): the photo tool opens a window for a dropped or chosen image; Ctrl+V pastes one from the clipboard, also right onto the chart.
-     An image keeps its size in pixels, its middle sits on a time and price. Circles on the corners resize it (always in proportion); from the squares on the edges a line is pulled to a candle, free or with the magnet when it is on.
-     A drawing of this kind is { n: "caImg", p: [[time, price]], o: line style, im: { id, ar, w, fx, ln, an } }: an the marks of the image editor, ln holds the lines by edge (0 top, 1 right, 2 bottom, 3 left) as [time, price, part of a candle beside it].
+     An image shrinks with the candles when the chart is zoomed out or on a higher timeframe (tw, the time it covers) and never gets bigger than the size it was given (w, pixels); its middle sits on a time and price. Circles on the corners resize it (always in proportion); from the squares on the edges a line is pulled to a candle, free or with the magnet when it is on.
+     A drawing of this kind is { n: "caImg", p: [[time, price]], o: line style, im: { id, ar, w, tw, fx, ln, an } }: an the marks of the image editor, ln holds the lines by edge (0 top, 1 right, 2 bottom, 3 left) as [time, price, part of a candle beside it].
      The pictures are too big for localStorage; they are in IndexedDB "coinatlas-images", as data URLs under im.id. Desktop only ==== */
   if (!document.documentElement.classList.contains("mob") && window.klinecharts && typeof chSetTool === "function") (function () {
     var N = "caImg", MAXPX = 1600, MINW = 40;
@@ -12882,19 +12882,22 @@ function nyOffset(d) { var t = d || new Date();
     function px(t, v) { var s = TS(); return { x: s.dataIndexToCoordinate(s.timestampToDataIndex(t)), y: AX().convertToPixel(v) }; }
     function lp(l) { var q = px(l[0], l[1]); q.x += (l[2] || 0) * TS().getBarSpace().bar; return q; } /* the end of a line */
     function box(r) { var c = px(r.p[0][0], r.p[0][1]), x = c.x + (r.im.fx || 0) * TS().getBarSpace().bar; return boxAt(x, c.y, r.im); }
-    function boxAt(x, y, im) { var w = im.w, h = im.w / im.ar; return { x: x - w / 2, y: y - h / 2, w: w, h: h }; }
+    function bar() { return TS().getBarSpace().bar; }
+    function wide(im) { var k = Math.min(1, im.ar), w = im.tw ? im.tw / chStepMs() * bar() : im.w; return Math.min(im.w, Math.max(16 * k, w)); } /* the width on screen now; far out it stays a small picture of 16 pixels, so it can still be found */
+    function tiny(b) { return Math.min(b.w, b.h) < 30; } /* too small for handles: only moved and opened */
+    function boxAt(x, y, im) { var w = wide(im), h = w / im.ar; return { x: x - w / 2, y: y - h / 2, w: w, h: h }; }
     function mids(b) { return [{ x: b.x + b.w / 2, y: b.y }, { x: b.x + b.w, y: b.y + b.h / 2 }, { x: b.x + b.w / 2, y: b.y + b.h }, { x: b.x, y: b.y + b.h / 2 }]; }
     function corners(b) { return [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x + b.w, y: b.y + b.h }, { x: b.x, y: b.y + b.h }]; }
     function centre(r, x, y) { /* puts the middle at a pixel; fx is the part of a candle it is beside the candle's middle */
       var s = TS(), i = s.coordinateToDataIndex(x); r.p = [[s.dataIndexToTimestamp(i), AX().convertFromPixel(y)]]; r.im.fx = (x - s.dataIndexToCoordinate(i)) / s.getBarSpace().bar; }
 
     klinecharts.registerFigure({ name: "caimg",
-      checkEventOn: function (p, a) { return [].concat(a).some(function (b) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }); },
+      checkEventOn: function (p, a) { return [].concat(a).some(function (b) { var t = tiny(b) ? 4 : 0; return p.x >= b.x - t && p.x <= b.x + b.w + t && p.y >= b.y - t && p.y <= b.y + b.h + t; }); },
       draw: function (g, a) { [].concat(a).forEach(function (b) { var q = pic(b.pid); g.save();
         if (q.el) { g.imageSmoothingQuality = "high"; g.drawImage(marked(q, b.an), b.x, b.y, b.w, b.h); }
         else { g.fillStyle = "rgba(120,123,134,.25)"; g.fillRect(b.x, b.y, b.w, b.h); if (q.bad) { g.fillStyle = "#787B86"; g.font = "12px " + CH_FF; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Image not found", b.x + b.w / 2, b.y + b.h / 2, b.w); } }
         g.restore(); }); } });
-    var recs = {}, cur = null, hov = null, drag = null;
+    var recs = {}, twT = 0, cur = null, hov = null, drag = null;
     klinecharts.registerOverlay({ name: N, totalStep: 2, needDefaultPointFigure: false, needDefaultXAxisFigure: false, needDefaultYAxisFigure: false,
       createPointFigures: function (e) {
         var r = recs[e.overlay.id] || cur, c = e.coordinates[0], o = e.overlay.extendData || CH_TDEF[N]; if (!r || !r.im || !c) return [];
@@ -12907,10 +12910,11 @@ function nyOffset(d) { var t = d || new Date();
         f.push({ type: "caimg", key: "img", attrs: { x: b.x, y: b.y, w: b.w, h: b.h, pid: r.im.id, an: r.im.an }, styles: {} });
         if (show) { var C = corners(b);
           f.push({ type: "polygon", ignoreEvent: true, attrs: { coordinates: C }, styles: { style: "stroke", color: "transparent", borderColor: o.color, borderSize: 1, borderStyle: "solid", borderDashedValue: [2, 2] } });
-          C.forEach(function (p) { f.push({ type: "circle", ignoreEvent: true, attrs: { x: p.x, y: p.y, r: 5 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); });
-          M.forEach(function (p) { f.push({ type: "rect", ignoreEvent: true, attrs: { x: p.x - 5.85, y: p.y - 5.85, width: 11.7, height: 11.7 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); }); }
+          if (!tiny(b)) { C.forEach(function (p) { f.push({ type: "circle", ignoreEvent: true, attrs: { x: p.x, y: p.y, r: 5 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); });
+          M.forEach(function (p) { f.push({ type: "rect", ignoreEvent: true, attrs: { x: p.x - 5.85, y: p.y - 5.85, width: 11.7, height: 11.7 }, styles: { style: "stroke_fill", color: "#FFFFFF", borderColor: o.color, borderSize: 1.5 } }); }); } }
         return f; } });
-    var ov0 = chOv; chOv = function (r) { if (!r || r.n !== N) return ov0.apply(this, arguments); if (!r.im.g) { r.im.g = 1; if (r.o.color === "#2962FF") r.o.color = CH_TDEF[N].color; } /* the first images had a blue line */ cur = r; try { var id = ov0.apply(this, arguments); } finally { cur = null; } if (!id) return id; recs[id] = r;
+    var ov0 = chOv; chOv = function (r) { if (!r || r.n !== N) return ov0.apply(this, arguments); if (!r.im.g) { r.im.g = 1; if (r.o.color === "#2962FF") r.o.color = CH_TDEF[N].color; } /* the first images had a blue line */
+      if (!r.im.tw) { r.im.tw = r.im.w / Math.max(8, bar()) * chStepMs(); clearTimeout(twT); var aid = chAsset.id; twT = setTimeout(function () { if (chAsset && chAsset.id === aid && Object.keys(chDrawRec).length) chDrawSave(); }, 300); } /* and a fixed size: from now on they shrink too */ cur = r; try { var id = ov0.apply(this, arguments); } finally { cur = null; } if (!id) return id; recs[id] = r;
       var ov = chChart.getOverlayById(id); if (ov) { var en = ov.onMouseEnter, le = ov.onMouseLeave; ov.onDoubleClick = function () { view(id); return false; }; ov.onMouseEnter = function (e) { hov = id; return en ? en.call(this, e) : false; }; ov.onMouseLeave = function (e) { if (hov === id) hov = null; return le ? le.call(this, e) : false; }; }
       return id; };
     var rp0 = chRecPx; chRecPx = function (r) { if (r.n !== N) return rp0.apply(this, arguments); try { return corners(box(r)); } catch (e) { return []; } }; /* box selection and its handles */
@@ -12928,8 +12932,8 @@ function nyOffset(d) { var t = d || new Date();
     function paneAt(e) { var cr = chEl.chart.getBoundingClientRect(), pb = chPaneBox(); return { x: e.clientX - cr.left - pb.left, y: e.clientY - cr.top - pb.top, w: pb.width, h: pb.height }; }
     function grab(m) { var near = function (p, d) { return Math.hypot(p.x - m.x, p.y - m.y) <= d; }, ids = [chSel, hov].filter(function (id, i, a) { return id && a.indexOf(id) === i && chDrawRec[id] && chDrawRec[id].n === N; });
       for (var j = 0; j < ids.length; j++) { var r = chDrawRec[ids[j]], b = box(r), i, C = corners(b), M = mids(b), L = r.im.ln || {}; if (r.l || chLockAll) continue;
-        for (i = 0; i < 4; i++) if (near(C[i], 9)) return { id: ids[j], r: r, k: "size", i: i };
-        for (i = 0; i < 4; i++) if (near(M[i], 11)) return { id: ids[j], r: r, k: "line", i: i };
+        if (!tiny(b)) for (i = 0; i < 4; i++) if (near(C[i], 9)) return { id: ids[j], r: r, k: "size", i: i };
+        if (!tiny(b)) for (i = 0; i < 4; i++) if (near(M[i], 11)) return { id: ids[j], r: r, k: "line", i: i };
         for (i in L) if (near(lp(L[i]), 9)) return { id: ids[j], r: r, k: "line", i: +i, had: true }; }
       return null; }
     function idle() { return chChart && chAsset && chTool === "cursor" && !chHideAll && !chMarq.on; }
@@ -12940,10 +12944,10 @@ function nyOffset(d) { var t = d || new Date();
     chEl.chart.addEventListener("mousedown", function (e) {
       if (e.button !== 0 || !idle()) return; var m0 = paneAt(e), g = grab(m0); if (!g) return;
       e.stopPropagation(); e.preventDefault(); if (chTextEd) chTextEd.done(true); if (chSel !== g.id) select(g.id);
-      var b0 = box(g.r), op = corners(b0)[(g.i + 2) % 4], moved = false; drag = g; drag.to = g.r.im.ln && g.r.im.ln[g.i];
+      var b0 = box(g.r), w0 = g.r.im.w, tw0 = g.r.im.tw, op = corners(b0)[(g.i + 2) % 4], moved = false; drag = g; drag.to = g.r.im.ln && g.r.im.ln[g.i];
       var mv = function (ev) { ev.stopPropagation(); if (!chChart || chDrawRec[g.id] !== g.r) { end(); return; } var m = paneAt(ev); if (!chReplaying) chLastMv = { x: ev.clientX, y: ev.clientY, down: true }; if (!moved && Math.hypot(m.x - m0.x, m.y - m0.y) < 4) return; moved = true; chCursor(curs(g));
         if (g.k === "size") { /* the opposite corner stays; the longer way of the mouse decides, so the proportions never change */
-          var sx = g.i === 1 || g.i === 2 ? 1 : -1, sy = g.i > 1 ? 1 : -1, ar = g.r.im.ar, w = Math.max((m.x - op.x) * sx, (m.y - op.y) * sy * ar, MINW, MINW * ar); g.r.im.w = Math.min(w, 4000); centre(g.r, op.x + sx * g.r.im.w / 2, op.y + sy * g.r.im.w / ar / 2); }
+          var sx = g.i === 1 || g.i === 2 ? 1 : -1, sy = g.i > 1 ? 1 : -1, ar = g.r.im.ar, w = Math.max((m.x - op.x) * sx, (m.y - op.y) * sy * ar, MINW, MINW * ar); w = Math.min(w, 4000); g.r.im.w = w0 * w / b0.w; g.r.im.tw = tw0 * w / b0.w; centre(g.r, op.x + sx * w / 2, op.y + sy * w / ar / 2); }
         else { var x = Math.max(0, Math.min(m.w - 1, m.x)), y = Math.max(0, Math.min(m.h - 1, m.y)), b = box(g.r);
           if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) g.to = null; /* let go on the image: no line */
           else { var s = TS(), i = s.coordinateToDataIndex(x), q = chMagOn() ? chSnap(i, y) : null; g.to = [s.dataIndexToTimestamp(i), q ? q.v : AX().convertFromPixel(y)]; } } /* free, right under the crosshair like the other tools; only the magnet (Toolbox or Ctrl) pulls it to a candle's open, high, low or close (Dami 12-25) */
@@ -13080,7 +13084,7 @@ function nyOffset(d) { var t = d || new Date();
         var pid = "im" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         return put(pid, q.d).then(function () { if (!ready() || chAsset.id !== aid) return;
           var pb = chPaneBox(), ar = q.w / q.h, w = Math.max(MINW, Math.min(q.w, 360, 260 * ar, pb.width * 0.6)), h = w / ar, s = spot || { x: pb.width / 2, y: pb.height * 0.25 }, cl = function (v, half, max) { return max < 2 * half ? max / 2 : Math.max(half, Math.min(max - half, v)); };
-          var r = { n: N, p: [[0, 0]], o: chDef(N), im: { id: pid, ar: ar, w: w, fx: 0, ln: {}, g: 1 } }; if (q.an && q.an.length) r.im.an = q.an; centre(r, cl(s.x + n * 24, w / 2 + 8, pb.width), cl(s.y + n * 24, h / 2 + 8, pb.height));
+          var r = { n: N, p: [[0, 0]], o: chDef(N), im: { id: pid, ar: ar, w: w, tw: w / bar() * chStepMs(), fx: 0, ln: {}, g: 1 } }; if (q.an && q.an.length) r.im.an = q.an; centre(r, cl(s.x + n * 24, w / 2 + 8, pb.width), cl(s.y + n * 24, h / 2 + 8, pb.height));
           if (chHideAll) { var hb = chTools.querySelector('[data-dt="hide"]'); if (hb) hb.click(); }
           if (chTool !== "cursor") chSetTool("cursor"); var id = chOv(r); if (!id) return; chDrawRec[id] = r; chDrawSave(); select(id); win.hidden = true; }); }); }, Promise.resolve())
         .catch(function () { open("This image could not be added."); }); }
