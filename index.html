@@ -1047,14 +1047,12 @@
   html:not(.mob) .ed-gh { display: flex; align-items: center; gap: 6px; } html:not(.mob) .ed-gdel { flex: none; font: inherit; font-size: 11px; line-height: 1; color: var(--ink2); background: transparent; border: 0; border-radius: 4px; padding: 3px 4px; cursor: pointer; } html:not(.mob) .ed-gdel:hover { color: #e5534b; }
   html:not(.mob) .ed-zone { min-height: 30px; border-radius: 6px; } html:not(.mob) .ed-zone.ed-over, html:not(.mob) .ed-gh.ed-over { outline: 1px dashed #c9a45c; outline-offset: 2px; }
   html:not(.mob) .ed-empty { font-size: 11px; font-style: italic; color: var(--ink2); padding: 8px; text-align: center; }
-  html:not(.mob) .ed-it { position: relative; overflow: hidden; cursor: grab; user-select: none; } html:not(.mob) .ed-it.ed-drag { opacity: .35; }
+  html:not(.mob) .ed-it { position: relative; overflow: hidden; cursor: grab; user-select: none; } html:not(.mob) .ed-it.ed-drag { opacity: .25; outline: 1px dashed #c9a45c; outline-offset: -1px; } html:not(.mob) .ed-zone:has(.ed-it) > :is(.ed-empty, .csn-empty) { display: none; }
   html:not(.mob) .csn-row.ed-it > :not(.ed-rm) { transition: transform .18s ease; } html:not(.mob) .csn-row.ed-it.open > :not(.ed-rm) { transform: translateX(-46px); }
   html:not(.mob) .ed-grip { flex: none; color: var(--ink2); font-size: 13px; opacity: .6; } html:not(.mob) .cs-side.slim .ed-grip { display: none; }
   html:not(.mob) .ed-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; z-index: 2; }
   html:not(.mob) .ed-rm:hover { background: #ef5a4e; } html:not(.mob) .ed-it.open .ed-rm { transform: none; } html:not(.mob) .csn-tile.ed-it .ed-rm { border-radius: 0 7px 7px 0; }
   html:not(.mob) .csn-tile.ed-it .csn-star { display: none; } html:not(.mob) .csn-tile.ed-it:hover { transform: none; }
-  html:not(.mob) .csn-row.ed-before { box-shadow: inset 0 2px 0 #c9a45c; } html:not(.mob) .csn-row.ed-after { box-shadow: inset 0 -2px 0 #c9a45c; }
-  html:not(.mob) .csn-tile.ed-before { box-shadow: -3px 0 0 #c9a45c; } html:not(.mob) .csn-tile.ed-after { box-shadow: 3px 0 0 #c9a45c; }
   html:not(.mob) .csn-edit { margin-top: 14px; } html:not(.mob) .ed-new { margin-top: 14px; } html:not(.mob) .ed-new + .csn-edit { margin-top: 6px; } html:not(.mob) .editing .csn-edit { color: var(--brass); border-color: var(--brass); }
   html:not(.mob) .cs-side.slim .csn-edit::before { content: "✎"; }
   .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
@@ -12521,24 +12519,41 @@ function nyOffset(d) { var t = d || new Date();
     chScreen.addEventListener("focusout", function (e) { var n = e.target.closest && e.target.closest(".ed-gn"); if (!n) return; var g = chnGroups[+n.dataset.edgn]; if (g && !g.n.trim()) g.n = "Section " + (+n.dataset.edgn + 1); if (g) { g.n = g.n.trim(); chnGSave(); twin(n, g.n); n.value = g.n; }
       if (edLater) setTimeout(function () { if (!busy()) again(); }, 400); }); /* no rebuild under a click that ends the typing (Done, + New section) */
     function twin(n, v) { chScreen.querySelectorAll('.ed-gn[data-edgn="' + n.dataset.edgn + '"]').forEach(function (o) { if (o !== n) o.value = v; }); } /* the same name in the watchlist beside the chart and in the big one */
-    /* dragging: onto another asset (before or after it) or onto a section (its name puts it first, its empty space last) */
-    function unmark() { chScreen.querySelectorAll(".ed-before, .ed-after, .ed-over").forEach(function (x) { x.classList.remove("ed-before", "ed-after", "ed-over"); }); }
+    /* dragging (Dami 12-25): the others make room at once, while the asset is still held; another section takes it in the same way. Letting go keeps what is on screen */
+    var edEl = null, edBox = null, edMoved = false;
+    function zoneOf(z) { if (!z.classList.contains("ed-gh")) return z; var n = z.nextElementSibling; return n && n.dataset.edgi === z.dataset.edgi ? n : null; }
     function spot(e) {
-      var z = e.target.closest && e.target.closest("[data-edgi]"); if (!z) return null;
-      var it = e.target.closest("[data-edid]"); if (it && it.dataset.edid === edDrag) return { z: z, self: true };
-      if (it && z.contains(it)) { var r = it.getBoundingClientRect(), tile = it.classList.contains("csn-tile"); return { z: z, it: it, after: tile ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2 }; }
-      return { z: z, head: z.classList.contains("ed-gh") };
+      var z = e.target.closest && e.target.closest("[data-edgi]"); if (!z || !edBox || !edBox.contains(z)) return null;
+      var it = e.target.closest("[data-edid]"); if (it === edEl) return { self: true };
+      if (it && !it.classList.contains("ed-anim")) { var r = it.getBoundingClientRect(), tile = it.classList.contains("csn-tile"); return { z: zoneOf(z), it: it, after: tile ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2 }; }
+      if (it) return { self: true }; /* still gliding: wait, or it would swap back and forth */
+      return { z: zoneOf(z), head: z.classList.contains("ed-gh") };
     }
-    chScreen.addEventListener("dragstart", function (e) { var it = edOn && e.target.closest && e.target.closest("[data-edid]"); if (!it) return; edDrag = it.dataset.edid; mark(null); it.classList.add("ed-drag");
-      try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", edDrag); } catch (x) {} });
-    chScreen.addEventListener("dragover", function (e) { if (!edDrag) return; var s = spot(e); unmark(); if (!s) return; e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (x) {} if (s.self) return;
-      if (s.it) s.it.classList.add(s.after ? "ed-after" : "ed-before"); else s.z.classList.add("ed-over"); });
-    chScreen.addEventListener("drop", function (e) { if (!edDrag) return; var s = spot(e); unmark(); if (!s || s.self) return; e.preventDefault();
-      var gi = +s.z.dataset.edgi, g = chnGroups[gi]; if (!g) return; var id = edDrag;
-      chnGroups.forEach(function (o) { var i = o.ids.indexOf(id); if (i > -1) o.ids.splice(i, 1); }); /* one section per asset */
-      var at = s.it ? g.ids.indexOf(s.it.dataset.edid) + (s.after ? 1 : 0) : s.head ? 0 : g.ids.length; if (at < 0) at = g.ids.length;
-      g.ids.splice(at, 0, id); chnGSave(); });
-    chScreen.addEventListener("dragend", function () { if (!edDrag) return; edDrag = null; unmark(); again(); });
+    function flip(fn) { /* every asset glides from its old place to its new one */
+      var L = [].slice.call(edBox.querySelectorAll("[data-edid]")), R = L.map(function (x) { return x.getBoundingClientRect(); }); fn();
+      L.forEach(function (x, i) { if (x === edEl) return; var r = x.getBoundingClientRect(), dx = R[i].left - r.left, dy = R[i].top - r.top; if (!dx && !dy) return;
+        x.style.transition = "none"; x.style.transform = "translate(" + dx + "px," + dy + "px)"; x.classList.add("ed-anim"); x.getBoundingClientRect();
+        x.style.transition = "transform .2s cubic-bezier(.2,.7,.3,1)"; x.style.transform = "";
+        clearTimeout(x._edT); x._edT = setTimeout(function () { x.style.transition = ""; x.classList.remove("ed-anim"); }, 210); });
+    }
+    function place(s) {
+      if (!s || s.self || !s.z) return; var ref;
+      if (s.it) ref = s.after ? s.it.nextSibling : s.it;
+      else if (s.head) ref = s.z.querySelector("[data-edid]"); else if (edEl.parentNode === s.z) return; else ref = null;
+      if (ref === edEl || (edEl.parentNode === s.z && edEl.nextSibling === ref)) return;
+      flip(function () { s.z.insertBefore(edEl, ref); }); edMoved = true;
+    }
+    function commit() { /* the order on screen becomes the watchlist; assets the search hides keep their place at the end of their section */
+      var shown = {}; edBox.querySelectorAll("[data-edid]").forEach(function (x) { shown[x.dataset.edid] = 1; });
+      chnGroups.forEach(function (g, gi) { var z = edBox.querySelector('.ed-zone[data-edgi="' + gi + '"]'), D = z ? [].map.call(z.querySelectorAll("[data-edid]"), function (x) { return x.dataset.edid; }) : [];
+        g.ids = D.concat(g.ids.filter(function (id) { return !shown[id]; })); });
+      chnGSave();
+    }
+    chScreen.addEventListener("dragstart", function (e) { var it = edOn && e.target.closest && e.target.closest("[data-edid]"); if (!it) return; edDrag = it.dataset.edid; mark(null); edEl = it; edBox = it.closest(".cs-side, #cs-pick"); edMoved = false;
+      try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", edDrag); } catch (x) {} setTimeout(function () { if (edEl) edEl.classList.add("ed-drag"); }, 0); }); /* the picture under the mouse stays solid, its place turns into a gap */
+    chScreen.addEventListener("dragover", function (e) { if (!edDrag) return; var s = spot(e); if (!s) return; e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (x) {} place(s); });
+    chScreen.addEventListener("drop", function (e) { if (edDrag && spot(e)) e.preventDefault(); });
+    chScreen.addEventListener("dragend", function () { if (!edDrag) return; if (edMoved) commit(); edDrag = null; edEl = edBox = null; again(); });
     document.getElementById("cs-close").addEventListener("click", function () { edOn = false; edOpen = null; });
   })();
   /* ==== Charts: what the phone's Chart Viewer can do, built for the desktop (Dami 12-20: the same content, an own desktop UI) ==== */
