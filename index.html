@@ -4338,7 +4338,7 @@ function nyOffset(d) { var t = d || new Date();
   function chAddTextFig(e) { var o = e.overlay.extendData || {}, c = e.coordinates; if (String(o.text || "").trim() || c.length < 2 || !chIsSel(e) || chTextEd || (e.overlay.isDrawing && e.overlay.isDrawing())) return [];
     var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys); if (x1 - x0 < 70 || y1 - y0 < 22) return [];
     var st = chTxt(o.textColor || o.color || "#9C27B0", 13, 600); st.backgroundColor = "rgba(0,0,0,0)"; st.paddingLeft = st.paddingRight = 6; st.paddingTop = st.paddingBottom = 4;
-    return [{ type: "text", key: "addtext", attrs: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, text: "+ Add text", align: "center", baseline: "middle" }, styles: st }]; }
+    return [{ type: "text", key: "addtext", attrs: { x: x1 - 14, y: (y0 + y1) / 2, text: "+ Add text", align: "right", baseline: "middle" }, styles: st }]; } /* middle right, where the text goes (Dami 12-25) */
   var chTextEd = null;
   function chTextEdit(id) {
     var r = chDrawRec[id]; if (!r || !r.o || !chChart) return; if (chTextEd) chTextEd.done(true);
