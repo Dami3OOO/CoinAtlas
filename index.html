@@ -12915,6 +12915,15 @@ function nyOffset(d) { var t = d || new Date();
       return id; };
     var rp0 = chRecPx; chRecPx = function (r) { if (r.n !== N) return rp0.apply(this, arguments); try { return corners(box(r)); } catch (e) { return []; } }; /* box selection and its handles */
 
+    /* -- a lost mouse button (Dami 12-25: things kept moving without the button held). With text on the page selected, the browser started its own drag instead and the release never arrived; the same after a release
+          outside the window or a screenshot in the middle of a drag. Now the browser never drags the chart, and a move without the button counts as the release. For every drawing and for the chart itself -- */
+    var held = false, POFF = { paneId: "candle_pane", instance: null, figureType: 0, figureKey: "", figureIndex: -1, attrsIndex: -1 };
+    chEl.chart.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    function letGo() { setTimeout(function () { if (held || !chChart) return; try { var st = chChart.getChartStore().getOverlayStore(), ov = st.getPressedInstanceInfo().instance; if (ov) { st.setPressedInstanceInfo(POFF); if (ov.onPressedMoveEnd) ov.onPressedMoveEnd({ overlay: ov }); } } catch (x) {} }, 0); } /* let go beside the candles: the chart itself forgets this one */
+    window.addEventListener("mousedown", function (e) { if (e.button !== 0 || !chEl.chart.contains(e.target)) return; held = true; var s = window.getSelection && getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); }, true);
+    window.addEventListener("mouseup", function (e) { if (e.button === 0 && held) { held = false; letGo(); } }, true);
+    window.addEventListener("mousemove", function (e) { if (!held || chReplaying || (e.buttons & 1)) return; document.documentElement.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, button: 0, clientX: e.clientX, clientY: e.clientY })); }, true);
+
     /* -- the handles: caught before the chart sees the mouse -- */
     function paneAt(e) { var cr = chEl.chart.getBoundingClientRect(), pb = chPaneBox(); return { x: e.clientX - cr.left - pb.left, y: e.clientY - cr.top - pb.top, w: pb.width, h: pb.height }; }
     function grab(m) { var near = function (p, d) { return Math.hypot(p.x - m.x, p.y - m.y) <= d; }, ids = [chSel, hov].filter(function (id, i, a) { return id && a.indexOf(id) === i && chDrawRec[id] && chDrawRec[id].n === N; });
@@ -12937,8 +12946,8 @@ function nyOffset(d) { var t = d || new Date();
           var sx = g.i === 1 || g.i === 2 ? 1 : -1, sy = g.i > 1 ? 1 : -1, ar = g.r.im.ar, w = Math.max((m.x - op.x) * sx, (m.y - op.y) * sy * ar, MINW, MINW * ar); g.r.im.w = Math.min(w, 4000); centre(g.r, op.x + sx * g.r.im.w / 2, op.y + sy * g.r.im.w / ar / 2); }
         else { var x = Math.max(0, Math.min(m.w - 1, m.x)), y = Math.max(0, Math.min(m.h - 1, m.y)), b = box(g.r);
           if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) g.to = null; /* let go on the image: no line */
-          else { var s = TS(), i = s.coordinateToDataIndex(x), q = chMagOn() ? chSnap(i, y) : null; g.to = q ? [s.dataIndexToTimestamp(i), q.v] : [s.dataIndexToTimestamp(i), AX().convertFromPixel(y), (x - s.dataIndexToCoordinate(i)) / s.getBarSpace().bar]; } } /* free; only the magnet (Toolbox or Ctrl) pulls it to a candle's open, high, low or close (Dami 12-25) */
-        show(g); };
+          else { var s = TS(), i = s.coordinateToDataIndex(x), q = chMagOn() ? chSnap(i, y) : null; g.to = [s.dataIndexToTimestamp(i), q ? q.v : AX().convertFromPixel(y)]; } } /* free, right under the crosshair like the other tools; only the magnet (Toolbox or Ctrl) pulls it to a candle's open, high, low or close (Dami 12-25) */
+        try { chChart.getChartStore().getTooltipStore().setCrosshair({ x: Math.max(0, Math.min(m.w - 1, m.x)), y: Math.max(0, Math.min(m.h - 1, m.y)), paneId: "candle_pane" }); } catch (x) {} show(g); }; /* the crosshair goes along */
       var end = function () { window.removeEventListener("mousemove", mv, true); window.removeEventListener("mouseup", up, true); drag = null; chCursor(""); };
       var up = function (ev) { ev.stopPropagation(); end(); if (!moved || !chChart || chDrawRec[g.id] !== g.r) return;
         if (g.k === "line") { var L = Object.assign({}, g.r.im.ln); if (g.to) L[g.i] = g.to; else delete L[g.i]; g.r.im.ln = L; }
