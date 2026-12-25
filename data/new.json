@@ -1,16 +1,18 @@
 {
- "updated": "2026-12-23",
- "snapshots": 42,
+ "updated": "2026-12-24",
+ "snapshots": 43,
  "window": 14,
  "ready": true,
  "coins": {
-  "PREDICT": 12,
-  "SKYAI": 6,
-  "WEMIX": 9,
-  "WIN": 12,
-  "COW": 6,
-  "ATH": 9,
-  "CHEEMS": 2,
-  "AB": 3
+  "PREDICT": 13,
+  "SKYAI": 7,
+  "WEMIX": 10,
+  "WIN": 13,
+  "COW": 7,
+  "ATH": 10,
+  "ZRX": 13,
+  "FORM": 1,
+  "YFI": 6,
+  "CHEEMS": 3
  }
 }
