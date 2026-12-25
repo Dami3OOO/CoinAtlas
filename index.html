@@ -4933,6 +4933,47 @@ function nyOffset(d) { var t = d || new Date();
     if (!a.tab || a.src === "fred") return ""; var ex = String(a.fb ? a.used || a.ex : a.ex).replace(/ · Index$/, "");
     return "Price: " + ex + (a.usedNote ? " (" + a.usedNote + ")" : "") + (a.tab === "stocks" && a.src !== "bgidx" ? ", tokenized" : "") + ", not the official exchange price";
   }
+  /* Fast switching (Dami 12-25): the candles of every chart shown are kept, by asset and timeframe (clones share them), so going back to it shows candles, drawings and images at once;
+     only the newest candles are asked again. Bitget sends 90 days per answer: older pages are fetched side by side, and the watchlist is loaded ahead in the background. */
+  var chKept = {}, chWarmT = null, chWarmN = 0;
+  function chKeepKey(a, tf) { return (a.base || a.id) + "|" + tf; }
+  function chIsLine(a) { return a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio"; }
+  function chKeepPut(k, e) { delete chKept[k]; chKept[k] = e; var K = Object.keys(chKept); if (K.length > 40) delete chKept[K[0]]; }
+  function chKeepNow() { /* called when leaving a chart: its candles as they are now, with the live updates and what was scrolled back */
+    var d = chData; if (!d || !d.keep) return; var l = chChart.getDataList(); if (l.length) chKeepPut(d.keep, { l: l.slice(), all: d.all, built: d.built, left: d.left }); d.keep = null; }
+  function chBackTo(a, tf, list, from, max, alive) { /* older candles until "from" is covered. Resolves to { l, all }, all: there is nothing older */
+    var end = function (l, all) { return { l: l, all: all }; };
+    var step = function (l, n, span) { /* span: how much time one answer covers, 0 when not known */
+      var e = l[0].timestamp; if (n >= max || e <= from || !alive()) return end(l, false);
+      var k = span ? Math.min(10, max - n, Math.ceil((e - from) / span)) : 1, ends = []; for (var i = 0; i < k; i++) ends.push(e - i * span);
+      return Promise.all(ends.map(function (t) { return chLoad(a, tf, t).catch(function () { return null; }); })).then(function (P) {
+        var parts = [l];
+        for (var i = 0; i < k; i++) {
+          var o = P[i], out = function () { return [].concat.apply([], parts.slice().reverse()); };
+          if (!o) return k === 1 ? end(out(), false) : step(out(), n + i, 0); /* no answer: once more, one at a time */
+          if (!o.length) return end(out(), true);
+          var next = ends[i + 1]; parts.push(next == null ? o : o.filter(function (x) { return x.timestamp >= next; }));
+          if (next != null && o[0].timestamp > next) return step(out(), n + i + 1, 0); /* a shorter answer: go on right behind it, so no candles are left out */
+        }
+        return step(out(), n + k, span || e - P[0][0].timestamp);
+      });
+    };
+    return Promise.resolve(step(list, 0, 0));
+  }
+  function chWarm(tf, from) { /* the other charts of the watchlist, one after another, once the chart on screen is ready */
+    clearTimeout(chWarmT); var me = ++chWarmN, on = function () { return me === chWarmN && !bt && !chScreen.hidden && !document.hidden; };
+    if (document.documentElement.classList.contains("mob")) return;
+    chWarmT = setTimeout(function () {
+      var L = chnWatch.map(chAssetById).filter(function (a) { return a && a.src !== "bt" && !a.soon && !chIsLine(a) && a.tf.indexOf(tf) >= 0; }).slice(0, 12);
+      (function next(i) {
+        if (i >= L.length || !on()) return; var a = L[i], k = chKeepKey(a, tf), h = chKept[k];
+        if ((h && (h.all || !from || h.l[0].timestamp <= from)) || (chData && chData.keep === k)) return next(i + 1);
+        (h ? Promise.resolve(h) : chLoad(a, tf).then(function (l) { return chFill(a, tf, l); })).then(function (F) {
+          if (!F.l.length || !on()) return; return (from ? chBackTo(a, tf, F.l, from, 60, on) : Promise.resolve({ l: F.l, all: false })).then(function (B) { if (on() && chKept[k] === h) chKeepPut(k, { l: B.l, all: B.all, built: F.built, left: F.left }); });
+        }).catch(function () {}).then(function () { next(i + 1); });
+      })(0);
+    }, 1200);
+  }
   function chShow() { /* (re)draws the chosen asset in the chosen timeframe */
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
     var plain = a.src !== "bt" && !bt, had = !!(chChart && chShown && plain), anchor = null, keepOff = null, keep = false;
@@ -4940,6 +4981,8 @@ function nyOffset(d) { var t = d || new Date();
     if (chHold && chHold.forced && chHold.v === chView && chShown !== a.id && a.tf.indexOf(chView.tf) >= 0) tf = chTf = chView.tf; /* the asset before only had its own timeframe: back to the chosen one */
     chShown = a.id; var forced = a.tf.indexOf(tf) < 0;
     if (forced) tf = chTf = a.tf[0];
+    if (chChart) chKeepNow(); clearTimeout(chWarmT); chWarmN++;
+    var kk = plain && !chIsLine(a) ? chKeepKey(a, tf) : null, K = kk && chKept[kk];
     chTfs(); chEl.asset.querySelector(".cs-al").textContent = a.label || a.id; clearInterval(chPoll); if (typeof chnAfterShow === "function") chnAfterShow(a);
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
@@ -4952,11 +4995,11 @@ function nyOffset(d) { var t = d || new Date();
       var first = p.data;
       chLoad(a, tf, first.timestamp).then(function (l) { return l.length ? chFill(a, tf, l.concat([first])) : { l: [first], built: 0, left: 0 }; }).then(function (F) {
         var l = F.l.filter(function (x) { return x.timestamp < first.timestamp; });
-        if (seq !== chSeq) return; p.callback(l, l.length > 0);
+        if (seq !== chSeq) return; p.callback(l, l.length > 0); if (kk && l.length) chWarm(tf, l[0].timestamp); /* scrolled or zoomed out: the watchlist follows */
       }, function () { p.callback([], false); });
     });
-    chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); }).then(function (F) {
-      var l = F.l;
+    (K ? Promise.resolve(K) : chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); })).then(function (F) {
+      var l = F.l, all = !!F.all;
       if (seq !== chSeq) return;
       if (a.daily) chTfs(); /* the timeframes below 1D are greyed out once the chart turned out to have daily candles only */
       if (!l.length) { chChart.clearData(); chEl.info.textContent = a.src === "fred" || a.src === "mkt" ? "No data yet: the first import runs with the next snapshot job." : "No data yet."; return; }
@@ -4975,20 +5018,25 @@ function nyOffset(d) { var t = d || new Date();
         if (a.unit) { var hi = Math.max.apply(null, list.map(function (x) { return Math.abs(x.high); })), tw = Math.max(chMeasure(chVal(hi * 1.5), 12), chMeasure(chVal(-hi * 1.5), 12)); chChart.setStyles({ yAxis: { size: Math.ceil(tw + 26) } }); }
         else chChart.setStyles({ yAxis: { size: "auto" } });
         chChart.applyNewData(list, !line, function () {
-          if (seq !== chSeq) return; chData = { id: a.id, tf: tf }; chHold = null; var ok = false;
+          if (seq !== chSeq) return; chData = { id: a.id, tf: tf, keep: kk, all: all, built: F.built, left: F.left }; chHold = null; var ok = false;
           try {
             if (keep) { ok = chViewPlace(V, tf); if (ok) { chViewPlace(V, tf); chViewPrice(V.y); chViewPlace(V, tf); } /* again: the price scale may have become wider or narrower */
               else { if (line) fit(); chChart.setOffsetRightDistance(keepOff != null ? keepOff : 80); } }
             else if (anchor) chChart.scrollToTimestamp(anchor); else if (keepOff != null && !line) chChart.setOffsetRightDistance(keepOff);
           } catch (e) {}
           chFree(true); if (V && (forced || (!ok && (keep || line)))) chHold = { v: V, sig: chSig(), forced: forced };
-          chDrawLoad(); if (a.src === "bt") btReady(seq); });
+          chDrawLoad(); if (a.src === "bt") btReady(seq); if (K) fresh(); if (kk) chWarm(tf, from); });
       };
-      if (!from || line || l[0].timestamp <= from) go(l);
-      else (function back(list, n) { /* the place on screen lies further back: fetch older candles until it is covered */
-        if (n >= (keep ? 60 : 25) || list[0].timestamp <= from) return go(list);
-        chLoad(a, tf, list[0].timestamp).then(function (o) { if (seq !== chSeq) return; if (!o.length) return go(list); back(o.filter(function (x) { return x.timestamp < list[0].timestamp; }).concat(list), n + 1); }, function () { go(list); });
-      })(l, 0);
+      var fresh = function () { /* shown from the kept candles: now the ones since then */
+        chLoad(a, tf).then(function (n) { return a.src === "mkt" ? { l: n } : chFill(a, tf, n); }).then(function (N) {
+          if (seq !== chSeq || !N.l.length) return; var L = chChart.getDataList(), z = L[L.length - 1].timestamp, have = {}; L.forEach(function (x) { have[x.timestamp] = 1; });
+          if (N.l[0].timestamp > z || N.l.some(function (x) { return x.timestamp > L[0].timestamp && x.timestamp < z && !have[x.timestamp]; })) { chData.keep = null; delete chKept[kk]; return chShow(); } /* too long ago, or candles are missing: load it anew */
+          var add = N.l.filter(function (x) { return x.timestamp >= z; }), v = add.length > 1 && !chHold ? chViewGet(false) : null;
+          add.forEach(function (x, i) { chChart.updateData(x, i === add.length - 1 && v ? function () { if (seq === chSeq) try { chViewPlace(v, tf); } catch (e) {} } : undefined); }); /* new candles do not move the picture */
+        }).catch(function () {});
+      };
+      if (!from || line || all || l[0].timestamp <= from) go(l);
+      else chBackTo(a, tf, l, from, keep ? 60 : 25, function () { return seq === chSeq; }).then(function (B) { if (seq !== chSeq) return; all = B.all; go(B.l); }); /* the place on screen lies further back */
       chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (chPxSrc(a) || (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "okxidx" || a.src === "bgidx" ? a.ex + (tf === "1W" || tf === "1M" ? ", built from daily candles" : "") : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? (a.pairUsed ? "Price: " + a.pairUsed : "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × " + a.cur + " reference rate of the European Central Bank")) : a.src === "mktratio" ? "CoinAtlas · Bitget gold ÷ silver perpetual, " + l.length + " days" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED")) + (line ? "" : " · live");
       chEl.info.title = a.src === "fred" ? "FRED, Federal Reserve Bank of St. Louis. " + CH_FRED_NOTE : chPxSrc(a) ? "The price of the token or contract on this exchange, not the official exchange price." : "";
       if (a.src === "bt") chEl.info.textContent = bt && bt.revealed ? "Bitget · Backtest revealed" : "Backtest · date and price hidden";
