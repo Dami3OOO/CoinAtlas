@@ -837,8 +837,9 @@
   html:not(.mob) .cs-pre { display: flex; gap: 6px; align-items: stretch; } html:not(.mob) .cs-pre .cs-pop-row { flex: 1; display: flex; align-items: center; gap: 9px; } html:not(.mob) .cs-pre .cs-pop-row b { margin: 0; }
   html:not(.mob) .cs-pre-sw { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 2px solid; box-sizing: border-box; opacity: .9; }
   /* edit mode like Edit Watchlist: a click on a preset slides a red minus out on the right, only a click on it deletes */
-  html:not(.mob) .cs-pre.ed { position: relative; overflow: hidden; border-radius: 9px; margin-bottom: 6px; } html:not(.mob) .cs-pre.ed .cs-pop-row { margin: 0; transition: transform .18s ease; } html:not(.mob) .cs-pre.ed.open .cs-pop-row { transform: translateX(-46px); }
-  html:not(.mob) .cs-pre-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; border-radius: 0 9px 9px 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; }
+  html:not(.mob) .cs-pre.ed { position: relative; overflow: hidden; border-radius: 9px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); }
+  html:not(.mob) .cs-pre.ed .cs-pop-row { margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; } html:not(.mob) .cs-pre.ed .cs-pop-row > * { transition: transform .18s ease; } html:not(.mob) .cs-pre.ed.open .cs-pop-row > * { transform: translateX(-4px); }
+  html:not(.mob) .cs-pre-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; border-radius: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; }
   html:not(.mob) .cs-pre-rm:hover { background: #ef5a4e; } html:not(.mob) .cs-pre.ed.open .cs-pre-rm { transform: none; }
   html:not(.mob) .cs-pre-n { font-size: 12px; color: #9b8f83; text-align: center; margin: 2px 0 10px; }
   html:not(.mob) .cs-pre-ed { width: 100%; margin-top: 6px; font: inherit; font-size: 12px; color: #c9a45c; background: transparent; border: 1px dashed rgba(201,164,92,.55); border-radius: 9px; padding: 8px; cursor: pointer; } html:not(.mob) .cs-pre-ed:hover { color: #e3c486; border-color: #e3c486; } html:not(.mob) .cs-pre-ed.on { border-color: #c9a45c; }
@@ -4335,7 +4336,7 @@ function nyOffset(d) { var t = d || new Date();
   function chAddTextFig(e) { var o = e.overlay.extendData || {}, c = e.coordinates; if (String(o.text || "").trim() || c.length < 2 || !chIsSel(e) || chTextEd || (e.overlay.isDrawing && e.overlay.isDrawing())) return [];
     var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys); if (x1 - x0 < 70 || y1 - y0 < 22) return [];
     var st = chTxt(o.textColor || o.color || "#9C27B0", 13, 600); st.backgroundColor = "rgba(0,0,0,0)"; st.paddingLeft = st.paddingRight = 6; st.paddingTop = st.paddingBottom = 4;
-    return [{ type: "text", key: "addtext", attrs: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, text: "+ Add text", align: "center", baseline: "middle" }, styles: st }]; }
+    return [{ type: "text", key: "addtext", attrs: { x: x1 - 14, y: (y0 + y1) / 2, text: "+ Add text", align: "right", baseline: "middle" }, styles: st }]; } /* middle right, where the text goes (Dami 12-25) */
   var chTextEd = null;
   function chTextEdit(id) {
     var r = chDrawRec[id]; if (!r || !r.o || !chChart) return; if (chTextEd) chTextEd.done(true);
@@ -12695,7 +12696,8 @@ function nyOffset(d) { var t = d || new Date();
         if (l.some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) E.ask = nm; else { prPut(r, nm); E.add = false; } }
       else if (t.dataset.prr) { prPut(r, E.ask); E.ask = null; E.add = false; }
       else if (t.dataset.prc) { E.ask = null; }
-      else if (t.dataset.pra != null) { if (E.on) { E.sel = E.sel === +t.dataset.pra ? -1 : +t.dataset.pra; } else { var q = l[+t.dataset.pra]; if (!q) return; r.o = chCopy(q.o); chOvUpdate(zm._id); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
+      else if (t.dataset.pra != null) { if (E.on) { var ix = +t.dataset.pra; E.sel = E.sel === ix ? -1 : ix; /* only the classes change, so the minus slides in smoothly (Dami 12-25) */
+          Array.prototype.forEach.call(zm.querySelectorAll(".cs-pre.ed"), function (row, k) { row.classList.toggle("open", k === E.sel); }); return; } else { var q = l[+t.dataset.pra]; if (!q) return; r.o = chCopy(q.o); chOvUpdate(zm._id); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
       zmPre(r); }, true);
     pop.addEventListener("click", function (e) { var b = e.target.closest("[data-mbzm]"); if (!b) return; e.stopPropagation(); var r = chDrawRec[zm._id]; if (!r) return; if (b.dataset.mbzm === "pre") { prEd = { on: false, sel: -1, add: false, ask: null }; zmPre(r); return; } if (b.dataset.mbzm === "layer") zmLayer(r); else zmVis(r); $$(".mb-pt", pop).forEach(function (t) { t.className = "cs-pop-h"; }); $$("[data-mbzo]", pop).forEach(function (t) { t.classList.add("cs-pop-row"); }); }, true);
     zm.addEventListener("input", function (e) { if (!e.target.closest(".mb-vis")) return; var r = chDrawRec[zm._id]; if (!r) return; visRead(r); visAll(); try { chDrawSave(); } catch (er) {} });
