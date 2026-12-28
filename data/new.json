@@ -1,26 +1,16 @@
 {
- "updated": "2026-12-26",
- "snapshots": 45,
+ "updated": "2026-12-27",
+ "snapshots": 46,
  "window": 14,
  "ready": true,
  "coins": {
-  "XPL": 13,
-  "SKYAI": 9,
-  "KMNO": 13,
-  "FLUID": 13,
-  "ULTIMA": 13,
-  "EGLD": 13,
-  "WEMIX": 12,
-  "2Z": 13,
-  "ZK": 13,
-  "SKR": 13,
-  "SNX": 13,
-  "SUPER": 13,
-  "COW": 9,
-  "MAGMA": 1,
-  "ESP": 13,
-  "ATH": 12,
-  "YFI": 8,
-  "NILA": 1
+  "MAGMA": 2,
+  "SKYAI": 10,
+  "WEMIX": 13,
+  "COW": 10,
+  "BAN": 1,
+  "ZRX": 13,
+  "ATH": 13,
+  "YFI": 9
  }
 }
