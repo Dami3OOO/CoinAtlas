@@ -4576,7 +4576,7 @@ function nyOffset(d) { var t = d || new Date();
   function chMode() { return "normal"; } /* the magnet is done here (chSnap), with a pull like a real magnet */
   /* magnet, like TradingView's: the crosshair and the drawing point only ever sit on the open, high, low or close of the candle under the mouse, whichever is nearest; they never leave the candles */
   var chSnapState = null;
-  function chMagOn() { return !!(chS.mag || chCtrl); } /* Ctrl is always the magnet (Dami 12-21, like TradingView); with the cursor, Ctrl + drag on empty chart still selects several drawings */
+  function chMagOn() { return !!(chS.mag || (chCtrl && !(chTool === "cursor" && (chSel || chMulti.length) && !(chLastMv && chLastMv.down)))); } /* Dami 12-28: with a drawing selected, Ctrl adds drawings instead (no magnet), except while dragging */ /* Ctrl is always the magnet (Dami 12-21, like TradingView); with the cursor, Ctrl + drag on empty chart still selects several drawings */
   function chSnap(idx, y) {
     var dl = chChart.getDataList(), k = dl[idx]; if (!k) { chSnapState = null; return null; }
     var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
@@ -4872,8 +4872,13 @@ function nyOffset(d) { var t = d || new Date();
     if (!chChart || !chAsset || e.button !== 0) return;
     if (!(e.ctrlKey || e.metaKey) || chTool !== "cursor" || chHideAll) { if (chMulti.length) chMultiSet([]); return; }
     var cr = chEl.chart.getBoundingClientRect(), br = chEl.chart.parentNode.getBoundingClientRect();
-    if (!chMulti.length) { var pb0 = chPaneBox(), hx = e.clientX - cr.left - pb0.left, hy = e.clientY - cr.top - pb0.top, HB = { l: hx - 6, r: hx + 6, t: hy - 6, b: hy + 6 };
-      if (Object.keys(chDrawRec).some(function (id) { return !chDrawRec[id].l && chInBox(chDrawRec[id], HB, pb0.width, pb0.height); })) return; } /* Ctrl + drag on a drawing moves it, with the magnet */
+    var pb0 = chPaneBox(), hx = e.clientX - cr.left - pb0.left, hy = e.clientY - cr.top - pb0.top, HB = { l: hx - 6, r: hx + 6, t: hy - 6, b: hy + 6 };
+    var hits = Object.keys(chDrawRec).filter(function (id) { return chInBox(chDrawRec[id], HB, pb0.width, pb0.height); });
+    if (hits.length && (chSel || chMulti.length)) { /* Dami 12-28: a drawing is selected, Ctrl + click adds another one (or takes it out again); then all of them are edited together */
+      e.stopPropagation(); e.preventDefault(); var cur = chMulti.length ? chMulti.slice() : [chSel], h = hits[hits.length - 1], k = cur.indexOf(h);
+      if (k >= 0) cur.splice(k, 1); else cur.push(h); var keep = chSel; if (keep) { try { chChart.overrideOverlay({ id: keep }); } catch (x) {} }
+      if (cur.length === 1 && !chMulti.length) return; chMultiSet(cur); return; }
+    if (!chMulti.length && hits.some(function (id) { return !chDrawRec[id].l; })) return; /* nothing selected: Ctrl + drag on a drawing moves it, with the magnet */
     e.stopPropagation(); e.preventDefault();
     if (chSel) { var old = chSel; chSel = null; chDbar.hidden = true; chDset.hidden = true; }
     chMarq = { on: true, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY };
