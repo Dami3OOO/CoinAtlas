@@ -1090,7 +1090,7 @@
   html:not(.mob) .ed-grip { flex: none; color: var(--ink2); font-size: 13px; opacity: .6; } html:not(.mob) .cs-side.slim .ed-grip { display: none; }
   html:not(.mob) .ed-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; z-index: 2; }
   html:not(.mob) .ed-rm:hover { background: #ef5a4e; } html:not(.mob) .ed-it.open .ed-rm { transform: none; } html:not(.mob) .csn-tile.ed-it .ed-rm { border-radius: 0 7px 7px 0; }
-  html:not(.mob) .csn-tile.ed-it .csn-star { display: none; } html:not(.mob) .csn-tile.ed-it:hover { transform: none; }
+  html:not(.mob) .csn-tile.ed-it .csn-star, html:not(.mob) #cs-pick.wl-view .csn-res .csn-star { display: none; } html:not(.mob) .csn-tile.ed-it:hover { transform: none; }
   html:not(.mob) .csn-edit { margin-top: 14px; } html:not(.mob) .ed-new { margin-top: 14px; } html:not(.mob) .ed-new + .csn-edit { margin-top: 6px; } html:not(.mob) .editing .csn-edit { color: var(--brass); border-color: var(--brass); }
   html:not(.mob) .cs-side.slim .csn-edit::before { content: "✎"; }
   .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
@@ -12806,7 +12806,7 @@ function nyOffset(d) { var t = d || new Date();
     var render0 = chnRender; chnRender = function () {
       if (busy()) { edLater = true; return; }
       render0.apply(this, arguments); var res = chEl.pick && chEl.pick.querySelector(".csn-res"); if (!res) return;
-      chEl.pick.classList.toggle("editing", edOn && !!chnF.watch);
+      chEl.pick.classList.toggle("editing", edOn && !!chnF.watch); chEl.pick.classList.toggle("wl-view", !!chnF.watch); /* Dami 12-29: in the watchlist the − of a tile shows only in Edit Watchlist (there as the red minus) */
       if (!chnF.watch) return; if (!edOn) names(res);
       res.querySelectorAll(".csn-gnew").forEach(function (b) { b.remove(); });
       res.querySelectorAll(".csn-gh").forEach(function (h) {
