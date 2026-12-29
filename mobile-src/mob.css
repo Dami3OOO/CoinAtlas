@@ -1015,3 +1015,36 @@ html.mob #stake-container .stk-search.mb-stuck { box-shadow: -16px 0 0 0 #1e1e1c
 html.mob #stake-container .stk-bar:has(.stk-tfw) { flex-wrap: wrap; row-gap: 14px; }
 html.mob #stake-container .stk-bar:has(.stk-tfw) .stk-tfw { margin-left: auto; }
 html.mob #stake-container .stk-bar:has(.stk-tfw) .stk-asset { order: 3; flex: 1 0 100%; justify-content: center; text-align: center; white-space: nowrap; font-size: 16px; }
+  /* ===== the iPad (Dami 12-29): head.js sets mb-pad from 700 px width; the iPhone never gets any of this ===== */
+  html.mob.mb-pad.mob-frame { --sat: 24px; --sab: 16px; } html.mob.mb-pad { --bar: calc(60px + var(--sab)); }
+  html.mob.mb-pad #mb-bar { padding-left: 20px; padding-right: 20px; }
+  /* the list: the whole width upright, so the market cap has room too */
+  html.mob.mb-pad:not(.mb-wide) .main-col { padding: 0 20px !important; } html.mob.mb-pad:not(.mb-wide) .mb-search { padding: 0 26px 8px; }
+  html.mob.mb-pad:not(.mb-wide) .main-col th:nth-child(1), html.mob.mb-pad:not(.mb-wide) #rows td:nth-child(1) { width: 40px; }
+  html.mob.mb-pad:not(.mb-wide) .main-col th:nth-child(3), html.mob.mb-pad:not(.mb-wide) #rows td:nth-child(3) { width: 170px; }
+  html.mob.mb-pad:not(.mb-wide) .main-col th:nth-child(4), html.mob.mb-pad:not(.mb-wide) #rows td:nth-child(4) { display: table-cell !important; width: 190px; text-align: right; white-space: nowrap; padding-right: 6px !important; }
+  /* a coin and its chart, the tabs: more air at the sides */
+  html.mob.mb-pad .pinned-col > * { margin-left: 24px !important; margin-right: 24px !important; } html.mob.mb-pad #mb-top { padding-left: 24px; padding-right: 24px; }
+  html.mob.mb-pad #mb-name { font-size: 30px; line-height: 36px; } html.mob.mb-pad #mb-price { font-size: 34px; line-height: 42px; } html.mob.mb-pad #mb-sub { font-size: 14px; margin-bottom: 14px; }
+  /* the cards of the tabs: bigger, the title under them too */
+  html.mob.mb-pad .mb-tp > .mb-stage { transform: scale(1.4); margin: 70px 0; flex: none; } html.mob.mb-pad .mb-tn { font-size: 38px; }
+  /* windows from the bottom: as wide as a phone and a half, in the middle */
+  html.mob.mb-pad #mb-bs, html.mob.mb-pad .mb-pfw-box, html.mob.mb-pad .mb-favm-in, html.mob.mb-pad .mb-wlm-in { max-width: 580px; margin-left: auto; margin-right: auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  html.mob.mb-pad .mb-sheet { padding-left: max(24px, calc(50% - 360px)); padding-right: max(24px, calc(50% - 360px)); }
+  /* the tabs, side by side where the phone stacks */
+  html.mob.mb-pad #dom-container .dom-coins { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  html.mob.mb-pad #fg-chart-container .fg-top-row { flex-direction: row !important; } html.mob.mb-pad #fg-chart-container .fg-top-row > * { flex: 1 1 0 !important; min-width: 0; } html.mob.mb-pad #fg-chart-container .fg-gauge-col { display: flex; flex-direction: column; justify-content: center; }
+  html.mob.mb-pad #portfolio-container .pf-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.mob.mb-pad #fomc-container .cal-day { min-height: 84px; padding: 7px; } html.mob.mb-pad #fomc-container .cal-e { font-size: 10.5px !important; gap: 4px; }
+  html.mob.mb-pad #sq-container .sqm-map { height: calc(100vh - var(--sat) - var(--bar) - 190px); max-height: 860px; }
+  /* held sideways: the list as wide as a phone on the left, the coin or the tab beside it */
+  html.mob.mb-wide main, html.mob.mb-wide header, html.mob.mb-wide .mb-search { width: 390px !important; box-sizing: border-box; margin-left: 0 !important; margin-right: auto !important; }
+  html.mob.mb-wide .pinned-col, html.mob.mb-wide #mb-tabs { left: 390px !important; border-left: 1px solid var(--line); }
+  html.mob.mb-wide.mb-land body, html.mob.mb-wide.mb-coin:not(.mb-det), html.mob.mb-wide.mb-coin:not(.mb-det) body { overflow: visible !important; }
+  html.mob.mb-wide.mb-land #mb-dots { visibility: visible; }
+  html.mob.mb-home #mb-back { visibility: hidden; } /* the coin beside the list is always there */
+  html.mob.mb-pad body { padding: 0 !important; } html.mob.mb-pad header { padding-top: calc(var(--sat) + 8px) !important; }
+  /* the canvases of the cards are as wide as a phone: here their edges fade out instead of being cut off */
+  html.mob.mb-pad .mb-bncv, html.mob.mb-pad .mb-snpcv, html.mob.mb-pad .mb-dxcv, html.mob.mb-pad .mb-stkcv { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+  /* upright there is height to spare: taller charts */
+  html.mob.mb-pad:not(.mb-wide) #t200-container .sy-svg { height: 420px !important; } html.mob.mb-pad:not(.mb-wide) #dom-container .sy-svg { height: 520px !important; } html.mob.mb-pad:not(.mb-wide) #ratio-container .rt-chart { height: 320px; }
