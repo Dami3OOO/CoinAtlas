@@ -13438,7 +13438,7 @@ function nyOffset(d) { var t = d || new Date();
   })();
 
   /* ==== Export the chart as an image (Dami 12-29), like TradingView's chart image: the chart exactly as it stands on screen, without the mouse cross and the handles of a selected drawing,
-     in a frame in the colours of the page (the dark brown of its bars, a copper line around the chart, copper writing) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Download and Copy; Ctrl+Alt+S (download) and Ctrl+Shift+S (copy) do it at once.
+     in the site's gray (--pop, as in every other image export) with logo and writing in its white (--fg), no copper (Dami 12-29) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Download and Copy; Ctrl+Alt+S (download) and Ctrl+Shift+S (copy) do it at once.
      Every layer of the chart is drawn once more on an own canvas in at least double size, so nothing on screen changes and the image is sharp ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
     var FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif", M = { t: 30, s: 10, b: 58 };
@@ -13449,7 +13449,6 @@ function nyOffset(d) { var t = d || new Date();
 
     function say(t) { if (toast) toast.remove(); var m = toast = document.createElement("div"); m.className = "cs-su-ok"; m.setAttribute("role", "status"); m.textContent = t; body.appendChild(m); setTimeout(function () { m.remove(); }, 2600); }
     function ny(d) { var o = {}; new Intl.DateTimeFormat("en-US", { timeZone: NY_TZ, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (p) { o[p.type] = p.value; }); return o; }
-    function css(n, d) { return getComputedStyle(chScreen).getPropertyValue(n).trim() || d; } /* the page's own colours */
     function dark(c) { var g = document.createElement("canvas").getContext("2d"); g.fillStyle = c; g.fillRect(0, 0, 1, 1); var p = g.getImageData(0, 0, 1, 1).data; return p[0] * .299 + p[1] * .587 + p[2] * .114 < 128; }
     function asset() { return (chAsset && chAsset.base && chAssetById(chAsset.base)) || chAsset; } /* a cloned chart: the asset itself, never the own name of the chart */
     function name(a) { return a.src === "bt" ? "BTCUSDT.P" : a.label || a.id; }
@@ -13484,21 +13483,21 @@ function nyOffset(d) { var t = d || new Date();
       else [["O", d.open], ["H", d.high], ["L", d.low], ["C", d.close]].forEach(function (p) { put(p[0], soft); x += 1; put(f(p[1]), ink, true); x += 9; }); }
 
     function build(at) { /* the finished image */
-      var COP = css("--brass", "#c9a45c"), PAPER = css("--paper", "#1b1813");
-      return Promise.all([txLogoImg(COP), new Promise(function (ok) { if (chGo) chGo.skip(ok); else ok(); })]).then(function (r) {
+      var WHITE = pfCss("--fg"), GRAY = pfCss("--pop"), EDGE = pfCss("--grid");
+      return Promise.all([txLogoImg(WHITE), new Promise(function (ok) { if (chGo) chGo.skip(ok); else ok(); })]).then(function (r) {
         if (chTextEd) chTextEd.done(true); if (chTool !== "cursor") chSetTool("cursor");
         if (!chChart || !chAsset || !chData || chData.id !== chAsset.id || !chChart.getDataList().length) throw new Error("The chart is still loading");
         chBadgeTick();
         var W = chEl.chart.clientWidth, H = chEl.chart.clientHeight, k = Math.max(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"), c, bg = chEff(chAsset).bg, dk = dark(bg), ink = dk ? "#f2ead9" : "#1b1813", soft = dk ? "#a8a39a" : "#6b645a";
         cv.width = Math.round((W + 2 * M.s) * k); cv.height = Math.round((H + M.t + M.b) * k); c = cv.getContext("2d");
-        c.fillStyle = PAPER; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = COP; c.fillRect(Math.round((M.s - 1) * k), Math.round((M.t - 1) * k), Math.round((W + 2) * k), Math.round((H + 2) * k)); c.fillStyle = bg; c.fillRect(Math.round(M.s * k), Math.round(M.t * k), Math.round(W * k), Math.round(H * k));
+        c.fillStyle = GRAY; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = EDGE; c.fillRect(Math.round((M.s - 1) * k), Math.round((M.t - 1) * k), Math.round((W + 2) * k), Math.round((H + 2) * k)); c.fillStyle = bg; c.fillRect(Math.round(M.s * k), Math.round(M.t * k), Math.round(W * k), Math.round(H * k));
         c.save(); c.beginPath(); c.rect(Math.round(M.s * k), Math.round(M.t * k), Math.round(W * k), Math.round(H * k)); c.clip(); layers(c, k, M.s, M.t); c.restore();
         c.save(); c.scale(k, k);
         var mn = chChart.getSize("candle_pane", "main"), ya = chChart.getSize("candle_pane", "yAxis"), o = ny(at), u = unit(asset());
         if (!btLine.hidden) { c.fillStyle = "#b87333"; c.fillRect(M.s + parseFloat(btLine.style.left) - 1, M.t, 2, mn.height); } /* the line of the backtest */
         legend(c, M.s + mn.left + 10, M.t + 16, ink, soft);
         if (u && ya) { c.fillStyle = dk ? "#2b261d" : "#fff"; c.beginPath(); c.roundRect(M.s + ya.left + 4, M.t + 5, ya.width - 8, 22, 4); c.fill(); c.fillStyle = ink; c.font = "12px " + FF; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(u, M.s + ya.left + ya.width / 2, M.t + 16.5); }
-        c.fillStyle = COP; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "500 13px " + FF;
+        c.fillStyle = WHITE; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "500 13px " + FF;
         c.fillText("Created with CoinAtlas, " + o.month + " " + o.day + ", " + o.year + " " + o.hour + ":" + o.minute + " " + nyOffset(at), M.s + 1, M.t / 2 + .5);
         var fy = M.t + H + M.b / 2; if (r[0]) c.drawImage(r[0], M.s + 2, fy - 14, 28, 28);
         c.font = "700 22px " + getComputedStyle(document.getElementById("title")).fontFamily; try { c.letterSpacing = "-0.5px"; } catch (e) {} c.fillText("CoinAtlas", M.s + (r[0] ? 39 : 2), fy + 1); c.restore();
