@@ -2021,7 +2021,7 @@ function nyOffset(d) { var t = d || new Date();
     var s = encodeURIComponent(c.symbol.toLowerCase()), S = String(c.symbol).toUpperCase(), ch = [];
     if (S === "BTC") ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/BTC.png"); /* Bitcoin always with its original logo, saved in the repository */
     if (c.image) ch.push(c.image);
-    if (/^[A-Z0-9]{1,15}$/.test(S)) ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png");
+    if (/^[\p{L}\p{N}]{1,15}$/u.test(S)) ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + encodeURIComponent(S) + ".png"); /* any script: 币安人生 is a coin too */
     if (c.paprika_id) ch.push("https://static.coinpaprika.com/coin/" + encodeURIComponent(c.paprika_id) + "/logo.png");
     ch.push("https://assets.coincap.io/assets/icons/" + s + "@2x.png", "https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/" + s + ".png");
     return ch;
@@ -5585,7 +5585,7 @@ function nyOffset(d) { var t = d || new Date();
   var CHN_CLKEY = "coinatlas-watchlist-clones", CHN_NMKEY = "coinatlas-watchlist-names", chnClones = {}, chnNames = {}, chnCloneObj = {};
   try { chnClones = JSON.parse(localStorage.getItem(CHN_CLKEY) || "{}") || {}; chnNames = JSON.parse(localStorage.getItem(CHN_NMKEY) || "{}") || {}; } catch (e) {}
   function chAssetById(id) { /* every asset of Legacy and New by its id, also the ones of a coin that is not in the list right now */
-    var cb = chnClones && chnClones[id]; if (cb) { if (chnCloneObj[id]) return chnCloneObj[id]; var b0 = chAssetById(cb); return b0 ? (chnCloneObj[id] = Object.assign({}, b0, { id: id, base: b0.id })) : null; } /* a clone: the asset itself under its own id */
+    var cb = chnClones && chnClones[id]; if (cb) { if (chnCloneObj[id]) return chnCloneObj[id]; var b0 = chAssetById(cb); return b0 ? (chnCloneObj[id] = Object.assign({}, b0, { id: id, base: b0.id, label: b0.label || b0.id })) : null; } /* a clone: the asset itself under its own id */
     id = { USDJPY: "FX:USDJPY", USDCNY: "CNYUSD", JPYUSD: "FX:USDJPY", EURUSD: "FX:EURUSD", GBPUSD: "FX:GBPUSD", BRLUSD: "FX:USDBRL", "DX1!": "FX:DXY", "6E1!": "FX:EURUSD", "6B1!": "FX:GBPUSD", "6J1!": "FX:USDJPY", "6S1!": "CHFUSD", "6A1!": "AUDUSD", "6C1!": "CADUSD",
       "GC1!": "XAUUSD", "SI1!": "XAGUSD", "HG1!": "XCUUSD", "PL1!": "XPTUSD", "PA1!": "XPDUSD", "CL1!": "USOIL", OIL: "USOIL", "BZ1!": "UKOIL", BRENT: "UKOIL", "NG1!": "XNGUSD", NATGAS: "XNGUSD", "RB1!": "GASOLINE", "HO1!": "HEATOIL",
       "ZC1!": "CORN", "ZW1!": "WHEAT", "ZS1!": "SOYBEANS", "ZM1!": "SOYMEAL", "ZL1!": "SOYOIL", "ZR1!": "RICE", "KC1!": "COFFEE", "CC1!": "COCOA", "SB1!": "SUGAR", "CT1!": "COTTON", "OJ1!": "ORANGES", "LE1!": "BEEF", "HE1!": "PORK",
@@ -5637,7 +5637,7 @@ function nyOffset(d) { var t = d || new Date();
     { tab: "fx", sub: "Live", id: "FX:USDJPY", label: "USDJPY", ex: "Bitget", flags: ["us", "jp"], name: "U.S. Dollar / Japanese Yen", d: "USD/JPY in every timeframe down to 1 minute, the index price Bitget uses for its USDJPY contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDJPYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
     { tab: "fx", sub: "Live", id: "FX:USDBRL", label: "USDBRL", ex: "Bitget", flags: ["us", "br"], name: "U.S. Dollar / Brazilian Real", d: "USD/BRL in every timeframe down to 1 minute, the index price Bitget uses for its USDBRL contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDBRLUSDT", sess: "fx", prec: 4, tf: CH_ALL },
     { tab: "fx", sub: "Live", id: "FX:DXY", label: "DXY", ex: "Bitget", flags: ["us"], name: "US Dollar Index", d: "The US Dollar Index (DXY) in every timeframe down to 1 minute, the index price Bitget uses for its DXY contract. Not the DX1! futures contract itself. Weeks and months are built from the days.", src: "bgidx", sym: "DXYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
-    { tab: "fx", id: "DOLLAR", sub: "Daily", name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", ex: "FRED", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: ["1D"] },
+    { tab: "fx", id: "DOLLAR", sub: "Daily", flags: ["us"], name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", ex: "FRED", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: ["1D"] },
     { tab: "fx", id: "CHFUSD", sub: "Daily", name: "CHF / USD", d: "How many US dollars 1 Swiss Franc buys, daily (FRED, DEXSZUS, turned around: FRED gives CHF per USD).", ex: "FRED", src: "fred", series: "DEXSZUS", inv: true, scale: 1, unit: null, tf: ["1D"], flags: ["ch", "us"] },
     { tab: "fx", id: "CNYUSD", sub: "Daily", name: "CNY / USD", d: "How many US dollars 1 Chinese Yuan buys, daily (FRED, DEXCHUS, turned around: FRED gives CNY per USD).", ex: "FRED", src: "fred", series: "DEXCHUS", inv: true, scale: 1, unit: null, tf: ["1D"], flags: ["cn", "us"] },
     { tab: "fx", id: "CADUSD", sub: "Daily", name: "CAD / USD", d: "How many US dollars 1 Canadian Dollar buys, daily (FRED, DEXCAUS, turned around: FRED gives CAD per USD).", ex: "FRED", src: "fred", series: "DEXCAUS", inv: true, scale: 1, unit: null, tf: ["1D"], flags: ["ca", "us"] },
@@ -5982,8 +5982,12 @@ function nyOffset(d) { var t = d || new Date();
     ZC: ["#E0B32E", "#2a2000"], ZW: ["#C99A3B", "#2a2000"], KE: ["#B5852F"], ZS: ["#7A9A3A"], ZM: ["#8C7A4A"], ZL: ["#B9A23A", "#2a2000"], ZO: ["#C2B280", "#2a2000"], ZR: ["#E8E2C8", "#2a2000"],
     KC: ["#6F4E37"], CC: ["#4E2A1E"], SB: ["#E9E4DA", "#2a2000"], CT: ["#F2F2F2", "#222"], OJ: ["#F59E0B", "#2a2000"], LBR: ["#9C6B3E"], LE: ["#7B4B2A"], GF: ["#9A6A43"], HE: ["#E08A9B", "#3a0d18"] };
   function chnFlag(c) { return '<img class="csn-fl" src="' + (c === "btc" || c === "eth" ? "data/logos/" + c.toUpperCase() + ".png" : c === "gold" || c === "silver" ? "data:image/svg+xml," + encodeURIComponent(cmIcon(c, true)) : "https://flagcdn.com/w40/" + c + ".png") + '" alt="" loading="lazy">'; }
+  function chnCoinOf(x) { /* the coin a chart is of, whatever the exchange or contract: BTCUSDT.P on Bitget, on Binance, spot or a clone are all Bitcoin. Stocks, commodities and forex (tab) have their own logos */
+    if (x.coin) return x.coin; if (x.tab || x.flags || !/^(perp|bperp|binance|bgspot|usd)$/.test(x.src || "")) return "";
+    var m = /^(?:1000000|1000|1M)?([A-Z0-9]+?)[-_]?USDT?$/.exec(x.sym || (x.base || "") + "USD"); return m ? m[1] : "";
+  }
   function chnIcon(x) { /* the coin's logo, a stock's logo, a flag, the CoinAtlas logo, or a short sign */
-    if (x.coin && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: x.coin, image: x.im }) + '</span>';
+    var co = chnCoinOf(x); if (co && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: co, image: x.im || (chnCoins().filter(function (c) { return c.s === co; })[0] || {}).im }) + '</span>';
     var cm = chnCm(x); if (cm && CM_ICONS[cm]) return '<span class="csn-lg">' + cmIcon(cm) + '</span>'; /* commodities: our own mini logo */
     var fl = x.flags || CHN_FLAGS[x.id] || ((x.g === "Economy" || x.id === "DX1!") && ["us"]);
     if (fl) return '<span class="csn-lg' + (fl.length > 1 ? ' pair' : '') + '">' + fl.map(chnFlag).join("") + '</span>';
