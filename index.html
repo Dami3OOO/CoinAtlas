@@ -4096,7 +4096,7 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chRange(x) { return x.lo === x.close ? x.close.toFixed(2) + "%" : x.lo.toFixed(2) + " – " + x.close.toFixed(2) + "%"; } /* the Fed's target range, e.g. 3.75 – 4.00% */
   function chPrec(v, a) { if (a && a.prec) return a.prec; /* forex: the decimals a currency pair is quoted in */ return v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 7; }
-  var CH_SKEY = "coinatlas-chart-style", CH_DEF = { bg: "#FFE0B2", gridV: false, gridH: false, gridVc: "#d9c3a0", gridHc: "#d9c3a0", cross: "#000000", crossStyle: "dashed",
+  var CH_SKEY = "coinatlas-chart-style", CH_DEF = { bg: "#FFE0B2", gridV: false, gridH: false, gridVc: "#d9c3a0", gridHc: "#d9c3a0", opens: false, cross: "#000000", crossStyle: "dashed",
     body: true, up: "#43b147", dn: "#F23645", border: true, bUp: "#000000", bDn: "#000000", wick: true, wUp: "#000000", wDn: "#000000",
     auto: false, invert: false, type: "normal", pos: "right", last: false, caView: "candles", caLine: "#000000", draw: "#2962FF", mag: false, straight: false, tdef: null, lineAll: null, per: null };
   var chS = {}; (function () { var x = {}; try { x = JSON.parse(localStorage.getItem(CH_SKEY) || "{}") || {}; } catch (e) {} Object.keys(CH_DEF).forEach(function (k) { chS[k] = k in x ? x[k] : CH_DEF[k]; }); })();
@@ -4200,6 +4200,7 @@ function nyOffset(d) { var t = d || new Date();
       '<label><i></i><span>Background</span>' + col("bg") + '</label>' +
       '<label>' + box("gridV") + '<span>Vertical grid lines</span>' + col("gridVc") + '</label>' +
       '<label>' + box("gridH") + '<span>Horizontal grid lines</span>' + col("gridHc") + '</label>' +
+      '<label title="A faint vertical line at 08:00 London and 09:30 New York time, Monday to Friday, on timeframes up to 4h">' + box("opens") + '<span>Mark London and New York openings</span></label>' +
       '<label><i></i><span>Crosshair</span>' + col("cross") + '<select data-cs="crossStyle"><option value="dashed"' + (S.crossStyle === "dashed" ? " selected" : "") + '>- - - -</option><option value="solid"' + (S.crossStyle === "solid" ? " selected" : "") + '>———</option></select></label>' +
       '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to Default</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
     chSet.hidden = false;
@@ -4654,6 +4655,28 @@ function nyOffset(d) { var t = d || new Date();
       var v = pane.getYAxisWidget()._yAxisView; v.createTickTexts = function (t, b, st) { var a = st.axisLine.show ? st.axisLine.size : 0; return t.map(function (k) { return { x: a + (b.width - a) / 2, y: k.coord, text: k.text, align: "center", baseline: "middle" }; }); };
       chChart.resize(); } catch (e) {}
   }
+  /* Dami 12-29: a faint vertical line where London (08:00) and New York (09:30) open. The clock is always the one of that city, summer time included, whatever timezone the viewer is in */
+  var chOpenDays = {};
+  function chOpens(ts) { /* both openings of the UTC day of ts; none on Saturday and Sunday */
+    var k = Math.floor(ts / 864e5), l = chOpenDays[k]; if (l) return l;
+    var d = new Date(k * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, n = d.getUTCDate(), w = d.getUTCDay();
+    return chOpenDays[k] = w === 0 || w === 6 ? [] : [tzClockMs("Europe/London", y, m, n, 8, 0, 0), tzClockMs(NY_TZ, y, m, n, 9, 30, 0)];
+  }
+  function chPatchOpens() {
+    try { var gv = chChart.getDrawPaneById("candle_pane").getMainWidget()._gridView, g0 = gv.drawImp;
+      gv.drawImp = function (ctx) {
+        g0.apply(this, arguments);
+        try {
+          var st = CH_STEP[chTf], T = chTs(), n = chChart.getDataList().length, S = chAsset && chEff(chAsset);
+          if (!S || !S.opens || !n || !st || st > 144e5 || T.getBarSpace().bar * 864e5 / st < 16) return; /* zoomed out so far that the lines would only be a haze */
+          var R = T.getVisibleRange(), h = this.getWidget().getBounding().height, M = ctx.getTransform(), pr = M.a || 1, i, to = Math.ceil(R.realTo);
+          ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.globalAlpha = 0.22; ctx.fillStyle = S.cross; /* behind the candles, in the crosshair's colour, so it shows on every background */
+          for (i = Math.floor(R.realFrom); i <= to; i++) { var t = T.dataIndexToTimestamp(i); if (t == null) continue;
+            if (chOpens(t + st - 1).some(function (o) { return o >= t && o < t + st; })) ctx.fillRect(Math.round(T.dataIndexToCoordinate(i) * pr) / pr, 0, Math.max(1, Math.round(pr)) / pr, h); } /* on the candle in which the market opens */
+          ctx.restore();
+        } catch (e) {}
+      }; } catch (e) {}
+  }
   function chPatchFuture() { /* Dami 12-29: the time axis goes on into the future: the chart scrolls up to 50 years past the newest candle, and the crosshair shows the date there too. Not in the backtest */
     if (document.documentElement.classList.contains("mob")) return;
     try { chTs().caAhead = function () { return bt ? 0 : Math.ceil(50 * 365.25 * 864e5 / chStepMs(chTf)); }; } catch (e) {} /* read by adjustVisibleRange in the chart library above */
@@ -5071,7 +5094,7 @@ function nyOffset(d) { var t = d || new Date();
     chEl.info.textContent = "Loading…";
     if (!window.klinecharts) { chEl.info.textContent = "The chart library could not be loaded."; return; }
     if (chSoonShow(a)) return;
-    if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); chPatchHit(); chPatchAxis(); chPatchFuture(); }
+    if (!chChart) { chChart = klinecharts.init(chEl.chart, { customApi: { formatDate: chDate }, layout: [{ type: "candle", options: { axisOptions: { name: "tv" } } }, { type: "xAxis" }] }); chPatchTime(); chPatchCross(); chPatchSnap(); chPatchHit(); chPatchAxis(); chPatchFuture(); chPatchOpens(); }
     chTool = "cursor"; chDrawClear(); chToolsHtml();
     var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a)); chRatioSet(a);
     chChart.setLoadDataCallback(function (p) {
