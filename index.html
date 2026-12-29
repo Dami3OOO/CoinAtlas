@@ -4627,7 +4627,12 @@ function nyOffset(d) { var t = d || new Date();
   function chPatchHit() {
     if (document.documentElement.classList.contains("mob") || !chChart || chChart._caHit) return; /* mob.js does this on the phone */
     try { var v = chChart.getDrawPaneById("candle_pane").getMainWidget()._overlayView; if (!v || !v.dispatchEvent) return; chChart._caHit = 1; var d0 = v.dispatchEvent;
-      v.dispatchEvent = function (n, e, o) { if (this.getWidget().getPane().getChart().getChartStore().getOverlayStore().isDrawing()) return this.onEvent(n, e, o); /* a drawing being placed comes first: a click on an older drawing places the new one there (Dami 12-21) */ var ch = this._children || []; try { for (var k = 0; k < 2; k++) { chHitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (ch[i].dispatchEvent(n, e, o)) return true; } } finally { chHitMax = Infinity; } return d0.apply(this, arguments); }; } catch (er) {}
+      v.dispatchEvent = function (n, e, o) { if (this.getWidget().getPane().getChart().getChartStore().getOverlayStore().isDrawing()) return this.onEvent(n, e, o); /* a drawing being placed comes first: a click on an older drawing places the new one there (Dami 12-21) */ var ch = this._children || [], sel = chMulti.length ? chMulti : chSel ? [chSel] : []; try { /* Dami 12-29: a drawing selected with a click comes first: its line and points are grabbed even where another drawing lies on top */
+          if (sel.length) for (var k = 0; k < 2; k++) { chHitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (sel.indexOf(ch[i]._caOv) > -1 && ch[i].dispatchEvent(n, e, o)) return true; }
+          for (var k = 0; k < 2; k++) { chHitMax = k ? 3 : 0; for (var i = ch.length - 1; i > -1; i--) if (ch[i].dispatchEvent(n, e, o)) return true; } } finally { chHitMax = Infinity; } return d0.apply(this, arguments); };
+      var cfe = v._createFigureEvents, cf = v.createFigure, cur = null; /* each figure learns which drawing it belongs to */
+      v._createFigureEvents = function (ov) { cur = ov && ov.id; return cfe.apply(this, arguments); };
+      v.createFigure = function (t, ev) { var f = cf.apply(this, arguments); if (f && ev) f._caOv = cur; return f; }; } catch (er) {}
     var tol = function () { return Math.min(chHitMax, 6); };
     var seg = function (p, a, b) { var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0, x = a.x + k * dx - p.x, y = a.y + k * dy - p.y; return Math.sqrt(x * x + y * y); };
     var wrap = function (name, near) { var C = window.klinecharts && klinecharts.getFigureClass(name), P = C && C.prototype; if (!P || !P.checkEventOnImp || P._mbTol) return; P._mbTol = 1; var f0 = P.checkEventOnImp;
