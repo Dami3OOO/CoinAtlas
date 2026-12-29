@@ -948,16 +948,17 @@
   .ie-tools svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .cs-trash-in .ie-cols button, .cs-trash-in .ie-cols input { box-sizing: border-box; flex: none; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: var(--c); cursor: pointer; font-size: 0; color: transparent; } .cs-trash-in .ie-cols input { border-radius: 6px; }
   .cs-trash-in .ie-cols button.on, .cs-trash-in .ie-cols input.on { box-shadow: 0 0 0 2px #1d1b18, 0 0 0 4px #c9a45c; } .cs-trash-in .ie-ok { color: #1b1813; background: #c9a45c; border-color: #c9a45c; font-weight: 600; } .cs-trash-in .ie-ok:hover { background: #dcbc82; }
   .imgdrop .cs-imgz { background: rgba(201,164,92,.16) !important; border-style: solid !important; } .imgdrop .cs-chart::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 2px dashed #c9a45c; } .cs-imge { font-size: 12px; text-align: center; color: #e88; } .cs-imge:empty { display: none; }
-  /* export and import of the setup: the button sits at the very bottom of the left bar */
-  .cs-tools button[data-dt="setup"] { margin-top: auto; } .cs-setup .cs-trash-in { width: min(440px, 90%); box-sizing: border-box; } .cs-su-t { font-size: 12.5px; line-height: 1.45; opacity: .75; text-align: center; }
+  /* the bottom of the left bar (Dami 12-29): the calendar, the chart image, the setup code */
+  .cs-tools button[data-dt="goto"] { margin-top: auto; } .cs-setup .cs-trash-in { width: min(440px, 90%); box-sizing: border-box; } .cs-su-t { font-size: 12.5px; line-height: 1.45; opacity: .75; text-align: center; }
   .cs-setup textarea { box-sizing: border-box; width: 100%; height: 110px; resize: none; word-break: break-all; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #e8e2da; background: #141210; border: 1px solid #3a352f; border-radius: 8px; padding: 8px 10px; } .cs-setup textarea:focus { outline: none; border-color: #c9a45c; }
   .cs-su-m { font-size: 12px; line-height: 1.4; text-align: center; color: #f38a8a; } .cs-su-m.ok { color: #c9a45c; } .cs-su-m:empty { display: none; } .cs-su-b { display: flex; gap: 8px; } .cs-su-b button { flex: 1; }
   .cs-trash-in button.main { color: #1b1813; background: #c9a45c; border-color: #c9a45c; font-weight: 600; } .cs-trash-in button.main:hover { background: #dcbc82; } .cs-trash-in button:disabled { opacity: .45; cursor: default; }
   .cs-su-ok { position: absolute; z-index: 41; left: 50%; bottom: 48px; transform: translateX(-50%); padding: 9px 16px; font-size: 13px; color: #e8e2da; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: csBoxIn .18s; }
   .cs-box .cs-kb { margin-left: auto; padding-left: 14px; font: 600 11px/1 inherit; font-family: inherit; color: inherit; opacity: .6; background: none; border: 0; } .cs-box .cs-kb.sym { font-size: 15px; }
   .cs-box svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  /* the chart as an image: the camera button at the top right */
-  .cs-shot { display: grid; place-items: center; padding: 0; flex: none; } #chart-screen.atlas .cs-shot.on { color: var(--brass); border-color: var(--brass); } #chart-screen.picking .cs-shot { display: none; }
+  /* the chart as an image: its preview window */
+  .cs-shotw .cs-trash-in { width: auto; max-width: calc(100% - 48px); box-sizing: border-box; gap: 12px; } .cs-shotw img, .cs-shotw .ph { display: block; border-radius: 4px; box-shadow: 0 0 0 1px #3a352f; } .cs-shotw .ph { display: grid; place-items: center; font-size: 13px; opacity: .7; }
+  .cs-shotw .cs-su-b { justify-content: flex-end; } .cs-shotw .cs-su-b button { flex: none; min-width: 120px; } .cs-shotw kbd { margin-left: 8px; font: inherit; font-size: 11px; font-weight: 400; opacity: .65; }
   /* the calendar in the left bar: go to a date */
   .cs-cal { position: absolute; z-index: 30; width: 272px; box-sizing: border-box; padding: 14px; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.55); color: #e8e2da; font-size: 13px; animation: tfMenuIn .16s ease-out; } .cs-cal[hidden] { display: none; }
   .cs-cal button { font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; padding: 0; cursor: pointer; } .cs-cal button:hover { background: rgba(201,164,92,.16); } .cs-cal button:disabled { opacity: .25; cursor: default; background: none; } .cs-cal button:focus-visible { outline: 2px solid #c9a45c; outline-offset: 1px; }
@@ -4635,12 +4636,17 @@ function nyOffset(d) { var t = d || new Date();
   function chPatchAxis() { /* Dami 12-21: the price scale a bit wider (+15 %, it grows to the left) with the prices in its middle */
     if (document.documentElement.classList.contains("mob")) return;
     try { /* Dami 12-25: the dates at the bottom sit on the same days for every asset. The library counts candles from the first one loaded, so each chart had its own dates */
-      var xa = chChart.getDrawPaneById("x_axis_pane").getAxisComponent(), t0 = xa._calcTicks;
-      xa._calcTicks = function () {
-        var L = chChart.getDataList(), st = CH_STEP[chTf], R = this.getRange(), out = []; if (!L.length || bt || (!st && chTf !== "1M")) return t0.apply(this, arguments);
-        var iv = xa._calcTickInterval(chEl.chart.clientWidth / chTs().getBarSpace().bar)[0]; iv = Math.max(1, Math.round(iv));
-        for (var i = Math.max(0, R.from); i <= R.to && i < L.length; i++) { var t = L[i].timestamp, d = new Date(t), k = st ? Math.floor((t - d.getTimezoneOffset() * 6e4) / st) : d.getUTCFullYear() * 12 + d.getUTCMonth(); if (k % iv === 0) out.push({ text: String(i), coord: 0, value: i }); }
-        return out.length ? out : t0.apply(this, arguments);
+      /* Dami 12-29: a name sits exactly on the first candle of its month (day, year); it used to stand on the next round candle count, up to two weeks late */
+      var xa = chChart.getDrawPaneById("x_axis_pane").getAxisComponent(), o0 = xa.optimalTicks, DAYS = [1, 2, 3, 5, 7, 10, 15], MONTHS = [1, 2, 3, 4, 6, 12, 24, 60, 120, 240], MINS = [1, 2, 3, 5, 10, 15, 30, 60, 120, 180, 240, 360, 720];
+      xa.optimalTicks = function () {
+        var L = chChart.getDataList(); if (!L.length || bt) return o0.apply(this, arguments);
+        var st = chStepMs(chTf), bar = chTs().getBarSpace().bar, need = 70 / bar * st, R = this.getRange(), out = [], from = Math.max(1, Math.floor(R.from)), to = Math.min(L.length - 1, Math.ceil(R.to)), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+        var mi = st < 864e5 ? MINS.filter(function (m) { return m * 6e4 >= need && (m * 6e4) % st === 0; })[0] : 0, da = mi ? 1 : DAYS.filter(function (d) { return d * 864e5 >= need; })[0], mo = da ? 1 : MONTHS.filter(function (m) { return m * 30.44 * 864e5 >= need; })[0] || 1200, last = da ? Math.max(0, Math.round(30 / da) - 1) : 0;
+        var key = function (t) { var d = new Date(t), m = d.getFullYear() * 12 + d.getMonth(); return { d: d, y: d.getFullYear(), m: Math.floor(m / mo), g: da ? Math.min(last, Math.floor((d.getDate() - 1) / da)) : 0, h: mi ? Math.floor((d.getHours() * 60 + d.getMinutes()) / mi) : 0 }; };
+        var a = key(L[from - 1].timestamp);
+        for (var i = from; i <= to; i++) { var b = key(L[i].timestamp), k = b.y !== a.y ? 3 : b.m !== a.m ? 2 : b.g !== a.g ? 1 : b.h !== a.h ? 0 : -1; a = b; if (k < 0) continue; /* 3 a new year, 2 month, 1 day, 0 time */
+          out.push({ k: k, value: L[i].timestamp, coord: this.convertToPixel(i), text: k === 3 ? String(b.y) : k === 2 ? CH_MON[b.d.getMonth()] : k === 1 ? String(b.d.getDate()) : p2(b.d.getHours()) + ":" + p2(b.d.getMinutes()) }); }
+        return out.filter(function (t, n) { return t.coord >= 14 && !out.some(function (u, q) { return q !== n && Math.abs(u.coord - t.coord) < 42 && (u.k > t.k || (u.k === t.k && q < n)); }); }); /* too close together: the bigger step stays; at the left edge no half names */
       };
     } catch (e) {}
     try { var pane = chChart.getDrawPaneById("candle_pane"), ax = pane.getAxisComponent(), g0 = ax.getAutoSize;
@@ -13235,7 +13241,7 @@ function nyOffset(d) { var t = d || new Date();
     var MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     box.className = "cs-cal"; box.hidden = true; body.appendChild(box); mark.className = "cs-goline"; mark.hidden = true; mark.innerHTML = "<b></b>"; chEl.chart.appendChild(mark);
     CH_ICON.goto = '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/><path d="M8 15.3h7M12.5 12.8l2.5 2.5-2.5 2.5"/>';
-    CH_TOOLS.push(0, ["goto", "Go to a date"]); chToolsHtml();
+    CH_TOOLS.push(["goto", "Go to a date"]); chToolsHtml();
     function same(D, y, m, d) { return !!D && D[0] === y && D[1] === m && D[2] === d; }
     function nice(t, tf) { var o = { day: "numeric", month: "short", year: "numeric" }; if (/[DWMY]$/.test(tf)) o.timeZone = "UTC"; return new Date(t).toLocaleDateString("en-US", o); }
     function paint() {
@@ -13432,18 +13438,14 @@ function nyOffset(d) { var t = d || new Date();
   })();
 
   /* ==== Export the chart as an image (Dami 12-29), like TradingView's chart image: the chart exactly as it stands on screen, without the mouse cross and the handles of a selected drawing,
-     in a frame in the colours of the page (the dark brown of its bars, a copper line around the chart, copper writing) with the time of the export at the top and logo and name at the bottom left. The camera button at the top right, or Ctrl+Alt+S (download) and Ctrl+Shift+S (copy).
+     in a frame in the colours of the page (the dark brown of its bars, a copper line around the chart, copper writing) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Download and Copy; Ctrl+Alt+S (download) and Ctrl+Shift+S (copy) do it at once.
      Every layer of the chart is drawn once more on an own canvas in at least double size, so nothing on screen changes and the image is sharp ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
     var FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif", M = { t: 30, s: 10, b: 58 };
-    var mac = /Mac/.test(navigator.platform || ""), body = chTools.parentNode, btn = document.createElement("button"), menu = document.createElement("div"), busy = false, toast = null;
-    var CAM = '<path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V8.5a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.4"/>';
-    btn.type = "button"; btn.id = "cs-shot"; btn.className = "cs-gear cs-shot"; btn.title = "Export the chart as an image"; btn.setAttribute("aria-label", btn.title);
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + CAM + '</svg>';
-    document.getElementById("cs-gear").parentNode.insertBefore(btn, document.getElementById("cs-gear"));
-    menu.className = "cs-box"; menu.hidden = true; body.appendChild(menu);
-    menu.innerHTML = '<button type="button" data-shot="file"><svg viewBox="0 0 24 24"><path d="M4 15.5V19a1 1 0 001 1h14a1 1 0 001-1v-3.5M12 4v10M8 10l4 4 4-4"/></svg><span>Download image</span><kbd class="cs-kb">' + (mac ? "⌘ ⌥ S" : "Ctrl + Alt + S") + '</kbd></button>' +
-      '<button type="button" data-shot="copy"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/></svg><span>Copy image</span><kbd class="cs-kb">' + (mac ? "⌘ ⇧ S" : "Ctrl + Shift + S") + '</kbd></button>';
+    var mac = /Mac/.test(navigator.platform || ""), body = chTools.parentNode, win = document.createElement("div"), busy = false, toast = null, pre = null, preN = 0;
+    CH_ICON.shot = '<path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V8.5a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.4"/>';
+    CH_TOOLS.splice(CH_TOOLS.findIndex(function (x) { return x && x[0] === "setup"; }), 0, ["shot", "Export the chart as an image"]); chToolsHtml();
+    win.className = "cs-trash cs-shotw"; win.hidden = true; body.appendChild(win);
 
     function say(t) { if (toast) toast.remove(); var m = toast = document.createElement("div"); m.className = "cs-su-ok"; m.setAttribute("role", "status"); m.textContent = t; body.appendChild(m); setTimeout(function () { m.remove(); }, 2600); }
     function ny(d) { var o = {}; new Intl.DateTimeFormat("en-US", { timeZone: NY_TZ, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (p) { o[p.type] = p.value; }); return o; }
@@ -13502,26 +13504,32 @@ function nyOffset(d) { var t = d || new Date();
         c.font = "700 22px " + getComputedStyle(document.getElementById("title")).fontFamily; try { c.letterSpacing = "-0.5px"; } catch (e) {} c.fillText("CoinAtlas", M.s + (r[0] ? 39 : 2), fy + 1); c.restore();
         return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok(b); else no(new Error("The image could not be made")); }, "image/png"); });
       }); }
-    function shot(kind) {
-      if (busy || chScreen.hidden || !chEl.pick.hidden || !chAsset) return; busy = true; var at = new Date(), p = build(at), done = function () { busy = false; };
-      var fail = function (e) { say(e && /still loading|could not be made/.test(e.message) ? e.message : "The image could not be made"); };
+    function why(e) { return e && /still loading|could not be made/.test(e.message) ? e.message : "The image could not be made"; }
+    function give(kind, at, p) { /* p: the finished image, or the promise of it */
       if (kind === "copy") {
-        if (!navigator.clipboard || !window.ClipboardItem) return p.then(function () { say("Copying is blocked here. Use Download image."); }, fail).then(done);
+        if (!navigator.clipboard || !window.ClipboardItem) return p.then(function () { say("Copying is blocked here. Use Download."); }, function (e) { say(why(e)); });
         var bad = null; p.catch(function (e) { bad = e; });
-        return navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { say("Image copied"); }, function () { if (bad) fail(bad); else say("Copying is blocked here. Use Download image."); }).then(done); }
-      return p.then(function (b) { var a = document.createElement("a"), o = ny(at), mo = ("0" + (["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(o.month) + 1)).slice(-2);
-        a.href = URL.createObjectURL(b); a.download = "CoinAtlas_" + name(asset()).replace(/[^\w.-]+/g, "-") + "_" + chTf + "_" + o.year + "-" + mo + "-" + ("0" + o.day).slice(-2) + "_" + o.hour + "-" + o.minute + "-" + o.second + ".png";
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Image downloaded"); }).catch(fail).then(done); }
+        return navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { say("Image copied"); }, function () { say(bad ? why(bad) : "Copying is blocked here. Use Download."); }); }
+      var nm = name(asset()).replace(/[^\w.-]+/g, "-") + "_" + chTf;
+      return p.then(function (b) { var a = document.createElement("a"), o = ny(at), mo = ("0" + (CH_MON.indexOf(o.month) + 1)).slice(-2);
+        a.href = URL.createObjectURL(b); a.download = "CoinAtlas_" + nm + "_" + o.year + "-" + mo + "-" + ("0" + o.day).slice(-2) + "_" + o.hour + "-" + o.minute + "-" + o.second + ".png";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Image downloaded"); }).catch(function (e) { say(why(e)); }); }
+    function shot(kind) { if (busy || chScreen.hidden || !chEl.pick.hidden || !chAsset) return; busy = true; var at = new Date(); give(kind, at, build(at)).then(function () { busy = false; }); }
 
-    function open(on) { menu.hidden = !on; btn.classList.toggle("on", on); if (!on) return; var bb = body.getBoundingClientRect(), r = btn.getBoundingClientRect();
-      menu.style.left = Math.max(8, Math.min(bb.width - menu.offsetWidth - 8, r.right - bb.left - menu.offsetWidth)) + "px"; menu.style.top = "6px"; menu.classList.remove("in"); void menu.offsetWidth; menu.classList.add("in"); }
-    btn.addEventListener("click", function () { open(menu.hidden); });
-    menu.addEventListener("click", function (e) { var b = e.target.closest("[data-shot]"); if (!b) return; open(false); shot(b.dataset.shot); });
-    document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
-    window.addEventListener("keydown", function (e) { if (chScreen.hidden) return;
-      if (e.key === "Escape" && !menu.hidden) { e.preventDefault(); e.stopImmediatePropagation(); open(false); return; }
-      if (e.code !== "KeyS" || !(e.ctrlKey || e.metaKey) || e.altKey === e.shiftKey || !chEl.pick.hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) return;
-      e.preventDefault(); e.stopPropagation(); if (!e.repeat) { open(false); shot(e.altKey ? "file" : "copy"); } }, true);
+    function close() { preN++; win.hidden = true; win.innerHTML = ""; if (pre) { URL.revokeObjectURL(pre.url); pre = null; } }
+    function preview() { /* the image as it will be, before it is saved */
+      if (!chAsset || !chEl.pick.hidden) return; close(); var n = preN, at = new Date(), b = body.getBoundingClientRect(), iw = chEl.chart.clientWidth + 2 * M.s, ih = chEl.chart.clientHeight + M.t + M.b, k = Math.min(1, (b.width - 120) / iw, (b.height - 170) / ih), sz = "width:" + Math.round(iw * k) + "px;height:" + Math.round(ih * k) + "px";
+      win.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Chart image"><b>Chart image</b><div class="ph" style="' + sz + '">Drawing the image…</div><div class="cs-su-b"><button type="button" class="ghost" data-shot="close">Close</button><button type="button" data-shot="copy" disabled>Copy<kbd>' + (mac ? "⌘ ⇧ S" : "Ctrl + Shift + S") + '</kbd></button><button type="button" class="main" data-shot="file" disabled>Download<kbd>' + (mac ? "⌘ ⌥ S" : "Ctrl + Alt + S") + '</kbd></button></div></div>';
+      win.hidden = false;
+      build(at).then(function (blob) { if (n !== preN) return; pre = { blob: blob, at: at, url: URL.createObjectURL(blob) }; var im = document.createElement("img"); im.alt = "Preview of the chart image"; im.style.cssText = sz; im.src = pre.url; win.querySelector(".ph").replaceWith(im); win.querySelectorAll("[disabled]").forEach(function (x) { x.disabled = false; }); })
+        .catch(function (e) { if (n === preN) win.querySelector(".ph").textContent = why(e); }); }
+    chTools.addEventListener("click", function (e) { if (!e.target.closest('[data-dt="shot"]')) return; e.stopPropagation(); preview(); }, true);
+    win.addEventListener("click", function (e) { var b = e.target.closest("[data-shot]"), k = b && b.dataset.shot; if (e.target === win || k === "close") close(); else if (k && pre) give(k, pre.at, Promise.resolve(pre.blob)); });
+    window.addEventListener("keydown", function (e) { if (chScreen.hidden) return; var up = !win.hidden;
+      if (up && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+      if (e.code === "KeyS" && (e.ctrlKey || e.metaKey) && e.altKey !== e.shiftKey && chEl.pick.hidden && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) {
+        e.preventDefault(); e.stopPropagation(); if (e.repeat) return; var kind = e.altKey ? "file" : "copy"; if (!up) shot(kind); else if (pre) give(kind, pre.at, Promise.resolve(pre.blob)); return; }
+      if (up) e.stopPropagation(); }, true); /* no chart hotkeys behind the window */
   })();
 })();
 </script>
