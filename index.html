@@ -1090,7 +1090,7 @@
   html:not(.mob) .ed-grip { flex: none; color: var(--ink2); font-size: 13px; opacity: .6; } html:not(.mob) .cs-side.slim .ed-grip { display: none; }
   html:not(.mob) .ed-rm { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 700 20px/1 system-ui, sans-serif; color: #fff; background: #d9463b; border: 0; cursor: pointer; transform: translateX(101%); transition: transform .18s ease; z-index: 2; }
   html:not(.mob) .ed-rm:hover { background: #ef5a4e; } html:not(.mob) .ed-it.open .ed-rm { transform: none; } html:not(.mob) .csn-tile.ed-it .ed-rm { border-radius: 0 7px 7px 0; }
-  html:not(.mob) .csn-tile.ed-it .csn-star { display: none; } html:not(.mob) .csn-tile.ed-it:hover { transform: none; }
+  html:not(.mob) .csn-tile.ed-it .csn-star, html:not(.mob) #cs-pick.wl-view .csn-res .csn-star { display: none; } html:not(.mob) .csn-tile.ed-it:hover { transform: none; }
   html:not(.mob) .csn-edit { margin-top: 14px; } html:not(.mob) .ed-new { margin-top: 14px; } html:not(.mob) .ed-new + .csn-edit { margin-top: 6px; } html:not(.mob) .editing .csn-edit { color: var(--brass); border-color: var(--brass); }
   html:not(.mob) .cs-side.slim .csn-edit::before { content: "✎"; }
   .cs-side.slim { padding: 10px 4px; } .cs-side.slim .csn-rn, .cs-side.slim .csn-sg, .cs-side.slim .csn-sh span { display: none; } .cs-side.slim .csn-row { gap: 6px; padding: 7px 4px; } .cs-side.slim .csn-px { flex: 1; } .cs-side.slim .csn-sh { font-size: 10px; letter-spacing: .08em; padding: 2px 4px 8px; } .cs-side.slim .csn-add { font-size: 0; padding: 6px; } .cs-side.slim .csn-add::before { content: "+"; font-size: 14px; }
@@ -2021,7 +2021,7 @@ function nyOffset(d) { var t = d || new Date();
     var s = encodeURIComponent(c.symbol.toLowerCase()), S = String(c.symbol).toUpperCase(), ch = [];
     if (S === "BTC") ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/BTC.png"); /* Bitcoin always with its original logo, saved in the repository */
     if (c.image) ch.push(c.image);
-    if (/^[A-Z0-9]{1,15}$/.test(S)) ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + S + ".png");
+    if (/^[\p{L}\p{N}]{1,15}$/u.test(S)) ch.push("https://raw.githubusercontent.com/Dami3OOO/CoinAtlas/main/data/logos/" + encodeURIComponent(S) + ".png"); /* any script: 币安人生 is a coin too */
     if (c.paprika_id) ch.push("https://static.coinpaprika.com/coin/" + encodeURIComponent(c.paprika_id) + "/logo.png");
     ch.push("https://assets.coincap.io/assets/icons/" + s + "@2x.png", "https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/" + s + ".png");
     return ch;
@@ -4317,7 +4317,7 @@ function nyOffset(d) { var t = d || new Date();
     caTrend: { color: "#2962FF", width: 2, style: "solid", extend: "none", leftEnd: "normal", rightEnd: "normal", labels: false, stats: false, text: "", textColor: "#2962FF", textSize: 14, textH: "center", textV: "top" },
     caHLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true, text: "", textColor: "#2962FF", textSize: 14, textH: "right", textV: "top" },
     caVLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true, text: "", textColor: "#2962FF", textSize: 14, textH: "right", textV: "top" },
-    caRect: { color: "#9C27B0", width: 1, style: "solid", fillOn: true, fill: "#9C27B0", fillOp: 20, extendL: false, extendR: false, middle: false, text: "", textColor: "#9C27B0", textSize: 14, textH: "right", textV: "middle" },
+    caRect: { color: "#9C27B0", width: 1, style: "solid", fillOn: true, fill: "#9C27B0", fillOp: 20, extendL: false, extendR: false, middle: false, text: "", textColor: "#9C27B0", textSize: 14, textH: "right", textV: "middle", smart: false },
     caFib: { trendOn: true, color: "#787B86", trendStyle: "dashed", width: 1, style: "solid", extendL: false, extendR: false, reverse: false, prices: true, levels: true, percent: false, pos: "left", fillOn: true, fillOp: 15, lv: CH_FIBL },
     caPrice: { color: "#2962FF", border: "#2962FF", text: "#FFFFFF", size: 14 },
     caRange: { color: "#2962FF", down: "#F23645", fillOn: true, fillOp: 20, label: true, size: 13 } };
@@ -4362,11 +4362,43 @@ function nyOffset(d) { var t = d || new Date();
   function chDur(ms) { var m = Math.round(Math.abs(ms) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? d + "d" + (h ? " " + h + "h" : "") : h ? h + "h" + (mi ? " " + mi + "m" : "") : mi + "m"; }
   /* text on a box or line, like TradingView's Text tab (Dami 12-21): typed in the drawing's settings, with colour, size and where it sits */
   var chTextVis = null;
+  /* Smart Mode of a box, "Timeframe origin" (Dami 12-29): o.smart is the switch (part of the look, so also of presets), r.tf the timeframe the box was drawn on (part of the box itself, a preset never changes it).
+     On every other timeframe the box carries that name, on its own timeframe nothing */
+  function chTfText(s) { /* "1D", "4H", "15 min" typed by hand -> the timeframe, else "" */
+    var m = /^(\d+)\s*(m|min|mins|minutes?|h|hours?|d|days?|w|weeks?|months?)$/i.exec(String(s || "").trim()); if (!m) return "";
+    var u = m[2], c = u.charAt(0).toLowerCase(); if (/^month/i.test(u) || (u === "M" && m[1] === "1")) return m[1] + "M"; return m[1] + (c === "d" || c === "w" ? c.toUpperCase() : c); }
+  function chOrigin(r) { /* boxes from before 12-29 did not store it: a timeframe typed as their text counts, else the largest timeframe whose candles start at both corners. Can be changed in the settings */
+    if (r.tf) return r.tf; var t = chTfText(r.o && r.o.text); if (t) return t;
+    var ts = (r.p || []).map(function (p) { return +p[0]; }), all = function (f) { return ts.length && ts.every(f); };
+    if (all(function (x) { return x % 864e5 === 0 && new Date(x).getUTCDate() === 1; })) return "1M"; if (all(function (x) { return x % 864e5 === 0 && new Date(x).getUTCDay() === 1; })) return "1W";
+    return ["1D", "4h", "1h", "15m", "5m", "3m"].filter(function (k) { return all(function (x) { return x % CH_STEP[k] === 0; }); })[0] || "1m"; }
+  function chSmartTag(id, o) { var r = chDrawRec[id]; if (!o.smart || !r || r.n !== "caRect") return ""; var t = chOrigin(r); return t === chTf ? "" : t; }
+  function chHasText(o) { return !!(o && (o.smart || String(o.text || "").trim())); }
+  /* where the text of a smart box goes: the place chosen in the settings, else middle right, top right, bottom right, bottom left; the first one that is on screen with no candle under it, or the one with the least.
+     On a box smaller than its text the places are just outside of it */
+  function chSmartPos(o, w, h, B, W, H) {
+    /* a box larger than the screen (a daily box on 15m): its places are those of the part on screen, so the name stays in view */
+    var X0 = Math.max(0, B.x0), X1 = Math.min(W, B.x1), Y0 = Math.max(0, B.y0), Y1 = Math.min(H, B.y1); B = { x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1 };
+    if (X1 - X0 >= w + 16 && Y1 - Y0 > 0) { B.x0 = X0; B.x1 = X1; if (Y1 - Y0 >= h + 16) { B.y0 = Y0; B.y1 = Y1; } }
+    var pd = 8, narrow = B.x1 - B.x0 < w + 2 * pd, flat = B.y1 - B.y0 < h + 2 * pd, T = chTs(), D = chChart.getDataList(), bar = T.getBarSpace().bar, line = chAsset && chIsLine(chAsset), best = null;
+    var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
+    [[o.textH || "right", o.textV || "middle"], ["right", "middle"], ["right", "top"], ["right", "bottom"], ["left", "bottom"]].forEach(function (q) {
+      if (best && !best.s) return; var a = q[0], v = q[1], x, l, al = a, top, s = 0;
+      if (a === "center") { x = (B.x0 + B.x1) / 2; l = x - w / 2; } else if (narrow) { al = a === "right" ? "left" : "right"; x = a === "right" ? B.x1 + pd : B.x0 - pd; l = a === "right" ? x : x - w; } else { x = a === "right" ? B.x1 - pd : B.x0 + pd; l = a === "right" ? x - w : x; }
+      top = v === "middle" ? (B.y0 + B.y1 - h) / 2 : v === "top" ? (flat ? B.y0 - h - 3 : B.y0 + pd) : flat ? B.y1 + 3 : B.y1 - pd - h;
+      if (l < 0 || l + w > W || top < 0 || top + h > H) s = 1e9;
+      for (var i = Math.max(0, T.coordinateToDataIndex(l - 2)), e = Math.min(D.length - 1, T.coordinateToDataIndex(l + w + 2)); i <= e; i++) { var k = D[i], y0 = py(line ? k.close : k.high) - 2, y1 = py(line ? k.close : k.low) + 2; s += Math.max(0, Math.min(y1, top + h) - Math.max(y0, top)) * bar; }
+      if (!best || s < best.s) best = { x: x, al: al, top: top, s: s }; });
+    return best;
+  }
   function chTextFigs(n, e) {
-    var o = e.overlay.extendData || {}, t = String(o.text || "").trim(), c = e.coordinates; if (!t || !c.length || (chTextVis && !chTextVis(o))) return [];
+    var o = e.overlay.extendData || {}, t = String(o.text || "").trim(), c = e.coordinates, sm = n === "caRect" && o.smart, tg = sm ? chSmartTag(e.overlay.id, o) : "";
+    if (sm) { if (chTextEd && chTextEd.id === e.overlay.id) return []; if (chTfText(t)) t = ""; if (tg) t = t ? t + " · " + tg : tg; } /* a timeframe typed by hand gives way to the smart one */
+    if (!t || !c.length || (chTextVis && !chTextVis(o))) return [];
     var L = t.split("\n"), sz = +o.textSize || 14, lh = sz * 1.25, st = chTxt(o.textColor || o.color || "#2962FF", sz), W = e.bounding.width, H = e.bounding.height, h = o.textH || "center", v = o.textV || "top", x, y, al, base = "middle", top;
     if (n === "caRect") { if (c.length < 2) return []; var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = o.extendL ? 0 : Math.min.apply(null, xs), x1 = o.extendR ? W : Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pd = 8;
-      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pd : v === "bottom" ? y1 - pd - L.length * lh : (y0 + y1) / 2 - L.length * lh / 2; }
+      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pd : v === "bottom" ? y1 - pd - L.length * lh : (y0 + y1) / 2 - L.length * lh / 2;
+      if (sm) { var sp = chSmartPos(o, Math.max.apply(null, L.map(function (s) { return chMeasure(s, sz); })), L.length * lh, { x0: x0, x1: x1, y0: y0, y1: y1 }, W, H); x = sp.x; al = sp.al; top = sp.top; } }
     else if (n === "caVLine") { x = c[0].x + (h === "left" ? -6 : h === "center" ? 0 : 6); al = h === "left" ? "right" : h === "center" ? "center" : "left"; top = v === "top" ? 8 : v === "bottom" ? H - 8 - L.length * lh : H / 2 - L.length * lh / 2; }
     else { var a, b; if (n === "caHLine") { a = { x: o.extend === "right" ? c[0].x : 0, y: c[0].y }; b = { x: o.extend === "left" ? c[0].x : W, y: c[0].y }; } else { if (c.length < 2) return []; a = c[0].x <= c[1].x ? c[0] : c[1]; b = a === c[0] ? c[1] : c[0]; }
       var k = h === "left" ? 0 : h === "right" ? 1 : 0.5, pd2 = n === "caHLine" ? 8 : 0; x = a.x + (b.x - a.x) * k + (h === "left" ? pd2 : h === "right" ? -pd2 : 0); y = a.y + (b.y - a.y) * k; al = n === "caHLine" ? h : "center";
@@ -4386,7 +4418,7 @@ function nyOffset(d) { var t = d || new Date();
     parts.push({ type: "line", attrs: { coordinates: [P(t0), P(t1)] }, styles: { style: "solid", size: Math.max(1, (L.styles && L.styles.size) || 1), color: "rgba(0,0,0,0)" } }); /* the gap still catches the mouse */
     return f.slice(0, k).concat(parts, f.slice(k + 1)); }
   /* "+ Add text" in the middle of a selected box (like TradingView, Dami 12-24); a click types the text right there, a click on the text of a selected box edits it */
-  function chAddTextFig(e) { var o = e.overlay.extendData || {}, c = e.coordinates; if (String(o.text || "").trim() || c.length < 2 || !chIsSel(e) || chTextEd || (e.overlay.isDrawing && e.overlay.isDrawing())) return [];
+  function chAddTextFig(e) { var o = e.overlay.extendData || {}, c = e.coordinates; if (String(o.text || "").trim() || chSmartTag(e.overlay.id, o) || c.length < 2 || !chIsSel(e) || chTextEd || (e.overlay.isDrawing && e.overlay.isDrawing())) return [];
     var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys); if (x1 - x0 < 70 || y1 - y0 < 22) return [];
     var st = chTxt(o.textColor || o.color || "#9C27B0", 13, 600); st.backgroundColor = "rgba(0,0,0,0)"; st.paddingLeft = st.paddingRight = 6; st.paddingTop = st.paddingBottom = 4;
     return [{ type: "text", key: "addtext", attrs: { x: x1 - 14, y: (y0 + y1) / 2, text: "+ Add text", align: "right", baseline: "middle" }, styles: st }]; } /* middle right, where the text goes (Dami 12-25) */
@@ -4578,7 +4610,7 @@ function nyOffset(d) { var t = d || new Date();
     return chChart.createOverlay({ name: n, groupId: "ca", points: r ? chInPts(r) : undefined, extendData: isNew ? rec.o : rec.x, lock: chLockAll || !!rec.l, visible: !chHideAll,
       mode: chMode(), styles: !r ? noDot : isNew ? chHandle(rec.o.color) : chOvStyle(rec), /* while placing, no dot at the cursor; the points already set get their dot in chPlacedDots (Dami 12-25) */
       onMouseEnter: function () { if (chTool === "cursor") chCursor("pointer"); return false; }, onMouseLeave: function () { chCursor(""); return false; },
-      onDrawEnd: function (e) { chPending = null; rec.p = chPts(e.overlay); chDrawRec[e.overlay.id] = rec; chSetTool("cursor");
+      onDrawEnd: function (e) { chPending = null; rec.p = chPts(e.overlay); if (n === "caRect") rec.tf = chTf; chDrawRec[e.overlay.id] = rec; chSetTool("cursor");
         chChart.overrideOverlay({ id: e.overlay.id, styles: isNew ? chHandle(rec.o.color) : chOvStyle(rec) });
         if (n === "caRect") chChart.overrideOverlay({ id: e.overlay.id, points: chInPts(rec) });
         chDrawSave(); chSel = e.overlay.id; chDbarShow(); return false; },
@@ -4750,7 +4782,7 @@ function nyOffset(d) { var t = d || new Date();
       ["sec", "Info"], ["chk", "labels", "Price labels on the scale"], ["chk", "stats", "Stats (change, %, bars)"], ["sec", "Text"], ["txt"], ["sel", "textH", "Position", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Side", [["top", "Above the line"], ["middle", "Middle of the line"], ["bottom", "Below the line"]]]],
     caHLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["left", "Extend left"], ["right", "Extend right"]]], ["chk", "label", "Price label on the scale"], ["sec", "Text"], ["txt"], ["sel", "textH", "Position", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Side", [["top", "Above the line"], ["middle", "Middle of the line"], ["bottom", "Below the line"]]], ["sec", "Coordinates"], ["pc", 0, "Price"]],
     caVLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["up", "Extend up"], ["down", "Extend down"]]], ["chk", "label", "Time label on the scale"], ["sec", "Text"], ["txt"], ["sel", "textV", "Position", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sel", "textH", "Side", [["right", "Right of the line"], ["center", "Middle of the line"], ["left", "Left of the line"]]]],
-    caRect: [["sec", "Border"], ["line"], ["sec", "Background"], ["fill", true], ["sec", "Extend"], ["chk", "extendL", "Extend left"], ["chk", "extendR", "Extend right"], ["chk", "middle", "Middle line"], ["sec", "Text"], ["txt"], ["sel", "textH", "Horizontal", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Vertical", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sec", "Coordinates"], ["pc", "top", "Top"], ["pc", "bottom", "Bottom"]],
+    caRect: [["sec", "Border"], ["line"], ["sec", "Background"], ["fill", true], ["sec", "Extend"], ["chk", "extendL", "Extend left"], ["chk", "extendR", "Extend right"], ["chk", "middle", "Middle line"], ["sec", "Text"], ["txt"], ["smart"], ["sel", "textH", "Horizontal", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Vertical", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sec", "Coordinates"], ["pc", "top", "Top"], ["pc", "bottom", "Bottom"]],
     caFib: [["sec", "Trend line"], ["trend"], ["sec", "Levels line"], ["lvline"], ["sec", "Style"], ["chk", "extendL", "Extend lines left"], ["chk", "extendR", "Extend lines right"], ["chk", "reverse", "Reverse"],
       ["chk", "prices", "Prices"], ["chk", "levels", "Levels"], ["chk", "percent", "Levels in percent"], ["sel", "pos", "Labels", [["left", "Left"], ["right", "Right"]]], ["fill", false], ["sec", "Levels"], ["fib"]],
     caRange: [["sec", "Colours"], ["col", "color", "Rising"], ["col", "down", "Falling"], ["fill", false], ["sec", "Label"], ["chk", "label", "Show the label"], ["sel", "size", "Font size", [11, 12, 13, 14, 16, 18]]],
@@ -4774,6 +4806,8 @@ function nyOffset(d) { var t = d || new Date();
       if (t === "col") return '<label><i></i><span>' + f[2] + '</span>' + col(f[1]) + '</label>';
       if (t === "pc") return '<label><i></i><span>' + f[2] + '</span>' + pc(f[1]) + '</label>';
       if (t === "txt") return '<textarea class="cs-txt" data-o="text" rows="2" placeholder="Add text">' + String(o.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</textarea><label><i></i><span>Colour and size</span>' + col("textColor") + sel("textSize", [[10, "10"], [12, "12"], [14, "14"], [16, "16"], [20, "20"], [24, "24"], [28, "28"], [36, "36"]]) + '</label>';
+      if (t === "smart") { var or = chOrigin(r), tl = CH_TF.slice(); if (tl.indexOf(or) < 0) tl.push(or);
+        return '<label title="Writes the timeframe this box was drawn on, on every other timeframe. The text moves to a free corner when a candle is in the way">' + chk("smart") + '<span>Smart Mode: timeframe origin</span><select data-tfo="1" title="The timeframe this box was drawn on"' + (o.smart ? '' : ' disabled') + '>' + chOpts(tl, or) + '</select></label>'; }
       if (t === "fib") return '<div class="cs-fib">' + o.lv.map(function (l, i) { return '<label><input type="checkbox" data-lv="' + i + ':0"' + (l[0] ? ' checked' : '') + '><input type="number" step="any" data-lv="' + i + ':1" value="' + l[1] + '"><input type="color" data-lv="' + i + ':2" value="' + l[2] + '"></label>'; }).join("") + '</div>';
       return "";
     }).join("");
@@ -4783,7 +4817,8 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chOptIn(e) { /* a change in the bar or the dialog */
     var r = chDrawRec[chSel], t = e.target; if (!r || !r.o) return;
-    if (t.dataset.o) { var k = t.dataset.o, v = t.type === "checkbox" ? t.checked : t.value; if (k === "width" || k === "size" || k === "fillOp" || k === "textSize") v = +v; r.o[k] = v; if (k === "fillOp" && t.nextElementSibling) t.nextElementSibling.textContent = v + "%"; }
+    if (t.dataset.o) { var k = t.dataset.o, v = t.type === "checkbox" ? t.checked : t.value; if (k === "smart") { r.tf = chOrigin(r); var so = chDset.querySelector("[data-tfo]"); if (so) so.disabled = !v; } if (k === "width" || k === "size" || k === "fillOp" || k === "textSize") v = +v; r.o[k] = v; if (k === "fillOp" && t.nextElementSibling) t.nextElementSibling.textContent = v + "%"; }
+    else if (t.dataset.tfo) r.tf = t.value;
     else if (t.dataset.lv) { var q = t.dataset.lv.split(":"), i = +q[0], j = +q[1]; r.o.lv = chCopy(r.o.lv); r.o.lv[i][j] = j === 0 ? (t.checked ? 1 : 0) : j === 1 ? +t.value : t.value; }
     else if (t.dataset.pc != null && t.value !== "" && isFinite(+t.value)) {
       var v2 = +t.value, k2 = t.dataset.pc;
@@ -5555,7 +5590,7 @@ function nyOffset(d) { var t = d || new Date();
   var CHN_CLKEY = "coinatlas-watchlist-clones", CHN_NMKEY = "coinatlas-watchlist-names", chnClones = {}, chnNames = {}, chnCloneObj = {};
   try { chnClones = JSON.parse(localStorage.getItem(CHN_CLKEY) || "{}") || {}; chnNames = JSON.parse(localStorage.getItem(CHN_NMKEY) || "{}") || {}; } catch (e) {}
   function chAssetById(id) { /* every asset of Legacy and New by its id, also the ones of a coin that is not in the list right now */
-    var cb = chnClones && chnClones[id]; if (cb) { if (chnCloneObj[id]) return chnCloneObj[id]; var b0 = chAssetById(cb); return b0 ? (chnCloneObj[id] = Object.assign({}, b0, { id: id, base: b0.id })) : null; } /* a clone: the asset itself under its own id */
+    var cb = chnClones && chnClones[id]; if (cb) { if (chnCloneObj[id]) return chnCloneObj[id]; var b0 = chAssetById(cb); return b0 ? (chnCloneObj[id] = Object.assign({}, b0, { id: id, base: b0.id, label: b0.label || b0.id })) : null; } /* a clone: the asset itself under its own id */
     id = { USDJPY: "FX:USDJPY", USDCNY: "CNYUSD", JPYUSD: "FX:USDJPY", EURUSD: "FX:EURUSD", GBPUSD: "FX:GBPUSD", BRLUSD: "FX:USDBRL", "DX1!": "FX:DXY", "6E1!": "FX:EURUSD", "6B1!": "FX:GBPUSD", "6J1!": "FX:USDJPY", "6S1!": "CHFUSD", "6A1!": "AUDUSD", "6C1!": "CADUSD",
       "GC1!": "XAUUSD", "SI1!": "XAGUSD", "HG1!": "XCUUSD", "PL1!": "XPTUSD", "PA1!": "XPDUSD", "CL1!": "USOIL", OIL: "USOIL", "BZ1!": "UKOIL", BRENT: "UKOIL", "NG1!": "XNGUSD", NATGAS: "XNGUSD", "RB1!": "GASOLINE", "HO1!": "HEATOIL",
       "ZC1!": "CORN", "ZW1!": "WHEAT", "ZS1!": "SOYBEANS", "ZM1!": "SOYMEAL", "ZL1!": "SOYOIL", "ZR1!": "RICE", "KC1!": "COFFEE", "CC1!": "COCOA", "SB1!": "SUGAR", "CT1!": "COTTON", "OJ1!": "ORANGES", "LE1!": "BEEF", "HE1!": "PORK",
@@ -5607,7 +5642,7 @@ function nyOffset(d) { var t = d || new Date();
     { tab: "fx", sub: "Live", id: "FX:USDJPY", label: "USDJPY", ex: "Bitget", flags: ["us", "jp"], name: "U.S. Dollar / Japanese Yen", d: "USD/JPY in every timeframe down to 1 minute, the index price Bitget uses for its USDJPY contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDJPYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
     { tab: "fx", sub: "Live", id: "FX:USDBRL", label: "USDBRL", ex: "Bitget", flags: ["us", "br"], name: "U.S. Dollar / Brazilian Real", d: "USD/BRL in every timeframe down to 1 minute, the index price Bitget uses for its USDBRL contract. Only in forex trading hours (Sunday 17:00 to Friday 17:00 New York time), days cut at 17:00. Weeks and months are built from the days.", src: "bgidx", sym: "USDBRLUSDT", sess: "fx", prec: 4, tf: CH_ALL },
     { tab: "fx", sub: "Live", id: "FX:DXY", label: "DXY", ex: "Bitget", flags: ["us"], name: "US Dollar Index", d: "The US Dollar Index (DXY) in every timeframe down to 1 minute, the index price Bitget uses for its DXY contract. Not the DX1! futures contract itself. Weeks and months are built from the days.", src: "bgidx", sym: "DXYUSDT", sess: "fx", prec: 3, tf: CH_ALL },
-    { tab: "fx", id: "DOLLAR", sub: "Daily", name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", ex: "FRED", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: ["1D"] },
+    { tab: "fx", id: "DOLLAR", sub: "Daily", flags: ["us"], name: "US Dollar Index (Broad)", d: "The value of the US dollar against the currencies of its main trade partners, from the Federal Reserve, daily (FRED, DTWEXBGS). Close to DXY, but weighted by trade instead of six fixed currencies.", ex: "FRED", src: "fred", series: "DTWEXBGS", scale: 1, unit: null, tf: ["1D"] },
     { tab: "fx", id: "CHFUSD", sub: "Daily", name: "CHF / USD", d: "How many US dollars 1 Swiss Franc buys, daily (FRED, DEXSZUS, turned around: FRED gives CHF per USD).", ex: "FRED", src: "fred", series: "DEXSZUS", inv: true, scale: 1, unit: null, tf: ["1D"], flags: ["ch", "us"] },
     { tab: "fx", id: "CNYUSD", sub: "Daily", name: "CNY / USD", d: "How many US dollars 1 Chinese Yuan buys, daily (FRED, DEXCHUS, turned around: FRED gives CNY per USD).", ex: "FRED", src: "fred", series: "DEXCHUS", inv: true, scale: 1, unit: null, tf: ["1D"], flags: ["cn", "us"] },
     { tab: "fx", id: "CADUSD", sub: "Daily", name: "CAD / USD", d: "How many US dollars 1 Canadian Dollar buys, daily (FRED, DEXCAUS, turned around: FRED gives CAD per USD).", ex: "FRED", src: "fred", series: "DEXCAUS", inv: true, scale: 1, unit: null, tf: ["1D"], flags: ["ca", "us"] },
@@ -5952,8 +5987,12 @@ function nyOffset(d) { var t = d || new Date();
     ZC: ["#E0B32E", "#2a2000"], ZW: ["#C99A3B", "#2a2000"], KE: ["#B5852F"], ZS: ["#7A9A3A"], ZM: ["#8C7A4A"], ZL: ["#B9A23A", "#2a2000"], ZO: ["#C2B280", "#2a2000"], ZR: ["#E8E2C8", "#2a2000"],
     KC: ["#6F4E37"], CC: ["#4E2A1E"], SB: ["#E9E4DA", "#2a2000"], CT: ["#F2F2F2", "#222"], OJ: ["#F59E0B", "#2a2000"], LBR: ["#9C6B3E"], LE: ["#7B4B2A"], GF: ["#9A6A43"], HE: ["#E08A9B", "#3a0d18"] };
   function chnFlag(c) { return '<img class="csn-fl" src="' + (c === "btc" || c === "eth" ? "data/logos/" + c.toUpperCase() + ".png" : c === "gold" || c === "silver" ? "data:image/svg+xml," + encodeURIComponent(cmIcon(c, true)) : "https://flagcdn.com/w40/" + c + ".png") + '" alt="" loading="lazy">'; }
+  function chnCoinOf(x) { /* the coin a chart is of, whatever the exchange or contract: BTCUSDT.P on Bitget, on Binance, spot or a clone are all Bitcoin. Stocks, commodities and forex (tab) have their own logos */
+    if (x.coin) return x.coin; if (x.tab || x.flags || !/^(perp|bperp|binance|bgspot|usd)$/.test(x.src || "")) return "";
+    var m = /^(?:1000000|1000|1M)?([A-Z0-9]+?)[-_]?USDT?$/.exec(x.sym || (x.base || "") + "USD"); return m ? m[1] : "";
+  }
   function chnIcon(x) { /* the coin's logo, a stock's logo, a flag, the CoinAtlas logo, or a short sign */
-    if (x.coin && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: x.coin, image: x.im }) + '</span>';
+    var co = chnCoinOf(x); if (co && typeof logoHtml === "function") return '<span class="csn-lg">' + logoHtml({ symbol: co, image: x.im || (chnCoins().filter(function (c) { return c.s === co; })[0] || {}).im }) + '</span>';
     var cm = chnCm(x); if (cm && CM_ICONS[cm]) return '<span class="csn-lg">' + cmIcon(cm) + '</span>'; /* commodities: our own mini logo */
     var fl = x.flags || CHN_FLAGS[x.id] || ((x.g === "Economy" || x.id === "DX1!") && ["us"]);
     if (fl) return '<span class="csn-lg' + (fl.length > 1 ? ' pair' : '') + '">' + fl.map(chnFlag).join("") + '</span>';
@@ -12776,7 +12815,7 @@ function nyOffset(d) { var t = d || new Date();
     var render0 = chnRender; chnRender = function () {
       if (busy()) { edLater = true; return; }
       render0.apply(this, arguments); var res = chEl.pick && chEl.pick.querySelector(".csn-res"); if (!res) return;
-      chEl.pick.classList.toggle("editing", edOn && !!chnF.watch);
+      chEl.pick.classList.toggle("editing", edOn && !!chnF.watch); chEl.pick.classList.toggle("wl-view", !!chnF.watch); /* Dami 12-29: in the watchlist the − of a tile shows only in Edit Watchlist (there as the red minus) */
       if (!chnF.watch) return; if (!edOn) names(res);
       res.querySelectorAll(".csn-gnew").forEach(function (b) { b.remove(); });
       res.querySelectorAll(".csn-gh").forEach(function (h) {
@@ -12956,12 +12995,12 @@ function nyOffset(d) { var t = d || new Date();
     if (chEl.tfs) new MutationObserver(function () { setTimeout(visAll, 0); }).observe(chEl.tfs, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
     function zmLayer(r) { zm.innerHTML = '<div class="mb-pt mb-pt-s">Change Layer</div><button type="button" data-mbzo="fg"' + (r.bg ? '' : ' class="on"') + '><b>Send to Foreground</b><span>In front of the candles and the other drawings</span></button>' +
         '<button type="button" data-mbzo="bg"' + (r.bg ? ' class="on"' : '') + '><b>Send to Background</b><span>Behind the candles</span></button>'; }
-    function zmVis(r) { var hasT = zmIds().some(function (id) { var q = chDrawRec[id]; return q.o && String(q.o.text || "").trim(); }); if (!hasT) zm._vt = "draw"; var tm = zm._vt === "text", v = (tm ? r.o.tvis : r.vis) || {};
+    function zmVis(r) { var hasT = zmIds().some(function (id) { var q = chDrawRec[id]; return chHasText(q.o); }); if (!hasT) zm._vt = "draw"; var tm = zm._vt === "text", v = (tm ? r.o.tvis : r.vis) || {};
       zm.innerHTML = '<div class="mb-pt mb-pt-s">Timeframe Visibility</div>' + (r.o && "text" in (CH_TDEF[r.n] || {}) ? '<div class="cs-vt"><button type="button" data-vt="draw"' + (tm ? '' : ' class="on"') + '>Drawing</button><button type="button" data-vt="text"' + (tm ? ' class="on"' : '') + (hasT ? '' : ' disabled title="This drawing has no text"') + '>Text</button></div>' : '') + '<div class="mb-vis">' + VU.map(function (k) { var x = v[k[0]] || { on: 1, lo: 1, hi: k[2] };
         return '<div class="mb-vr" data-u="' + k[0] + '"><label><input type="checkbox" data-von="1"' + (x.on ? ' checked' : '') + '><span>' + k[1] + '</span></label><b>' + x.lo + '</b><div class="mb-dr"><input type="range" data-vlo="1" min="1" max="' + k[2] + '" value="' + x.lo + '"><input type="range" data-vhi="1" min="1" max="' + k[2] + '" value="' + x.hi + '"></div><b>' + x.hi + '</b></div>'; }).join("") + '</div>'; }
     function visRead(r) { var v = {}; Array.prototype.forEach.call(zm.querySelectorAll(".mb-vr"), function (row) { var lo = $("[data-vlo]", row), hi = $("[data-vhi]", row), a = +lo.value, b = +hi.value;
         if (a > b) { if (document.activeElement === hi) a = b; else b = a; lo.value = a; hi.value = b; } var bs = row.querySelectorAll("b"); bs[0].textContent = a; bs[1].textContent = b;
-        v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); zmIds().forEach(function (id) { var q = chDrawRec[id]; if (zm._vt === "text") { if (q.o && String(q.o.text || "").trim()) { q.o = chCopy(q.o); q.o.tvis = chCopy(v); try { chChart.overrideOverlay({ id: id, extendData: q.o }); } catch (er) {} } /* a new object, or the chart keeps the old picture until the mouse moves (Dami 12-29) */ } else q.vis = chCopy(v); }); }
+        v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); zmIds().forEach(function (id) { var q = chDrawRec[id]; if (zm._vt === "text") { if (chHasText(q.o)) { q.o = chCopy(q.o); q.o.tvis = chCopy(v); try { chChart.overrideOverlay({ id: id, extendData: q.o }); } catch (er) {} } /* a new object, or the chart keeps the old picture until the mouse moves (Dami 12-29) */ } else q.vis = chCopy(v); }); }
     /* Dami 12-29: with several drawings selected the ⋯ works on all of them (Presets only when they are all the same tool) */
     function zmIds() { return (zm._ids || [zm._id]).filter(function (id) { return chDrawRec[id]; }); }
     chDbar.addEventListener("click", function (e) { var b = e.target.closest("[data-zm]"); if (!b) return; e.stopPropagation(); var ids = (chMulti.length ? chMulti : [chSel]).filter(function (id) { return chDrawRec[id]; }), r = chDrawRec[ids[0]]; if (!r) return; if (!pop.hidden && pop.dataset.k === "zm") { pop.hidden = true; return; } zm._id = ids[0]; zm._ids = ids; pop.dataset.k = "zm";
@@ -12998,7 +13037,7 @@ function nyOffset(d) { var t = d || new Date();
       else if (t.dataset.prc) { E.ask = null; }
       else if (t.dataset.pra != null && E.on && E.add) { var qn = (l[+t.dataset.pra] || {}).name; if (qn) { prPut(r, qn); E.add = false; E.ask = null; E.flash = qn; } } /* Dami 12-29: while saving, a click on a preset replaces it with the current look */
       else if (t.dataset.pra != null) { if (E.on) { var ix = +t.dataset.pra; E.sel = E.sel === ix ? -1 : ix; /* only the classes change, so the minus slides in smoothly (Dami 12-25) */
-          Array.prototype.forEach.call(zm.querySelectorAll(".cs-pre.ed"), function (row, k) { row.classList.toggle("open", k === E.sel); }); return; } else { var q = l[+t.dataset.pra]; if (!q) return; zmIds().forEach(function (id) { var rr = chDrawRec[id]; if (rr.n !== r.n) return; rr.o = chCopy(q.o); chOvUpdate(id); }); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
+          Array.prototype.forEach.call(zm.querySelectorAll(".cs-pre.ed"), function (row, k) { row.classList.toggle("open", k === E.sel); }); return; } else { var q = l[+t.dataset.pra]; if (!q) return; zmIds().forEach(function (id) { var rr = chDrawRec[id]; if (rr.n !== r.n) return; if (rr.n === "caRect") rr.tf = chOrigin(rr); rr.o = chCopy(q.o); chOvUpdate(id); }); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
       zmPre(r); }, true);
     /* Dami 12-29: hotkeys for the ⋯ of a selected drawing: P Presets, V Timeframe Visibility, L Change Layer (shown on the right of each row) */
     document.addEventListener("keydown", function (e) { if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; var k = { p: "pre", v: "vis", l: "layer" }[String(e.key).toLowerCase()]; if (!k) return;
@@ -13484,12 +13523,12 @@ function nyOffset(d) { var t = d || new Date();
   })();
 
   /* ==== Export the chart as an image (Dami 12-29), like TradingView's chart image: the chart exactly as it stands on screen, without the mouse cross and the handles of a selected drawing,
-     in the site's gray (--pop, as in every other image export) with logo and writing in its white (--fg), no copper (Dami 12-29) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Download and Copy; Ctrl+Alt+S (download) and Ctrl+Shift+S (copy) do it at once.
+     in the site's gray (--pop, as in every other image export) with logo and writing in its white (--fg), no copper (Dami 12-29) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Copy (C) and Download (D); the two keys only work in the preview (Dami 12-29).
      The image is always 2428 × 1500, the size of TradingView's (Dami 12-29), with its frame and sizes of writing. For it the chart is laid out once more in that shape, without touching the page: everything on screen is in it,
      nothing is stretched; a window of another shape gets a few more candles at the left or more room above and below. Every layer is then drawn anew in that size, so it is sharp ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
     var FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif", M = { t: 27, s: 10, b: 60, w: 1194, h: 663 }; /* the frame and the chart in it, in units of 2 pixels */
-    var mac = /Mac/.test(navigator.platform || ""), body = chTools.parentNode, win = document.createElement("div"), busy = false, toast = null, pre = null, preN = 0;
+    var body = chTools.parentNode, win = document.createElement("div"), toast = null, pre = null, preN = 0;
     CH_ICON.shot = '<path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V8.5a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.4"/>';
     CH_TOOLS.splice(CH_TOOLS.findIndex(function (x) { return x && x[0] === "setup"; }), 0, ["shot", "Export the chart as an image"]); chToolsHtml();
     win.className = "cs-trash cs-shotw"; win.hidden = true; body.appendChild(win);
@@ -13578,22 +13617,20 @@ function nyOffset(d) { var t = d || new Date();
       return p.then(function (b) { var a = document.createElement("a"), o = ny(at), mo = ("0" + (CH_MON.indexOf(o.month) + 1)).slice(-2);
         a.href = URL.createObjectURL(b); a.download = "CoinAtlas_" + nm + "_" + o.year + "-" + mo + "-" + ("0" + o.day).slice(-2) + "_" + o.hour + "-" + o.minute + "-" + o.second + ".png";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Image downloaded"); }).catch(function (e) { say(why(e)); }); }
-    function shot(kind) { if (busy || chScreen.hidden || !chEl.pick.hidden || !chAsset) return; busy = true; var at = new Date(); give(kind, at, build(at)).then(function () { busy = false; }); }
-
     function close() { preN++; win.hidden = true; win.innerHTML = ""; if (pre) { URL.revokeObjectURL(pre.url); pre = null; } }
     function preview() { /* the image as it will be, before it is saved */
       if (!chAsset || !chEl.pick.hidden) return; close(); var n = preN, at = new Date(), b = body.getBoundingClientRect(), iw = M.w + 2 * M.s, ih = M.h + M.t + M.b, k = Math.min(1, (b.width - 120) / iw, (b.height - 170) / ih), sz = "width:" + Math.round(iw * k) + "px;height:" + Math.round(ih * k) + "px";
-      win.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Chart image"><b>Chart image</b><div class="ph" style="' + sz + '">Drawing the image…</div><div class="cs-su-b"><button type="button" class="ghost" data-shot="close">Close</button><button type="button" data-shot="copy" disabled>Copy<kbd>' + (mac ? "⌘ ⇧ S" : "Ctrl + Shift + S") + '</kbd></button><button type="button" class="main" data-shot="file" disabled>Download<kbd>' + (mac ? "⌘ ⌥ S" : "Ctrl + Alt + S") + '</kbd></button></div></div>';
+      win.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Chart image"><b>Chart image</b><div class="ph" style="' + sz + '">Drawing the image…</div><div class="cs-su-b"><button type="button" class="ghost" data-shot="close">Close</button><button type="button" data-shot="copy" disabled>Copy<kbd>C</kbd></button><button type="button" class="main" data-shot="file" disabled>Download<kbd>D</kbd></button></div></div>';
       win.hidden = false;
       build(at).then(function (blob) { if (n !== preN) return; pre = { blob: blob, at: at, url: URL.createObjectURL(blob) }; var im = document.createElement("img"); im.alt = "Preview of the chart image"; im.style.cssText = sz; im.src = pre.url; win.querySelector(".ph").replaceWith(im); win.querySelectorAll("[disabled]").forEach(function (x) { x.disabled = false; }); })
         .catch(function (e) { if (n === preN) win.querySelector(".ph").textContent = why(e); }); }
     chTools.addEventListener("click", function (e) { if (!e.target.closest('[data-dt="shot"]')) return; e.stopPropagation(); preview(); }, true);
     win.addEventListener("click", function (e) { var b = e.target.closest("[data-shot]"), k = b && b.dataset.shot; if (e.target === win || k === "close") close(); else if (k && pre) give(k, pre.at, Promise.resolve(pre.blob)); });
-    window.addEventListener("keydown", function (e) { if (chScreen.hidden) return; var up = !win.hidden;
-      if (up && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
-      if (e.code === "KeyS" && (e.ctrlKey || e.metaKey) && e.altKey !== e.shiftKey && chEl.pick.hidden && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) {
-        e.preventDefault(); e.stopPropagation(); if (e.repeat) return; var kind = e.altKey ? "file" : "copy"; if (!up) shot(kind); else if (pre) give(kind, pre.at, Promise.resolve(pre.blob)); return; }
-      if (up) e.stopPropagation(); }, true); /* no chart hotkeys behind the window */
+    window.addEventListener("keydown", function (e) { if (win.hidden || chScreen.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+      var k = e.ctrlKey || e.metaKey || e.altKey ? "" : { c: "copy", d: "file" }[e.key.toLowerCase()];
+      if (k) { e.preventDefault(); if (pre && !e.repeat) give(k, pre.at, Promise.resolve(pre.blob)); }
+      e.stopPropagation(); }, true); /* no chart hotkeys behind the window */
   })();
 })();
 </script>
