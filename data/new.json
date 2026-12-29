@@ -1,16 +1,14 @@
 {
- "updated": "2026-12-27",
- "snapshots": 46,
+ "updated": "2026-12-28",
+ "snapshots": 47,
  "window": 14,
  "ready": true,
  "coins": {
-  "MAGMA": 2,
-  "SKYAI": 10,
-  "WEMIX": 13,
-  "COW": 10,
-  "BAN": 1,
-  "ZRX": 13,
-  "ATH": 13,
-  "YFI": 9
+  "MAGMA": 3,
+  "BAN": 2,
+  "COW": 11,
+  "CTC": 1,
+  "YFI": 10,
+  "NILA": 3
  }
 }
