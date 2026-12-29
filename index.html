@@ -956,6 +956,14 @@
   .cs-su-ok { position: absolute; z-index: 41; left: 50%; bottom: 48px; transform: translateX(-50%); padding: 9px 16px; font-size: 13px; color: #e8e2da; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: csBoxIn .18s; }
   .cs-box .cs-kb { margin-left: auto; padding-left: 14px; font: 600 11px/1 inherit; font-family: inherit; color: inherit; opacity: .6; background: none; border: 0; } .cs-box .cs-kb.sym { font-size: 15px; }
   .cs-box svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  /* the calendar in the left bar: go to a date */
+  .cs-cal { position: absolute; z-index: 30; width: 272px; box-sizing: border-box; padding: 14px; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.55); color: #e8e2da; font-size: 13px; animation: tfMenuIn .16s ease-out; } .cs-cal[hidden] { display: none; }
+  .cs-cal button { font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; padding: 0; cursor: pointer; } .cs-cal button:hover { background: rgba(201,164,92,.16); } .cs-cal button:disabled { opacity: .25; cursor: default; background: none; } .cs-cal button:focus-visible { outline: 2px solid #c9a45c; outline-offset: 1px; }
+  .cs-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } .cs-cal-h button { height: 30px; min-width: 30px; font-size: 16px; } .cs-cal-h .t { padding: 0 12px; font-size: 14px; font-weight: 600; color: #e3c486; }
+  .cs-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; } .cs-cal-g i { font-style: normal; font-size: 11px; color: #a8987a; line-height: 22px; } .cs-cal-g button { height: 32px; } .cs-cal-g.m { grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 290px; overflow-y: auto; } .cs-cal-g.m button { height: 40px; }
+  .cs-cal-g button.now { box-shadow: inset 0 0 0 1px rgba(201,164,92,.55); } .cs-cal-g button.on, .cs-cal-g button.on:hover { background: #c9a45c; color: #1d1b18; font-weight: 600; } .cs-cal.busy .cs-cal-g { pointer-events: none; } .cs-cal.busy .cs-cal-g button.on { animation: csCalB .8s ease-in-out infinite alternate; } @keyframes csCalB { to { opacity: .45; } }
+  .cs-cal-n { min-height: 16px; margin-top: 8px; font-size: 12px; line-height: 16px; text-align: center; color: #a8987a; } .cs-cal-n:empty { display: none; } .cs-cal .cs-cal-t { display: block; width: 100%; height: 32px; margin-top: 10px; border: 1px solid rgba(201,164,92,.45); color: #e3c486; }
+  .cs-goline { position: absolute; z-index: 3; width: 0; border-left: 1.5px dashed #b07a2a; pointer-events: none; transition: opacity .6s; } .cs-goline[hidden] { display: none; } .cs-goline.out { opacity: 0; } .cs-goline b { position: absolute; bottom: 10px; left: 0; transform: translateX(-50%); padding: 4px 10px; border-radius: 8px; background: #1d1b18; border: 1px solid #c9a45c; color: #e3c486; font: 600 12px/16px -apple-system, BlinkMacSystemFont, Roboto, sans-serif; white-space: nowrap; }
   .cs-tools button { position: relative; } .cs-tools button.fav::after { content: ""; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: #c9a45c; } /* a favorite tool */
   .cs-favbar { position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(27,24,19,.92); border: 1px solid rgba(201,164,92,.45); box-shadow: 0 6px 18px rgba(0,0,0,.35); } .cs-favbar[hidden] { display: none; }
   .cs-favbar button { width: 30px; height: 30px; display: grid; place-items: center; color: #e9dfc8; background: transparent; border: 0; border-radius: 7px; cursor: pointer; padding: 0; } .cs-favbar button:hover { background: rgba(255,255,255,.08); } .cs-favbar button.on { color: #1b1813; background: #c9a45c; }
@@ -4253,7 +4261,7 @@ function nyOffset(d) { var t = d || new Date();
   function chBadgeTick() {
     if (chScreen.hidden || !chChart || !chAsset) { chBadge.hidden = true; return; }
     var dl = chChart.getDataList(), x = dl[dl.length - 1], ax = chChart.getSize("candle_pane", "yAxis"), mn = chChart.getSize("candle_pane", "main");
-    if (!x || !ax || !mn) { chBadge.hidden = true; return; }
+    if (!x || !ax || !mn || chGo || (chData && chData.win)) { chBadge.hidden = true; return; } /* (an old stretch of candles: its last one is not the price now) */
     var y = chChart.convertToPixel({ value: x.close }, { paneId: "candle_pane" }).y;
     if (!(y >= 0 && y <= mn.height)) { chBadge.hidden = true; return; }
     var line = chAsset.src === "snap" || chAsset.src === "fred" || chAsset.src === "ratio" || chAsset.src === "mktratio", txt = (x.lo != null ? chRange(x) : null) || chVal(x.close) || x.close.toLocaleString("en-US", { minimumFractionDigits: chPrecNow, maximumFractionDigits: chPrecNow }), left = "";
@@ -4900,7 +4908,7 @@ function nyOffset(d) { var t = d || new Date();
 
   var chShown = null, chWide = false; window.coinAtlasChart = function () { return chChart; }; /* lets the tests read the chart */
   function chAnchor() { /* the time at the right edge of what is on screen, when the chart was moved away from the newest candle; null while it shows the newest */
-    try { var dl = chChart.getDataList(), vr = chChart.getVisibleRange(); if (!dl.length || vr.realTo >= dl.length) return null; return dl[Math.max(0, Math.min(dl.length - 1, Math.floor(vr.realTo) - 1))].timestamp; } catch (e) { return null; }
+    try { var dl = chChart.getDataList(), vr = chChart.getVisibleRange(); if (!dl.length || (vr.realTo >= dl.length && !(chData && chData.win))) return null; return dl[Math.max(0, Math.min(dl.length - 1, Math.floor(vr.realTo) - 1))].timestamp; } catch (e) { return null; }
   }
   /* Dami 12-25: another asset keeps the screen as it is: the same candle width, the same date at the same place, and the candles as tall and as high up as before.
      chView: what was on screen. chData: which asset and timeframe the candles in the chart belong to. chHold: the view to go back to after an asset that could not show it (its data starts later, or another timeframe) */
@@ -4996,7 +5004,42 @@ function nyOffset(d) { var t = d || new Date();
       })(0);
     }, 1200);
   }
+  /* Go to a date (Dami 12-29): far back on a small timeframe the chart holds only the candles around that date (chData.win); scrolling right loads the newer ones until it meets today again.
+     chGo: the travel that is running. chQuiet: no loading while candles are swapped. chGoD: the date picked last, [year, month, day] */
+  var chGo = null, chQuiet = false, chGoD = null;
+  function chMore(older, newer) { var S = chChart.getChartStore(); S._forwardMore = older; S._backwardMore = newer; }
+  function chBars() { try { return chChart.getSize("candle_pane", "main").width / chTs().getBarSpace().bar; } catch (e) { return 100; } }
+  function chGoTime(D, tf) { return /[DWMY]$/.test(tf) ? Date.UTC(D[0], D[1], D[2]) : new Date(D[0], D[1], D[2]).getTime(); } /* daily candles start at midnight UTC, smaller ones follow the clock on the axis */
+  function chGoIdx(L, t, tf) { /* the candle of that time; in a gap (weekend) the next one */
+    var i = Math.max(0, Math.min(L.length - 1, Math.floor(chTimePos(L, t, tf)))); return i + 1 < L.length && t - L[i].timestamp >= (CH_STEP[tf] || 31 * 864e5) ? i + 1 : i; }
+  function chGoRight(L, i) { /* the place of the right edge that brings candle i to the middle; near today the newest candle keeps its distance to the edge */
+    return Math.min(i + chBars() / 2 - L.length + .5, 80 / chTs().getBarSpace().bar); }
+  function chGoPlace(t, tf) { var L = chChart.getDataList(); chChart.scrollToDataIndex(L.length - 1 + chGoRight(L, chGoIdx(L, t, tf))); }
+  function chGoStay(V, tf) { /* the picked date, when it is still around the middle of the screen */
+    if (!chGoD) return null; var t = chGoTime(chGoD, V.tf), q = (t - V.t0) / (V.t - V.t0); return q > .25 && q < .75 ? chGoTime(chGoD, tf) : null; }
+  function chWinLoad(a, tf, t, alive) { /* the candles around a time */
+    var st = CH_STEP[tf] || 30.4375 * 864e5, M = Math.max(300, Math.ceil(chBars() * 1.5));
+    return chLoad(a, tf, Math.min(t + M * st, Date.now() + st)).catch(function () { return []; }).then(function (l) { return l.length ? chBackTo(a, tf, l, t - M * st, 40, alive) : { l: [], all: false }; });
+  }
+  function chWhole(a, tf, kk) { /* the candles up to now, together with the ones kept from before */
+    return chLoad(a, tf).then(function (l) { return chFill(a, tf, l); }).then(function (F) {
+      var k = chKept[kk], z = k && k.l[k.l.length - 1].timestamp; if (!F.l.length) throw new Error("no answer");
+      return (k && F.l[0].timestamp > z ? chBackTo(a, tf, F.l, z, 60, function () { return true; }) : Promise.resolve({ l: F.l, all: F.all })).then(function (B) {
+        var s = B.l[0].timestamp, l = k && s <= z ? k.l.filter(function (x) { return x.timestamp < s; }).concat(B.l) : B.l, o = { l: l, all: !!(k && k.all), built: F.built, left: F.left }; chKeepPut(kk, o); return o; }); });
+  }
+  function chWinMore(a, tf, kk, seq, p) { /* scrolled to the right end of an old stretch */
+    var last = p.data.timestamp, st = CH_STEP[tf] || 30.4375 * 864e5, on = function () { return seq === chSeq && !chGo && chData && chData.win; };
+    var put = function (l, live) { l = l.filter(function (x) { return x.timestamp > last; }); if (!on()) return p.callback([], true); var T = chTs(), n = l.length; if (!n && !live) return p.callback([], true);
+      T._lastBarRightSideDiffBarCount -= n; T._startLastBarRightSideDiffBarCount -= n; /* the picture stays where it is, also while it is being dragged */
+      if (live) { chData.win = false; chData.keep = kk; } p.callback(l, !live); };
+    (function step(span) {
+      var k = chKept[kk], e = last + span;
+      if (e >= Date.now() || (k && e >= k.l[0].timestamp)) return chWhole(a, tf, kk).then(function (W) { return W.l[0].timestamp > last + st ? chBackTo(a, tf, W.l, last, 40, on) : W; }).then(function (W) { put(W.l, true); });
+      return chLoad(a, tf, e).then(function (l) { return l.length && l[l.length - 1].timestamp > last ? chBackTo(a, tf, l, last, 20, on).then(function (B) { put(B.l, false); }) : step(span * 4); }); /* nothing in between: a weekend */
+    })(800 * st).catch(function () { p.callback([], true); });
+  }
   function chShow() { /* (re)draws the chosen asset in the chosen timeframe */
+    if (chGo) return chGo.skip(chShow); /* on the way to a date: arrive first */
     var a = chAsset, tf = chTf, seq = ++chSeq; if (!a) return;
     var plain = a.src !== "bt" && !bt, had = !!(chChart && chShown && plain), anchor = null, keepOff = null, keep = false;
     if (!had) { chView = chHold = null; if (chChart && chShown) anchor = chAnchor(); } else if (chData && !(chView && chData.id !== chShown && chSig() === chViewSig)) { chView = chViewGet(chData.id === chShown); chViewSig = chSig(); } /* (switched again before the last one was loaded: the view is still the one from then) */
@@ -5013,11 +5056,13 @@ function nyOffset(d) { var t = d || new Date();
     chTool = "cursor"; chDrawClear(); chToolsHtml();
     var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio"; chEl.chart.style.background = chEff(a).bg; chChart.setStyles(chStyles(line, a)); chRatioSet(a);
     chChart.setLoadDataCallback(function (p) {
+      if (chQuiet) return p.callback([], false);
+      if (p.type === "backward" && p.data && chData && chData.win && seq === chSeq) return chWinMore(a, tf, kk, seq, p); /* an old stretch of candles is shown: the newer ones follow when scrolling right */
       if (p.type !== "forward" || line || !p.data) return p.callback([], false);
       var first = p.data;
       chLoad(a, tf, first.timestamp).then(function (l) { return l.length ? chFill(a, tf, l.concat([first])) : { l: [first], built: 0, left: 0 }; }).then(function (F) {
         var l = F.l.filter(function (x) { return x.timestamp < first.timestamp; });
-        if (seq !== chSeq) return; p.callback(l, l.length > 0); if (kk && l.length) chWarm(tf, l[0].timestamp); /* scrolled or zoomed out: the watchlist follows */
+        if (seq !== chSeq) return; p.callback(l, l.length > 0); if (kk && l.length && !chData.win) chWarm(tf, l[0].timestamp); /* scrolled or zoomed out: the watchlist follows */
       }, function () { p.callback([], false); });
     });
     (K ? Promise.resolve(K) : chLoad(a, tf).then(function (l) { return a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio" || a.src === "mkt" ? { l: l, built: 0, left: 0 } : chFill(a, tf, l); })).then(function (F) {
@@ -5029,6 +5074,7 @@ function nyOffset(d) { var t = d || new Date();
       var V = had ? chView : null, from = null; keep = !!V && V.tf === tf;
       if (V) { anchor = V.anchor; if (anchor == null) keepOff = V.off; } /* another timeframe: the date at the right edge stays, or the newest candle at its distance from it (Dami 12-21) */
       from = keep ? V.t0 : anchor; if (keep && line) from = null;
+      var win = false, jt = V && !keep && !line && plain ? chGoStay(V, tf) : null, st = CH_STEP[tf] || 30.4375 * 864e5; if (jt != null) from = jt - 1.5 * chBars() * st; /* a date picked in the calendar stays in the middle on every timeframe */
       var last = l[l.length - 1]; chPrecNow = chPrec(Math.abs(last.close), a); chChart.setPriceVolumePrecision(chPrecNow, 2);
       var go = function (list) {
         chFree(false);
@@ -5039,33 +5085,36 @@ function nyOffset(d) { var t = d || new Date();
         /* the library sizes the price axis by the raw number; with 2.142T or 59.09% it is set here to what the labels need */
         if (a.unit) { var hi = Math.max.apply(null, list.map(function (x) { return Math.abs(x.high); })), tw = Math.max(chMeasure(chVal(hi * 1.5), 12), chMeasure(chVal(-hi * 1.5), 12)); chChart.setStyles({ yAxis: { size: Math.ceil(tw + 26) } }); }
         else chChart.setStyles({ yAxis: { size: "auto" } });
-        chChart.applyNewData(list, !line, function () {
-          if (seq !== chSeq) return; chData = { id: a.id, tf: tf, keep: kk, all: all, built: F.built, left: F.left }; chHold = null; var ok = false;
+        chQuiet = win; chChart.applyNewData(list, !line, function () {
+          chQuiet = false; if (seq !== chSeq) return; chData = { id: a.id, tf: tf, keep: win ? null : kk, win: win, all: all, built: F.built, left: F.left }; chHold = null; var ok = false;
           try {
             if (keep) { ok = chViewPlace(V, tf); if (ok) { chViewPlace(V, tf); chViewPrice(V.y); chViewPlace(V, tf); } /* again: the price scale may have become wider or narrower */
               else { if (line) fit(); chChart.setOffsetRightDistance(keepOff != null ? keepOff : 80); } }
-            else if (anchor) chChart.scrollToTimestamp(anchor); else if (keepOff != null && !line) chChart.setOffsetRightDistance(keepOff);
+            else if (jt != null && jt >= list[0].timestamp - st) chGoPlace(jt, tf); else if (jt != null || (anchor && (line || forced) && anchor <= list[Math.min(4, list.length - 1)].timestamp)) chChart.setOffsetRightDistance(80); /* no candles that far back: the newest ones */ else if (anchor) chChart.scrollToTimestamp(anchor); else if (keepOff != null && !line) chChart.setOffsetRightDistance(keepOff);
           } catch (e) {}
           chFree(true); if (V && (forced || (!ok && (keep || line)))) chHold = { v: V, sig: chSig(), forced: forced };
-          chDrawLoad(); if (a.src === "bt") btReady(seq); if (K) fresh(); if (kk) chWarm(tf, from); });
+          if (win) chMore(true, true);
+          chDrawLoad(); if (a.src === "bt") btReady(seq); if (K && !win) fresh(); if (kk) chWarm(tf, win ? null : from); });
       };
       var fresh = function () { /* shown from the kept candles: now the ones since then */
         chLoad(a, tf).then(function (n) { return a.src === "mkt" ? { l: n } : chFill(a, tf, n); }).then(function (N) {
-          if (seq !== chSeq || !N.l.length) return; var L = chChart.getDataList(), z = L[L.length - 1].timestamp, have = {}; L.forEach(function (x) { have[x.timestamp] = 1; });
+          if (seq !== chSeq || !N.l.length || chGo || chData.win) return; var L = chChart.getDataList(), z = L[L.length - 1].timestamp, have = {}; L.forEach(function (x) { have[x.timestamp] = 1; });
           if (N.l[0].timestamp > z || N.l.some(function (x) { return x.timestamp > L[0].timestamp && x.timestamp < z && !have[x.timestamp]; })) { chData.keep = null; delete chKept[kk]; return chShow(); } /* too long ago, or candles are missing: load it anew */
           var add = N.l.filter(function (x) { return x.timestamp >= z; }), v = add.length > 1 && !chHold ? chViewGet(false) : null;
           add.forEach(function (x, i) { chChart.updateData(x, i === add.length - 1 && v ? function () { if (seq === chSeq) try { chViewPlace(v, tf); } catch (e) {} } : undefined); }); /* new candles do not move the picture */
         }).catch(function () {});
       };
       if (!from || line || all || l[0].timestamp <= from) go(l);
+      else if (kk && !document.documentElement.classList.contains("mob") && (l[0].timestamp - from) / st > 4000) chWinLoad(a, tf, jt != null ? jt : keep ? (V.t0 + V.t) / 2 : anchor, function () { return seq === chSeq; }).then(function (B) { /* years back on a small timeframe: only the candles around that place */
+        if (seq !== chSeq) return; if (!B.l.length) return go(l); if (!K) chKeepPut(kk, { l: l, all: all, built: F.built, left: F.left }); win = true; all = B.all; go(B.l); });
       else chBackTo(a, tf, l, from, keep ? 60 : 25, function () { return seq === chSeq; }).then(function (B) { if (seq !== chSeq) return; all = B.all; go(B.l); }); /* the place on screen lies further back */
       chEl.info.textContent = (F.built ? F.built + (F.built === 1 ? " missing candle" : " missing candles") + " built from " + CH_LOWER[tf] + " · " : "") + (F.left ? F.left + (F.left === 1 ? " candle" : " candles") + " missing from the exchange · " : "") + (a.unit === "%" ? "% · " : a.unit ? "US$ · " : "") + (chPxSrc(a) || (a.src === "perp" || a.src === "inv" || a.src === "bgspot" ? "Bitget" : a.src === "usd" ? (a.used === "CoinAtlas" ? (a.rec || "CoinAtlas") + ", daily candles recorded by CoinAtlas (the exchange does not answer browsers)" : CH_USDT_SRC.indexOf(a.used) >= 0 ? a.used + " " + a.base + "/USDT (not traded in US$ on Bitstamp or Coinbase)" : (a.used || "Spot") + " · US$") : a.src === "mkt" ? a.ex + " · " + l.length + " days, recorded by CoinAtlas" : a.src === "okxidx" || a.src === "bgidx" ? a.ex + (tf === "1W" || tf === "1M" ? ", built from daily candles" : "") : a.src === "bperp" ? "Binance Futures" + (chBinSpotUsed[a.sym] ? " (not answering, Binance spot shown)" : "") : a.src === "atlas" ? "CoinAtlas 5-minute recordings, built from closes" : a.src === "binance" ? "Binance" : a.src === "fiat" ? (a.pairUsed ? "Price: " + a.pairUsed : "CoinAtlas · " + chUsdUsed + (a.cur === "USD" ? "" : " × " + a.cur + " reference rate of the European Central Bank")) : a.src === "mktratio" ? "CoinAtlas · Bitget gold ÷ silver perpetual, " + l.length + " days" : a.src === "ratio" ? "CoinAtlas · Binance BTC/USDT ÷ ETH/USDT, " + l.length + " days" : a.src === "snap" ? "CoinAtlas snapshots, " + l.length + (l.length === 1 ? " point" : " points") : "FRED")) + (line ? "" : " · live");
       chEl.info.title = a.src === "fred" ? "FRED, Federal Reserve Bank of St. Louis. " + CH_FRED_NOTE : chPxSrc(a) ? "The price of the token or contract on this exchange, not the official exchange price." : "";
       if (a.src === "bt") chEl.info.textContent = bt && bt.revealed ? "Bitget · Backtest revealed" : "Backtest · date and price hidden";
       if (a.src !== "bt" && bt) chEl.info.textContent = "Backtest range · " + chEl.info.textContent.replace(/ · live$/, "");
       if (!line && a.src !== "bt" && !bt) chPoll = setInterval(function () { /* live: the newest candles every 5 seconds while the screen is open */
-        if (chScreen.hidden || document.hidden) return;
-        chLoad(a, tf).then(function (n) { if (seq === chSeq) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
+        if (chScreen.hidden || document.hidden || chGo || (chData && chData.win)) return;
+        chLoad(a, tf).then(function (n) { if (seq === chSeq && !chGo && !(chData && chData.win)) n.slice(-2).forEach(function (x) { chChart.updateData(x); }); }, function () {});
       }, 5000);
     }, function (e) { if (seq === chSeq && a.tf.indexOf(tf) < 0) { chTf = a.tf[0]; return chShow(); } /* the chart turned out to have fewer timeframes (daily candles only): show it in its first one */
       if (seq === chSeq) chEl.info.textContent = "Could not load the chart: " + (e && e.message ? e.message : "no answer"); });
@@ -13174,6 +13223,119 @@ function nyOffset(d) { var t = d || new Date();
     chScreen.addEventListener("dragleave", function (e) { if (!e.relatedTarget || !chScreen.contains(e.relatedTarget)) lit(false); });
     chScreen.addEventListener("drop", function (e) { lit(false); if (!files(e)) return; e.preventDefault(); take([].slice.call(e.dataTransfer.files), win.hidden && chEl.chart.contains(e.target) ? paneAt(e) : null); });
     try { chToolsHtml(); } catch (er) {}
+  })();
+  /* ==== Go to a date (Dami 12-29): the calendar in the left bar. The chart travels to the day on every timeframe, and the price scale follows the candles, so they are never above or below the screen ==== */
+  if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
+    var body = chTools.parentNode, box = document.createElement("div"), mark = document.createElement("div"), now = new Date(), Y = now.getFullYear(), Mo = now.getMonth(), view = "d", note = "", busy = false, tok = 0, markT = null, markOff = null, Y0 = 2009;
+    var MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    box.className = "cs-cal"; box.hidden = true; body.appendChild(box); mark.className = "cs-goline"; mark.hidden = true; mark.innerHTML = "<b></b>"; chEl.chart.appendChild(mark);
+    CH_ICON.goto = '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/><path d="M8 15.3h7M12.5 12.8l2.5 2.5-2.5 2.5"/>';
+    CH_TOOLS.push(0, ["goto", "Go to a date"]); chToolsHtml();
+    function same(D, y, m, d) { return !!D && D[0] === y && D[1] === m && D[2] === d; }
+    function nice(t, tf) { var o = { day: "numeric", month: "short", year: "numeric" }; if (/[DWMY]$/.test(tf)) o.timeZone = "UTC"; return new Date(t).toLocaleDateString("en-US", o); }
+    function paint() {
+      var n = new Date(), ny = n.getFullYear(), nm = n.getMonth(), nd = n.getDate(), h, i;
+      if (bt) { box.innerHTML = '<div class="cs-cal-n">The calendar is off during a backtest: it would give the date away.</div>'; return; }
+      var last = view === "y" ? true : view === "m" ? Y >= ny : Y > ny || (Y === ny && Mo >= nm), first = view === "y" ? true : view === "m" ? Y <= Y0 : Y <= Y0 && Mo === 0;
+      h = '<div class="cs-cal-h"><button type="button" data-cal="-1" aria-label="Back"' + (first ? " disabled" : "") + '>‹</button><button type="button" class="t" data-cal="up"' + (view === "y" ? " disabled style=\"opacity:1\"" : "") + '>' + (view === "y" ? "Year" : view === "m" ? Y : MN[Mo] + " " + Y) + '</button><button type="button" data-cal="1" aria-label="Forward"' + (last ? " disabled" : "") + '>›</button></div><div class="cs-cal-g' + (view === "d" ? "" : " m") + '">';
+      if (view === "y") for (i = Y0; i <= ny; i++) h += '<button type="button" data-y="' + i + '"' + (i === Y ? ' class="on"' : '') + '>' + i + '</button>';
+      else if (view === "m") for (i = 0; i < 12; i++) h += '<button type="button" data-m="' + i + '"' + (Y === ny && i > nm ? " disabled" : "") + (i === Mo ? ' class="on"' : '') + '>' + MN[i].slice(0, 3) + '</button>';
+      else {
+        h += ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(function (w) { return "<i>" + w + "</i>"; }).join(""); for (i = (new Date(Y, Mo, 1).getDay() + 6) % 7; i > 0; i--) h += "<span></span>";
+        for (var d = 1, D = new Date(Y, Mo + 1, 0).getDate(); d <= D; d++) h += '<button type="button" data-d="' + d + '"' + (Y === ny && Mo === nm && d > nd ? " disabled" : "") + ' class="' + (same(chGoD, Y, Mo, d) ? "on" : "") + (Y === ny && Mo === nm && d === nd ? " now" : "") + '">' + d + '</button>';
+      }
+      box.innerHTML = h + '</div><div class="cs-cal-n" aria-live="polite">' + esc(note) + '</div><button type="button" class="cs-cal-t" data-cal="now">Back to today</button>'; box.classList.toggle("busy", !!busy);
+    }
+    function place() { var b = chTools.querySelector('[data-dt="goto"]'); if (!b) return; var bb = body.getBoundingClientRect(), r = b.getBoundingClientRect(); box.style.left = (r.right - bb.left + 8) + "px"; box.style.top = Math.max(8, Math.min(r.top - bb.top - 40, bb.height - box.offsetHeight - 8)) + "px"; }
+    function open(on) { if (on) { view = "d"; note = ""; try { Y0 = Math.min(2009, new Date(chChart.getDataList()[0].timestamp).getFullYear()); } catch (e) { Y0 = 2009; } /* the Economy charts go back further */ if (chGoD) { Y = chGoD[0]; Mo = chGoD[1]; } box.hidden = false; paint(); place(); } else { box.hidden = true; } }
+
+    /* the travel. L: the candles to end with, d: where the right edge ends up, o: { win, keep, all }. Neighbouring dates are scrolled to directly. For a date far away the candles in between are shortened to a few hundred,
+       built around the ones on screen now and the ones on screen at the end, so nothing jumps: the chart passes the history and slows down at the date */
+    function setR(f, t) { var ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), a = ax.convertToRealValue(f), b = ax.convertToRealValue(t); ax.setRange({ from: f, to: t, range: t - f, realFrom: a, realTo: b, realRange: b - a }); chChart.adjustPaneViewport(false, true, true, true); }
+    function put(L, d) { chChart.scrollToDataIndex(L.length - 1 + d); }
+    function apply(L, d, more, newer, cb) { chQuiet = true; chChart.applyNewData(L, false, function () { chQuiet = false; try { put(L, d); chMore(more, newer); chDrawLoad(); } catch (e) {} cb(); }); }
+    function travel(L, d, mid, o) {
+      var a = chAsset, tf = chTf, seq = chSeq, C = chChart.getDataList(), bar = chTs().getBarSpace().bar, W = chBars(), d0 = chTs().getLastBarRightSideDiffBarCount(), ax = chChart.getDrawPaneById("candle_pane").getAxisComponent(), R = ax.getRange(), done = false, after = null;
+      if (chTool !== "cursor") chSetTool("cursor"); R = { from: R.from, to: R.to };
+      var N = Math.ceil(W), c1 = Math.min(C.length, Math.ceil(C.length + d0) + 5), c0 = Math.max(0, Math.floor(C.length + d0 - W) - 5), here = C.slice(c0, c1);
+      var r1 = Math.min(L.length, Math.ceil(L.length + d) + N + 60), r0 = Math.max(0, Math.floor(L.length + d - W) - N), there = L.slice(r0, r1);
+      var same = L === C, dist, path, s, e, back = here.length && there.length && there[0].timestamp < here[0].timestamp;
+      if (same || !here.length || (L[0].timestamp <= here[0].timestamp && L[L.length - 1].timestamp >= here[here.length - 1].timestamp)) { /* the end holds what is on screen now */
+        s = same ? d0 : here.length ? chTimePos(L, here[here.length - 1].timestamp, tf) - (L.length - 1) + (d0 - (c1 - C.length)) : d; e = d; path = Math.abs(e - s) <= 1500 ? L : null; }
+      if (!path) { /* shortened */
+        var m = (mid || []).slice(); if (!mid) { var lo = back ? there[there.length - 1].timestamp : here[here.length - 1].timestamp, hi = back ? here[0].timestamp : there[0].timestamp, q = L.filter(function (x) { return x.timestamp > lo && x.timestamp < hi; }), g = Math.ceil(q.length / 400); m = q;
+          if (g > 1) { m = []; for (var i = 0; i < q.length; i += g) { var k = q.slice(i, i + g); m.push({ timestamp: k[0].timestamp, open: k[0].open, close: k[k.length - 1].close, high: Math.max.apply(null, k.map(function (x) { return x.high; })), low: Math.min.apply(null, k.map(function (x) { return x.low; })), volume: 0 }); } } }
+        var A = back ? there : here, B = back ? here : there, b0 = B[0].timestamp; A = A.filter(function (x) { return x.timestamp < b0; }); if (!A.length) A = back ? there.slice(0, 1) : here.slice(0, 1); var a1 = A[A.length - 1].timestamp; m = m.filter(function (x) { return x.timestamp > a1 && x.timestamp < b0; });
+        path = A.concat(m, B); var n = path.length; /* the places of both ends, counted from the last candle of the shortened list */
+        if (back) { s = d0 + C.length - c1; e = (L.length + d - r0) - n; } else { s = (C.length + d0 - c0) - n; e = d + L.length - r1; }
+      }
+      dist = Math.abs(e - s); var ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Math.min(2200, 650 + 260 * Math.log2(1 + dist / W * 2)), t0 = null, tl = null, F = null;
+      var me = chGo = { skip: function (then) { if (then) after = then; end(); } };
+      function end() { if (done) return; done = true; var fin = function () { var p = null; try { if (!chS.auto) { p = ax.calcRange(); setR(p.from, p.to); } } catch (x) {}
+          if (chGo === me) chGo = null; if (seq === chSeq) { chData = { id: a.id, tf: tf, keep: o.keep, win: o.win, all: o.all, built: 0, left: 0 }; chHold = null; chMore(!o.all, o.win); chFree(true); } if (after) after(); };
+        if (chChart.getDataList() === L) { put(L, d); fin(); } else apply(L, d, !o.all, o.win, fin); }
+      function frame(t) {
+        if (done) return; if (t0 == null) { t0 = tl = t; }
+        var p = ms ? Math.min(1, (t - t0) / ms) : 1, q = p < .5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2, dt = Math.min(60, t - tl); tl = t;
+        if (p >= 1) return end();
+        try { put(path, s + (e - s) * q);
+          if (!chS.auto) { var V = ax.calcRange(), k = 1 - Math.exp(-dt / 110); R.from += (V.from - R.from) * k; R.to += (V.to - R.to) * k; /* the scale follows what is passing by and is exactly right on arrival */
+            var w = p < .6 ? 0 : (p - .6) / .4; w = w * w * (3 - 2 * w); setR(R.from + (F.from - R.from) * w, R.to + (F.to - R.to) * w); } } catch (x) { return end(); }
+        requestAnimationFrame(frame);
+      }
+      function go() { if (done) return; try { put(path, e); F = ax.calcRange(); put(path, s); if (!chS.auto) setR(R.from, R.to); } catch (x) { return end(); } requestAnimationFrame(frame); }
+      if (path === C) { chMore(false, false); go(); } else apply(path, s, false, false, go);
+    }
+    ["pointerdown", "wheel"].forEach(function (k) { chEl.chart.addEventListener(k, function (e) { if (!chGo) return; e.preventDefault(); e.stopPropagation(); chGo.skip(); }, { capture: true, passive: false }); }); /* a click or the wheel: arrive at once */
+
+    /* the line on the picked day, for a moment */
+    function markAt(t, txt) { markT = { t: t, id: chAsset.id, tf: chTf }; mark.firstChild.textContent = txt; mark.hidden = false; mark.classList.remove("out"); clearTimeout(markOff);
+      (function tick() { if (!markT) { mark.hidden = true; return; } if (chScreen.hidden || !chAsset || chAsset.id !== markT.id || chTf !== markT.tf) { markT = null; mark.hidden = true; return; }
+        try { var L = chChart.getDataList(), m = chChart.getSize("candle_pane", "main"), T = chTs(), i = chGoIdx(L, markT.t, chTf), x = m.width - (L.length + T.getLastBarRightSideDiffBarCount() - .5 - i) * T.getBarSpace().bar, on = L.length && Math.abs(L[i].timestamp - markT.t) < 8 * 864e5 + (CH_STEP[chTf] || 31 * 864e5) && x >= 0 && x <= m.width;
+          mark.style.visibility = on ? "" : "hidden"; mark.style.left = (m.left + x) + "px"; mark.style.top = m.top + "px"; mark.style.height = m.height + "px"; } catch (e) {}
+        if (!chGo && !markT.off) { markT.off = 1; markOff = setTimeout(function () { mark.classList.add("out"); markOff = setTimeout(function () { markT = null; }, 650); }, 2600); }
+        requestAnimationFrame(tick); })(); }
+
+    function between(a, lo, hi) { /* a few hundred real daily candles between two times, for the way */
+      var k = chKept[chKeepKey(a, "1D")]; if (k && k.l[0].timestamp <= lo) return Promise.resolve(chMerge(k.l.filter(function (x) { return x.timestamp > lo && x.timestamp < hi; }), "1W", false));
+      if (hi - lo < 20 * 864e5 || a.tf.indexOf("1D") < 0) return Promise.resolve([]); var n = 7, ps = []; for (var i = 1; i <= n; i++) ps.push(chLoad(a, "1D", lo + (hi - lo) * i / n).catch(function () { return []; }));
+      return Promise.race([Promise.all(ps), new Promise(function (ok) { setTimeout(function () { ok([]); }, 2500); })]).then(function (P) { var out = []; P.forEach(function (l) { l.slice(-60).forEach(function (x) { if (x.timestamp > lo && x.timestamp < hi && (!out.length || x.timestamp > out[out.length - 1].timestamp)) out.push(x); }); }); return out; }); }
+    function first(a, tf, lo, hi, on) { /* the date is before the first candle of this timeframe: look for that one */
+      var st = CH_STEP[tf] || 30.4375 * 864e5, best = null, n = 0;
+      return (function step() { if (!on() || hi - lo < 500 * st || n++ > 18) return Promise.resolve(best ? chBackTo(a, tf, best, lo, 10, on).then(function (B) { return B.l; }) : null); var mid = (lo + hi) / 2;
+        return chLoad(a, tf, mid).catch(function () { return []; }).then(function (l) { if (l.length) { best = l; hi = Math.min(mid, l[0].timestamp); } else lo = mid; return step(); }); })(); }
+    function goTo(D) { /* D: [year, month, day], or null for today */
+      if (!chChart || !chAsset || !chData || bt) return; if (chGo) { chGo.skip(function () { goTo(D); }); return; }
+      var a = chAsset, tf = chTf, seq = chSeq, line = chIsLine(a), kk = line ? null : chKeepKey(a, tf), me = ++tok, on = function () { return seq === chSeq && me === tok && !chGo; }, L = chChart.getDataList(), st = CH_STEP[tf] || 30.4375 * 864e5; if (!L.length || chData.id !== a.id || chData.tf !== tf) return;
+      chGoD = D; note = ""; busy = true; paint(); var t = D ? chGoTime(D, tf) : null, msg = "", way = null;
+      var leave = function (l, d, mid, o) { if (!on()) return; busy = false; if (msg) { note = msg; paint(); place(); } else open(false);
+        if (!chData.win) { var kp = chData.keep; chKeepNow(); chData.keep = kp; } travel(l, d, mid, o); if (D) markAt(t, msg ? "First candle · " + nice(t, tf) : nice(t, tf)); else { markT = null; } };
+      var land = function (l, o) { /* centre the day; before the first candle: that one */
+        if (t < l[0].timestamp - st && !o.win) { msg = (a.label || a.id) + " starts on " + nice(l[0].timestamp, tf) + " here."; t = l[0].timestamp; }
+        var i = chGoIdx(l, t, tf), d = l.length <= chBars() ? chTs().getLastBarRightSideDiffBarCount() : Math.min(i + chBars() / 2 - l.length + .5, 80 / chTs().getBarSpace().bar);
+        var C = chChart.getDataList(), z = C[C.length - 1].timestamp, y = C[0].timestamp, far = l[l.length - 1].timestamp < y ? [l[l.length - 1].timestamp, y] : l[0].timestamp > z ? [z, l[0].timestamp] : null;
+        return far ? (way || between(a, far[0], far[1])).then(function (m) { leave(l, d, m, o); }) : leave(l, d, null, o); };
+      var here = { win: !!chData.win, keep: chData.keep, all: !!chData.all }, whole = function (l, all) { return { win: false, keep: kk, all: !!all }; };
+      var job;
+      if (!D) job = chData.win ? chWhole(a, tf, kk).then(function (W) { var C = chChart.getDataList(); return between(a, C[C.length - 1].timestamp, W.l[Math.max(0, W.l.length - 400)].timestamp).then(function (m) { leave(W.l, 80 / chTs().getBarSpace().bar, m, whole(W.l, W.all)); }); }) : Promise.resolve(leave(L, Math.min(80 / chTs().getBarSpace().bar, chBars() * .5), null, here));
+      else if (line || (t >= L[0].timestamp + (chData.all ? 0 : chBars() * st) && (!chData.win || t <= L[L.length - 1].timestamp - chBars() * st)) || (chData.all && !chData.win)) job = Promise.resolve(land(L, here));
+      else {
+        var k = chData.win ? chKept[kk] : null, base = chData.win ? k && k.l : L, need = base ? (base[0].timestamp - t) / st : Infinity;
+        if (need <= 3000) job = (chData.win ? chWhole(a, tf, kk) : Promise.resolve({ l: L, all: false })).then(function (W) { return W.all || !on() ? W : chBackTo(a, tf, W.l, t - 1.5 * chBars() * st, 60, on); }).then(function (B) { if (on()) return land(B.l, whole(B.l, B.all)); });
+        else { if (t < L[0].timestamp) way = between(a, t, L[0].timestamp); /* asked for at the same time */
+          job = chWinLoad(a, tf, t, on).then(function (B) { if (!on()) return; if (B.l.length) { var f = B.l[0].timestamp > t + st; if (f) { msg = (a.label || a.id) + " starts on " + nice(B.l[0].timestamp, tf) + (/[DWMY]$/.test(tf) ? "." : " on " + tf + "."); t = B.l[0].timestamp; } return land(B.l, { win: true, keep: null, all: B.all }); }
+          note = "Looking for the first candle…"; paint(); return first(a, tf, t, base ? base[0].timestamp : Date.now(), on).then(function (l) { if (!on()) return; note = ""; if (!l) { if (!base) throw 0; l = base; }
+            msg = "The " + tf + " candles of " + (a.label || a.id) + " start on " + nice(l[0].timestamp, tf) + "."; t = l[0].timestamp; return l === base ? land(chData.win ? base : L, chData.win ? whole(base, true) : here) : land(l, { win: true, keep: null, all: true }); }); }); }
+      }
+      job.catch(function () { if (me === tok) note = "These candles could not be loaded. Try again."; }).then(function () { if (me === tok && busy) { busy = false; if (!box.hidden) paint(); } });
+    }
+    box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var x = b.dataset;
+      if (x.d) { goTo([Y, Mo, +x.d]); return; } if (x.cal === "now") { goTo(null); return; }
+      note = ""; if (x.y) { Y = +x.y; view = "m"; } else if (x.m) { Mo = +x.m; view = "d"; } else if (x.cal === "up") view = view === "d" ? "m" : "y"; else if (view === "m") Y += +x.cal; else { Mo += +x.cal; if (Mo < 0) { Mo = 11; Y--; } if (Mo > 11) { Mo = 0; Y++; } }
+      var n = new Date(); if (Y === n.getFullYear() && Mo > n.getMonth()) Mo = n.getMonth(); paint(); place(); if (view === "y") { var yo = box.querySelector(".on"); if (yo) yo.parentNode.scrollTop = yo.offsetTop; } });
+    chTools.addEventListener("click", function (e) { if (!e.target.closest('[data-dt="goto"]')) return; e.stopPropagation(); open(box.hidden); }, true);
+    document.addEventListener("pointerdown", function (e) { if (!box.hidden && !box.contains(e.target) && !e.target.closest('[data-dt="goto"]')) open(false); }, true);
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden && !chScreen.hidden) { e.preventDefault(); e.stopImmediatePropagation(); open(false); } }, true);
   })();
   /* ==== Export / Import of the whole chart setup (Dami 12-25), until there are accounts: the button at the bottom of the left bar gives one code with the watchlist, drawings, presets, timeframes, chart settings
      and the backtest stats, and brings them back from it. Every key that starts with one of SETUP_KEYS travels along, so new features only need a name that fits.
