@@ -4317,7 +4317,7 @@ function nyOffset(d) { var t = d || new Date();
     caTrend: { color: "#2962FF", width: 2, style: "solid", extend: "none", leftEnd: "normal", rightEnd: "normal", labels: false, stats: false, text: "", textColor: "#2962FF", textSize: 14, textH: "center", textV: "top" },
     caHLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true, text: "", textColor: "#2962FF", textSize: 14, textH: "right", textV: "top" },
     caVLine: { color: "#2962FF", width: 1, style: "solid", extend: "both", label: true, text: "", textColor: "#2962FF", textSize: 14, textH: "right", textV: "top" },
-    caRect: { color: "#9C27B0", width: 1, style: "solid", fillOn: true, fill: "#9C27B0", fillOp: 20, extendL: false, extendR: false, middle: false, text: "", textColor: "#9C27B0", textSize: 14, textH: "right", textV: "middle" },
+    caRect: { color: "#9C27B0", width: 1, style: "solid", fillOn: true, fill: "#9C27B0", fillOp: 20, extendL: false, extendR: false, middle: false, text: "", textColor: "#9C27B0", textSize: 14, textH: "right", textV: "middle", smart: false },
     caFib: { trendOn: true, color: "#787B86", trendStyle: "dashed", width: 1, style: "solid", extendL: false, extendR: false, reverse: false, prices: true, levels: true, percent: false, pos: "left", fillOn: true, fillOp: 15, lv: CH_FIBL },
     caPrice: { color: "#2962FF", border: "#2962FF", text: "#FFFFFF", size: 14 },
     caRange: { color: "#2962FF", down: "#F23645", fillOn: true, fillOp: 20, label: true, size: 13 } };
@@ -4362,11 +4362,43 @@ function nyOffset(d) { var t = d || new Date();
   function chDur(ms) { var m = Math.round(Math.abs(ms) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? d + "d" + (h ? " " + h + "h" : "") : h ? h + "h" + (mi ? " " + mi + "m" : "") : mi + "m"; }
   /* text on a box or line, like TradingView's Text tab (Dami 12-21): typed in the drawing's settings, with colour, size and where it sits */
   var chTextVis = null;
+  /* Smart Mode of a box, "Timeframe origin" (Dami 12-29): o.smart is the switch (part of the look, so also of presets), r.tf the timeframe the box was drawn on (part of the box itself, a preset never changes it).
+     On every other timeframe the box carries that name, on its own timeframe nothing */
+  function chTfText(s) { /* "1D", "4H", "15 min" typed by hand -> the timeframe, else "" */
+    var m = /^(\d+)\s*(m|min|mins|minutes?|h|hours?|d|days?|w|weeks?|months?)$/i.exec(String(s || "").trim()); if (!m) return "";
+    var u = m[2], c = u.charAt(0).toLowerCase(); if (/^month/i.test(u) || (u === "M" && m[1] === "1")) return m[1] + "M"; return m[1] + (c === "d" || c === "w" ? c.toUpperCase() : c); }
+  function chOrigin(r) { /* boxes from before 12-29 did not store it: a timeframe typed as their text counts, else the largest timeframe whose candles start at both corners. Can be changed in the settings */
+    if (r.tf) return r.tf; var t = chTfText(r.o && r.o.text); if (t) return t;
+    var ts = (r.p || []).map(function (p) { return +p[0]; }), all = function (f) { return ts.length && ts.every(f); };
+    if (all(function (x) { return x % 864e5 === 0 && new Date(x).getUTCDate() === 1; })) return "1M"; if (all(function (x) { return x % 864e5 === 0 && new Date(x).getUTCDay() === 1; })) return "1W";
+    return ["1D", "4h", "1h", "15m", "5m", "3m"].filter(function (k) { return all(function (x) { return x % CH_STEP[k] === 0; }); })[0] || "1m"; }
+  function chSmartTag(id, o) { var r = chDrawRec[id]; if (!o.smart || !r || r.n !== "caRect") return ""; var t = chOrigin(r); return t === chTf ? "" : t; }
+  function chHasText(o) { return !!(o && (o.smart || String(o.text || "").trim())); }
+  /* where the text of a smart box goes: the place chosen in the settings, else middle right, top right, bottom right, bottom left; the first one that is on screen with no candle under it, or the one with the least.
+     On a box smaller than its text the places are just outside of it */
+  function chSmartPos(o, w, h, B, W, H) {
+    /* a box larger than the screen (a daily box on 15m): its places are those of the part on screen, so the name stays in view */
+    var X0 = Math.max(0, B.x0), X1 = Math.min(W, B.x1), Y0 = Math.max(0, B.y0), Y1 = Math.min(H, B.y1); B = { x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1 };
+    if (X1 - X0 >= w + 16 && Y1 - Y0 > 0) { B.x0 = X0; B.x1 = X1; if (Y1 - Y0 >= h + 16) { B.y0 = Y0; B.y1 = Y1; } }
+    var pd = 8, narrow = B.x1 - B.x0 < w + 2 * pd, flat = B.y1 - B.y0 < h + 2 * pd, T = chTs(), D = chChart.getDataList(), bar = T.getBarSpace().bar, line = chAsset && chIsLine(chAsset), best = null;
+    var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
+    [[o.textH || "right", o.textV || "middle"], ["right", "middle"], ["right", "top"], ["right", "bottom"], ["left", "bottom"]].forEach(function (q) {
+      if (best && !best.s) return; var a = q[0], v = q[1], x, l, al = a, top, s = 0;
+      if (a === "center") { x = (B.x0 + B.x1) / 2; l = x - w / 2; } else if (narrow) { al = a === "right" ? "left" : "right"; x = a === "right" ? B.x1 + pd : B.x0 - pd; l = a === "right" ? x : x - w; } else { x = a === "right" ? B.x1 - pd : B.x0 + pd; l = a === "right" ? x - w : x; }
+      top = v === "middle" ? (B.y0 + B.y1 - h) / 2 : v === "top" ? (flat ? B.y0 - h - 3 : B.y0 + pd) : flat ? B.y1 + 3 : B.y1 - pd - h;
+      if (l < 0 || l + w > W || top < 0 || top + h > H) s = 1e9;
+      for (var i = Math.max(0, T.coordinateToDataIndex(l - 2)), e = Math.min(D.length - 1, T.coordinateToDataIndex(l + w + 2)); i <= e; i++) { var k = D[i], y0 = py(line ? k.close : k.high) - 2, y1 = py(line ? k.close : k.low) + 2; s += Math.max(0, Math.min(y1, top + h) - Math.max(y0, top)) * bar; }
+      if (!best || s < best.s) best = { x: x, al: al, top: top, s: s }; });
+    return best;
+  }
   function chTextFigs(n, e) {
-    var o = e.overlay.extendData || {}, t = String(o.text || "").trim(), c = e.coordinates; if (!t || !c.length || (chTextVis && !chTextVis(o))) return [];
+    var o = e.overlay.extendData || {}, t = String(o.text || "").trim(), c = e.coordinates, sm = n === "caRect" && o.smart, tg = sm ? chSmartTag(e.overlay.id, o) : "";
+    if (sm) { if (chTextEd && chTextEd.id === e.overlay.id) return []; if (chTfText(t)) t = ""; if (tg) t = t ? t + " · " + tg : tg; } /* a timeframe typed by hand gives way to the smart one */
+    if (!t || !c.length || (chTextVis && !chTextVis(o))) return [];
     var L = t.split("\n"), sz = +o.textSize || 14, lh = sz * 1.25, st = chTxt(o.textColor || o.color || "#2962FF", sz), W = e.bounding.width, H = e.bounding.height, h = o.textH || "center", v = o.textV || "top", x, y, al, base = "middle", top;
     if (n === "caRect") { if (c.length < 2) return []; var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = o.extendL ? 0 : Math.min.apply(null, xs), x1 = o.extendR ? W : Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pd = 8;
-      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pd : v === "bottom" ? y1 - pd - L.length * lh : (y0 + y1) / 2 - L.length * lh / 2; }
+      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pd : v === "bottom" ? y1 - pd - L.length * lh : (y0 + y1) / 2 - L.length * lh / 2;
+      if (sm) { var sp = chSmartPos(o, Math.max.apply(null, L.map(function (s) { return chMeasure(s, sz); })), L.length * lh, { x0: x0, x1: x1, y0: y0, y1: y1 }, W, H); x = sp.x; al = sp.al; top = sp.top; } }
     else if (n === "caVLine") { x = c[0].x + (h === "left" ? -6 : h === "center" ? 0 : 6); al = h === "left" ? "right" : h === "center" ? "center" : "left"; top = v === "top" ? 8 : v === "bottom" ? H - 8 - L.length * lh : H / 2 - L.length * lh / 2; }
     else { var a, b; if (n === "caHLine") { a = { x: o.extend === "right" ? c[0].x : 0, y: c[0].y }; b = { x: o.extend === "left" ? c[0].x : W, y: c[0].y }; } else { if (c.length < 2) return []; a = c[0].x <= c[1].x ? c[0] : c[1]; b = a === c[0] ? c[1] : c[0]; }
       var k = h === "left" ? 0 : h === "right" ? 1 : 0.5, pd2 = n === "caHLine" ? 8 : 0; x = a.x + (b.x - a.x) * k + (h === "left" ? pd2 : h === "right" ? -pd2 : 0); y = a.y + (b.y - a.y) * k; al = n === "caHLine" ? h : "center";
@@ -4386,7 +4418,7 @@ function nyOffset(d) { var t = d || new Date();
     parts.push({ type: "line", attrs: { coordinates: [P(t0), P(t1)] }, styles: { style: "solid", size: Math.max(1, (L.styles && L.styles.size) || 1), color: "rgba(0,0,0,0)" } }); /* the gap still catches the mouse */
     return f.slice(0, k).concat(parts, f.slice(k + 1)); }
   /* "+ Add text" in the middle of a selected box (like TradingView, Dami 12-24); a click types the text right there, a click on the text of a selected box edits it */
-  function chAddTextFig(e) { var o = e.overlay.extendData || {}, c = e.coordinates; if (String(o.text || "").trim() || c.length < 2 || !chIsSel(e) || chTextEd || (e.overlay.isDrawing && e.overlay.isDrawing())) return [];
+  function chAddTextFig(e) { var o = e.overlay.extendData || {}, c = e.coordinates; if (String(o.text || "").trim() || chSmartTag(e.overlay.id, o) || c.length < 2 || !chIsSel(e) || chTextEd || (e.overlay.isDrawing && e.overlay.isDrawing())) return [];
     var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys); if (x1 - x0 < 70 || y1 - y0 < 22) return [];
     var st = chTxt(o.textColor || o.color || "#9C27B0", 13, 600); st.backgroundColor = "rgba(0,0,0,0)"; st.paddingLeft = st.paddingRight = 6; st.paddingTop = st.paddingBottom = 4;
     return [{ type: "text", key: "addtext", attrs: { x: x1 - 14, y: (y0 + y1) / 2, text: "+ Add text", align: "right", baseline: "middle" }, styles: st }]; } /* middle right, where the text goes (Dami 12-25) */
@@ -4578,7 +4610,7 @@ function nyOffset(d) { var t = d || new Date();
     return chChart.createOverlay({ name: n, groupId: "ca", points: r ? chInPts(r) : undefined, extendData: isNew ? rec.o : rec.x, lock: chLockAll || !!rec.l, visible: !chHideAll,
       mode: chMode(), styles: !r ? noDot : isNew ? chHandle(rec.o.color) : chOvStyle(rec), /* while placing, no dot at the cursor; the points already set get their dot in chPlacedDots (Dami 12-25) */
       onMouseEnter: function () { if (chTool === "cursor") chCursor("pointer"); return false; }, onMouseLeave: function () { chCursor(""); return false; },
-      onDrawEnd: function (e) { chPending = null; rec.p = chPts(e.overlay); chDrawRec[e.overlay.id] = rec; chSetTool("cursor");
+      onDrawEnd: function (e) { chPending = null; rec.p = chPts(e.overlay); if (n === "caRect") rec.tf = chTf; chDrawRec[e.overlay.id] = rec; chSetTool("cursor");
         chChart.overrideOverlay({ id: e.overlay.id, styles: isNew ? chHandle(rec.o.color) : chOvStyle(rec) });
         if (n === "caRect") chChart.overrideOverlay({ id: e.overlay.id, points: chInPts(rec) });
         chDrawSave(); chSel = e.overlay.id; chDbarShow(); return false; },
@@ -4745,7 +4777,7 @@ function nyOffset(d) { var t = d || new Date();
       ["sec", "Info"], ["chk", "labels", "Price labels on the scale"], ["chk", "stats", "Stats (change, %, bars)"], ["sec", "Text"], ["txt"], ["sel", "textH", "Position", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Side", [["top", "Above the line"], ["middle", "Middle of the line"], ["bottom", "Below the line"]]]],
     caHLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["left", "Extend left"], ["right", "Extend right"]]], ["chk", "label", "Price label on the scale"], ["sec", "Text"], ["txt"], ["sel", "textH", "Position", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Side", [["top", "Above the line"], ["middle", "Middle of the line"], ["bottom", "Below the line"]]], ["sec", "Coordinates"], ["pc", 0, "Price"]],
     caVLine: [["sec", "Line"], ["line"], ["sel", "extend", "Extend", [["both", "Extend both"], ["up", "Extend up"], ["down", "Extend down"]]], ["chk", "label", "Time label on the scale"], ["sec", "Text"], ["txt"], ["sel", "textV", "Position", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sel", "textH", "Side", [["right", "Right of the line"], ["center", "Middle of the line"], ["left", "Left of the line"]]]],
-    caRect: [["sec", "Border"], ["line"], ["sec", "Background"], ["fill", true], ["sec", "Extend"], ["chk", "extendL", "Extend left"], ["chk", "extendR", "Extend right"], ["chk", "middle", "Middle line"], ["sec", "Text"], ["txt"], ["sel", "textH", "Horizontal", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Vertical", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sec", "Coordinates"], ["pc", "top", "Top"], ["pc", "bottom", "Bottom"]],
+    caRect: [["sec", "Border"], ["line"], ["sec", "Background"], ["fill", true], ["sec", "Extend"], ["chk", "extendL", "Extend left"], ["chk", "extendR", "Extend right"], ["chk", "middle", "Middle line"], ["sec", "Text"], ["txt"], ["smart"], ["sel", "textH", "Horizontal", [["left", "Left"], ["center", "Center"], ["right", "Right"]]], ["sel", "textV", "Vertical", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]], ["sec", "Coordinates"], ["pc", "top", "Top"], ["pc", "bottom", "Bottom"]],
     caFib: [["sec", "Trend line"], ["trend"], ["sec", "Levels line"], ["lvline"], ["sec", "Style"], ["chk", "extendL", "Extend lines left"], ["chk", "extendR", "Extend lines right"], ["chk", "reverse", "Reverse"],
       ["chk", "prices", "Prices"], ["chk", "levels", "Levels"], ["chk", "percent", "Levels in percent"], ["sel", "pos", "Labels", [["left", "Left"], ["right", "Right"]]], ["fill", false], ["sec", "Levels"], ["fib"]],
     caRange: [["sec", "Colours"], ["col", "color", "Rising"], ["col", "down", "Falling"], ["fill", false], ["sec", "Label"], ["chk", "label", "Show the label"], ["sel", "size", "Font size", [11, 12, 13, 14, 16, 18]]],
@@ -4769,6 +4801,8 @@ function nyOffset(d) { var t = d || new Date();
       if (t === "col") return '<label><i></i><span>' + f[2] + '</span>' + col(f[1]) + '</label>';
       if (t === "pc") return '<label><i></i><span>' + f[2] + '</span>' + pc(f[1]) + '</label>';
       if (t === "txt") return '<textarea class="cs-txt" data-o="text" rows="2" placeholder="Add text">' + String(o.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</textarea><label><i></i><span>Colour and size</span>' + col("textColor") + sel("textSize", [[10, "10"], [12, "12"], [14, "14"], [16, "16"], [20, "20"], [24, "24"], [28, "28"], [36, "36"]]) + '</label>';
+      if (t === "smart") { var or = chOrigin(r), tl = CH_TF.slice(); if (tl.indexOf(or) < 0) tl.push(or);
+        return '<label title="Writes the timeframe this box was drawn on, on every other timeframe. The text moves to a free corner when a candle is in the way">' + chk("smart") + '<span>Smart Mode: timeframe origin</span><select data-tfo="1" title="The timeframe this box was drawn on"' + (o.smart ? '' : ' disabled') + '>' + chOpts(tl, or) + '</select></label>'; }
       if (t === "fib") return '<div class="cs-fib">' + o.lv.map(function (l, i) { return '<label><input type="checkbox" data-lv="' + i + ':0"' + (l[0] ? ' checked' : '') + '><input type="number" step="any" data-lv="' + i + ':1" value="' + l[1] + '"><input type="color" data-lv="' + i + ':2" value="' + l[2] + '"></label>'; }).join("") + '</div>';
       return "";
     }).join("");
@@ -4778,7 +4812,8 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chOptIn(e) { /* a change in the bar or the dialog */
     var r = chDrawRec[chSel], t = e.target; if (!r || !r.o) return;
-    if (t.dataset.o) { var k = t.dataset.o, v = t.type === "checkbox" ? t.checked : t.value; if (k === "width" || k === "size" || k === "fillOp" || k === "textSize") v = +v; r.o[k] = v; if (k === "fillOp" && t.nextElementSibling) t.nextElementSibling.textContent = v + "%"; }
+    if (t.dataset.o) { var k = t.dataset.o, v = t.type === "checkbox" ? t.checked : t.value; if (k === "smart") { r.tf = chOrigin(r); var so = chDset.querySelector("[data-tfo]"); if (so) so.disabled = !v; } if (k === "width" || k === "size" || k === "fillOp" || k === "textSize") v = +v; r.o[k] = v; if (k === "fillOp" && t.nextElementSibling) t.nextElementSibling.textContent = v + "%"; }
+    else if (t.dataset.tfo) r.tf = t.value;
     else if (t.dataset.lv) { var q = t.dataset.lv.split(":"), i = +q[0], j = +q[1]; r.o.lv = chCopy(r.o.lv); r.o.lv[i][j] = j === 0 ? (t.checked ? 1 : 0) : j === 1 ? +t.value : t.value; }
     else if (t.dataset.pc != null && t.value !== "" && isFinite(+t.value)) {
       var v2 = +t.value, k2 = t.dataset.pc;
@@ -12951,12 +12986,12 @@ function nyOffset(d) { var t = d || new Date();
     if (chEl.tfs) new MutationObserver(function () { setTimeout(visAll, 0); }).observe(chEl.tfs, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
     function zmLayer(r) { zm.innerHTML = '<div class="mb-pt mb-pt-s">Change Layer</div><button type="button" data-mbzo="fg"' + (r.bg ? '' : ' class="on"') + '><b>Send to Foreground</b><span>In front of the candles and the other drawings</span></button>' +
         '<button type="button" data-mbzo="bg"' + (r.bg ? ' class="on"' : '') + '><b>Send to Background</b><span>Behind the candles</span></button>'; }
-    function zmVis(r) { var hasT = zmIds().some(function (id) { var q = chDrawRec[id]; return q.o && String(q.o.text || "").trim(); }); if (!hasT) zm._vt = "draw"; var tm = zm._vt === "text", v = (tm ? r.o.tvis : r.vis) || {};
+    function zmVis(r) { var hasT = zmIds().some(function (id) { var q = chDrawRec[id]; return chHasText(q.o); }); if (!hasT) zm._vt = "draw"; var tm = zm._vt === "text", v = (tm ? r.o.tvis : r.vis) || {};
       zm.innerHTML = '<div class="mb-pt mb-pt-s">Timeframe Visibility</div>' + (r.o && "text" in (CH_TDEF[r.n] || {}) ? '<div class="cs-vt"><button type="button" data-vt="draw"' + (tm ? '' : ' class="on"') + '>Drawing</button><button type="button" data-vt="text"' + (tm ? ' class="on"' : '') + (hasT ? '' : ' disabled title="This drawing has no text"') + '>Text</button></div>' : '') + '<div class="mb-vis">' + VU.map(function (k) { var x = v[k[0]] || { on: 1, lo: 1, hi: k[2] };
         return '<div class="mb-vr" data-u="' + k[0] + '"><label><input type="checkbox" data-von="1"' + (x.on ? ' checked' : '') + '><span>' + k[1] + '</span></label><b>' + x.lo + '</b><div class="mb-dr"><input type="range" data-vlo="1" min="1" max="' + k[2] + '" value="' + x.lo + '"><input type="range" data-vhi="1" min="1" max="' + k[2] + '" value="' + x.hi + '"></div><b>' + x.hi + '</b></div>'; }).join("") + '</div>'; }
     function visRead(r) { var v = {}; Array.prototype.forEach.call(zm.querySelectorAll(".mb-vr"), function (row) { var lo = $("[data-vlo]", row), hi = $("[data-vhi]", row), a = +lo.value, b = +hi.value;
         if (a > b) { if (document.activeElement === hi) a = b; else b = a; lo.value = a; hi.value = b; } var bs = row.querySelectorAll("b"); bs[0].textContent = a; bs[1].textContent = b;
-        v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); zmIds().forEach(function (id) { var q = chDrawRec[id]; if (zm._vt === "text") { if (q.o && String(q.o.text || "").trim()) { q.o = chCopy(q.o); q.o.tvis = chCopy(v); try { chChart.overrideOverlay({ id: id, extendData: q.o }); } catch (er) {} } /* a new object, or the chart keeps the old picture until the mouse moves (Dami 12-29) */ } else q.vis = chCopy(v); }); }
+        v[row.dataset.u] = { on: $("[data-von]", row).checked ? 1 : 0, lo: a, hi: b }; row.classList.toggle("off", !v[row.dataset.u].on); }); zmIds().forEach(function (id) { var q = chDrawRec[id]; if (zm._vt === "text") { if (chHasText(q.o)) { q.o = chCopy(q.o); q.o.tvis = chCopy(v); try { chChart.overrideOverlay({ id: id, extendData: q.o }); } catch (er) {} } /* a new object, or the chart keeps the old picture until the mouse moves (Dami 12-29) */ } else q.vis = chCopy(v); }); }
     /* Dami 12-29: with several drawings selected the ⋯ works on all of them (Presets only when they are all the same tool) */
     function zmIds() { return (zm._ids || [zm._id]).filter(function (id) { return chDrawRec[id]; }); }
     chDbar.addEventListener("click", function (e) { var b = e.target.closest("[data-zm]"); if (!b) return; e.stopPropagation(); var ids = (chMulti.length ? chMulti : [chSel]).filter(function (id) { return chDrawRec[id]; }), r = chDrawRec[ids[0]]; if (!r) return; if (!pop.hidden && pop.dataset.k === "zm") { pop.hidden = true; return; } zm._id = ids[0]; zm._ids = ids; pop.dataset.k = "zm";
@@ -12993,7 +13028,7 @@ function nyOffset(d) { var t = d || new Date();
       else if (t.dataset.prc) { E.ask = null; }
       else if (t.dataset.pra != null && E.on && E.add) { var qn = (l[+t.dataset.pra] || {}).name; if (qn) { prPut(r, qn); E.add = false; E.ask = null; E.flash = qn; } } /* Dami 12-29: while saving, a click on a preset replaces it with the current look */
       else if (t.dataset.pra != null) { if (E.on) { var ix = +t.dataset.pra; E.sel = E.sel === ix ? -1 : ix; /* only the classes change, so the minus slides in smoothly (Dami 12-25) */
-          Array.prototype.forEach.call(zm.querySelectorAll(".cs-pre.ed"), function (row, k) { row.classList.toggle("open", k === E.sel); }); return; } else { var q = l[+t.dataset.pra]; if (!q) return; zmIds().forEach(function (id) { var rr = chDrawRec[id]; if (rr.n !== r.n) return; rr.o = chCopy(q.o); chOvUpdate(id); }); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
+          Array.prototype.forEach.call(zm.querySelectorAll(".cs-pre.ed"), function (row, k) { row.classList.toggle("open", k === E.sel); }); return; } else { var q = l[+t.dataset.pra]; if (!q) return; zmIds().forEach(function (id) { var rr = chDrawRec[id]; if (rr.n !== r.n) return; if (rr.n === "caRect") rr.tf = chOrigin(rr); rr.o = chCopy(q.o); chOvUpdate(id); }); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
       zmPre(r); }, true);
     /* Dami 12-29: hotkeys for the ⋯ of a selected drawing: P Presets, V Timeframe Visibility, L Change Layer (shown on the right of each row) */
     document.addEventListener("keydown", function (e) { if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; var k = { p: "pre", v: "vis", l: "layer" }[String(e.key).toLowerCase()]; if (!k) return;
