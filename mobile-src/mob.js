@@ -22,6 +22,9 @@
       '<div class="mb-sheet" id="mb-rm"><div class="mb-shtop"><span></span><div class="mb-ttl">' + IC.journal + 'Roadmap</div><button class="gear mb-ib" type="button" data-mbclose aria-label="Close">' + IC.x + '</button></div><div id="mb-rm-in"></div></div>' +
       '<div id="mb-bar"><button class="gear mb-ib" type="button" id="mb-rmb" aria-label="Roadmap">' + IC.journal + '</button><button class="gear mb-ib" type="button" id="mb-ttb" aria-label="Time Travel">' + IC.clock + '</button><div id="mb-dots"></div><span class="mb-rgrp"><button class="gear mb-ib" type="button" id="mb-dxb" aria-label="Export this screen">' + SV('<path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"/>', 1.8) + '</button><button class="gear mb-ib" type="button" id="mb-setb" aria-label="Mobile Settings">' + IC.gear + '</button></span></div>');
 
+    /* ---- the iPad (Dami 12-29): head.js sets mb-pad (room for the iPad layout) and mb-wide (held sideways: the list stays on the left, everything else opens beside it) ---- */
+    var LISTW = 390; function isPad() { return H.classList.contains("mb-pad"); } function isWide() { return H.classList.contains("mb-wide"); } function paneX() { return isWide() ? LISTW : 0; } function paneW() { return innerWidth - paneX(); }
+
     /* ---- gyroscope: the phone's tilt, eased; iOS asks once ---- */
     var tilt = { x: 0, y: 0, tx: 0, ty: 0, on: false, b: null };
     function ori(e) { if (e.beta == null) return; if (!tilt.b) tilt.b = [e.beta, e.gamma]; tilt.on = true; tilt.ty = Math.max(-1, Math.min(1, (e.gamma - tilt.b[1]) / 30)); tilt.tx = Math.max(-1, Math.min(1, (e.beta - tilt.b[0]) / 30)); }
@@ -676,7 +679,7 @@
     /* ==== Dami 12-12: a slow finger scrolls too. A slow start is taken for a long press and the browser does not scroll; then the drag scrolls by hand
        (when the browser does scroll, it cancels the pointer and this stops) ==== */
     (function () { var v = null;
-      function vsc(n) { for (; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollHeight > n.clientHeight + 2) { var oy = getComputedStyle(n).overflowY; if (oy === "auto" || oy === "scroll") return n; } if (n === document.body) break; } var se = document.scrollingElement; return se && !H.classList.contains("mb-land") && se.scrollHeight > se.clientHeight + 2 ? se : null; }
+      function vsc(n) { var n0 = n; for (; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollHeight > n.clientHeight + 2) { var oy = getComputedStyle(n).overflowY; if (oy === "auto" || oy === "scroll") return n; } if (n === document.body) break; } var se = document.scrollingElement; return se && (!H.classList.contains("mb-land") || (isWide() && n0.closest && n0.closest("main"))) && se.scrollHeight > se.clientHeight + 2 ? se : null; }
       document.addEventListener("pointerdown", function (e) { v = null; if (e.pointerType !== "touch" || e.target.closest("input, textarea, select, canvas, #cs-chart, #mb-bar, .mb-bs-top")) return; var sc = vsc(e.target); if (!sc) return;
         v = { id: e.pointerId, sc: sc, y: e.clientY, x: e.clientX, top: sc.scrollTop, on: false, ly: e.clientY, lt: performance.now(), vy: 0 }; }, true);
       document.addEventListener("pointermove", function (e) { if (!v || e.pointerId !== v.id) return; var dy = e.clientY - v.y, dx = e.clientX - v.x;
@@ -1910,7 +1913,7 @@
       if (!$(".mb-detb", card)) card.insertAdjacentHTML("beforeend", '<button class="gear mb-detb" type="button">Details ' + IC.up + '</button>');
       var hit = $(".chart-hit-area", card); if (hit && !H.classList.contains("mb-det")) { /* the coin view always fits the screen it has (also under an app viewer's own bar): a short screen makes the coin smaller first, then the chart */
         var fitC = function (cs) { H.style.setProperty("--mbcs", cs + "px"); hit.style.height = ""; var room = col.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom - 10; return hit.offsetHeight + room; };
-        var want = fitC(202), MINC = 150; if (want < MINC) want = fitC(Math.max(96, Math.round(202 - (MINC - want)))); hit.style.height = Math.max(90, Math.min(300, want)) + "px"; }
+        var CM = coinMax(), want = fitC(CM), MINC = isPad() ? 280 : 150; if (want < MINC) want = fitC(Math.max(isPad() ? 150 : 96, Math.round(CM - (MINC - want)))); hit.style.height = Math.max(90, Math.min(isPad() ? 560 : 300, want)) + "px"; }
       var sv0 = hit && $("svg", hit);
       if (drawNext && sv0) { drawNext = false; var sv = sv0, pl = sv && $("polyline, path", sv), n = pl ? ((pl.getAttribute("points") || pl.getAttribute("d") || "").match(/[\d.]+[ ,][\d.]+/g) || []).length : 100, dd = 1.5 + 0.7 * Math.min(1, n / 800);
         card.style.setProperty("--dd", dd.toFixed(2) + "s"); card.classList.add("mb-draw"); card._mbDraw = { t0: performance.now(), dd: dd, sv: sv }; clearTimeout(card._mbDt); card._mbDt = setTimeout(function () { card.classList.remove("mb-draw"); card._mbDraw = null; }, dd * 1000 + 100); }
@@ -1920,13 +1923,13 @@
     }
     var rp0 = renderPinned, up0 = updatePinnedChart; renderPinned = function () { rp0.apply(this, arguments); cardFix(); }; updatePinnedChart = function () { up0.apply(this, arguments); cardFix(); }; /* after every render of the real card */
     new MutationObserver(function () { cardFix(); }).observe(cont, { childList: true });
-    window.addEventListener("resize", cardFix);
+    window.addEventListener("resize", function () { var m = coinMax(), sp = isPad() ? 420 : 260; if (sp !== SP || m !== coinMax.was) { SP = sp; coinMax.was = m; Object.keys(cvs).forEach(function (k) { cvs[k].cv.remove(); delete cvs[k]; }); if (idx >= 0 && H.classList.contains("mb-coin")) place(0, false); } cardFix(); });
 
     /* ---- one coin: only the coin moves; the chart is drawn in again and the numbers turn ---- */
-    var idx = -1, tex = {}, cvs = {}, POSE = TX_POSE, D = Math.min(2, window.devicePixelRatio || 1), stage = $("#mb-stage"), SP = 260;
+    var idx = -1, tex = {}, cvs = {}, POSE = TX_POSE, D = Math.min(2, window.devicePixelRatio || 1), stage = $("#mb-stage"), SP = 260; function coinMax() { return isPad() ? 280 : 202; } /* on the iPad a bigger coin, and more room to its neighbours */
     function texOf(c) { var S = c.symbol; if (!tex[S]) { tex[S] = { t: null }; txCoinLoad(c).then(function (t) { tex[S].t = t; }); } return tex[S]; }
     function backOf(c) { var t = texOf(c); if (!t.t) return null; return t.b || (t.b = coinBackTex(t.t, String(c.symbol).toUpperCase())); } /* Tails: the coin's back, without its logo */
-    function canvasFor(i) { if (cvs[i]) return cvs[i]; var cv = document.createElement("canvas"); cv.width = cv.height = Math.round(202 * D); cv._mbStage = 1; stage.appendChild(cv); return cvs[i] = { cv: cv, spin: Math.random() * 6, face: 0, flip: null }; }
+    function canvasFor(i) { if (cvs[i]) return cvs[i]; var cv = document.createElement("canvas"); cv.width = cv.height = Math.round(coinMax() * D); cv._mbStage = 1; stage.appendChild(cv); return cvs[i] = { cv: cv, spin: Math.random() * 6, face: 0, flip: null }; }
     function place(dx, anim) { var keep = {}; [idx - 1, idx, idx + 1].forEach(function (i) { if (i < 0 || i >= CLs().length) return; keep[i] = 1; var o = canvasFor(i); o.cv.style.transition = anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none"; o.cv.style.transform = "translateX(" + ((i - idx) * SP + dx) + "px)"; }); wordsAt(dx, anim);
       Object.keys(cvs).forEach(function (k) { if (!keep[k]) { cvs[k].cv.remove(); delete cvs[k]; } }); }
     /* experiment: the name, the price and the ticker with its tag move with the coin, and the next coin's come in with it */
@@ -2078,9 +2081,9 @@
       return '<div class="mb-tp" data-t="' + i + '"><div class="mb-stage"><div class="mb-floor"></div><div class="mb-board">' + ed + '<div class="mb-face">' + (t.box ? '<div class="pinned-card chart-container mb-ph mb-soonc"><span>Coming Soon</span></div>' : chartsCard()) + '</div><div class="mb-gl"></div></div></div><div class="mb-tn">' + nm + '</div>' + "" + '</div>'; }).join(""); /* Dami 12-10: a card without its own animation yet says so */
     $("#mb-dots").innerHTML = "<i></i>" + TABS.map(function () { return "<i></i>"; }).join("");
     var layFrom = 0, jumpTo = 0; /* Dami 12-20: a tab change from the page wheel or the tiles glides ease-in-out (slow start, faster, slows down the same way); the longer the way, the longer the glide */
-    function lay(dx, anim) { var W = innerWidth, n = Math.abs(page - layFrom), dur = Math.min(1.3, 0.75 + 0.1 * Math.max(0, n - 1)), tr = anim === "jump" ? "transform " + dur.toFixed(2) + "s cubic-bezier(.65,0,.35,1)" : anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
+    function lay(dx, anim) { var W = paneW(), n = Math.abs(page - layFrom), dur = Math.min(1.3, 0.75 + 0.1 * Math.max(0, n - 1)), tr = anim === "jump" ? "transform " + dur.toFixed(2) + "s cubic-bezier(.65,0,.35,1)" : anim ? "transform .45s cubic-bezier(.22,1,.36,1)" : "none";
       if (anim === "jump") jumpTo = performance.now() + dur * 1000 + 80; layFrom = page;
-      mainEl.style.transition = tr; mainEl.style.transform = page !== L || dx ? "translateX(" + ((L - page) * W + dx) + "px)" : "";
+      mainEl.style.transition = tr; mainEl.style.transform = !isWide() && (page !== L || dx) ? "translateX(" + ((L - page) * W + dx) + "px)" : "";
       $$(".mb-tp").forEach(function (el, i) { el.style.transition = tr; el.style.transform = "translateX(" + ((posOf(i) - page) * W + dx) + "px)"; });
       $$("#mb-dots i").forEach(function (d, i) { d.classList.toggle("on", i === page); }); H.classList.toggle("mb-onpage", page !== L); }
     /* the cards: always the same look, at once, no live data; not every tab needs one. Charts: a small chart in its look */
@@ -2435,7 +2438,7 @@
       if (o.up && now - o.up > 850) { o.gim = 0; o.up = 0; o.out = []; dxStart(now); } }
     /* Dami 12-18: where a card stands. 3 = just arrived (start fresh), 2 = there, 1 = on its way out but still partly on the screen (keeps playing, nothing vanishes mid-swipe),
        0 = gone from the screen or only on its way in (at rest). o.seen is the last moment it was there */
-    function tpVis(o, el, now) { var r = el.getBoundingClientRect(), at = el._cap || (Math.abs(r.left) < 3 && !(hs && hs.lock === "x")), gone = r.right <= 0 || r.left >= innerWidth, was = o.seen && now - o.seen < 1500;
+    function tpVis(o, el, now) { var r = el.getBoundingClientRect(), at = el._cap || (Math.abs(r.left - paneX()) < 3 && !(hs && hs.lock === "x")), gone = r.right <= paneX() || r.left >= innerWidth, was = o.seen && now - o.seen < 1500;
       var v = at ? (was ? 2 : 3) : (!gone && was ? 1 : 0); o.seen = v ? now : 0; return v; }
     function dxAnim(now, el) { var o = dxScene(el); if (!o) return; var s = now / 1000, v = o.gim ? 2 : tpVis(o, el, now);
       if (!v) { o.minis = []; o.lock = 0; o.scL = 0; o.sc = o.tgt = DXB; o.v = 0; o.bump = 0; } /* Dami 12-12: on the way to its card, no coins fly; Dami 12-18: they only go once the card has left the screen, never mid-swipe */
@@ -3058,7 +3061,7 @@
       if (hs.lock !== "x") return; if ((page === 0 && dx > 0) || (page === TABS.length && dx < 0)) dx *= 0.3; hs.dx = dx; lay(dx); });
     function hEnd(e) { if (!hs) return; var s = hs; hs = null;
       if (!s.lock) { var tp = s.tgt.closest && s.tgt.closest(".mb-tp"); if (tp && e.type === "pointerup" && page !== L && Date.now() - t2Eat > 400) { var t = TABS[+tp.dataset.t]; tapEat(); if (t.box) tabEnter(t); else t.btn.click(); } return; }
-      if (s.lock !== "x") return; hEnd.at = Date.now(); var W = innerWidth, v = s.dx / Math.max(1, performance.now() - s.t);
+      if (s.lock !== "x") return; hEnd.at = Date.now(); var W = paneW(), v = s.dx / Math.max(1, performance.now() - s.t);
       if ((s.dx < -W * 0.25 || v < -0.5) && page < TABS.length) page++; else if ((s.dx > W * 0.25 || v > 0.5) && page > 0) page--; lay(0, true); if (navigator.vibrate) navigator.vibrate(8); }
     document.addEventListener("pointerup", hEnd); document.addEventListener("pointercancel", hEnd);
     /* Dami 12-18: a finger tap on a tab card opens the tab on pointerup, but the phone sends its mouse events and the click only after that, to whatever now sits under the finger
@@ -3076,7 +3079,7 @@
     /* Sentiment Squares: a tap on a square closes the tab, slides over to the list and scrolls to that coin's row, which lights up light grey for a moment */
     document.addEventListener("click", function (e) { var sq = e.target.closest && e.target.closest("#sq-container .sqm-sq"); if (!sq || !H.classList.contains("mb-tab")) return;
       var c = coins[+sq.dataset.i]; if (!c) return; e.stopImmediatePropagation(); e.preventDefault();
-      var i = displayCoins.findIndex(function (x) { return x.symbol === c.symbol; }); closeLand(); page = L; setTimeout(function () { lay(0, true); }, 120);
+      var i = displayCoins.findIndex(function (x) { return x.symbol === c.symbol; }); if (isWide()) { if (i > -1) openCoin(i); return; } closeLand(); page = L; setTimeout(function () { lay(0, true); }, 120);
       setTimeout(function () { var tr = i > -1 && rowsEl.querySelector('tr[data-i="' + i + '"]'); if (!tr) return;
         smoothScrollTo(tr, "center"); Array.prototype.forEach.call(rowsEl.querySelectorAll("tr.mb-hl"), function (r) { r.classList.remove("mb-hl", "mb-hlo"); });
         setTimeout(function () { tr.classList.add("mb-hl"); void tr.offsetWidth; setTimeout(function () { tr.classList.add("mb-hlo"); setTimeout(function () { tr.classList.remove("mb-hl", "mb-hlo"); }, 1300); }, 700); }, 450); }, 600); }, true);
@@ -3227,6 +3230,19 @@
       D.addEventListener("click", function (e) { e.stopPropagation(); }, true);
       window.addEventListener("resize", function () { sync(false); if (open) place(); });
       requestAnimationFrame(function () { sync(false); }); })();
+    /* ---- the iPad held sideways (Dami 12-29): the list on the left, the chosen coin beside it. Another page or tab takes the coin's place; back on the Asset List the coin returns ---- */
+    (function () { var home = 0, was = page, mark = document.createElement("style"); document.head.appendChild(mark);
+      function land() { return H.classList.contains("mb-land"); }
+      function flag() { H.classList.toggle("mb-home", isWide() && page === L && land() && H.classList.contains("mb-coin") && !coinFrom); mark.textContent = isWide() && land() && H.classList.contains("mb-coin") && !coinSrc && idx >= 0 ? 'html.mob #rows tr[data-i="' + idx + '"] td { background: rgba(201,164,92,.10); }' : ""; }
+      function back() { if (!isWide() || page !== L || land()) return; if (!displayCoins.length) { clearTimeout(back.tm); back.tm = setTimeout(back, 300); return; } openCoin(Math.min(home, displayCoins.length - 1)); }
+      var lay1 = lay; lay = function (dx, anim) { lay1.apply(this, arguments); if (dx) return; var ch = page !== was; was = page; if (!isWide()) return; if (page === L) back(); else if (ch && land()) closeLand(); flag(); };
+      var open1 = openCoin; openCoin = function (i, list, from) { if (isWide() && !from) { if (H.classList.contains("mb-tab")) tabClose(); if (!list) home = i; if (page !== L) { page = L; H.classList.add("mb-land", "mb-coin"); lay(0, true); } } open1.apply(this, arguments); flag(); };
+      var set1 = setCoin; setCoin = function (i) { set1.apply(this, arguments); if (!isWide() || coinSrc) return flag(); home = i; flag(); var tr = rowsEl.querySelector('tr[data-i="' + i + '"]'); if (!tr) return; var r = tr.getBoundingClientRect(), t = sbx ? sbx.getBoundingClientRect().bottom + 34 : 120, b = $("#mb-bar").getBoundingClientRect().top; /* swiping the coin: its row comes along */
+        if (r.top < t || r.bottom > b) window.scrollBy({ top: r.top < t ? r.top - t - 8 : r.bottom - b + 8, behavior: "smooth" }); };
+      var close1 = closeLand; closeLand = function () { if (H.classList.contains("mb-home") && page === L) return; close1.apply(this, arguments); flag(); setTimeout(function () { back(); flag(); }, 480); };
+      var tab1 = tabEnter; tabEnter = function () { tab1.apply(this, arguments); flag(); };
+      var ww = isWide(); window.addEventListener("resize", function () { var w = isWide(); if (w !== ww) { ww = w; if (!w && H.classList.contains("mb-home")) { H.classList.remove("mb-home"); close1(); } } lay(0); flag(); }); /* turned upright: the list has the whole screen again */
+      setTimeout(function () { lay(0); }, 0); })();
     document.addEventListener("dragstart", function (e) { e.preventDefault(); }); /* a native drag (an image, selected text) cancels the finger or mouse halfway */
     /* Dami 12-18: the old hold-and-slide on the bar is gone. It still worked inside a tab or coin view, where no page name is shown,
        and changed the page behind it (a stray "Snapshots" label popped up). The page pill and its wheel do this job now. */
