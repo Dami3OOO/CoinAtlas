@@ -13479,12 +13479,12 @@ function nyOffset(d) { var t = d || new Date();
   })();
 
   /* ==== Export the chart as an image (Dami 12-29), like TradingView's chart image: the chart exactly as it stands on screen, without the mouse cross and the handles of a selected drawing,
-     in the site's gray (--pop, as in every other image export) with logo and writing in its white (--fg), no copper (Dami 12-29) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Download and Copy; Ctrl+Alt+S (download) and Ctrl+Shift+S (copy) do it at once.
+     in the site's gray (--pop, as in every other image export) with logo and writing in its white (--fg), no copper (Dami 12-29) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Copy (C) and Download (D); the two keys only work in the preview (Dami 12-29).
      The image is always 2428 × 1500, the size of TradingView's (Dami 12-29), with its frame and sizes of writing. For it the chart is laid out once more in that shape, without touching the page: everything on screen is in it,
      nothing is stretched; a window of another shape gets a few more candles at the left or more room above and below. Every layer is then drawn anew in that size, so it is sharp ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
     var FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif", M = { t: 27, s: 10, b: 60, w: 1194, h: 663 }; /* the frame and the chart in it, in units of 2 pixels */
-    var mac = /Mac/.test(navigator.platform || ""), body = chTools.parentNode, win = document.createElement("div"), busy = false, toast = null, pre = null, preN = 0;
+    var body = chTools.parentNode, win = document.createElement("div"), toast = null, pre = null, preN = 0;
     CH_ICON.shot = '<path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V8.5a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.4"/>';
     CH_TOOLS.splice(CH_TOOLS.findIndex(function (x) { return x && x[0] === "setup"; }), 0, ["shot", "Export the chart as an image"]); chToolsHtml();
     win.className = "cs-trash cs-shotw"; win.hidden = true; body.appendChild(win);
@@ -13573,22 +13573,20 @@ function nyOffset(d) { var t = d || new Date();
       return p.then(function (b) { var a = document.createElement("a"), o = ny(at), mo = ("0" + (CH_MON.indexOf(o.month) + 1)).slice(-2);
         a.href = URL.createObjectURL(b); a.download = "CoinAtlas_" + nm + "_" + o.year + "-" + mo + "-" + ("0" + o.day).slice(-2) + "_" + o.hour + "-" + o.minute + "-" + o.second + ".png";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Image downloaded"); }).catch(function (e) { say(why(e)); }); }
-    function shot(kind) { if (busy || chScreen.hidden || !chEl.pick.hidden || !chAsset) return; busy = true; var at = new Date(); give(kind, at, build(at)).then(function () { busy = false; }); }
-
     function close() { preN++; win.hidden = true; win.innerHTML = ""; if (pre) { URL.revokeObjectURL(pre.url); pre = null; } }
     function preview() { /* the image as it will be, before it is saved */
       if (!chAsset || !chEl.pick.hidden) return; close(); var n = preN, at = new Date(), b = body.getBoundingClientRect(), iw = M.w + 2 * M.s, ih = M.h + M.t + M.b, k = Math.min(1, (b.width - 120) / iw, (b.height - 170) / ih), sz = "width:" + Math.round(iw * k) + "px;height:" + Math.round(ih * k) + "px";
-      win.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Chart image"><b>Chart image</b><div class="ph" style="' + sz + '">Drawing the image…</div><div class="cs-su-b"><button type="button" class="ghost" data-shot="close">Close</button><button type="button" data-shot="copy" disabled>Copy<kbd>' + (mac ? "⌘ ⇧ S" : "Ctrl + Shift + S") + '</kbd></button><button type="button" class="main" data-shot="file" disabled>Download<kbd>' + (mac ? "⌘ ⌥ S" : "Ctrl + Alt + S") + '</kbd></button></div></div>';
+      win.innerHTML = '<div class="cs-trash-in" role="dialog" aria-label="Chart image"><b>Chart image</b><div class="ph" style="' + sz + '">Drawing the image…</div><div class="cs-su-b"><button type="button" class="ghost" data-shot="close">Close</button><button type="button" data-shot="copy" disabled>Copy<kbd>C</kbd></button><button type="button" class="main" data-shot="file" disabled>Download<kbd>D</kbd></button></div></div>';
       win.hidden = false;
       build(at).then(function (blob) { if (n !== preN) return; pre = { blob: blob, at: at, url: URL.createObjectURL(blob) }; var im = document.createElement("img"); im.alt = "Preview of the chart image"; im.style.cssText = sz; im.src = pre.url; win.querySelector(".ph").replaceWith(im); win.querySelectorAll("[disabled]").forEach(function (x) { x.disabled = false; }); })
         .catch(function (e) { if (n === preN) win.querySelector(".ph").textContent = why(e); }); }
     chTools.addEventListener("click", function (e) { if (!e.target.closest('[data-dt="shot"]')) return; e.stopPropagation(); preview(); }, true);
     win.addEventListener("click", function (e) { var b = e.target.closest("[data-shot]"), k = b && b.dataset.shot; if (e.target === win || k === "close") close(); else if (k && pre) give(k, pre.at, Promise.resolve(pre.blob)); });
-    window.addEventListener("keydown", function (e) { if (chScreen.hidden) return; var up = !win.hidden;
-      if (up && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
-      if (e.code === "KeyS" && (e.ctrlKey || e.metaKey) && e.altKey !== e.shiftKey && chEl.pick.hidden && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) {
-        e.preventDefault(); e.stopPropagation(); if (e.repeat) return; var kind = e.altKey ? "file" : "copy"; if (!up) shot(kind); else if (pre) give(kind, pre.at, Promise.resolve(pre.blob)); return; }
-      if (up) e.stopPropagation(); }, true); /* no chart hotkeys behind the window */
+    window.addEventListener("keydown", function (e) { if (win.hidden || chScreen.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+      var k = e.ctrlKey || e.metaKey || e.altKey ? "" : { c: "copy", d: "file" }[e.key.toLowerCase()];
+      if (k) { e.preventDefault(); if (pre && !e.repeat) give(k, pre.at, Promise.resolve(pre.blob)); }
+      e.stopPropagation(); }, true); /* no chart hotkeys behind the window */
   })();
 })();
 </script>
