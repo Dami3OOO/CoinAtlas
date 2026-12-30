@@ -4115,8 +4115,9 @@ function nyOffset(d) { var t = d || new Date();
           upWickColor: S.wick ? S.wUp : tr, downWickColor: S.wick ? S.wDn : tr, noChangeWickColor: S.wick ? S.wUp : tr },
         area: { lineSize: 2, lineColor: col || S.caLine, value: "close", backgroundColor: [{ offset: 0, color: chRgba(col || S.caLine, 0) }, { offset: 1, color: chRgba(col || S.caLine, 0.22) }], point: { show: false } },
         priceMark: { high: { show: false }, low: { show: false }, last: { show: false, line: { show: S.last } } },
-        tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
-          : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }] } },
+        tooltip: { text: { color: "#3f3a33", family: FF, size: 12 }, custom: document.documentElement.classList.contains("mob") ? (line ? function (d) { if (d.current && d.current.lo != null) return [{ title: "time", value: "{time}" }, { title: "range", value: chRange(d.current) }]; return [{ title: "time", value: "{time}" }].concat(["open", "high", "low", "close"].map(function (k) { return { title: k, value: chVal(d.current[k]) || "{" + k + "}" }; })); }
+          : [{ title: "time", value: "{time}" }, { title: "open", value: "{open}" }, { title: "high", value: "{high}" }, { title: "low", value: "{low}" }, { title: "close", value: "{close}" }, { title: "volume", value: "{volume}" }])
+          : function (d) { return d.current && d.current.lo != null ? [{ title: "range", value: chRange(d.current) }] : ["open", "high", "low", "close"].map(function (k) { return { title: k, value: (line && chVal(d.current[k])) || "{" + k + "}" }; }); } } }, /* Dami 12-30: only open, high, low and close, no time and no volume */
       xAxis: { size: document.documentElement.classList.contains("mob") ? "auto" : 34, axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 } }, /* the date row a bit taller on the desktop: easy to grab without touching the Windows taskbar */
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
@@ -13527,10 +13528,10 @@ function nyOffset(d) { var t = d || new Date();
 
   /* ==== Export the chart as an image (Dami 12-29), like TradingView's chart image: the chart exactly as it stands on screen, without the mouse cross and the handles of a selected drawing,
      in the site's gray (--pop, as in every other image export) with logo and writing in its white (--fg), no copper (Dami 12-29) with the time of the export at the top and logo and name at the bottom left. The camera button at the bottom of the left bar opens a preview with Copy (C) and Download (D); the two keys only work in the preview (Dami 12-29).
-     The image is always 2428 × 1500, the size of TradingView's (Dami 12-29), with its frame and sizes of writing. For it the chart is laid out once more in that shape, without touching the page: everything on screen is in it,
+     The image is always 2428 × 1500, the size of TradingView's (Dami 12-29), with its frame. Everything in the chart is scaled by the same factor, so all writing has the font, size and weight it has on screen (Dami 12-30). For it the chart is laid out once more in that shape, without touching the page: everything on screen is in it,
      nothing is stretched; a window of another shape gets a few more candles at the left or more room above and below. Every layer is then drawn anew in that size, so it is sharp ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
-    var FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif", M = { t: 27, s: 10, b: 60, w: 1194, h: 663 }; /* the frame and the chart in it, in units of 2 pixels */
+    var FF = CH_FF, M = { t: 27, s: 10, b: 60, w: 1194, h: 663 }; /* the frame and the chart in it, in units of 2 pixels */
     var body = chTools.parentNode, win = document.createElement("div"), toast = null, pre = null, preN = 0;
     CH_ICON.shot = '<path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V8.5a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.4"/>';
     CH_TOOLS.splice(CH_TOOLS.findIndex(function (x) { return x && x[0] === "setup"; }), 0, ["shot", "Export the chart as an image"]); chToolsHtml();
@@ -13544,19 +13545,18 @@ function nyOffset(d) { var t = d || new Date();
     function unit(a) { if (a.unit) return a.unit === "%" ? "%" : "USD"; var m = /(USDT|USDC|USD|EUR|GBP|JPY|CNY|CHF|BRL)(\.P)?$/.exec(a.src === "bt" ? "BTCUSDT" : a.sym || "") || /(USDT|USDC|USD|EUR|GBP|JPY|CNY|CHF|BRL)(\.P)?$/.exec(name(a)); return m ? m[1] : ""; }
 
     function shaped(draw) { /* the chart laid out for the image while draw(k, mn) runs, k pixels of the image for one of the screen; then everything back as it was, before the browser paints */
-      var ch = chChart, el = ch._container, S = ch.getStyles(), xs = S.xAxis, ys = S.yAxis, ts = ch.getChartStore().getTimeScaleStore(), tt = ch.getChartStore().getTooltipStore(), ax = ch.getDrawPaneById("candle_pane").getAxisComponent(), auto = ax.getAutoCalcTickFlag();
-      var mn = Object.assign({}, ch.getSize("candle_pane", "main")), ya = ch.getSize("candle_pane", "yAxis"), k = Math.min((2 * M.h - 64) / mn.height, (2 * M.w - ya.width * 26 / 12) / mn.width);
-      var keep = { xs: xs.size, ys: ys.size, xt: xs.tickText.size, yt: ys.tickText.size, r: Object.assign({}, ax.getRange()), off: ts._lastBarRightSideDiffBarCount }, still = ch._drawPanes.concat(Array.from(ch._separatorPanes.values()));
+      var ch = chChart, el = ch._container, ts = ch.getChartStore().getTimeScaleStore(), tt = ch.getChartStore().getTooltipStore(), ax = ch.getDrawPaneById("candle_pane").getAxisComponent(), auto = ax.getAutoCalcTickFlag();
+      var mn = Object.assign({}, ch.getSize("candle_pane", "main")), k = Math.min(2 * M.h / el.clientHeight, 2 * M.w / el.clientWidth), keep = { r: Object.assign({}, ax.getRange()), off: ts._lastBarRightSideDiffBarCount }, still = ch._drawPanes.concat(Array.from(ch._separatorPanes.values()));
       try {
         tt.recalculateCrosshair = function () {}; still.forEach(function (p) { p.update = function () {}; }); /* only the numbers change, no element of the page */
-        Object.defineProperty(el, "clientWidth", { value: 2 * M.w / k, configurable: true }); Object.defineProperty(el, "clientHeight", { value: 2 * M.h / k, configurable: true });
-        xs.size = 64 / k; xs.tickText.size = ys.tickText.size = 26 / k; if (typeof ys.size === "number") ys.size *= 26 / 12 / k;
+        Object.defineProperty(el, "clientWidth", { value: 2 * M.w / k + .01, configurable: true }); Object.defineProperty(el, "clientHeight", { value: 2 * M.h / k + .01, configurable: true });
         ch.resize();
         if (!auto) { var q = ch.getSize("candle_pane", "main").height / mn.height, R = keep.r, m = (R.from + R.to) / 2, n = R.range * q, f = m - n / 2, u = m + n / 2; /* the same height for a dollar as on screen */
           ax.setRange({ from: f, to: u, range: n, realFrom: ax.convertToRealValue(f), realTo: ax.convertToRealValue(u), realRange: ax.convertToRealValue(u) - ax.convertToRealValue(f) }); ax.buildTicks(true); }
+        if (unit(asset())) ax._ticks = ax._ticks.filter(function (x) { return x.coord > 36; }); /* no price half behind the currency */
         draw(k, mn);
       } finally {
-        delete el.clientWidth; delete el.clientHeight; xs.size = keep.xs; ys.size = keep.ys; xs.tickText.size = keep.xt; ys.tickText.size = keep.yt; ts._lastBarRightSideDiffBarCount = keep.off;
+        delete el.clientWidth; delete el.clientHeight; ts._lastBarRightSideDiffBarCount = keep.off;
         if (!auto) ax.setRange(keep.r); ax.setAutoCalcTickFlag(auto); ch.resize(); still.forEach(function (p) { delete p.update; }); delete tt.recalculateCrosshair; }
     }
     function layers(c, k, left, top) { /* the chart's own layers, drawn anew onto c */
@@ -13576,16 +13576,13 @@ function nyOffset(d) { var t = d || new Date();
       } finally { ov._clickInstanceInfo = keep.click; ov._hoverInstanceInfo = keep.hover; tt._crosshair = keep.cross; tip.showRule = keep.rule; chSel = keep.sel; chMulti = keep.multi; }
     }
     function badge(c, x, y, w, k) { /* the last price with the time left until the candle closes */
-      if (chBadge.hidden) return; var L = chChart.getDataList(), t = Array.prototype.map.call(chBadge.children, function (e) { return e.textContent; }), h = t.length * 33 + 8, m = y + chChart.convertToPixel({ value: L[L.length - 1].close }, { paneId: "candle_pane" }).y * k;
-      c.save(); c.fillStyle = chBadge.style.background; c.fillRect(x, Math.round(m - h / 2), Math.ceil(w) + 4, h); c.fillStyle = "#fff"; c.font = "26px " + FF; c.textBaseline = "middle"; c.textAlign = "center";
-      t.forEach(function (s, i) { c.fillText(s, x + w / 2, Math.round(m - h / 2) + 4 + 33 * (i + .5) + 1); }); c.restore(); }
-    function legend(c, x, y, ink, soft) { /* asset · timeframe · exchange and the prices of the newest candle in the picture */
-      var a = asset(), L = chChart.getDataList(), R = chChart.getVisibleRange(), d = L[Math.max(0, Math.min(L.length, R.realTo != null ? R.realTo : R.to) - 1)] || L[L.length - 1];
-      var line = a.src === "snap" || a.src === "fred" || a.src === "ratio" || a.src === "mktratio", f = function (v) { return chVal(v) || chFmtP(v); };
-      var put = function (s, col, b) { c.font = (b ? "600 " : "") + "12px " + FF; c.fillStyle = col; c.fillText(s, x, y); x += c.measureText(s).width; };
-      c.textBaseline = "middle"; c.textAlign = "left"; put([name(a), chTf, a.src === "bt" ? "Bitget" : a.ex || a.g || ""].filter(Boolean).join(" · "), soft); x += 12;
-      if (line) put(d.lo != null ? chRange(d) : f(d.close), ink, true);
-      else [["O", d.open], ["H", d.high], ["L", d.low], ["C", d.close]].forEach(function (p) { put(p[0], soft); x += 1; put(f(p[1]), ink, true); x += 9; }); }
+      if (chBadge.hidden) return; var L = chChart.getDataList(), t = Array.prototype.map.call(chBadge.children, function (e) { return e.textContent; }), h = t.length * 15.6 + 4, m = chChart.convertToPixel({ value: L[L.length - 1].close }, { paneId: "candle_pane" }).y;
+      c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = chBadge.style.background; c.fillRect(0, m - h / 2, w / k + 2, h); c.fillStyle = "#fff"; c.font = "12px " + FF; c.textBaseline = "middle"; c.textAlign = "left";
+      t.forEach(function (s, i) { c.fillText(s, 6, m - h / 2 + 2 + 15.6 * (i + .5) + .5); }); c.restore(); }
+    function legend(c, x, y, col) { /* asset · timeframe · exchange, then the line of the chart itself: the prices of the newest candle in the picture */
+      var a = asset(), L = chChart.getDataList(), R = chChart.getVisibleRange(), d = L[Math.max(0, Math.min(L.length, R.realTo != null ? R.realTo : R.to) - 1)] || L[L.length - 1], f = function (v) { return chVal(v) || chFmtP(v); };
+      var l = [[name(a), chTf, a.src === "bt" ? "Bitget" : a.ex || a.g || ""].filter(Boolean).join(" · ")].concat(d.lo != null ? ["Range: " + chRange(d)] : ["Open: " + f(d.open), "High: " + f(d.high), "Low: " + f(d.low), "Close: " + f(d.close)]);
+      c.font = "12px " + FF; c.fillStyle = col; c.textBaseline = "top"; c.textAlign = "left"; l.forEach(function (s) { c.fillText(s, x, y); x += c.measureText(s).width + 16; }); }
 
     function build(at) { /* the finished image */
       var WHITE = pfCss("--fg"), GRAY = pfCss("--pop"), EDGE = pfCss("--grid");
@@ -13593,18 +13590,20 @@ function nyOffset(d) { var t = d || new Date();
         if (chTextEd) chTextEd.done(true); if (chTool !== "cursor") chSetTool("cursor");
         if (!chChart || !chAsset || !chData || chData.id !== chAsset.id || !chChart.getDataList().length) throw new Error("The chart is still loading");
         chBadgeTick();
-        var cv = document.createElement("canvas"), c, bg = chEff(chAsset).bg, dk = dark(bg), ink = dk ? "#f2ead9" : "#1b1813", soft = dk ? "#a8a39a" : "#6b645a", o = ny(at), u = unit(asset());
+        var cv = document.createElement("canvas"), c, bg = chEff(chAsset).bg, dk = dark(bg), ink = dk ? "#f2ead9" : chChart.getStyles().candle.tooltip.text.color, K = 1, o = ny(at), u = unit(asset());
         cv.width = 2 * (M.w + 2 * M.s); cv.height = 2 * (M.h + M.t + M.b); c = cv.getContext("2d"); c.scale(2, 2);
         c.fillStyle = GRAY; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = EDGE; c.fillRect(M.s - .5, M.t - .5, M.w + 1, M.h + 1); c.fillStyle = bg; c.fillRect(M.s, M.t, M.w, M.h);
         c.save(); c.beginPath(); c.rect(M.s, M.t, M.w, M.h); c.clip();
         shaped(function (k, was) {
           c.save(); c.setTransform(1, 0, 0, 1, 0, 0); layers(c, k, 2 * M.s, 2 * M.t); c.restore();
-          var mn = chChart.getSize("candle_pane", "main"), ya = chChart.getSize("candle_pane", "yAxis"), z = k / 2, x = M.s + ya.left * z, w = ya.width * z;
-          if (!btLine.hidden) { c.fillStyle = "#b87333"; c.fillRect(M.s + (mn.left + mn.width - (was.left + was.width - parseFloat(btLine.style.left))) * z - 1, M.t, 2, mn.height * z); } /* the line of the backtest */
-          legend(c, M.s + mn.left * z + 8, M.t + 18, ink, soft);
-          if (u) { c.fillStyle = dk ? "#2b261d" : "#fff"; c.beginPath(); c.roundRect(x + 4, M.t + 6, w - 8, 23, 4); c.fill(); c.fillStyle = ink; c.font = "12px " + FF; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(u, x + w / 2, M.t + 18); }
+          var mn = chChart.getSize("candle_pane", "main"), ya = chChart.getSize("candle_pane", "yAxis"); K = k;
+          c.save(); c.setTransform(k, 0, 0, k, 2 * M.s, 2 * M.t); /* from here in the pixels of the screen */
+          if (!btLine.hidden) { c.fillStyle = "#b87333"; c.fillRect(mn.left + mn.width - (was.left + was.width - parseFloat(btLine.style.left)) - 1, 0, 2, mn.height); } /* the line of the backtest */
+          legend(c, mn.left + 12, 10, ink);
+          if (u) { c.fillStyle = dk ? "#2b261d" : "#fff"; c.beginPath(); c.roundRect(ya.left + 5, 5, ya.width - 10, 22, 4); c.fill(); c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(u, ya.left + ya.width / 2, 16.5); }
+          c.restore();
         }); c.restore();
-        c.fillStyle = WHITE; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "12px " + FF;
+        c.fillStyle = WHITE; c.textAlign = "left"; c.textBaseline = "middle"; c.font = 6 * K + "px " + FF; /* as large as the writing in the chart */
         c.fillText("Created with CoinAtlas, " + o.month + " " + o.day + ", " + o.year + " " + o.hour + ":" + o.minute + " " + nyOffset(at), M.s, M.t / 2 + 1);
         var fy = M.t + M.h + M.b / 2; if (r[0]) c.drawImage(r[0], M.s, fy - 13, 26, 26);
         c.font = "700 20px " + getComputedStyle(document.getElementById("title")).fontFamily; try { c.letterSpacing = "-0.5px"; } catch (e) {} c.fillText("CoinAtlas", M.s + (r[0] ? 34 : 0), fy + 1);
