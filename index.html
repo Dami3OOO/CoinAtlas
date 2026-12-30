@@ -4201,7 +4201,7 @@ function nyOffset(d) { var t = d || new Date();
       '<label><i></i><span>Background</span>' + col("bg") + '</label>' +
       '<label>' + box("gridV") + '<span>Vertical grid lines</span>' + col("gridVc") + '</label>' +
       '<label>' + box("gridH") + '<span>Horizontal grid lines</span>' + col("gridHc") + '</label>' +
-      '<label title="A faint vertical line at 08:00 London and 09:30 New York time, Monday to Friday, on timeframes up to 4h">' + box("opens") + '<span>Mark London and New York openings</span></label>' +
+      '<label title="A faint vertical line at 08:00 London and 08:30 New York time, Monday to Friday, on timeframes up to 4h">' + box("opens") + '<span>Mark London and New York openings</span></label>' +
       '<label><i></i><span>Crosshair</span>' + col("cross") + '<select data-cs="crossStyle"><option value="dashed"' + (S.crossStyle === "dashed" ? " selected" : "") + '>- - - -</option><option value="solid"' + (S.crossStyle === "solid" ? " selected" : "") + '>———</option></select></label>' +
       '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to Default</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
     chSet.hidden = false;
@@ -4249,15 +4249,18 @@ function nyOffset(d) { var t = d || new Date();
     reg({ name: "caText", totalStep: 2, needDefaultPointFigure: false, createPointFigures: function (o) { var c = o.coordinates[0]; if (!c) return []; return [{ type: "text", attrs: { x: c.x, y: c.y, text: o.overlay.extendData || "Text", align: "left", baseline: "bottom" } }]; } });
   })();
   var chPrecNow = 2, CH_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], CH_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  /* Dami 12-30: every time in the Charts tab is New York time, summer time included, wherever the viewer is. The candles themselves stay as they are, only what is written changes.
+     Candles of a day and longer start at midnight UTC: they keep their own date. The answer is a Date to be read with getUTC… */
+  function chClock(ts, tf) { return /[DWMY]$/.test(tf || chTf) ? new Date(ts) : chEt(ts); }
   function chDate(dtf, ts, format, type) { /* dates like TradingView: day numbers and month names on the time axis, "Mon Nov 16, 2026   03:00" on the crosshair */
     if (btHidden()) return btDay(ts, type); /* Backtest: no dates until the round is revealed, only the weekday */
-    var d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, hm = p2(d.getHours()) + ":" + p2(d.getMinutes()), day = chTf === "1D" || chTf === "1W" || chTf === "1M";
-    if (type === 1) return CH_WD[d.getDay()] + " " + CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + (day ? "" : "   " + hm);
-    if (type === 0) return CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + (day ? "" : " " + hm);
-    if (/YYYY$/.test(format) || format === "YYYY") return String(d.getFullYear());
-    if (!day && /HH:mm/.test(format) && (d.getHours() || d.getMinutes())) return hm; /* no clock on daily candles and above: the first date at the left used to read "02:00" */
-    if (/YYYY-MM$/.test(format) || (d.getDate() === 1)) return d.getMonth() === 0 && (/HH/.test(format) ? day : /YYYY/.test(format)) ? String(d.getFullYear()) : CH_MON[d.getMonth()];
-    return String(d.getDate());
+    var d = chClock(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, hm = p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()), day = chTf === "1D" || chTf === "1W" || chTf === "1M";
+    if (type === 1) return CH_WD[d.getUTCDay()] + " " + CH_MON[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear() + (day ? "" : "   " + hm);
+    if (type === 0) return CH_MON[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear() + (day ? "" : " " + hm);
+    if (/YYYY$/.test(format) || format === "YYYY") return String(d.getUTCFullYear());
+    if (!day && /HH:mm/.test(format) && (d.getUTCHours() || d.getUTCMinutes())) return hm; /* no clock on daily candles and above: the first date at the left used to read "02:00" */
+    if (/YYYY-MM$/.test(format) || (d.getUTCDate() === 1)) return d.getUTCMonth() === 0 && (/HH/.test(format) ? day : /YYYY/.test(format)) ? String(d.getUTCFullYear()) : CH_MON[d.getUTCMonth()];
+    return String(d.getUTCDate());
   }
   /* the last price on the axis as a label with the time left until the candle closes, instead of a line across the chart */
   var chBadge = document.createElement("div"); chBadge.className = "cs-badge"; chBadge.hidden = true; document.getElementById("cs-chart").appendChild(chBadge);
@@ -4681,10 +4684,10 @@ function nyOffset(d) { var t = d || new Date();
         var L = chChart.getDataList(); if (!L.length || bt) return o0.apply(this, arguments);
         var st = chStepMs(chTf), bar = chTs().getBarSpace().bar, need = 70 / bar * st, T = chTs(), R = T.getVisibleRange(), out = [], from = Math.max(1, Math.floor(R.realFrom)), to = Math.ceil(R.realTo), at = function (i) { return T.dataIndexToTimestamp(i); }, /* past the newest candle the dates go on in steps of the timeframe */ p2 = function (n) { return (n < 10 ? "0" : "") + n; };
         var mi = st < 864e5 ? MINS.filter(function (m) { return m * 6e4 >= need && (m * 6e4) % st === 0; })[0] : 0, da = mi ? 1 : DAYS.filter(function (d) { return d * 864e5 >= need; })[0], mo = da ? 1 : MONTHS.filter(function (m) { return m * 30.44 * 864e5 >= need; })[0] || 1200, last = da ? Math.max(0, Math.round(30 / da) - 1) : 0;
-        var key = function (t) { var d = new Date(t), m = d.getFullYear() * 12 + d.getMonth(); return { d: d, y: mo > 12 ? Math.floor(m / mo) : d.getFullYear(), m: Math.floor(m / mo), g: da ? Math.min(last, Math.floor((d.getDate() - 1) / da)) : 0, h: mi ? Math.floor((d.getHours() * 60 + d.getMinutes()) / mi) : 0 }; };
+        var key = function (t) { var d = chClock(t), m = d.getUTCFullYear() * 12 + d.getUTCMonth(); return { d: d, y: mo > 12 ? Math.floor(m / mo) : d.getUTCFullYear(), m: Math.floor(m / mo), g: da ? Math.min(last, Math.floor((d.getUTCDate() - 1) / da)) : 0, h: mi ? Math.floor((d.getUTCHours() * 60 + d.getUTCMinutes()) / mi) : 0 }; };
         var a = key(at(from - 1));
         for (var i = from; i <= to; i++) { var b = key(at(i)), k = b.y !== a.y ? 3 : b.m !== a.m ? 2 : b.g !== a.g ? 1 : b.h !== a.h ? 0 : -1; a = b; if (k < 0) continue; /* 3 a new year, 2 month, 1 day, 0 time */
-          out.push({ k: k, value: at(i), coord: this.convertToPixel(i), text: k === 3 ? String(b.d.getFullYear()) : k === 2 ? CH_MON[b.d.getMonth()] : k === 1 ? String(b.d.getDate()) : p2(b.d.getHours()) + ":" + p2(b.d.getMinutes()) }); }
+          out.push({ k: k, value: at(i), coord: this.convertToPixel(i), text: k === 3 ? String(b.d.getUTCFullYear()) : k === 2 ? CH_MON[b.d.getUTCMonth()] : k === 1 ? String(b.d.getUTCDate()) : p2(b.d.getUTCHours()) + ":" + p2(b.d.getUTCMinutes()) }); }
         return out.filter(function (t, n) { return t.coord >= 14 && !out.some(function (u, q) { return q !== n && Math.abs(u.coord - t.coord) < 42 && (u.k > t.k || (u.k === t.k && q < n)); }); }); /* too close together: the bigger step stays; at the left edge no half names */
       };
     } catch (e) {}
@@ -4693,12 +4696,12 @@ function nyOffset(d) { var t = d || new Date();
       var v = pane.getYAxisWidget()._yAxisView; v.createTickTexts = function (t, b, st) { var a = st.axisLine.show ? st.axisLine.size : 0; return t.map(function (k) { return { x: a + (b.width - a) / 2, y: k.coord, text: k.text, align: "center", baseline: "middle" }; }); };
       chChart.resize(); } catch (e) {}
   }
-  /* Dami 12-29: a faint vertical line where London (08:00) and New York (09:30) open. The clock is always the one of that city, summer time included, whatever timezone the viewer is in */
+  /* Dami 12-29: a faint vertical line where the London (08:00) and New York (08:30, Dami 12-30) sessions start. The clock is always the one of that city, summer time included, whatever timezone the viewer is in */
   var chOpenDays = {};
   function chOpens(ts) { /* both openings of the UTC day of ts; none on Saturday and Sunday */
     var k = Math.floor(ts / 864e5), l = chOpenDays[k]; if (l) return l;
     var d = new Date(k * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, n = d.getUTCDate(), w = d.getUTCDay();
-    return chOpenDays[k] = w === 0 || w === 6 ? [] : [tzClockMs("Europe/London", y, m, n, 8, 0, 0), tzClockMs(NY_TZ, y, m, n, 9, 30, 0)];
+    return chOpenDays[k] = w === 0 || w === 6 ? [] : [tzClockMs("Europe/London", y, m, n, 8, 0, 0), tzClockMs(NY_TZ, y, m, n, 8, 30, 0)];
   }
   function chPatchOpens() {
     try { var gv = chChart.getDrawPaneById("candle_pane").getMainWidget()._gridView, g0 = gv.drawImp;
@@ -5092,7 +5095,7 @@ function nyOffset(d) { var t = d || new Date();
   var chGo = null, chQuiet = false, chGoD = null;
   function chMore(older, newer) { var S = chChart.getChartStore(); S._forwardMore = older; S._backwardMore = newer; }
   function chBars() { try { return chChart.getSize("candle_pane", "main").width / chTs().getBarSpace().bar; } catch (e) { return 100; } }
-  function chGoTime(D, tf) { return /[DWMY]$/.test(tf) ? Date.UTC(D[0], D[1], D[2]) : new Date(D[0], D[1], D[2]).getTime(); } /* daily candles start at midnight UTC, smaller ones follow the clock on the axis */
+  function chGoTime(D, tf) { return /[DWMY]$/.test(tf) ? Date.UTC(D[0], D[1], D[2]) : tzClockMs(NY_TZ, D[0], D[1] + 1, D[2]); } /* daily candles start at midnight UTC, smaller ones follow the clock on the axis: New York */
   function chGoIdx(L, t, tf) { /* the candle of that time; in a gap (weekend) the next one */
     var i = Math.max(0, Math.min(L.length - 1, Math.floor(chTimePos(L, t, tf)))); return i + 1 < L.length && t - L[i].timestamp >= (CH_STEP[tf] || 31 * 864e5) ? i + 1 : i; }
   function chGoRight(L, i) { /* the place of the right edge that brings candle i to the middle; near today the newest candle keeps its distance to the edge */
@@ -5267,12 +5270,12 @@ function nyOffset(d) { var t = d || new Date();
     "2023-02-01", "2023-03-22", "2023-05-03", "2023-06-14", "2023-07-26", "2023-09-20", "2023-11-01", "2023-12-13", "2024-01-31", "2024-03-20", "2024-05-01", "2024-06-12", "2024-07-31", "2024-09-18", "2024-11-07", "2024-12-18",
     "2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-10"];
   function btFomc(ts) { /* is ts on an FOMC decision day (or, on weeks and months, does the candle hold one) */
-    var L = BT_FOMC.concat((typeof FOMC !== "undefined" ? FOMC : []).map(function (m) { return m[1]; })), d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, k = function (x) { return x.getFullYear() + "-" + p2(x.getMonth() + 1) + "-" + p2(x.getDate()); };
+    var L = BT_FOMC.concat((typeof FOMC !== "undefined" ? FOMC : []).map(function (m) { return m[1]; })), d = chClock(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, k = function (x) { return x.getUTCFullYear() + "-" + p2(x.getUTCMonth() + 1) + "-" + p2(x.getUTCDate()); };
     if (chTf === "1W" || chTf === "1M") { var e = chNext(chTf, ts); return L.some(function (f) { var t = Date.parse(f + "T12:00:00Z"); return t >= ts && t < e; }); }
     return L.indexOf(k(d)) >= 0;
   }
   function btDay(ts, type) { /* the weekday instead of the date, with the time on intraday candles; on the crosshair and in the legend also FOMC DAY */
-    var d = new Date(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, day = CH_DAY.indexOf(chTf) >= 0, w = CH_WD[d.getDay()] + (day ? "" : " " + p2(d.getHours()) + ":" + p2(d.getMinutes()));
+    var d = chClock(ts), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, day = CH_DAY.indexOf(chTf) >= 0, w = CH_WD[d.getUTCDay()] + (day ? "" : " " + p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()));
     if (type === 0 || type === 1) return btFomc(ts) ? w + "  ·  " + (chTf === "1W" || chTf === "1M" ? "FOMC in this candle" : "FOMC DAY") : w;
     return w;
   }
@@ -5409,7 +5412,7 @@ function nyOffset(d) { var t = d || new Date();
       if (--k <= 0) { clearInterval(iv); btStart(); } else paint(); }, 1000);
   }
   function btDur(ms) { var h = Math.round((ms || 0) / 36e5); if (!ms) return "–"; if (ms < 36e5) return Math.max(1, Math.round(ms / 6e4)) + "m"; var d = Math.floor(h / 24); return d ? d + "d " + (h % 24) + "h" : h + "h"; }
-  function btFmt(t) { var d = new Date(t); return CH_MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+  function btFmt(t) { var d = chEt(t); return CH_MON[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear(); }
   /* Extra Context: a number of hours, to the right (time runs on, the candles come one after another) or to the left (older candles, added from right to left) */
   function btNext(h) { if (!btOn() || bt.trade || bt.done || bt.run || bt.ready !== chSeq) return; var t1 = Math.min(bt.t0 + h * 36e5, Date.now() - 864e5); if (t1 <= bt.t0) return; btRun(t1, Math.max(15, Math.min(60, 1400 / h))); }
   function btPast(h) {
@@ -13321,15 +13324,15 @@ function nyOffset(d) { var t = d || new Date();
   })();
   /* ==== Go to a date (Dami 12-29): the calendar in the left bar. The chart travels to the day on every timeframe, and the price scale follows the candles, so they are never above or below the screen ==== */
   if (!document.documentElement.classList.contains("mob") && typeof chToolsHtml === "function") (function () {
-    var body = chTools.parentNode, box = document.createElement("div"), mark = document.createElement("div"), now = new Date(), Y = now.getFullYear(), Mo = now.getMonth(), view = "d", note = "", busy = false, tok = 0, markT = null, markOff = null, Y0 = 2009;
+    var body = chTools.parentNode, box = document.createElement("div"), mark = document.createElement("div"), now = chEt(Date.now()), Y = now.getUTCFullYear(), Mo = now.getUTCMonth(), view = "d", note = "", busy = false, tok = 0, markT = null, markOff = null, Y0 = 2009;
     var MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     box.className = "cs-cal"; box.hidden = true; body.appendChild(box); mark.className = "cs-goline"; mark.hidden = true; mark.innerHTML = "<b></b>"; chEl.chart.appendChild(mark);
     CH_ICON.goto = '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/><path d="M8 15.3h7M12.5 12.8l2.5 2.5-2.5 2.5"/>';
     CH_TOOLS.push(["goto", "Go to a date"]); chToolsHtml();
     function same(D, y, m, d) { return !!D && D[0] === y && D[1] === m && D[2] === d; }
-    function nice(t, tf) { var o = { day: "numeric", month: "short", year: "numeric" }; if (/[DWMY]$/.test(tf)) o.timeZone = "UTC"; return new Date(t).toLocaleDateString("en-US", o); }
+    function nice(t, tf) { var o = { day: "numeric", month: "short", year: "numeric" }; o.timeZone = /[DWMY]$/.test(tf) ? "UTC" : NY_TZ; return new Date(t).toLocaleDateString("en-US", o); }
     function paint() {
-      var n = new Date(), ny = n.getFullYear(), nm = n.getMonth(), nd = n.getDate(), h, i;
+      var n = chEt(Date.now()), ny = n.getUTCFullYear(), nm = n.getUTCMonth(), nd = n.getUTCDate(), h, i;
       if (bt) { box.innerHTML = '<div class="cs-cal-n">The calendar is off during a backtest: it would give the date away.</div>'; return; }
       var last = view === "y" ? true : view === "m" ? Y >= ny : Y > ny || (Y === ny && Mo >= nm), first = view === "y" ? true : view === "m" ? Y <= Y0 : Y <= Y0 && Mo === 0;
       h = '<div class="cs-cal-h"><button type="button" data-cal="-1" aria-label="Back"' + (first ? " disabled" : "") + '>‹</button><button type="button" class="t" data-cal="up"' + (view === "y" ? " disabled style=\"opacity:1\"" : "") + '>' + (view === "y" ? "Year" : view === "m" ? Y : MN[Mo] + " " + Y) + '</button><button type="button" data-cal="1" aria-label="Forward"' + (last ? " disabled" : "") + '>›</button></div><div class="cs-cal-g' + (view === "d" ? "" : " m") + '">';
@@ -13342,7 +13345,7 @@ function nyOffset(d) { var t = d || new Date();
       box.innerHTML = h + '</div><div class="cs-cal-n" aria-live="polite">' + esc(note) + '</div><button type="button" class="cs-cal-t" data-cal="now">Back to today</button>'; box.classList.toggle("busy", !!busy);
     }
     function place() { var b = chTools.querySelector('[data-dt="goto"]'); if (!b) return; var bb = body.getBoundingClientRect(), r = b.getBoundingClientRect(); box.style.left = (r.right - bb.left + 8) + "px"; box.style.top = Math.max(8, Math.min(r.top - bb.top - 40, bb.height - box.offsetHeight - 8)) + "px"; }
-    function open(on) { if (on) { view = "d"; note = ""; try { Y0 = Math.min(2009, new Date(chChart.getDataList()[0].timestamp).getFullYear()); } catch (e) { Y0 = 2009; } /* the Economy charts go back further */ if (chGoD) { Y = chGoD[0]; Mo = chGoD[1]; } box.hidden = false; paint(); place(); } else { box.hidden = true; } }
+    function open(on) { if (on) { view = "d"; note = ""; try { Y0 = Math.min(2009, new Date(chChart.getDataList()[0].timestamp).getUTCFullYear()); } catch (e) { Y0 = 2009; } /* the Economy charts go back further */ if (chGoD) { Y = chGoD[0]; Mo = chGoD[1]; } box.hidden = false; paint(); place(); } else { box.hidden = true; } }
 
     /* the travel. L: the candles to end with, d: where the right edge ends up, o: { win, keep, all }. Neighbouring dates are scrolled to directly. For a date far away the candles in between are shortened to a few hundred,
        built around the ones on screen now and the ones on screen at the end, so nothing jumps: the chart passes the history and slows down at the date */
@@ -13428,7 +13431,7 @@ function nyOffset(d) { var t = d || new Date();
     box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var x = b.dataset;
       if (x.d) { goTo([Y, Mo, +x.d]); return; } if (x.cal === "now") { goTo(null); return; }
       note = ""; if (x.y) { Y = +x.y; view = "m"; } else if (x.m) { Mo = +x.m; view = "d"; } else if (x.cal === "up") view = view === "d" ? "m" : "y"; else if (view === "m") Y += +x.cal; else { Mo += +x.cal; if (Mo < 0) { Mo = 11; Y--; } if (Mo > 11) { Mo = 0; Y++; } }
-      var n = new Date(); if (Y === n.getFullYear() && Mo > n.getMonth()) Mo = n.getMonth(); paint(); place(); if (view === "y") { var yo = box.querySelector(".on"); if (yo) yo.parentNode.scrollTop = yo.offsetTop; } });
+      var n = chEt(Date.now()); if (Y === n.getUTCFullYear() && Mo > n.getUTCMonth()) Mo = n.getUTCMonth(); paint(); place(); if (view === "y") { var yo = box.querySelector(".on"); if (yo) yo.parentNode.scrollTop = yo.offsetTop; } });
     chTools.addEventListener("click", function (e) { if (!e.target.closest('[data-dt="goto"]')) return; e.stopPropagation(); open(box.hidden); }, true);
     document.addEventListener("pointerdown", function (e) { if (!box.hidden && !box.contains(e.target) && !e.target.closest('[data-dt="goto"]')) open(false); }, true);
     window.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden && !chScreen.hidden) { e.preventDefault(); e.stopImmediatePropagation(); open(false); } }, true);
