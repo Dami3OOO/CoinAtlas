@@ -4122,7 +4122,9 @@ function nyOffset(d) { var t = d || new Date();
       yAxis: { axisLine: { color: "#000000" }, tickLine: { show: false }, tickText: { color: tx, family: FF, size: 12 }, type: S.type, reverse: S.invert, position: S.pos },
       separator: { color: ln }, crosshair: { horizontal: cr(), vertical: cr() } };
   }
-  function chApply() { if (!chChart || !chAsset) return; chEl.chart.style.background = chEff(chAsset).bg; chChart.setStyles(chStyles(chAsset.src === "snap" || chAsset.src === "fred" || chAsset.src === "ratio" || chAsset.src === "mktratio", chAsset)); chRatioSet(chAsset); chFree(true); }
+  function chApply() { if (!chChart || !chAsset) return; chEl.chart.style.background = chEff(chAsset).bg; var o = chStyles(chIsLine(chAsset), chAsset);
+    if (!chS.auto && o.yAxis && o.yAxis.type === chChart.getStyles().yAxis.type) delete o.yAxis.type; /* Dami 12-30: a setting must not move the chart. The library fits the price scale anew whenever it is told the scale type, even the same one */
+    chChart.setStyles(o); chRatioSet(chAsset); chFree(true); }
   function chFree(on) { /* no auto-fit of the price axis unless "Auto" is on: the chart can be dragged freely up and down */
     try { chChart.getDrawPaneById("candle_pane").getAxisComponent().setAutoCalcTickFlag(chS.auto || !on); } catch (e) {}
   }
@@ -4202,7 +4204,7 @@ function nyOffset(d) { var t = d || new Date();
       '<label><i></i><span>Background</span>' + col("bg") + '</label>' +
       '<label>' + box("gridV") + '<span>Vertical grid lines</span>' + col("gridVc") + '</label>' +
       '<label>' + box("gridH") + '<span>Horizontal grid lines</span>' + col("gridHc") + '</label>' +
-      '<label title="A faint vertical line at 08:00 London and 08:30 New York time, Monday to Friday, on timeframes up to 4h">' + box("opens") + '<span>Mark London and New York openings</span></label>' +
+      '<label title="A faint vertical line at 08:00 London and 08:30 New York time, and a black line from the New York midnight open until 16:00 New York time. Monday to Friday, on timeframes up to 4h">' + box("opens") + '<span>Mark London and New York openings</span></label>' +
       '<label><i></i><span>Crosshair</span>' + col("cross") + '<select data-cs="crossStyle"><option value="dashed"' + (S.crossStyle === "dashed" ? " selected" : "") + '>- - - -</option><option value="solid"' + (S.crossStyle === "solid" ? " selected" : "") + '>———</option></select></label>' +
       '<div class="cs-set-f"><button type="button" data-cs-copy="1">Copy settings</button><button type="button" data-cs-reset="1">Reset to Default</button></div><div class="cs-set-n">Your settings are saved in this browser. To make them the default of the site for everyone, copy them and send them to Claude.</div></div>';
     chSet.hidden = false;
@@ -4705,9 +4707,42 @@ function nyOffset(d) { var t = d || new Date();
     var d = new Date(k * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, n = d.getUTCDate(), w = d.getUTCDay();
     return chOpenDays[k] = w === 0 || w === 6 ? [] : [tzClockMs("Europe/London", y, m, n, 8, 0, 0), tzClockMs(NY_TZ, y, m, n, 8, 30, 0)];
   }
+  /* Dami 12-30: with the openings also a black level line per day: from the open of the candle at 00:00 New York to the right, until the regular session ends at 16:00 New York; Monday to Friday.
+     Candles up to 1h have one that starts exactly at midnight. A 4h candle does not, so there the price comes from the 1h candles of the same asset */
+  var chMidDays = {}, chMidPx = {};
+  function chMidDay(k) { /* [midnight, 16:00] in New York on the day k (days since 1970); null at the weekend */
+    if (k in chMidDays) return chMidDays[k]; var d = new Date(k * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, n = d.getUTCDate(), w = d.getUTCDay();
+    return chMidDays[k] = w === 0 || w === 6 ? null : [tzClockMs(NY_TZ, y, m, n, 0, 0, 0), tzClockMs(NY_TZ, y, m, n, 16, 0, 0)];
+  }
+  function chMidLoad(a, miss) { /* the 1h opens for these midnights, then the chart is drawn once more; what does not come is asked for again after a minute */
+    var id = (a.base || a.id) + (bt ? "|bt" + bt.start : ""), M = chMidPx[id] = chMidPx[id] || { px: {}, at: 0, busy: false }, now = Date.now();
+    miss = miss.filter(function (t) { return !(t in M.px); }); if (!miss.length || M.busy || now - M.at < 6e4) return M.px;
+    M.busy = true; M.at = now; var lo = miss[0], hi = miss[miss.length - 1], here = function () { return chAsset === a && !chScreen.hidden; };
+    chLoad(a, "1h", hi > now - 20 * 864e5 ? undefined : hi + 36e5).then(function (l) { return l.length ? chBackTo(a, "1h", l, lo, 30, here) : { l: l }; }).then(function (F) {
+      var L = F.l; if (!L.length) return; var from = L[0].timestamp, to = L[L.length - 1].timestamp, by = {}; L.forEach(function (x) { by[x.timestamp] = x.open; });
+      miss.forEach(function (t) { if (t in by) M.px[t] = by[t]; else if ((t > from || F.all) && t < to) M.px[t] = null; }); /* no candle at that midnight: not traded */
+    }).catch(function () {}).then(function () { M.busy = false; if (here()) try { chChart.updatePane(4, "candle_pane"); } catch (e) {} });
+    return M.px;
+  }
+  function chMidDraw(view, ctx) {
+    var st = CH_STEP[chTf], T = chTs(), L = chChart.getDataList(), n = L.length, S = chAsset && chEff(chAsset);
+    if (!S || !S.opens || !n || !st || st > 144e5 || T.getBarSpace().bar * 864e5 / st < 16) return;
+    var R = T.getVisibleRange(), W = view.getWidget().getBounding().width, ax = view.getWidget().getPane().getAxisComponent(), pr = ctx.getTransform().a || 1, first = L[0].timestamp, last = L[n - 1].timestamp, days = [], k, D;
+    var at = function (t) { /* the candle that runs at t (the last one before it, when the market was closed); after the newest candle counted on in steps */
+      if (t >= last) return n - 1 + Math.floor((t - last) / st); var a = 0, b = n - 1; while (a < b) { var m = (a + b + 1) >> 1; if (L[m].timestamp <= t) a = m; else b = m - 1; } return a; };
+    for (k = Math.floor(T.dataIndexToTimestamp(Math.floor(R.realFrom)) / 864e5) - 1, D = Math.floor(T.dataIndexToTimestamp(Math.ceil(R.realTo)) / 864e5); k <= D; k++) { var d = chMidDay(k); if (d && d[0] >= first && d[0] < last + st) days.push(d); }
+    if (!days.length) return;
+    var px = st > 36e5 ? chMidLoad(chAsset, days.map(function (d) { return d[0]; })) : null, w = Math.max(1, Math.round(pr)) / pr;
+    ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "#000000";
+    days.forEach(function (d) { var i = at(d[0]), v = px ? px[d[0]] : L[i].timestamp === d[0] ? L[i].open : null; if (v == null) return;
+      var x0 = Math.max(0, T.dataIndexToCoordinate(i)), x1 = Math.min(W, T.dataIndexToCoordinate(at(d[1]))), y = ax.convertToPixel(v); if (x1 <= x0) return;
+      ctx.fillRect(Math.round(x0 * pr) / pr, Math.round(y * pr) / pr, Math.round((x1 - x0) * pr) / pr, w); });
+    ctx.restore();
+  }
   function chPatchOpens() {
     try { var gv = chChart.getDrawPaneById("candle_pane").getMainWidget()._gridView, g0 = gv.drawImp;
       gv.drawImp = function (ctx) {
+        try { chMidDraw(this, ctx); } catch (e) {}
         g0.apply(this, arguments);
         try {
           var st = CH_STEP[chTf], T = chTs(), n = chChart.getDataList().length, S = chAsset && chEff(chAsset);
