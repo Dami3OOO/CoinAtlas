@@ -1,14 +1,13 @@
 {
- "updated": "2026-12-28",
- "snapshots": 47,
+ "updated": "2026-12-29",
+ "snapshots": 48,
  "window": 14,
  "ready": true,
  "coins": {
-  "MAGMA": 3,
-  "BAN": 2,
-  "COW": 11,
-  "CTC": 1,
-  "YFI": 10,
-  "NILA": 3
+  "BAN": 3,
+  "COW": 12,
+  "AB": 1,
+  "FIDD": 1,
+  "YFI": 11
  }
 }
