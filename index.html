@@ -4378,18 +4378,17 @@ function nyOffset(d) { var t = d || new Date();
     return ["1D", "4h", "1h", "15m", "5m", "3m"].filter(function (k) { return all(function (x) { return x % CH_STEP[k] === 0; }); })[0] || "1m"; }
   function chSmartTag(id, o) { var r = chDrawRec[id]; if (!o.smart || !r || r.n !== "caRect") return ""; var t = chOrigin(r); return t === chTf ? "" : t; }
   function chHasText(o) { return !!(o && (o.smart || String(o.text || "").trim())); }
-  /* where the text of a smart box goes: the place chosen in the settings, else middle right, top right, bottom right, bottom left; the first one that is on screen with no candle under it, or the one with the least.
-     On a box smaller than its text the places are just outside of it */
+  /* where the text of a smart box goes: the place chosen in the settings, else middle right, top right, bottom right, bottom left; the first one that is on screen with no candle under it, or the one with the least */
   function chSmartPos(o, w, h, B, W, H) {
     /* a box larger than the screen (a daily box on 15m): its places are those of the part on screen, so the name stays in view */
     var X0 = Math.max(0, B.x0), X1 = Math.min(W, B.x1), Y0 = Math.max(0, B.y0), Y1 = Math.min(H, B.y1); B = { x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1 };
     if (X1 - X0 >= w + 16 && Y1 - Y0 > 0) { B.x0 = X0; B.x1 = X1; if (Y1 - Y0 >= h + 16) { B.y0 = Y0; B.y1 = Y1; } }
-    var pd = 8, narrow = B.x1 - B.x0 < w + 2 * pd, flat = B.y1 - B.y0 < h + 2 * pd, T = chTs(), D = chChart.getDataList(), bar = T.getBarSpace().bar, line = chAsset && chIsLine(chAsset), best = null;
+    var pd = Math.min(8, (B.x1 - B.x0 - w) / 2), pv = Math.min(8, (B.y1 - B.y0 - h) / 2), T = chTs(), D = chChart.getDataList(), bar = T.getBarSpace().bar, line = chAsset && chIsLine(chAsset), best = null;
     var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
     [[o.textH || "right", o.textV || "middle"], ["right", "middle"], ["right", "top"], ["right", "bottom"], ["left", "bottom"]].forEach(function (q) {
       if (best && !best.s) return; var a = q[0], v = q[1], x, l, al = a, top, s = 0;
-      if (a === "center") { x = (B.x0 + B.x1) / 2; l = x - w / 2; } else if (narrow) { al = a === "right" ? "left" : "right"; x = a === "right" ? B.x1 + pd : B.x0 - pd; l = a === "right" ? x : x - w; } else { x = a === "right" ? B.x1 - pd : B.x0 + pd; l = a === "right" ? x - w : x; }
-      top = v === "middle" ? (B.y0 + B.y1 - h) / 2 : v === "top" ? (flat ? B.y0 - h - 3 : B.y0 + pd) : flat ? B.y1 + 3 : B.y1 - pd - h;
+      if (a === "center") { x = (B.x0 + B.x1) / 2; l = x - w / 2; } else { x = a === "right" ? B.x1 - pd : B.x0 + pd; l = a === "right" ? x - w : x; }
+      top = v === "middle" ? (B.y0 + B.y1 - h) / 2 : v === "top" ? B.y0 + pv : B.y1 - pv - h;
       if (l < 0 || l + w > W || top < 0 || top + h > H) s = 1e9;
       for (var i = Math.max(0, T.coordinateToDataIndex(l - 2)), e = Math.min(D.length - 1, T.coordinateToDataIndex(l + w + 2)); i <= e; i++) { var k = D[i], y0 = py(line ? k.close : k.high) - 2, y1 = py(line ? k.close : k.low) + 2; s += Math.max(0, Math.min(y1, top + h) - Math.max(y0, top)) * bar; }
       if (!best || s < best.s) best = { x: x, al: al, top: top, s: s }; });
@@ -4400,9 +4399,11 @@ function nyOffset(d) { var t = d || new Date();
     if (sm) { if (chTextEd && chTextEd.id === e.overlay.id) return []; if (chTfText(t)) t = ""; if (tg) t = t ? t + " · " + tg : tg; } /* a timeframe typed by hand gives way to the smart one */
     if (!t || !c.length || (chTextVis && !chTextVis(o))) return [];
     var L = t.split("\n"), sz = +o.textSize || 14, lh = sz * 1.25, st = chTxt(o.textColor || o.color || "#2962FF", sz), W = e.bounding.width, H = e.bounding.height, h = o.textH || "center", v = o.textV || "top", x, y, al, base = "middle", top;
-    if (n === "caRect") { if (c.length < 2) return []; var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = o.extendL ? 0 : Math.min.apply(null, xs), x1 = o.extendR ? W : Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pd = 8;
-      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pd : v === "bottom" ? y1 - pd - L.length * lh : (y0 + y1) / 2 - L.length * lh / 2;
-      if (sm) { var sp = chSmartPos(o, Math.max.apply(null, L.map(function (s) { return chMeasure(s, sz); })), L.length * lh, { x0: x0, x1: x1, y0: y0, y1: y1 }, W, H); x = sp.x; al = sp.al; top = sp.top; } }
+    if (n === "caRect") { if (c.length < 2) return []; var xs = c.map(function (p) { return p.x; }), ys = c.map(function (p) { return p.y; }), x0 = o.extendL ? 0 : Math.min.apply(null, xs), x1 = o.extendR ? W : Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), tw = Math.max.apply(null, L.map(function (s) { return chMeasure(s, sz); })), th = L.length * lh;
+      if (x1 - x0 < tw + 8 || y1 - y0 < th + 4) return []; /* Dami 12-30, like TradingView: a box too small for its whole text shows none; zoomed in it is back */
+      var pd = Math.min(8, (x1 - x0 - tw) / 2), pv = Math.min(8, (y1 - y0 - th) / 2);
+      x = h === "left" ? x0 + pd : h === "right" ? x1 - pd : (x0 + x1) / 2; al = h; top = v === "top" ? y0 + pv : v === "bottom" ? y1 - pv - th : (y0 + y1 - th) / 2;
+      if (sm) { var sp = chSmartPos(o, tw, th, { x0: x0, x1: x1, y0: y0, y1: y1 }, W, H); x = sp.x; al = sp.al; top = sp.top; } }
     else if (n === "caVLine") { x = c[0].x + (h === "left" ? -6 : h === "center" ? 0 : 6); al = h === "left" ? "right" : h === "center" ? "center" : "left"; top = v === "top" ? 8 : v === "bottom" ? H - 8 - L.length * lh : H / 2 - L.length * lh / 2; }
     else { var a, b; if (n === "caHLine") { a = { x: o.extend === "right" ? c[0].x : 0, y: c[0].y }; b = { x: o.extend === "left" ? c[0].x : W, y: c[0].y }; } else { if (c.length < 2) return []; a = c[0].x <= c[1].x ? c[0] : c[1]; b = a === c[0] ? c[1] : c[0]; }
       var k = h === "left" ? 0 : h === "right" ? 1 : 0.5, pd2 = n === "caHLine" ? 8 : 0; x = a.x + (b.x - a.x) * k + (h === "left" ? pd2 : h === "right" ? -pd2 : 0); y = a.y + (b.y - a.y) * k; al = n === "caHLine" ? h : "center";
