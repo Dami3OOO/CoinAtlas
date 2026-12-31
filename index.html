@@ -13054,7 +13054,7 @@ function nyOffset(d) { var t = d || new Date();
     var prEd = { on: false, sel: -1, add: false, ask: null };
     function zmPre(r) { var l = PR[r.n] || [], E = prEd, h = '<div class="cs-pop-h">Presets · ' + esc(CH_TNAME[r.n] || "Drawing") + '</div>';
       h += l.length ? l.map(function (q, i) { var sw = q.o && (q.o.color || q.o.fill) ? '<i class="cs-pre-sw" style="background:' + esc(q.o.fill || q.o.color) + ';border-color:' + esc(q.o.color || q.o.fill) + '"></i>' : '';
-        return '<div class="cs-pre' + (E.on ? ' ed' : '') + (E.on && E.add ? ' add' : '') + (E.on && E.sel === i ? ' open' : '') + '"><button type="button" class="cs-pop-row" data-pra="' + i + '">' + sw + '<b>' + esc(q.name) + '</b></button>' +
+        return '<div class="cs-pre' + (E.on ? ' ed' : '') + (E.on && E.add ? ' add' : '') + (E.on && E.sel === i ? ' open' : '') + '"><button type="button" class="cs-pop-row" data-pra="' + i + '">' + (!E.on && i < 10 ? '<kbd class="cs-pk">' + (i + 1) % 10 + '</kbd>' : '') + sw + '<b>' + esc(q.name) + '</b></button>' +
           (E.on ? '<button type="button" class="cs-pre-rm" data-prd="' + i + '" aria-label="Delete ' + esc(q.name) + '">−</button>' : '') + '</div>'; }).join("") : '<div class="cs-pre-n">No presets yet</div>';
       if (E.on) {
         if (E.ask) h += '<div class="cs-pre-ask">A preset named <b>' + esc(E.ask) + '</b> already exists.<div><button type="button" data-prr="1" class="cs-pre-go">Replace old preset</button><button type="button" data-prc="1">Cancel</button></div></div>';
@@ -13079,6 +13079,10 @@ function nyOffset(d) { var t = d || new Date();
       else if (t.dataset.pra != null) { if (E.on) { var ix = +t.dataset.pra; E.sel = E.sel === ix ? -1 : ix; /* only the classes change, so the minus slides in smoothly (Dami 12-25) */
           Array.prototype.forEach.call(zm.querySelectorAll(".cs-pre.ed"), function (row, k) { row.classList.toggle("open", k === E.sel); }); return; } else { var q = l[+t.dataset.pra]; if (!q) return; zmIds().forEach(function (id) { var rr = chDrawRec[id]; if (rr.n !== r.n) return; if (rr.n === "caRect") rr.tf = chOrigin(rr); rr.o = chCopy(q.o); chOvUpdate(id); }); chDbarShow(); if (!chDset.hidden) chDsetShow(); pop.hidden = true; return; } }
       zmPre(r); }, true);
+    /* Dami 12-31: in the Presets menu 1 … 9, 0 apply the first ten presets; the tool hotkeys on the left wait until the menu is closed */
+    window.addEventListener("keydown", function (e) { if (pop.hidden || pop.dataset.k !== "zm" || !/^[0-9]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return; var tg = e.target, tn = tg && tg.tagName; if (tn === "INPUT" || tn === "TEXTAREA" || tn === "SELECT" || (tg && tg.isContentEditable)) return;
+      var h = pop.querySelector(".cs-pop-h"); if (!h || !/^Presets/.test(h.textContent)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || prEd.on) return;
+      var row = pop.querySelector('[data-pra="' + ((+e.key + 9) % 10) + '"]'); if (row) row.click(); }, true);
     /* Dami 12-29: hotkeys for the ⋯ of a selected drawing: P Presets, V Timeframe Visibility, L Change Layer (shown on the right of each row) */
     document.addEventListener("keydown", function (e) { if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; var k = { p: "pre", v: "vis", l: "layer" }[String(e.key).toLowerCase()]; if (!k) return;
       var tg = e.target, tn = tg && tg.tagName; if (tn === "INPUT" || tn === "TEXTAREA" || tn === "SELECT" || (tg && tg.isContentEditable)) return;
