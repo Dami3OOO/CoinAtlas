@@ -970,7 +970,7 @@
   .ca-ts { position: fixed; z-index: 100000; top: 64px; right: 0; box-sizing: border-box; padding: 0 16px 40px 40px; display: flex; flex-direction: column; gap: 10px; width: 366px; max-width: 100vw; max-height: calc(100vh - 64px); overflow: hidden; pointer-events: none; } .ca-ts:empty { display: none; }
   .ca-t { display: flex; align-items: flex-start; gap: 12px; padding: 14px; color: #e8e2da; background: #1d1b18; border: 1px solid #c9a45c; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); cursor: pointer; pointer-events: auto; animation: caIn .5s cubic-bezier(.2,.8,.2,1) both; } .ca-t.out { animation: caOut .5s cubic-bezier(.6,0,.8,.3) both; pointer-events: none; }
   @keyframes caIn { from { transform: translateX(calc(100% + 40px)); } to { transform: none; } } @keyframes caOut { from { transform: none; } to { transform: translateX(calc(100% + 40px)); } } .ca-t > svg { flex: none; width: 28px; height: 28px; fill: none; stroke: #c9a45c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .ca-t > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.35; } .ca-t b { font-size: 12px; font-weight: 600; color: #c9a45c; } .ca-t button { flex: none; padding: 4px 6px; font: inherit; font-size: 13px; color: inherit; background: none; border: 0; cursor: pointer; opacity: .6; } .ca-t button:hover { opacity: 1; }
+  .ca-t > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.35; } .ca-t b { font-size: 12px; font-weight: 600; color: #c9a45c; }
   /* the chart as an image: its preview window */
   .cs-shotw .cs-trash-in { width: auto; max-width: calc(100% - 48px); box-sizing: border-box; gap: 12px; } .cs-shotw img, .cs-shotw .ph { display: block; border-radius: 4px; box-shadow: 0 0 0 1px #3a352f; } .cs-shotw .ph { display: grid; place-items: center; font-size: 13px; opacity: .7; }
   .cs-shotw .cs-su-b { justify-content: flex-end; } .cs-shotw .cs-su-b button { flex: none; min-width: 120px; } .cs-shotw kbd { margin-left: 8px; font: inherit; font-size: 11px; font-weight: 400; opacity: .65; }
@@ -13707,7 +13707,7 @@ function nyOffset(d) { var t = d || new Date();
     CH_TOOLS.splice(CH_TOOLS.findIndex(function (x) { return x && x[0] === "box"; }) + 1, 0, ["alert", "Price alerts (" + HK + ")"]); chToolsHtml();
 
     /* -- the list. Each change reads what is saved first, so two open pages do not overwrite each other --
-       i: id, a: asset, n: its name, p: price, f: the price as text, s: the side the price was on, b: the candle the alert was made in, k: last check */
+       i: id, a: asset, o: the chart it was set on (a clone or the asset itself), n: its name, p: price, f: the price as text, s: the side the price was on, b: the candle the alert was made in, k: last check */
     var AL = read();
     function read() { try { var l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l.filter(function (x) { return x && x.i && x.a && isFinite(x.p); }) : []; } catch (e) { return []; } }
     function mut(fn) { AL = read(); var r = fn(AL); if (r !== false) try { localStorage.setItem(KEY, JSON.stringify(AL)); } catch (e) {} return r; }
@@ -13723,10 +13723,11 @@ function nyOffset(d) { var t = d || new Date();
     function crossY() { try { var c = chChart.getChartStore().getTooltipStore().getCrosshair(); return c && c.paneId === "candle_pane" && c.y != null ? c.y : null; } catch (e) { return null; } }
     function yOf(p) { return chChart.convertToPixel({ value: p }, { paneId: "candle_pane" }).y; }
     function pAt(y) { var r = chChart.convertFromPixel([{ y: y }], { paneId: "candle_pane" }), v = (Array.isArray(r) ? r[0] : r).value; return +(+v).toFixed(Math.abs(v) < 1 ? 8 : chPrecNow); }
-    function add(p) { if (!isFinite(p)) return; arm = false; mut(function (l) { l.push({ i: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), a: akey(chAsset), n: chAsset.label || chAsset.id, p: p, f: txt(p), k: Date.now() }); });
-      ask(); lead(true); audio(); say("Alert on " + (chAsset.label || chAsset.id) + " at " + txt(p)); if (!menu.hidden) paint(); tick(); }
+    function nm(x) { return chnNames[x.o || x.a] || x.n; } /* the name the chart has in the watchlist */
+    function add(p) { if (!isFinite(p)) return; arm = false; mut(function (l) { l.push({ i: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), a: akey(chAsset), o: chAsset.id, n: chAsset.label || chAsset.id, p: p, f: txt(p), k: Date.now() }); });
+      ask(); lead(true); audio(); say("Alert on " + nm(AL[AL.length - 1]) + " at " + txt(p)); if (!menu.hidden) paint(); tick(); }
     function del(i) { mut(function (l) { var n = l.length; AL = l.filter(function (x) { return x.i !== i; }); return AL.length !== n; }); if (!menu.hidden) paint(); }
-    function moved(i, p) { mut(function (l) { var x = byId(l, i); if (!x) return false; x.p = p; x.f = txt(p); delete x.s; delete x.b; x.k = Date.now(); }); if (!menu.hidden) paint(); tick(); }
+    function moved(i, p) { mut(function (l) { var x = byId(l, i); if (!x) return false; x.p = p; x.f = txt(p); x.o = chAsset.id; delete x.s; delete x.b; x.k = Date.now(); }); if (!menu.hidden) paint(); tick(); }
     function layer(cur, side, cls) { /* a layer between the two canvases of the pane or the scale, under the crosshair */
       if (cur && cur.isConnected && cur.parentNode.offsetLeft === side.left && cur.parentNode.offsetWidth === side.width) return cur; if (cur) cur.remove();
       var pane = Array.prototype.filter.call(chEl.chart.querySelectorAll(":scope > div > div"), function (d) { return d.querySelector(":scope > div > canvas"); })[0], w = pane && Array.prototype.filter.call(pane.children, function (d) { return d.offsetLeft === side.left && d.offsetWidth === side.width && d.querySelectorAll("canvas").length === 2; })[0]; if (!w) return null;
@@ -13804,11 +13805,11 @@ function nyOffset(d) { var t = d || new Date();
     function leave() { clearTimeout(leaveT); Array.prototype.forEach.call(toasts.children, out); }
     function shut(i) { quiet(); if (N[i]) { try { N[i].onclose = null; N[i].close(); } catch (e) {} delete N[i]; } }
     function fire(hits) { if (!menu.hidden) paint(); ring(); clearTimeout(leaveT); if (!now0) later(10000); /* no sound: ten seconds */
-      hits.forEach(function (h) { var x = h.x, a = "Your alert on " + x.n, b = "Price reached " + x.f + (h.late ? " (" + when(h) + ")" : ""), t = document.createElement("div");
-        t.className = "ca-t"; t.innerHTML = IC + '<div><b>CoinAtlas</b><span></span><strong></strong></div><button type="button" aria-label="Close">✕</button>'; t.querySelector("span").textContent = a; t.querySelector("strong").textContent = b; toasts.appendChild(t);
-        t.addEventListener("click", function (e) { shut(x.i); if (!e.target.closest("button")) go(x.a); });
+      hits.forEach(function (h) { var x = h.x, a = "Your alert on " + nm(x), b = "Price reached " + x.f + (h.late ? " (" + when(h) + ")" : ""), t = document.createElement("div");
+        t.className = "ca-t"; t.innerHTML = IC + '<div><b>CoinAtlas</b><span></span><strong></strong></div>'; t.title = "Open the chart"; t.querySelector("span").textContent = a; t.querySelector("strong").textContent = b; toasts.appendChild(t);
+        t.addEventListener("click", function () { shut(x.i); go(x); }); /* a click leads to the chart, the X is gone: it slides out by itself (Dami 12-31) */
         var n = note(x.i, a + "\n" + b, sounding()); if (!n) return;
-        n.onclick = function () { window.focus(); shut(x.i); go(x.a); }; n.onclose = function () { delete N[x.i]; quiet(); }; }); }
+        n.onclick = function () { window.focus(); shut(x.i); go(x); }; n.onclose = function () { delete N[x.i]; quiet(); }; }); }
     function note(i, text, silent) { try { return window.Notification && Notification.permission === "granted" ? N[i] = new Notification("CoinAtlas", { body: text, icon: new URL("brand/coinatlas-logo.png", location.href).href, tag: i, requireInteraction: true, silent: silent }) : null; } catch (e) { return null; } }
     /* the test: "show" comes when the browser has handed the notification to the system, so it tells which of the two holds it back */
     var tst = "", OS = MAC ? "macOS" : "Windows";
@@ -13816,7 +13817,9 @@ function nyOffset(d) { var t = d || new Date();
       n.onshow = function () { end("sent"); }; n.onerror = function () { end("no"); }; n.onclick = function () { window.focus(); n.close(); }; n.onclose = function () { delete N.test; }; tst = "wait"; paint(); setTimeout(function () { end("no"); }, 4000); }
     function tested() { return { wait: "Sending…", no: "The browser did not send it. Check that notifications are allowed for this page, then reload.",
       sent: MAC ? "Sent. Nothing appeared? Allow your browser under System Settings, Notifications, and turn Focus off." : 'Sent to Windows. Nothing appeared? Then Windows is hiding it: turn on Notifications and your browser in the list, and turn off Do not disturb. <a href="ms-settings:notifications">Open Windows settings</a>' }[tst] || ""; }
-    function go(id) { var x = chAssetById(id); if (!x || bt) return; if (chScreen.hidden) chOpen(); if (!chAsset || akey(chAsset) !== id) { chAsset = x; chPick(false); chShow(); } else chPick(false); }
+    function go(a) { /* to the chart the alert was set on, a clone too; when that clone is gone, to its asset */
+      var x = chAssetById(a.o || a.a) || chAssetById(a.a); if (!x) return; if (bt) { say("Finish the backtest first"); return; }
+      if (chScreen.hidden) chOpen(); var same = chAsset && chAsset.id === x.id; chAsset = x; chPick(false); if (!same || !chChart) chShow(); }
 
     /* -- the sounds: 25 made here from plain tones, about ten seconds each, and own files -- */
     var S = { id: "chime", vol: .7 }, own = [], C = null, now0 = null; try { var s0 = JSON.parse(localStorage.getItem(SKEY)); if (s0 && s0.id) { S.id = String(s0.id); if (s0.vol >= 0 && s0.vol <= 1) S.vol = +s0.vol; } } catch (e) {}
@@ -13886,7 +13889,7 @@ function nyOffset(d) { var t = d || new Date();
     function marks() { Array.prototype.forEach.call(menu.querySelectorAll("[data-as]"), function (b) { var on = b.dataset.as === S.id, p = !!now0 && now0.id === b.dataset.as; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = p ? "■" : "▶"; }); }
     function paint() { var top = (menu.querySelector(".ca-snd") || {}).scrollTop || 0, P = !window.Notification ? "none" : Notification.permission;
       menu.innerHTML = '<button type="button" data-aa="add">' + IC + '<span>Add alert</span><kbd class="cs-kb">' + HK + '</kbd></button>' +
-        (AL.length ? '<div class="ca-h">Active</div><div class="ca-l">' + AL.map(function (x) { return '<div class="ca-r"><button type="button" data-ago="' + esc(x.a) + '" title="Open the chart"><span>' + esc(x.n) + '</span><em>' + esc(x.f) + '</em></button><button type="button" class="ca-x" data-ax="' + esc(x.i) + '" aria-label="Remove alert">✕</button></div>'; }).join("") + '</div>' : '') +
+        (AL.length ? '<div class="ca-h">Active</div><div class="ca-l">' + AL.map(function (x) { return '<div class="ca-r"><button type="button" data-ago="' + esc(x.i) + '" title="Open the chart"><span>' + esc(nm(x)) + '</span><em>' + esc(x.f) + '</em></button><button type="button" class="ca-x" data-ax="' + esc(x.i) + '" aria-label="Remove alert">✕</button></div>'; }).join("") + '</div>' : '') +
         '<div class="ca-h">Sound</div><div class="ca-snd">' + SND.map(function (s) { return [s[0], s[1]]; }).concat(own.map(function (o) { return [o.id, o.n, 1]; })).map(function (s) { return '<div class="ca-r"><button type="button" data-as="' + s[0] + '"><i></i><span>' + esc(s[1]) + '</span></button>' + (s[2] ? '<button type="button" class="ca-x" data-asx="' + s[0] + '" aria-label="Delete sound">✕</button>' : '') + '</div>'; }).join("") + '</div>' +
         '<button type="button" data-aa="mp3" class="ca-add">+ Add MP3</button><label class="ca-v">Volume<input type="range" min="0" max="1" step="0.05" value="' + S.vol + '" aria-label="Alert volume"></label>' +
         '<div class="ca-h">' + OS + ' notification</div>' + (P === "granted" ? '<div class="ca-n">On, while CoinAtlas is open in a tab</div><button type="button" data-aa="test" class="ca-add">Send a test</button><div class="ca-n" aria-live="polite">' + tested() + '</div>' : P === "default" ? '<button type="button" data-aa="ask" class="ca-add">Turn on</button>' : '<div class="ca-n">' + (P === "denied" ? "Blocked. Allow notifications for this page in the browser, left of the address" : "Not available in this browser") + '</div>');
@@ -13898,7 +13901,7 @@ function nyOffset(d) { var t = d || new Date();
     menu.addEventListener("click", function (e) { var b = e.target.closest("button"), d = b && b.dataset; if (!b) return;
       if (d.aa === "add") { open(false); if (!usable()) { say(bt ? "No alerts during a backtest" : "Open a chart first"); return; } if (chTool !== "cursor") chSetTool("cursor"); arm = true; say("Click the price for the alert (Esc cancels)"); }
       else if (d.aa === "mp3") files.click(); else if (d.aa === "ask") ask(); else if (d.aa === "test") test();
-      else if (d.ago) { open(false); go(d.ago); } else if (d.ax) del(d.ax);
+      else if (d.ago) { var ga = byId(AL, d.ago); open(false); if (ga) go(ga); } else if (d.ax) del(d.ax);
       else if (d.as) { var p = now0 && now0.id === d.as; S.id = d.as; keep(); if (p) quiet(); else ring(); marks(); }
       else if (d.asx) { if (now0 && now0.id === d.asx) quiet(); if (S.id === d.asx) { S.id = "chime"; keep(); } tx("readwrite", function (s) { s.delete(d.asx); }).then(load); } });
     menu.addEventListener("input", function (e) { if (e.target.type !== "range") return; S.vol = +e.target.value; keep(); if (now0) { if (now0.g) now0.g.gain.value = S.vol; if (now0.el) now0.el.volume = S.vol; } });
