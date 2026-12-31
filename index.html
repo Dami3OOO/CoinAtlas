@@ -955,7 +955,7 @@
   .cs-su-m { font-size: 12px; line-height: 1.4; text-align: center; color: #f38a8a; } .cs-su-m.ok { color: #c9a45c; } .cs-su-m:empty { display: none; } .cs-su-b { display: flex; gap: 8px; } .cs-su-b button { flex: 1; }
   .cs-trash-in button.main { color: #1b1813; background: #c9a45c; border-color: #c9a45c; font-weight: 600; } .cs-trash-in button.main:hover { background: #dcbc82; } .cs-trash-in button:disabled { opacity: .45; cursor: default; }
   .cs-su-ok { position: absolute; z-index: 41; left: 50%; bottom: 48px; transform: translateX(-50%); padding: 9px 16px; font-size: 13px; color: #e8e2da; background: #1d1b18; border: 1px solid rgba(201,164,92,.45); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: csBoxIn .18s; }
-  .cs-box .cs-kb { margin-left: auto; padding-left: 14px; font: 600 11px/1 inherit; font-family: inherit; color: inherit; opacity: .6; background: none; border: 0; } .cs-box .cs-kb.sym { font-size: 15px; }
+  .cs-box .cs-kb { margin-left: auto; padding-left: 14px; font: 600 11px/1 inherit; font-family: inherit; color: inherit; opacity: .6; background: none; border: 0; } .cs-box .cs-kb .sym { font-size: 15px; vertical-align: -1px; }
   .cs-box svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   /* price alerts (Dami 12-31): the line on the chart, the window of the alarm clock button, the message when one goes off */
   .ca-als { position: absolute; inset: 0; overflow: hidden; pointer-events: none; font: 12px/1 -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif; } .ca-al { position: absolute; left: 0; right: 0; height: 0; }
@@ -4326,7 +4326,7 @@ function nyOffset(d) { var t = d || new Date();
   /* ---------- DRAWING TOOLS, modelled on TradingView's: trend line, horizontal line, vertical line, rectangle, Fib retracement and price label.
      Each has the settings of its TradingView counterpart (double click or the gear in the bar that appears when one is selected).
      Stored per asset in this browser as time and price, so a drawing stays in place on every timeframe ---------- */
-  var chCtrl = false, chShift = false, CH_PLACE = "#2962FF", CH_DKEY = "coinatlas-drawings", chDraw = {}, chDrawRec = {}, chDrawBusy = false, chPending = null, chSel = null, chMulti = [], chTool = "cursor", chLockAll = false, chHideAll = false;
+  var chCtrl = false, chShift = false, chAlt = false, CH_PLACE = "#2962FF", CH_DKEY = "coinatlas-drawings", chDraw = {}, chDrawRec = {}, chDrawBusy = false, chPending = null, chSel = null, chMulti = [], chTool = "cursor", chLockAll = false, chHideAll = false;
   try { chDraw = JSON.parse(localStorage.getItem(CH_DKEY) || "{}") || {}; } catch (e) {}
   var CH_FF = "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
   /* TradingView's Fib levels and colours: the first eleven are on, the others can be switched on in the settings */
@@ -4645,7 +4645,7 @@ function nyOffset(d) { var t = d || new Date();
   function chMode() { return "normal"; } /* the magnet is done here (chSnap), with a pull like a real magnet */
   /* magnet, like TradingView's: the crosshair and the drawing point only ever sit on the open, high, low or close of the candle under the mouse, whichever is nearest; they never leave the candles */
   var chSnapState = null;
-  function chMagOn() { return !!(chS.mag || (chCtrl && !(chTool === "cursor" && (chSel || chMulti.length) && !(chLastMv && chLastMv.down)))); } /* Dami 12-28: with a drawing selected, Ctrl adds drawings instead (no magnet), except while dragging */ /* Ctrl is always the magnet (Dami 12-21, like TradingView); with the cursor, Ctrl + drag on empty chart still selects several drawings */
+  function chMagOn() { return !!(chS.mag || (chCtrl && chAlt)); } /* Dami 12-31: the magnet is Alt + Ctrl now; Ctrl alone only selects several drawings */ /* Dami 12-28: with a drawing selected, Ctrl adds drawings instead (no magnet), except while dragging */ /* Ctrl is always the magnet (Dami 12-21, like TradingView); with the cursor, Ctrl + drag on empty chart still selects several drawings */
   function chSnap(idx, y) {
     var dl = chChart.getDataList(), k = dl[idx]; if (!k) { chSnapState = null; return null; }
     var py = function (v) { return chChart.convertToPixel({ value: v }, { paneId: "candle_pane" }).y; };
@@ -4654,7 +4654,7 @@ function nyOffset(d) { var t = d || new Date();
   }
   function chSnapPt(p) { if (!chMagOn() || !chChart || p == null || p.dataIndex == null || p.value == null || p.dataIndex < 0 || p.dataIndex >= chChart.getDataList().length) return; var s = chSnap(p.dataIndex, chChart.convertToPixel({ value: p.value }, { paneId: "candle_pane" }).y); if (s) p.value = s.v; }
   /* straight lines (Toolbox, or hold Shift): the moved point of a trend line, Fib or range sits on the same price as the other point, so the line is level (Dami: only level; straight up is the vertical line tool) */
-  function chStraightOn() { return !!(chS.straight || chShift); }
+  function chStraightOn() { return !!(chS.straight || (chShift && chAlt)); } /* Dami 12-31: Alt + Shift */
   function chStraight(e) {
     if (!chStraightOn()) return; var P = e.points, i = e.performPointIndex, p = e.performPoint; if (!P || P.length < 2 || i > 1 || !p || p.value == null) return;
     var a = P[1 - i]; if (a && a.value != null) p.value = a.value;
@@ -4662,9 +4662,9 @@ function nyOffset(d) { var t = d || new Date();
   /* the Toolbox in the left bar (desktop): a small window from below with Magnet and Straight lines, a mini icon and the name */
   var chBox = document.createElement("div"); chBox.className = "cs-box"; chBox.hidden = true; document.querySelector("#chart-screen .cs-body").appendChild(chBox);
   function chBoxHtml() { if (!chBox || chBox.hidden) return;
-    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), K = { ctrl: mac ? "⌘" : "Ctrl", shift: "⇧" };
-    chBox.innerHTML = [["mag", "Magnet", chMagOn(), "ctrl", mac ? "Cmd" : "Ctrl"], ["straight", "Straight lines", chStraightOn(), "shift", "Shift"]].map(function (r) {
-      return '<button type="button" data-bx="' + r[0] + '" title="Hold ' + r[4] + '"' + (r[2] ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CH_ICON[r[0]] + '</svg><span>' + r[1] + '</span><kbd class="cs-kb' + (r[3] === "shift" ? " sym" : "") + '">' + K[r[3]] + '</kbd></button>'; }).join(""); }
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), K = { ctrl: mac ? "⌥ ⌘" : "Alt Ctrl", shift: (mac ? "⌥ " : "Alt ") + '<span class="sym">⇧</span>' };
+    chBox.innerHTML = [["mag", "Magnet", chMagOn(), "ctrl", mac ? "Option + Cmd" : "Alt + Ctrl"], ["straight", "Straight lines", chStraightOn(), "shift", mac ? "Option + Shift" : "Alt + Shift"]].map(function (r) {
+      return '<button type="button" data-bx="' + r[0] + '" title="Hold ' + r[4] + '"' + (r[2] ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CH_ICON[r[0]] + '</svg><span>' + r[1] + '</span><kbd class="cs-kb">' + K[r[3]] + '</kbd></button>'; }).join(""); }
   function chBoxOpen(on) {
     var b = chTools.querySelector('[data-dt="box"]'); if (!b) return; chBox.hidden = !on; if (!on) return;
     var body = chBox.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect(); chBox.style.left = (r.right - body.left + 6) + "px"; chBoxHtml();
@@ -4917,7 +4917,8 @@ function nyOffset(d) { var t = d || new Date();
   document.addEventListener("keydown", function (e) {
     if (chScreen.hidden || !chChart) return;
     if (e.key === "Escape" && !chTrash.hidden) { e.stopImmediatePropagation(); chTrash.hidden = true; return; }
-    if (e.key === "Shift" && !chShift) { chShift = true; chToolsHtml(); chResnap(); return; } /* hold Shift: straight lines */
+    if (e.key === "Alt" && !chAlt) { chAlt = true; chModeAll(); } if (e.key === "Alt") { e.preventDefault(); return; } /* Alt + Ctrl: magnet, Alt + Shift: straight lines (Dami 12-31) */
+    if (e.key === "Shift" && !chShift) { chShift = true; chToolsHtml(); chResnap(); return; }
     if ((e.key === "Control" || e.key === "Meta") && !chCtrl) { chCtrl = true; chModeAll(); return; } /* hold Ctrl: the magnet while drawing, otherwise drag a box to select several drawings */
     if (/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
     var hk = !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key) ? CH_HOT[+e.key - 1] : null;
@@ -4929,6 +4930,8 @@ function nyOffset(d) { var t = d || new Date();
     else if (e.key === "Escape" && !chDset.hidden) { e.stopImmediatePropagation(); chDset.hidden = true; }
     else if (e.key === "Escape" && chTool !== "cursor") { e.stopImmediatePropagation(); chSetTool("cursor"); }
   }, true);
+  document.addEventListener("keyup", function (e) { if (e.key === "Alt" && !chScreen.hidden) e.preventDefault(); /* no menu bar focus on letting Alt go */ if (e.key === "Alt" && chAlt) { chAlt = false; chModeAll(); } });
+  window.addEventListener("blur", function () { if (chAlt) { chAlt = false; chModeAll(); } });
   document.addEventListener("keyup", function (e) { if (e.key === "Shift" && chShift) { chShift = false; chToolsHtml(); chResnap(); } });
   window.addEventListener("blur", function () { if (chShift) { chShift = false; chToolsHtml(); } });
   document.addEventListener("keyup", function (e) { if ((e.key === "Control" || e.key === "Meta") && chCtrl) { chCtrl = false; chModeAll(); if (!chMarq.on) chCursor(""); } });
@@ -12953,8 +12956,8 @@ function nyOffset(d) { var t = d || new Date();
     function popAt(el, html) { pop.innerHTML = html; pop.hidden = false; var b = body.getBoundingClientRect(), r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.width - pop.offsetWidth - 8, r.left - b.left + r.width / 2 - pop.offsetWidth / 2)) + "px"; pop.style.top = (r.bottom - b.top + 8) + "px"; }
     document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest("[data-zm], #cs-tfplus") && !(pop.dataset.k === "tf" && e.target.closest("#cs-tfs"))) pop.hidden = true; }, true);
     /* Ctrl and Shift are read again from every mouse move over the chart, so a key pressed while the page had no focus (or let go outside it) never leaves the magnet, the box selection or straight lines stuck or dead */
-    document.addEventListener("pointermove", function (e) { if (chScreen.hidden || !chChart || e.pointerType !== "mouse") return; var c = !!(e.ctrlKey || e.metaKey), s = !!e.shiftKey;
-      if (c !== chCtrl) { chCtrl = c; chModeAll(); } if (s !== chShift) { chShift = s; chToolsHtml(); chResnap(); } }, true);
+    document.addEventListener("pointermove", function (e) { if (chScreen.hidden || !chChart || e.pointerType !== "mouse") return; var c = !!(e.ctrlKey || e.metaKey), s = !!e.shiftKey, al = !!e.altKey;
+      if (al !== chAlt) { chAlt = al; chModeAll(); } if (c !== chCtrl) { chCtrl = c; chModeAll(); } if (s !== chShift) { chShift = s; chToolsHtml(); chResnap(); } }, true);
 
     /* -- own timeframes: right-click a timeframe to take it off the bar, + adds one (5h, 2W, 3M, 2Y ...) built from smaller candles -- */
     var STD = ["1m", "3m", "5m", "15m", "1h", "4h", "1D", "1W", "1M"], K = "coinatlas-tfw", W = { hide: [], add: [] };
