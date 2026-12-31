@@ -1,13 +1,14 @@
 {
- "updated": "2026-12-29",
- "snapshots": 48,
+ "updated": "2026-12-30",
+ "snapshots": 49,
  "window": 14,
  "ready": true,
  "coins": {
-  "BAN": 3,
-  "COW": 12,
-  "AB": 1,
-  "FIDD": 1,
-  "YFI": 11
+  "BAN": 4,
+  "COW": 13,
+  "BANANAS31": 1,
+  "NILA": 5,
+  "YFI": 12,
+  "SAFE": 1
  }
 }
