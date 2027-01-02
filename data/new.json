@@ -1,13 +1,14 @@
 {
- "updated": "2026-12-31",
- "snapshots": 50,
+ "updated": "2027-01-01",
+ "snapshots": 51,
  "window": 14,
  "ready": true,
  "coins": {
-  "BAN": 5,
-  "NILA": 6,
-  "BANANAS31": 2,
-  "MINA": 1,
-  "YFI": 13
+  "BAN": 6,
+  "CTC": 1,
+  "NILA": 7,
+  "BANANAS31": 3,
+  "CHEEMS": 1,
+  "AB": 4
  }
 }
